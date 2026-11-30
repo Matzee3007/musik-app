@@ -73,7 +73,7 @@ function nachgebauterAbspieler(): Abspieler {
 }
 
 test("lädt, bereitet vor und zeigt die Zahl der Songs, danach startet das Spiel", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   ansicht();
   expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
   expect(
@@ -87,7 +87,7 @@ test("lädt, bereitet vor und zeigt die Zahl der Songs, danach startet das Spiel
 
 test("nach dem Vorbereiten stehen keine Titel und Jahre, nur die Zahl der unsicheren", async () => {
   // MusicBrainz kennt den Song nicht, das Jahr ist unsicher.
-  netz(() => antwort({ jahr: null }));
+  netz(() => antwort({ jahre: { GBUM71029604: null } }));
   ansicht();
   await screen.findByText("1 Song bereit, 0 übersprungen");
   expect(
@@ -110,7 +110,7 @@ test("ohne spielbare Songs kein Spiel", async () => {
 });
 
 test("bereitet auch im StrictMode nur einmal vor", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   render(
     <StrictMode>
       <VorbereitenAnsicht
@@ -133,9 +133,9 @@ test("bereitet auch im StrictMode nur einmal vor", async () => {
 
 test("überlastetes MusicBrainz zeigt die Meldung, Nochmal versuchen setzt fort", async () => {
   const beschaeftigt = () => antwort({ fehler: "beschäftigt" }, 503);
-  // Fünf Versuche schlagen fehl (siehe lib/vorbereiten.ts), erst danach die Meldung.
-  netz(...Array<() => Response>(5).fill(beschaeftigt), () =>
-    antwort({ jahr: 1975 }),
+  // Zehn Versuche schlagen fehl (siehe lib/vorbereiten.ts), erst danach die Meldung.
+  netz(...Array<() => Response>(10).fill(beschaeftigt), () =>
+    antwort({ jahre: { GBUM71029604: 1975 } }),
   );
   ansicht();
   expect(
@@ -175,7 +175,7 @@ test("ohne Netz zeigt die Ansicht eine Meldung, Nochmal versuchen lädt neu", as
       if (!online) throw new TypeError("Failed to fetch");
       return url.startsWith("https://api.spotify.com")
         ? spotifySeite.clone()
-        : antwort({ jahr: 1975 });
+        : antwort({ jahre: { GBUM71029604: 1975 } });
     }),
   );
   ansicht();
@@ -196,7 +196,7 @@ test("zeigt beim Vorbereiten den Fortschritt", async () => {
   netz(
     () =>
       new Promise<Response>((fertig) => {
-        freigeben = () => fertig(antwort({ jahr: 1975 }));
+        freigeben = () => fertig(antwort({ jahre: { GBUM71029604: 1975 } }));
       }),
   );
   ansicht();
@@ -212,7 +212,7 @@ test("zeigt beim Vorbereiten den Fortschritt", async () => {
 });
 
 test("Spiel starten aktiviert den Player und spielt mit Musik", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const abspieler = nachgebauterAbspieler();
   ansicht(async () => abspieler);
   await screen.findByText("1 Song bereit, 0 übersprungen");
@@ -223,7 +223,7 @@ test("Spiel starten aktiviert den Player und spielt mit Musik", async () => {
 });
 
 test("ohne Premium: Meldung, das Spiel startet trotzdem ohne Musik", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   ansicht(async () => {
     throw new PlayerFehler("Spotify Premium nötig.");
   });
@@ -236,25 +236,29 @@ test("ohne Premium: Meldung, das Spiel startet trotzdem ohne Musik", async () =>
 });
 
 test("Zurück während des Vorbereitens: danach keine Anfrage mehr", async () => {
-  const track = (id: string) => ({
+  // 26 Songs: eine Anfrage fragt 25, ohne Abbruch käme eine zweite.
+  const track = (i: number) => ({
     is_local: false,
     item: {
       type: "track",
-      id,
-      name: id,
+      id: `t${i}`,
+      name: `t${i}`,
       artists: [{ name: "Queen" }],
       album: { release_date: "2011" },
-      external_ids: { isrc: `GBUM7102960${id.at(-1)}` },
+      external_ids: { isrc: `GBUM71029${String(i).padStart(3, "0")}` },
     },
   });
   let ansichtWeg = () => {};
   const fetch = vi.fn(async (url: string) => {
     if (url.startsWith("https://api.spotify.com")) {
-      return antwort({ next: null, items: [track("t1"), track("t2")] });
+      return antwort({
+        next: null,
+        items: Array.from({ length: 26 }, (_, i) => track(i)),
+      });
     }
     // Nach der ersten Antwort klickt der DJ "Zurück", die Ansicht verschwindet.
     queueMicrotask(() => ansichtWeg());
-    return antwort({ jahr: 1975 });
+    return antwort({ jahre: {} });
   });
   vi.stubGlobal("fetch", fetch);
   ansichtWeg = ansicht().unmount;
@@ -266,7 +270,7 @@ test("Zurück während des Vorbereitens: danach keine Anfrage mehr", async () =>
 });
 
 test("beim Verlassen wird der Player getrennt", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const abspieler = nachgebauterAbspieler();
   const { unmount } = ansicht(async () => abspieler);
   await screen.findByText("Musik bereit");
@@ -276,7 +280,7 @@ test("beim Verlassen wird der Player getrennt", async () => {
 });
 
 test("nach dem Spiel führt Andere Playlist nach einer Rückfrage zurück zur Auswahl", async () => {
-  netz(() => antwort({ jahr: 1975 }));
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const onZurueck = vi.fn();
   render(
     <VorbereitenAnsicht

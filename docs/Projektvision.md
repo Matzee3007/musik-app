@@ -154,7 +154,7 @@ B [[2026-10-19-vorbereiten|Vorbereiten und Erscheinungsjahr]], C [[2026-10-19-ab
 - **Speichern bis Phase 3:** im `localStorage` des Browsers, Schlüssel ist die Spotify-Track-ID. Ab Phase 3 Supabase.
 - **Vorbereiten:** Songs über `/playlists/{id}/items` laden, Podcast-Folgen, lokale und nicht abspielbare Songs still
   überspringen und zählen („98 Songs bereit, 2 übersprungen“). Erscheinungsjahr über den ISRC aus MusicBrainz
-  (1 Anfrage pro Sekunde, über den Next.js-Server). Kein Treffer: Spotify-Jahr, markiert als „unsicher“, keine Suche
+  (bis zu 25 ISRCs in einer Suche, 1 Anfrage pro Sekunde, über den Next.js-Server). Kein Treffer: Spotify-Jahr, markiert als „unsicher“, keine Suche
   nach Titel.
 - **Korrigieren:** in der Auflösung („Jahr korrigieren“). Vor dem Spiel steht nur, wie viele Songs ein unsicheres
   Jahr haben („nicht gefunden“ oder „MusicBrainz-Jahr später als Spotify-Jahr“). Die Songliste vor dem Spiel ist
