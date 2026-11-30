@@ -33,7 +33,10 @@ export const ISRCS_JE_ANFRAGE = 25;
 // MusicBrainz erlaubt 1 Anfrage pro Sekunde, etwas Abstand schadet nicht.
 export const PAUSE_MS = 1100;
 
-function pause(ms: number): Promise<void> {
+// ISRC: Land (2 Buchstaben), Kennung (3 Zeichen), Jahr und Nummer (7 Ziffern).
+export const ISRC = /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/;
+
+export function pause(ms: number): Promise<void> {
   return new Promise((fertig) => setTimeout(fertig, ms));
 }
 
@@ -45,23 +48,7 @@ export async function erscheinungsjahreLaden(
   abruf: Abruf = fetch,
   warten: (ms: number) => Promise<void> = pause,
 ): Promise<Record<string, number | null>> {
-  const query = encodeURIComponent(isrcs.map((i) => `isrc:${i}`).join(" OR "));
-  const aufnahmen: Aufnahmen["recordings"] = [];
-  // Höchstens 100 Aufnahmen je Seite, "count" sagt, wie viele es insgesamt sind.
-  for (let offset = 0; ; offset += 100) {
-    if (offset > 0) await warten(PAUSE_MS);
-    const antwort = await abruf(
-      `https://musicbrainz.org/ws/2/recording?query=${query}&limit=100&offset=${offset}&fmt=json`,
-      { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } },
-    );
-    if (antwort.status === 503) throw new MusicBrainzBeschaeftigt();
-    if (!antwort.ok) {
-      throw new Error(`MusicBrainz antwortet mit ${antwort.status}`);
-    }
-    const seite = (await antwort.json()) as Aufnahmen & { count: number };
-    aufnahmen.push(...seite.recordings);
-    if (offset + 100 >= seite.count) break;
-  }
+  const aufnahmen = await suchen(isrcs, abruf, warten);
   return Object.fromEntries(
     isrcs.map((isrc) => [
       isrc,
@@ -70,4 +57,37 @@ export async function erscheinungsjahreLaden(
       }),
     ]),
   );
+}
+
+// Eine Seite mit höchstens 100 Aufnahmen. Sind es mehr, die Gruppe halbieren statt zu blättern: Die Suche sortiert
+// nach Relevanz, beim Blättern können Aufnahmen zwischen zwei Seiten verrutschen und ein Jahr verfälschen.
+async function suchen(
+  isrcs: readonly string[],
+  abruf: Abruf,
+  warten: (ms: number) => Promise<void>,
+): Promise<Aufnahmen["recordings"]> {
+  const query = encodeURIComponent(isrcs.map((i) => `isrc:${i}`).join(" OR "));
+  const antwort = await abruf(
+    `https://musicbrainz.org/ws/2/recording?query=${query}&limit=100&fmt=json`,
+    { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } },
+  );
+  if (antwort.status === 503) throw new MusicBrainzBeschaeftigt();
+  if (!antwort.ok) {
+    throw new Error(`MusicBrainz antwortet mit ${antwort.status}`);
+  }
+  const seite = (await antwort.json()) as Partial<
+    Aufnahmen & { count: number }
+  >;
+  if (typeof seite.count !== "number" || !Array.isArray(seite.recordings)) {
+    throw new Error("MusicBrainz: unerwartete Antwort");
+  }
+  // Ein einzelner ISRC mit über 100 Aufnahmen kommt praktisch nicht vor, dann gelten die ersten 100.
+  if (seite.count <= seite.recordings.length || isrcs.length === 1) {
+    return seite.recordings;
+  }
+  const mitte = Math.ceil(isrcs.length / 2);
+  await warten(PAUSE_MS);
+  const vorne = await suchen(isrcs.slice(0, mitte), abruf, warten);
+  await warten(PAUSE_MS);
+  return [...vorne, ...(await suchen(isrcs.slice(mitte), abruf, warten))];
 }

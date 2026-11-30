@@ -2,9 +2,11 @@
 // Browser speichern. Verbindet die Songs von Spotify mit den Regeln aus lib/erscheinungsjahr.ts.
 import { jahrFuerSpiel, markierung, type Jahre } from "@/lib/erscheinungsjahr";
 import {
+  ISRC,
   ISRCS_JE_ANFRAGE,
   MusicBrainzBeschaeftigt,
   PAUSE_MS,
+  pause,
 } from "@/lib/musicbrainz";
 import type { Song } from "@/lib/song";
 import type { Abruf } from "@/lib/spotify/abruf";
@@ -92,17 +94,14 @@ export async function jahreUeberServer(
     .jahre;
 }
 
-function pause(ms: number): Promise<void> {
-  return new Promise((fertig) => setTimeout(fertig, ms));
-}
-
 export async function vorbereiten(
   songs: readonly PlaylistSong[],
   p: {
     jahreAbfragen?: (isrcs: string[]) => Promise<Record<string, number | null>>;
     warten?: (ms: number) => Promise<void>;
     onFortschritt?: (fertig: number, gesamt: number) => void;
-    // Vor jeder Gruppe gefragt, z. B. wenn der DJ "Zurück" geklickt hat. Dann endet es ohne Fehler.
+    // Vor jeder Gruppe und jedem neuen Versuch gefragt, z. B. wenn der DJ "Zurück" geklickt hat. Dann endet es
+    // ohne Fehler.
     abgebrochen?: () => boolean;
   } = {},
 ): Promise<void> {
@@ -113,9 +112,10 @@ export async function vorbereiten(
     abgebrochen = () => false,
   } = p;
 
+  // null: abgebrochen.
   async function mitWiederholung(
     isrcs: string[],
-  ): Promise<Record<string, number | null>> {
+  ): Promise<Record<string, number | null> | null> {
     for (let versuch = 1; ; versuch++) {
       try {
         return await jahreAbfragen(isrcs);
@@ -126,6 +126,7 @@ export async function vorbereiten(
         ) {
           throw fehler;
         }
+        if (abgebrochen()) return null;
         await warten(PAUSE_BESCHAEFTIGT_MS);
       }
     }
@@ -136,18 +137,21 @@ export async function vorbereiten(
   const offen = songs.filter((s) => !(s.id in gespeichert));
   onFortschritt(0, offen.length);
   let fertig = 0;
-  // Ohne ISRC findet MusicBrainz nichts, dann gar nicht erst fragen.
-  for (const song of offen.filter((s) => !s.isrc)) {
+  // Ohne gültigen ISRC findet MusicBrainz nichts, dann gar nicht erst fragen. Ein ungültiger in der Gruppe ließe
+  // sonst die ganze Anfrage scheitern.
+  const gueltig = (s: PlaylistSong) => s.isrc !== null && ISRC.test(s.isrc);
+  for (const song of offen.filter((s) => !gueltig(s))) {
     speichern(song.id, { musicbrainz: null, korrigiert: null });
     fertig++;
   }
   if (fertig > 0) onFortschritt(fertig, offen.length);
-  const mitIsrc = offen.filter((s) => s.isrc);
+  const mitIsrc = offen.filter(gueltig);
   for (let i = 0; i < mitIsrc.length; i += ISRCS_JE_ANFRAGE) {
     if (abgebrochen()) return;
     if (i > 0) await warten(PAUSE_MS);
     const gruppe = mitIsrc.slice(i, i + ISRCS_JE_ANFRAGE);
     const jahre = await mitWiederholung(gruppe.map((s) => s.isrc!));
+    if (!jahre) return;
     for (const song of gruppe) {
       speichern(song.id, {
         musicbrainz: jahre[song.isrc!] ?? null,

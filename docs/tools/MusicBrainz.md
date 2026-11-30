@@ -35,8 +35,9 @@ wie das Original.
 Nichts einzurichten, kein Konto, kein Schlüssel. Der Code:
 
 - `lib/musicbrainz.ts`: Suche `GET https://musicbrainz.org/ws/2/recording?query=isrc:A OR isrc:B …&limit=100`, je
-  ISRC das früheste Jahr aller Aufnahmen, die ihn tragen (Feld `isrcs`). Mehr als 100 Aufnahmen: weiterblättern mit
-  `offset`, 1,1 s Pause.
+  ISRC das früheste Jahr aller Aufnahmen, die ihn tragen (Feld `isrcs`). Mehr als 100 Aufnahmen: Gruppe halbieren
+  und beide Hälften mit 1,1 s Pause fragen. Nicht blättern: Die Suche sortiert nach Relevanz, zwischen zwei Seiten
+  können Aufnahmen verrutschen. ISRCs, die nicht dem Muster entsprechen, fragt die App gar nicht erst.
 - `app/api/erscheinungsjahr/route.ts`: Server-Route `?isrcs=A,B,…` → `{ jahre }`, höchstens 25 ISRCs, nur sie fragt
   MusicBrainz (eigener User-Agent), prüft jeden ISRC
 - `lib/vorbereiten.ts`: fragt in Gruppen zu 25 Songs mit 1,1 Sekunden Pause, speichert jede Gruppe sofort im Browser

@@ -19,7 +19,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const song = (id: string, isrc: string | null = `ISRC${id}`): PlaylistSong => ({
+// Gültiger ISRC aus der Nummer im Namen: "t25" → "GBUM70000025".
+const isrcVon = (id: string) => `GBUM7${id.slice(1).padStart(7, "0")}`;
+const song = (id: string, isrc: string | null = isrcVon(id)): PlaylistSong => ({
   id,
   titel: `Titel ${id}`,
   interpret: "Queen",
@@ -66,7 +68,7 @@ test("eine schon vorbereitete Playlist fragt MusicBrainz nicht noch einmal", asy
     warten: ohnePause,
     onFortschritt,
   });
-  expect(jahreAbfragen.mock.calls).toEqual([[["ISRCt2"]]]);
+  expect(jahreAbfragen.mock.calls).toEqual([[[isrcVon("t2")]]]);
   expect(onFortschritt.mock.calls).toEqual([
     [0, 1],
     [1, 1],
@@ -92,9 +94,23 @@ test("ohne ISRC keine Anfrage, der Song gilt als nicht gefunden", async () => {
   ]);
 });
 
+test("ein ungültiger ISRC wird nicht gefragt und gilt als nicht gefunden", async () => {
+  const jahreAbfragen = vi.fn(alle1975);
+  await vorbereiten([song("t1", "usum71703861"), song("t2")], {
+    jahreAbfragen,
+    warten: ohnePause,
+  });
+  expect(jahreAbfragen.mock.calls).toEqual([[[isrcVon("t2")]]]);
+  expect(gespeicherteJahre().t1).toEqual({
+    musicbrainz: null,
+    korrigiert: null,
+  });
+  expect(gespeicherteJahre().t2.musicbrainz).toBe(1975);
+});
+
 test("ein ISRC, den MusicBrainz nicht kennt, gilt als nicht gefunden", async () => {
   await vorbereiten([song("t1")], {
-    jahreAbfragen: async () => ({ ISRCt1: null }),
+    jahreAbfragen: async () => ({ [isrcVon("t1")]: null }),
     warten: ohnePause,
   });
   expect(gespeicherteJahre().t1.musicbrainz).toBeNull();
@@ -105,7 +121,7 @@ test("ein ISRC, den MusicBrainz nicht kennt, gilt als nicht gefunden", async () 
 test("überlastetes MusicBrainz: zehn Versuche mit 1 s Pause, dann Fehler, Fertiges bleibt gespeichert", async () => {
   const songs = Array.from({ length: 26 }, (_, i) => song(`t${i}`));
   const jahreAbfragen = vi.fn(async (isrcs: string[]) => {
-    if (isrcs.includes("ISRCt25")) throw new MusicBrainzBeschaeftigt();
+    if (isrcs.includes(isrcVon("t25"))) throw new MusicBrainzBeschaeftigt();
     return alle1975(isrcs);
   });
   await expect(
@@ -115,6 +131,21 @@ test("überlastetes MusicBrainz: zehn Versuche mit 1 s Pause, dann Fehler, Ferti
   expect(ohnePause.mock.calls).toEqual([[1100], ...Array(9).fill([1000])]);
   expect(Object.keys(gespeicherteJahre())).toHaveLength(25);
   expect(gespeicherteJahre()).not.toHaveProperty("t25");
+});
+
+test("Zurück während der Wiederholungen: keine weitere Anfrage, nichts gespeichert", async () => {
+  let abgebrochen = false;
+  const jahreAbfragen = vi.fn(async (): Promise<Record<string, number>> => {
+    abgebrochen = true;
+    throw new MusicBrainzBeschaeftigt();
+  });
+  await vorbereiten([song("t1")], {
+    jahreAbfragen,
+    warten: ohnePause,
+    abgebrochen: () => abgebrochen,
+  });
+  expect(jahreAbfragen).toHaveBeenCalledTimes(1);
+  expect(gespeicherteJahre()).toEqual({});
 });
 
 test("ist MusicBrainz nur kurz überlastet, geht es nach einem neuen Versuch weiter", async () => {
@@ -174,7 +205,7 @@ test("jahreUeberServer fragt die eigene Route und meldet 503 als beschäftigt", 
 test("ohne eigene Abfrage fragt vorbereiten die Route", async () => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => antwort({ jahre: { ISRCt1: 1975 } })),
+    vi.fn(async () => antwort({ jahre: { [isrcVon("t1")]: 1975 } })),
   );
   await vorbereiten([song("t1")], { warten: ohnePause });
   expect(gespeicherteJahre().t1.musicbrainz).toBe(1975);

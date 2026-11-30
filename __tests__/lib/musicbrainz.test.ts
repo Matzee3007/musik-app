@@ -53,7 +53,7 @@ test("erscheinungsjahreLaden sucht alle ISRCs in einer Anfrage und ordnet die Ja
   expect(url).toBe(
     "https://musicbrainz.org/ws/2/recording?query=" +
       encodeURIComponent("isrc:GBUM71029604 OR isrc:X2 OR isrc:X3 OR isrc:X4") +
-      "&limit=100&offset=0&fmt=json",
+      "&limit=100&fmt=json",
   );
   expect(init?.headers).toEqual({
     "User-Agent": USER_AGENT,
@@ -62,21 +62,41 @@ test("erscheinungsjahreLaden sucht alle ISRCs in einer Anfrage und ordnet die Ja
   expect(USER_AGENT).toMatch(/^musik-app\/\S+ \( .+ \)$/);
 });
 
-test("mehr als 100 Aufnahmen: blättert mit Pause weiter, bis alle da sind", async () => {
+test("mehr als 100 Aufnahmen: teilt die Gruppe und fragt beide Hälften mit Pause", async () => {
   const abruf = vi
     .fn<Abruf>()
     .mockResolvedValueOnce(
       suche([{ isrcs: ["A"], "first-release-date": "1990" }], 101),
     )
     .mockResolvedValueOnce(
-      suche([{ isrcs: ["A"], "first-release-date": "1980" }], 101),
+      suche([{ isrcs: ["A"], "first-release-date": "1980" }]),
+    )
+    .mockResolvedValueOnce(
+      suche([{ isrcs: ["C"], "first-release-date": "2001" }]),
     );
   const warten = vi.fn(async () => {});
-  expect(await erscheinungsjahreLaden(["A"], abruf, warten)).toEqual({
+  expect(await erscheinungsjahreLaden(["A", "B", "C"], abruf, warten)).toEqual({
     A: 1980,
+    B: null,
+    C: 2001,
   });
-  expect(abruf.mock.calls[1][0]).toContain("&offset=100&");
-  expect(warten.mock.calls).toEqual([[1100]]);
+  const query = (n: number) =>
+    decodeURIComponent(String(abruf.mock.calls[n][0]).split(/query=|&/)[1]);
+  expect(query(1)).toBe("isrc:A OR isrc:B");
+  expect(query(2)).toBe("isrc:C");
+  expect(String(abruf.mock.calls[1][0])).not.toContain("offset");
+  expect(warten.mock.calls).toEqual([[1100], [1100]]);
+});
+
+test("eine Antwort ohne count oder recordings fällt als Fehler auf", async () => {
+  for (const body of [{ recordings: [] }, { count: 0 }, { error: "x" }]) {
+    await expect(
+      erscheinungsjahreLaden(
+        ["A"],
+        vi.fn<Abruf>(async () => antwort(body)),
+      ),
+    ).rejects.toThrow("unerwartete Antwort");
+  }
 });
 
 test("überlastetes MusicBrainz ergibt einen eigenen Fehler", async () => {
