@@ -34,14 +34,17 @@ wie das Original.
 
 Nichts einzurichten, kein Konto, kein Schlüssel. Der Code:
 
-- `lib/musicbrainz.ts`: `GET https://musicbrainz.org/ws/2/isrc/<isrc>?fmt=json`, frühestes Jahr aller Aufnahmen
-- `app/api/erscheinungsjahr/route.ts`: Server-Route, nur sie fragt MusicBrainz (eigener User-Agent), prüft den ISRC
-- `lib/vorbereiten.ts`: fragt Song für Song mit 1,1 Sekunden Pause, speichert jedes Jahr sofort im Browser
+- `lib/musicbrainz.ts`: Suche `GET https://musicbrainz.org/ws/2/recording?query=isrc:A OR isrc:B …&limit=100`, je
+  ISRC das früheste Jahr aller Aufnahmen, die ihn tragen (Feld `isrcs`). Mehr als 100 Aufnahmen: weiterblättern mit
+  `offset`, 1,1 s Pause.
+- `app/api/erscheinungsjahr/route.ts`: Server-Route `?isrcs=A,B,…` → `{ jahre }`, höchstens 25 ISRCs, nur sie fragt
+  MusicBrainz (eigener User-Agent), prüft jeden ISRC
+- `lib/vorbereiten.ts`: fragt in Gruppen zu 25 Songs mit 1,1 Sekunden Pause, speichert jede Gruppe sofort im Browser
 
 ## Typischer Ablauf
 
 1. DJ klickt eine Playlist an, die App lädt die Songs von Spotify.
-2. Für jeden noch unbekannten Song: Browser → `/api/erscheinungsjahr?isrc=…` → Server → MusicBrainz.
+2. Für je 25 noch unbekannte Songs: Browser → `/api/erscheinungsjahr?isrcs=…` → Server → MusicBrainz-Suche.
 3. Ergebnis je Spotify-Track-ID im `localStorage`, beim nächsten Öffnen keine Anfrage mehr.
 
 ## Alle bisher benutzten Befehle
@@ -50,16 +53,26 @@ Nichts einzurichten, kein Konto, kein Schlüssel. Der Code:
 # Eine Abfrage von Hand, mit dem curl von macOS (das aus Anaconda scheitert am Zertifikat)
 /usr/bin/curl -A "musik-app/0.1 ( https://github.com/Matzee3007/musik-app )" \
   "https://musicbrainz.org/ws/2/isrc/GBUM71029604?fmt=json"
+
+# Mehrere ISRCs in einer Suche (Leerzeichen als %20, Doppelpunkt als %3A)
+/usr/bin/curl -A "musik-app/0.1 ( https://github.com/Matzee3007/musik-app )" \
+  'https://musicbrainz.org/ws/2/recording?query=isrc%3AGBUM71029604%20OR%20isrc%3AUSIR20400274&limit=100&fmt=json'
+
+# Rate-Limit-Kopfzeilen ansehen: x-ratelimit-zone: global heißt, der Topf aller Nutzer ist leer
+/usr/bin/curl -s -o /dev/null -D - -A "musik-app/0.1 ( https://github.com/Matzee3007/musik-app )" \
+  "https://musicbrainz.org/ws/2/isrc/GBUM71029604?fmt=json" | grep -iE '^HTTP|ratelimit'
 ```
 
 ## Grenzen
 
-- **1 Anfrage pro Sekunde**, sonst 503. Eine Playlist mit 100 Songs braucht beim ersten Vorbereiten knapp 2 Minuten.
+- **1 Anfrage pro Sekunde**, sonst 503. Deshalb fragt eine Suche bis zu 25 ISRCs auf einmal. Gemessen 2026-11-30:
+  89 Songs in 15 s statt in 3 Minuten.
 - **503 „server is currently busy“** kommt bei etwa jeder fünften Anfrage, auch ohne eigenes Zutun. Grund ist ein
   gemeinsamer Topf aller Nutzer (`x-ratelimit-limit: 1900`), der alle 2 Sekunden neu gefüllt wird
-  (`x-ratelimit-reset`) und kurz davor leer ist (`x-ratelimit-remaining` einstellig). Die App versucht es bis zu
-  fünfmal mit 1 Sekunde Pause, erst dann zeigt sie „Nochmal versuchen“.
-- Unbekannter ISRC: 404, der Song gilt als „nicht gefunden“ und behält das Spotify-Jahr, bis der DJ korrigiert.
+  (`x-ratelimit-reset`) und kurz davor leer ist (`x-ratelimit-remaining` einstellig). Am 2026-11-30 traf es 19 von
+  30 Suchen. Die App versucht es bis zu zehnmal mit 1 Sekunde Pause, erst dann zeigt sie „Nochmal versuchen“.
+- Unbekannter ISRC: kein Treffer in der Suche, der Song gilt als „nicht gefunden“ und behält das Spotify-Jahr, bis
+  der DJ korrigiert. Ganz frisch eingetragene ISRCs erscheinen erst nach einiger Zeit im Suchindex.
 
 ## Fehler, die uns passiert sind
 
@@ -74,3 +87,8 @@ Nichts einzurichten, kein Konto, kein Schlüssel. Der Code:
 - **Persönliche Daten im User-Agent** (2026-10-19): Claude hatte beim ersten Test die E-Mail-Adresse des Entwicklers
   eingesetzt. Gesendet wurde sie nicht, weil curl schon am Zertifikat scheiterte. Seitdem steht nur die Repo-Adresse
   im User-Agent, ein Hook gegen solche Fehler ist im Ecosystem vorgemerkt.
+- **Vorbereiten dauerte bis zu 15 Minuten** (2026-11-30, Playlists mit mehreren hundert Songs). Ursache: eine Anfrage
+  je Song, gemessen gut 2 s je Song (1,1 s Pause, Antwortzeit, 503-Wiederholungen). Lösung: Suche mit bis zu 25 ISRCs
+  je Anfrage. Vorher geprüft: Bei 89 von 89 ISRCs lieferten Suche und `/ws/2/isrc` dasselbe Jahr oder beide keins.
+- **`CERTIFICATE_VERIFY_FAILED` in Python** (2026-11-30). Ursache: Python aus Anaconda findet die Zertifikate nicht,
+  wie sein `curl`. Lösung: Messskripte mit Node (`fetch` ist eingebaut) statt Python.
