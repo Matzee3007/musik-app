@@ -77,7 +77,6 @@ Stand vom 2026-11-30. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
    (Artikel 38)?
 8. **Restpunkte**, wenn Zeit ist: `app/ui/vorbereiten-ansicht.tsx` (`tokenHolen`) ohne Netz, Karte im Querformat oder
    auf dem Tablet, `e2e/raum.spec.ts` beobachten, Funde aus PR #24 und PR #20, `noUncheckedIndexedAccess`.
-- **`checks.sh` anlegen** (aus dem Ecosystem, 2026-11-17, dort ADR 0024): alle Prüfbefehle aus „Befehle“ der `CLAUDE.md` in eine `checks.sh` im Wurzelordner (Vorlage: `~/claude-ecosystem/vorlagen/projekt/checks.sh`), einmal auf `main` grün laufen lassen und „Vor jedem Commit“ in der `CLAUDE.md` auf `bash checks.sh` umstellen. Ab dann läuft sie vor jedem `/code-review`. Kleiner eigener PR vor der nächsten Aufgabe; hat das Projekt noch keine Prüfbefehle, entfällt der Punkt.
 
 **Aus dem Ecosystem (2026-11-17): MIT-Lizenz.** Das Repo ist seit 2026-11-16 öffentlich (siehe [[docs/GitHub-Profil|GitHub-Profil]]).
 Eine `LICENSE` mit MIT-Lizenz im Wurzelordner anlegen, als Rechteinhaber `Matzee3007` (kein Klarname, Entscheidung im
@@ -89,6 +88,21 @@ GitHub-Profil), dazu in der README einen kurzen Abschnitt „Lizenz“. Eigener 
 Liste zur Freigabe vor. Lernziele: Agent mit Tools, Planung, Zustand, Fehlerbehandlung (Ratenlimits von Spotify, siehe
 Punkt 7), Human-in-the-Loop, Ontologie (die von Wikidata), SPARQL, Text-to-Query. Im ADR die einfachere Alternative
 prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Idee für Phase 4: erst fragen, dann `/grill-with-docs`.
+
+### Aus dem Ecosystem (2026-12-02): Stack-Pakete und `checks.sh`
+
+Eigener kleiner PR, gern vor dem nächsten Schritt der Phase ([[0032-stack-pakete-als-lokaler-marktplatz|ADR 0032]], Plan [[docs/plaene/2026-12-02-stack-pakete|Stack-Pakete]]).
+
+- [ ] In `.claude/settings.json` die Pakete einschalten (Block `enabledPlugins` anlegen oder ergänzen):
+
+  ```json
+  "enabledPlugins": {
+    "web-ts@ecosystem-stacks": true
+  }
+  ```
+- [ ] Alte Kopie löschen: `.claude/hooks/prettier-nach-aenderung.sh` und ihr Eintrag unter `hooks` in `.claude/settings.json`, sonst läuft der Hook doppelt. Das Paket `supabase` braucht musik-app nicht (kein SQL im Repo).
+- [ ] `checks.sh` nachrüsten (Regel „Erst das Skript, dann die KI“): `~/claude-ecosystem/vorlagen/projekt/checks.sh` kopieren, den Platzhalter durch `npm run check` ersetzen, `bash checks.sh` muss mit `checks.sh: alles grün` enden. In `CLAUDE.md` unter „Befehle“ nennen; läuft in der CI ein eigener Prüfbefehl, dort ebenfalls `bash checks.sh` nehmen.
+- [ ] Prüfen: neue Session im Projekt starten, eine `.ts`-Datei ändern lassen, die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint einmal.
 
 ## Passende Skills
 
