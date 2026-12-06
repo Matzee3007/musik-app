@@ -41,6 +41,10 @@ Stand vom 2026-11-30. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 3. Dependabot-PRs #101 und #102 prüfen (`gh pr list --author 'app/dependabot'`), Ablauf in
    [[projects/musik-app/docs/tools/Dependabot - Einrichtung|Dependabot - Einrichtung]].
 
+## KI-Radar
+
+- [ ] 2026-12-06 chrome-devtools-mcp einrichten: Claude sieht in der laufenden Web-App Konsole, Netzwerk, Performance-Traces und Barrierefreiheit; nur hier in `.mcp.json` mit fester Version statt `@latest` und `--isolated --no-usage-statistics --no-performance-crux` (Nutzungsdaten gehen sonst an Google), vorher im Repo von chrome-devtools-mcp `docs/configuration.md` lesen, ob `--isolated` wirklich ohne deine Anmeldungen läuft, und gegen Claude in Chrome und Playwright abgrenzen (https://github.com/ChromeDevTools/chrome-devtools-mcp)
+
 ## Womit es weitergeht
 
 **Phase 4 – Eigene Ideen** läuft weiter. Claude fragt zuerst, was als Nächstes ansteht.
