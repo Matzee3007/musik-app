@@ -1,0 +1,7 @@
+[plugins."vercel@claude-plugins-official"]
+enabled = true
+
+[mcp_servers.playwright-test]
+command = "npx"
+args = ["--no-install", "playwright", "mcp"]
+cwd = "."
