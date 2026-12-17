@@ -42,6 +42,22 @@ test("nach der Auflösung sind nur die Felder der gedrehten Kategorie frei", () 
   expect(feldFrei(handy, stand, 5)).toBe(false);
 });
 
+test("im Buzzer-Modus darf nur der Spieler mit richtigem Treffer abhaken", () => {
+  const buzzerStand: TischStand = {
+    ...stand,
+    buzzer: {
+      phase: "aufgeloest",
+      spielzeitMs: 8_000,
+      antworter: null,
+      gewinner: "Mia",
+    },
+  };
+
+  expect(feldFrei(handy, buzzerStand, 0, "Noah")).toBe(false);
+  expect(abhaken(handy, buzzerStand, 0, "Noah")).toBe(handy);
+  expect(abhaken(handy, buzzerStand, 0, "Mia").karte[0].abgehakt).toBe(true);
+});
+
 test("abhaken merkt sich die Runde, ein zweites Feld geht nicht", () => {
   const nach = abhaken(handy, stand, 0);
   expect(nach.karte[0].abgehakt).toBe(true);

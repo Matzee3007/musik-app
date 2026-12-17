@@ -1,4 +1,9 @@
 import { hatBingo } from "@/lib/bingo";
+import {
+  buzzerStarten,
+  loesungManuellAnzeigen,
+  type BuzzerStand,
+} from "@/lib/buzzer";
 import { feldSetzen, karteNeu, type Karte } from "@/lib/karte";
 import { KATEGORIEN, type Kategorie } from "@/lib/kategorien";
 import { radDrehen } from "@/lib/rad";
@@ -16,19 +21,26 @@ export type Runde = {
 
 export type Spiel = {
   karte: Karte;
+  modus: SpielModus;
+  buzzer: BuzzerStand | null;
   // Die Songs, die in diesem Spiel noch nicht gelaufen sind.
   stapel: Song[];
   runde: Runde | null;
 };
+
+export type SpielModus = "normal" | "buzzer";
 
 // Alle Spielzüge geben das Spiel unverändert zurück, wenn der Zug nicht erlaubt ist.
 
 export function spielStarten(
   songs: readonly Song[],
   zufall: Zufall = Math.random,
+  modus: SpielModus = "normal",
 ): Spiel {
   return {
     karte: karteNeu(zufall),
+    modus,
+    buzzer: null,
     stapel: mischen(songs, zufall),
     runde: null,
   };
@@ -53,18 +65,32 @@ export function rundeStarten(
       aufgeloest: false,
       abgehaktesFeld: null,
     },
+    buzzer: spiel.modus === "buzzer" ? buzzerStarten() : null,
   };
 }
 
 export function loesungAnzeigen(spiel: Spiel): Spiel {
   if (!spiel.runde) return spiel;
-  return { ...spiel, runde: { ...spiel.runde, aufgeloest: true } };
+  return {
+    ...spiel,
+    runde: { ...spiel.runde, aufgeloest: true },
+    buzzer: spiel.buzzer ? loesungManuellAnzeigen(spiel.buzzer) : null,
+  };
 }
 
-export function feldAbhaken(spiel: Spiel, index: number): Spiel {
+export function feldAbhaken(
+  spiel: Spiel,
+  index: number,
+  spieler?: string,
+): Spiel {
   const { runde, karte } = spiel;
   const feld = karte[index];
   if (!runde?.aufgeloest || runde.abgehaktesFeld !== null) return spiel;
+  if (
+    spiel.modus === "buzzer" &&
+    (!spieler || !spiel.buzzer || spiel.buzzer.gewinner !== spieler)
+  )
+    return spiel;
   if (!feld || feld.abgehakt || feld.kategorie !== runde.kategorie.id)
     return spiel;
 

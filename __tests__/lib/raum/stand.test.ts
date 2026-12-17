@@ -28,6 +28,19 @@ test("tischStand nimmt die Kategorie-Id und lässt den Song weg", () => {
   });
 });
 
+test("Buzzer-Stand zeigt Status und Gewinner, aber nie die verborgene Lösung", () => {
+  const buzzer = {
+    phase: "aufgeloest" as const,
+    spielzeitMs: 8_000,
+    antworter: null,
+    gewinner: "Mia",
+  };
+  const stand = tischStand("s1", runde, [], false, buzzer);
+
+  expect(stand.buzzer).toEqual(buzzer);
+  expect(JSON.stringify(stand)).not.toContain(runde.song.titel);
+});
+
 function stand(spiel: string, bingo: boolean) {
   return { spiel, abgehakt: 5, bingo };
 }

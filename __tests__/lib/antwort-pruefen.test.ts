@@ -1,0 +1,30 @@
+import { describe, expect, test } from "vitest";
+import { textAntwortBewerten } from "@/lib/ki/antwort-pruefen";
+
+describe("gesprochene Antwort bewerten", () => {
+  test("gleiche Antwort trotz Großschreibung und Zeichensetzung ist richtig", () => {
+    expect(textAntwortBewerten("don't stop me now!", "Don't Stop Me Now")).toBe(
+      "richtig",
+    );
+  });
+
+  test("Umlaute und Akzente entscheiden nicht über die Schreibweise", () => {
+    expect(textAntwortBewerten("Beyoncé", "Beyonce")).toBe("richtig");
+  });
+
+  test("ähnliche Transkription wird der Gruppe zur Entscheidung vorgelegt", () => {
+    expect(textAntwortBewerten("Bohime in Rhapsody", "Bohemian Rhapsody")).toBe(
+      "strittig",
+    );
+  });
+
+  test("eine klar abweichende Antwort ist falsch", () => {
+    expect(textAntwortBewerten("Hotel California", "Bohemian Rhapsody")).toBe(
+      "falsch",
+    );
+  });
+
+  test("eine leere Transkription wird nicht als falsche Antwort gewertet", () => {
+    expect(textAntwortBewerten("", "Bohemian Rhapsody")).toBe("strittig");
+  });
+});

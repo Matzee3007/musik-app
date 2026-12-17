@@ -84,3 +84,17 @@ export function loesungManuellAnzeigen(stand: BuzzerStand): BuzzerStand {
     gewinner: null,
   };
 }
+
+export function istBuzzerStand(wert: unknown): wert is BuzzerStand {
+  const s = wert as BuzzerStand | null;
+  return (
+    (s?.phase === "laeuft" ||
+      s?.phase === "antwort" ||
+      s?.phase === "strittig" ||
+      s?.phase === "aufgeloest" ||
+      s?.phase === "beendet") &&
+    typeof s.spielzeitMs === "number" &&
+    (s.antworter === null || typeof s.antworter === "string") &&
+    (s.gewinner === null || typeof s.gewinner === "string")
+  );
+}
