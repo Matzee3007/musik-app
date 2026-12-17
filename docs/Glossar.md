@@ -88,6 +88,9 @@ _Nicht verwenden_: Spielleiter, Admin
 Eine Person, die mit Karte und Notizfläche auf dem eigenen Handy mitspielt.
 _Nicht verwenden_: Mitspieler, User
 
+**Buzzer**:
+Ein Knopf oder Tastensignal, mit dem ein Spieler einen Antwortversuch beansprucht.
+
 ## Karte und Kategorien
 
 **Erscheinungsjahr**:

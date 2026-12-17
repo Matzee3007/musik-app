@@ -268,7 +268,12 @@ test("im Raum ohne Client-ID ist Anmelden aus, der Hinweis steht da, die Demo ge
     ),
   ).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
-  expect(screen.getByRole("button", { name: "Spiel starten" })).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "Klassisch starten" }),
+  ).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "Buzzer-Modus starten" }),
+  ).toBeDefined();
 });
 
 test("im Raum nach dem Anmelden kommt die Playlist-Auswahl wie bisher", async () => {
@@ -362,7 +367,7 @@ test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () =>
   const raum = nachgebauterRaum();
   render(<Start kanalOeffnen={raum.oeffnen} />);
   fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
   expect(screen.getByRole("region", { name: "Tisch" })).toBeDefined();
   expect(screen.queryByRole("region", { name: "Karte" })).toBeNull();
   await waitFor(() =>
@@ -391,7 +396,7 @@ test("Online spielen fragt nach dem Namen und eröffnet einen Online-Raum", asyn
   expect(tischRaumLaden()).toMatchObject({ dj: "Matthias" });
   expect(screen.getByRole("button", { name: "Raum schließen" })).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 
@@ -400,7 +405,7 @@ test("gespeicherter Online-Raum ist nach dem Neuladen wieder online", async () =
   tischRaumSpeichern({ code: "ABCD", bekannt: [], dj: "Matthias" });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 

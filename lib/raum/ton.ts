@@ -68,6 +68,7 @@ export type Verbindung = Pick<
   | "addIceCandidate"
   | "close"
   | "localDescription"
+  | "remoteDescription"
   | "connectionState"
   | "onicecandidate"
   | "ontrack"

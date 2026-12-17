@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import BuzzerKnopf from "@/app/ui/buzzer-knopf";
+import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
+import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
 import Tisch from "@/app/ui/tisch";
 import TonEmpfang from "@/app/ui/ton-empfang";
@@ -20,6 +23,7 @@ import {
   handyKarteSpeichern,
   notizenAn,
   notizenSpeichern,
+  tabSchluessel,
 } from "@/lib/raum/speicher";
 import { tischDa, type Anwesend } from "@/lib/raum/spieler";
 import {
@@ -50,12 +54,88 @@ export default function HandySpiel({
   const [handy, setHandy] = useState<HandyKarte | null>(handyKarteLaden);
   const [fehler, setFehler] = useState<string | null>(null);
   const [notizen, setNotizen] = useState(notizenAn);
+  const [antwortStream, setAntwortStream] = useState<MediaStream | null>(null);
+  const [mikrofonFehler, setMikrofonFehler] = useState<string | null>(null);
+  const [buzzerAusstehend, setBuzzerAusstehend] = useState(false);
+  const standRef = useRef<TischStand | null>(null);
+  const [eigenerTab] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : tabSchluessel(),
+  );
+  const antwortEmpfaenger = useMemo(
+    () =>
+      eigenerTab
+        ? anwesende.map((a) => a.schluessel).filter((key) => key !== eigenerTab)
+        : [],
+    [anwesende, eigenerTab],
+  );
 
   // Neues Spiel oder Beitritt mitten im Spiel: gleich beim Rendern die passende Karte, ohne Effekt.
   if (stand && handy?.spiel !== stand.spiel) {
     setHandy(karteFuer(handy, stand.spiel, zufall));
   }
   const karte = stand && handy?.spiel === stand.spiel ? handy : null;
+
+  function buzzerKlick() {
+    if (!stand?.runde || stand.buzzer?.phase !== "laeuft" || buzzerAusstehend)
+      return;
+    setBuzzerAusstehend(true);
+    setMikrofonFehler(null);
+    antwortStream?.getTracks().forEach((spur) => spur.stop());
+    setAntwortStream(null);
+    kanal
+      .senden({ art: "buzzer", spieler: name, runde: stand.runde.nummer })
+      .catch((e: Error) => {
+        setBuzzerAusstehend(false);
+        setFehler(e.message);
+        setAntwortStream((strom) => {
+          strom?.getTracks().forEach((spur) => spur.stop());
+          return null;
+        });
+      });
+    try {
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then(setAntwortStream)
+        .catch(() =>
+          setMikrofonFehler(
+            "Mikrofon nicht verfügbar. Der DJ kann die Lösung zeigen.",
+          ),
+        );
+    } catch {
+      setMikrofonFehler(
+        "Mikrofon nicht verfügbar. Der DJ kann die Lösung zeigen.",
+      );
+    }
+  }
+
+  const buzzerTaste = useEffectEvent(buzzerKlick);
+  useEffect(() => {
+    if (stand?.online !== true || stand.buzzer?.phase !== "laeuft") return;
+    function tastatur(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      buzzerTaste();
+    }
+    window.addEventListener("keydown", tastatur);
+    return () => window.removeEventListener("keydown", tastatur);
+  }, [stand?.online, stand?.buzzer?.phase]);
+
+  useEffect(() => {
+    if (!antwortStream) return;
+    if (stand?.buzzer?.phase === "laeuft") {
+      const zeitgeber = window.setTimeout(() => {
+        setAntwortStream((strom) => {
+          if (strom !== antwortStream) return strom;
+          strom.getTracks().forEach((spur) => spur.stop());
+          return null;
+        });
+      }, 5_000);
+      return () => window.clearTimeout(zeitgeber);
+    }
+    if (stand?.buzzer?.phase === "antwort" && stand.buzzer.antworter === name)
+      return () => antwortStream.getTracks().forEach((spur) => spur.stop());
+    antwortStream.getTracks().forEach((spur) => spur.stop());
+  }, [antwortStream, stand?.buzzer?.phase, stand?.buzzer?.antworter, name]);
 
   useEffect(() => {
     if (handy) handyKarteSpeichern(handy);
@@ -69,7 +149,16 @@ export default function HandySpiel({
         .catch((e: Error) => setFehler(e.message));
     }
     const nachrichtAb = kanal.beiNachricht((nachricht) => {
-      if (nachricht.art === "tisch") setStand(nachricht.stand);
+      if (nachricht.art === "tisch") {
+        if (
+          nachricht.stand?.buzzer?.phase === "laeuft" &&
+          nachricht.stand.runde &&
+          standRef.current?.buzzer?.phase !== "laeuft"
+        )
+          setBuzzerAusstehend(false);
+        standRef.current = nachricht.stand;
+        setStand(nachricht.stand);
+      }
     });
     const verbundenAb = kanal.beiVerbunden(fragen);
     fragen();
@@ -80,10 +169,10 @@ export default function HandySpiel({
   }, [kanal]);
 
   // Der Tisch zählt mit: einmal, sobald die Karte da ist, danach bei jeder Änderung und auf Anfrage.
-  const ich = karte && spielerStand(karte);
-  const meldeSpiel = ich?.spiel;
-  const meldeZahl = ich?.abgehakt ?? 0;
-  const meldeBingo = ich?.bingo ?? false;
+  const eigenerSpielerstand = karte && spielerStand(karte);
+  const meldeSpiel = eigenerSpielerstand?.spiel;
+  const meldeZahl = eigenerSpielerstand?.abgehakt ?? 0;
+  const meldeBingo = eigenerSpielerstand?.bingo ?? false;
   useEffect(() => {
     if (meldeSpiel === undefined) return;
     const meinStand: SpielerStand = {
@@ -112,7 +201,7 @@ export default function HandySpiel({
   function feldKlick(index: number) {
     if (!stand || !karte) return;
     if (!karte.karte[index].abgehakt) {
-      setHandy(abhaken(karte, stand, index));
+      setHandy(abhaken(karte, stand, index, name));
     } else if (
       darfZuruecknehmen(karte, stand) &&
       window.confirm("Abhaken zurücknehmen?")
@@ -141,6 +230,86 @@ export default function HandySpiel({
         !karte && <p>Warte auf das Spiel …</p>
       )}
       {tonAn && <TonEmpfang kanal={kanal} />}
+      {stand?.buzzer && (
+        <section
+          aria-label="Buzzer"
+          className="grid w-full max-w-sm justify-items-center gap-3 rounded-2xl bg-flaeche p-4"
+        >
+          <p className="font-schild text-2xl text-akzent">
+            {stand.runde?.kategorie}
+          </p>
+          <p className="font-schild text-3xl text-akzent">
+            {String(Math.floor(stand.buzzer.spielzeitMs / 60_000)).padStart(
+              2,
+              "0",
+            )}
+            :
+            {String(Math.floor(stand.buzzer.spielzeitMs / 1000) % 60).padStart(
+              2,
+              "0",
+            )}{" "}
+            <span className="text-base text-licht/60">/ 00:30</span>
+          </p>
+          <BuzzerKnopf
+            onClick={buzzerKlick}
+            disabled={stand.buzzer.phase !== "laeuft" || buzzerAusstehend}
+            hinweis={
+              stand.buzzer.phase === "laeuft"
+                ? "Antwort ins Mikrofon sagen"
+                : stand.buzzer.phase === "antwort"
+                  ? `${stand.buzzer.antworter} ist dran`
+                  : "Buzzer geschlossen"
+            }
+          />
+          {stand.online && stand.buzzer.phase === "laeuft" && (
+            <p className="text-sm text-licht/60">oder Esc drücken</p>
+          )}
+          {stand.buzzer.phase === "antwort" &&
+            stand.buzzer.antworter === name &&
+            !antwortStream && <p role="status">Mikrofon wird geöffnet …</p>}
+          {mikrofonFehler && (
+            <p role="alert" className="text-signal">
+              {mikrofonFehler}
+            </p>
+          )}
+          {stand.buzzer.phase === "strittig" && (
+            <p role="status">Die Gruppe entscheidet über die Antwort.</p>
+          )}
+          {stand.buzzer.phase === "beendet" && (
+            <p role="status">Song beendet · der DJ kann die Lösung zeigen.</p>
+          )}
+          {stand.buzzer.phase === "aufgeloest" &&
+            (stand.buzzer.gewinner === name ? (
+              <p role="status">Richtig! Du darfst ein Feld abhaken.</p>
+            ) : (
+              <p role="status">Runde aufgelöst.</p>
+            ))}
+        </section>
+      )}
+      {stand?.buzzer?.phase === "antwort" &&
+        stand.buzzer.antworter === name &&
+        antwortStream &&
+        eigenerTab && (
+          <BuzzerTonSenden
+            key={`${stand.runde?.nummer}-${name}`}
+            kanal={kanal}
+            ich={eigenerTab}
+            spieler={name}
+            strom={antwortStream}
+            empfaenger={antwortEmpfaenger}
+          />
+        )}
+      {stand?.buzzer?.phase === "antwort" &&
+        stand.buzzer.antworter &&
+        stand.buzzer.antworter !== name &&
+        eigenerTab && (
+          <BuzzerTonEmpfang
+            key={`${stand.runde?.nummer}-${stand.buzzer.antworter}`}
+            kanal={kanal}
+            ich={eigenerTab}
+            antworter={stand.buzzer.antworter}
+          />
+        )}
       {linie ? (
         <h2 className="font-schild text-5xl text-akzent">Bingo!</h2>
       ) : (
@@ -187,7 +356,7 @@ export default function HandySpiel({
             karte={karte.karte}
             onFeldKlick={feldKlick}
             ausgegraut={(i) =>
-              !karte.karte[i].abgehakt && !feldFrei(karte, stand, i)
+              !karte.karte[i].abgehakt && !feldFrei(karte, stand, i, name)
             }
             hervorgehoben={linie ?? undefined}
             felder={notizen ? "hoch" : "hoeher"}

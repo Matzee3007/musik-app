@@ -1,10 +1,13 @@
 import { useState } from "react";
 import Knopf from "@/app/ui/knopf";
+import BuzzerKnopf from "@/app/ui/buzzer-knopf";
 import Musikspur from "@/app/ui/musikspur";
 import RadAnsicht from "@/app/ui/rad-ansicht";
 import { gueltigesJahr } from "@/lib/erscheinungsjahr";
 import { KATEGORIEN } from "@/lib/kategorien";
 import type { Runde } from "@/lib/spiel";
+import type { BuzzerStand } from "@/lib/buzzer";
+import type { SpielModus } from "@/lib/spiel";
 
 const jahrzehnt = KATEGORIEN.find((k) => k.id === "jahrzehnt")!;
 
@@ -22,6 +25,12 @@ export default function Tisch({
   onJahrKorrigieren,
   meldung,
   zuschauer = false,
+  modus = "normal",
+  buzzer,
+  onlineBuzzer = false,
+  onModusWaehlen,
+  onBuzzer,
+  onGruppeEntscheidet,
 }: {
   runde: Runde | null;
   stapelLeer: boolean;
@@ -54,6 +63,12 @@ export default function Tisch({
   meldung?: string | null;
   // Der Tisch eines Spielers im Online-Modus: dieselbe Ansicht ohne Knöpfe, gesteuert vom DJ.
   zuschauer?: boolean;
+  modus?: SpielModus;
+  buzzer?: BuzzerStand | null;
+  onlineBuzzer?: boolean;
+  onModusWaehlen?: (modus: SpielModus) => void;
+  onBuzzer?: () => void;
+  onGruppeEntscheidet?: (richtig: boolean) => void;
 }) {
   // Kategorie und Knöpfe erst zeigen, wenn das Rad steht.
   const [dreht, setDreht] = useState(false);
@@ -153,6 +168,22 @@ export default function Tisch({
             )}
           </div>
 
+          {onModusWaehlen && !runde && (
+            <div className="flex items-center justify-end gap-1 rounded-lg bg-grund p-1">
+              {(["normal", "buzzer"] as const).map((wahl) => (
+                <button
+                  key={wahl}
+                  type="button"
+                  aria-pressed={modus === wahl}
+                  className={`rounded-md px-4 py-2 text-sm font-semibold outline-akzent focus-visible:outline-2 ${modus === wahl ? "bg-akzent text-grund" : "text-licht/70"}`}
+                  onClick={() => onModusWaehlen(wahl)}
+                >
+                  {wahl === "normal" ? "Klassisch" : "Buzzer"}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Großer Platz: immer zwei Zeilen hoch. */}
           <div className="flex h-[8.4rem] flex-col items-center justify-center rounded-xl bg-grund px-4 py-2 text-center">
             {bingo ? (
@@ -185,6 +216,57 @@ export default function Tisch({
               <p className="text-lg">Song läuft</p>
             )}
           </div>
+
+          {modus === "buzzer" && buzzer && (
+            <div className="grid gap-3 rounded-xl border border-licht/10 bg-grund p-4 text-center">
+              <p className="font-schild text-2xl text-akzent">
+                {String(Math.floor(buzzer.spielzeitMs / 60_000)).padStart(
+                  2,
+                  "0",
+                )}
+                :
+                {String(Math.floor(buzzer.spielzeitMs / 1000) % 60).padStart(
+                  2,
+                  "0",
+                )}
+                <span className="text-base text-licht/60"> / 00:30</span>
+              </p>
+              {buzzer.phase === "antwort" && (
+                <p role="status">{buzzer.antworter} buzzert und spricht.</p>
+              )}
+              {buzzer.phase === "strittig" && (
+                <div className="grid gap-2">
+                  <p role="status">
+                    Die Gruppe entscheidet: War die Antwort richtig?
+                  </p>
+                  {onGruppeEntscheidet && (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <Knopf onClick={() => onGruppeEntscheidet(true)}>
+                        Richtig
+                      </Knopf>
+                      <Knopf
+                        art="neben"
+                        onClick={() => onGruppeEntscheidet(false)}
+                      >
+                        Falsch
+                      </Knopf>
+                    </div>
+                  )}
+                </div>
+              )}
+              {buzzer.phase === "beendet" && (
+                <p role="status">
+                  30 Sekunden sind vorbei. Lösung manuell anzeigen.
+                </p>
+              )}
+              {onlineBuzzer && buzzer.phase === "laeuft" && onBuzzer && (
+                <BuzzerKnopf onClick={onBuzzer} hinweis="oder Esc drücken" />
+              )}
+              {buzzer.phase === "aufgeloest" && buzzer.gewinner && (
+                <p role="status">{buzzer.gewinner} lag richtig.</p>
+              )}
+            </div>
+          )}
 
           {/* Mitte: links Cover oder Platte, rechts die vier Angaben, verdeckt bis zur Auflösung. Breit höchstens so groß,
               wie der Abschnitt nach Kopf, großem Platz, Fuß, Abständen und Polster (zusammen 24,5rem) Höhe übrig hat. */}

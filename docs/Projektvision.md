@@ -93,9 +93,12 @@ Begründung und Alternativen: [[projects/musik-app/docs/adr/0001-stack|ADR 0001]
 4. **Das Erscheinungsjahr kommt nicht nur von Spotify.** Es kommt aus MusicBrainz (über den ISRC des Songs, das
    früheste Datum ohne Live-Versionen und Remixe), der DJ kann es korrigieren. Es wird je Playlist einmal
    ermittelt und gespeichert.
-5. **Spieler prüfen selbst:** Die App prüft keine Antworten, sie zeigt nur die Lösung. Jeder vergleicht und hakt
-   selbst ab, Grenzfälle entscheidet die Gruppe ([[0002-spieler-pruefen-selbst|ADR 0002]]).
-6. **Kontext liegt in Dateien** (`CLAUDE.md`, `docs/`), nicht im Chatverlauf.
+5. **Spieler prüfen selbst:** Im normalen Modus prüft die App keine Antworten, sie zeigt nur die Lösung. Jeder
+   vergleicht und hakt selbst ab, Grenzfälle entscheidet die Gruppe ([[0002-spieler-pruefen-selbst|ADR 0002]]).
+6. **Buzzer-Modus:** In diesem zusätzlichen Modus bewertet eine lokale KI die gesprochene Antwort anhand der
+   verborgenen Songlösung. Nur der Spieler mit der richtig bewerteten Antwort hakt ab; die Gruppe entscheidet bei
+   strittigen KI-Bewertungen mit ([[0011-buzzer-modus-mit-lokaler-ki|ADR 0011]]).
+7. **Kontext liegt in Dateien** (`CLAUDE.md`, `docs/`), nicht im Chatverlauf.
 
 ## Roadmap
 
@@ -112,8 +115,9 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Erscheinungsjahr über MusicBrainz, Korrektur durch den DJ, animierte Musikspur am Tisch (abgeschlossen 2026-10-20, PRs #13 bis #15)
 - [x] **Phase 3 – Mehrspieler:** Raum mit Code, jeder spielt auf dem eigenen Handy, Live-Abgleich über Supabase
   Realtime, Deployment auf Vercel. Dazu Spieler-Bots für Browser-Tests (abgeschlossen 2026-10-22, PRs #21 bis #33)
-- [ ] **Phase 4 – Eigene Ideen:** Online-Modus ([[0008-online-modus-mit-ton-vom-dj|ADR 0008]]), Scoreboard über
-  einen Spieleabend, weitere Kategorien, Tisch ganz am Handy.
+- [ ] **Phase 4 – Eigene Ideen:** Online-Modus ([[0008-online-modus-mit-ton-vom-dj|ADR 0008]]), Buzzer-Modus
+  ([[0011-buzzer-modus-mit-lokaler-ki|ADR 0011]]), Scoreboard über einen Spieleabend, weitere Kategorien, Tisch ganz
+  am Handy.
   Aus Phase 3 verschoben: Songs und Erscheinungsjahre in Supabase, Stechen, Bingo-Erkennung abschaltbar,
   Kategorie und Lösung auch auf dem Handy, Playwright in der CI, Tisch macht nach dem Neuladen im Spiel weiter
 

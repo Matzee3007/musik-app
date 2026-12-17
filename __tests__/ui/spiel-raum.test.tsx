@@ -83,6 +83,26 @@ test("Rad drehen und Lösung anzeigen melden den Stand", () => {
   expect(stand().runde?.aufgeloest).toBe(true);
 });
 
+test("der Raum kann den Buzzer-Modus vor dem ersten Song wählen", () => {
+  const raum = nachgebauterRaum();
+  const onStand = vi.fn<(stand: TischStand | null) => void>();
+  render(
+    <SpielAnsicht
+      songs={SONGLISTE.slice(0, 5)}
+      zufall={() => 0}
+      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand }}
+    />,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Buzzer-Modus starten" }));
+  drehen("Rad drehen");
+  expect(onStand.mock.lastCall![0]).toMatchObject({
+    runde: { nummer: 1, kategorie: "titel", aufgeloest: false },
+    buzzer: { phase: "laeuft", spielzeitMs: 0 },
+  });
+  expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
+});
+
 test("Bingo eines Spielers zeigt Bingo! Anna", () => {
   const { raum, stand } = spielen();
   act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));

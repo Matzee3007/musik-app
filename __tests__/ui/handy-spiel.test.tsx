@@ -34,11 +34,15 @@ const aufgeloest: TischStand = {
 const mitTisch: Anwesend[] = [{ schluessel: "t", rolle: "tisch" }];
 
 // Rendert das Handy von Anna, der Tisch schickt stand per Nachricht; neu() schickt einen neuen Stand.
-function spielen(stand: TischStand | null = null, anwesende = mitTisch) {
+function spielen(
+  stand: TischStand | null = null,
+  anwesende = mitTisch,
+  name = "Anna",
+) {
   const raum = nachgebauterRaum();
   const kanal = raum.oeffnen("ABCD", "a");
   render(
-    <HandySpiel code="ABCD" name="Anna" kanal={kanal} anwesende={anwesende} />,
+    <HandySpiel code="ABCD" name={name} kanal={kanal} anwesende={anwesende} />,
   );
   function neu(stand: TischStand) {
     act(() => raum.nachrichtSchicken({ art: "tisch", stand }));
@@ -87,6 +91,36 @@ test("nach der Auflösung sind nur die Felder der Kategorie frei", () => {
   expect(frei.every((f) => f.getAttribute("aria-label") === "Feld Titel")).toBe(
     true,
   );
+});
+
+test("im Buzzer-Modus darf nur der richtige Spieler ein Feld abhaken", () => {
+  const karte: HandyKarte = {
+    spiel: "s1",
+    karte: Array.from({ length: 25 }, (_, index) => ({
+      kategorie: index < 5 ? "titel" : "interpret",
+      abgehakt: false,
+    })),
+    abgehakt: null,
+  };
+  handyKarteSpeichern(karte);
+  const stand: TischStand = {
+    ...aufgeloest,
+    buzzer: {
+      phase: "aufgeloest",
+      spielzeitMs: 4_000,
+      antworter: null,
+      gewinner: "Anna",
+    },
+  };
+
+  spielen(stand);
+  expect(freieFelder()).toHaveLength(5);
+  cleanup();
+  localStorage.clear();
+
+  handyKarteSpeichern(karte);
+  spielen(stand, mitTisch, "Ben");
+  expect(freieFelder()).toHaveLength(0);
 });
 
 test("abhaken schickt den Stand per Broadcast, nicht per Presence", () => {
