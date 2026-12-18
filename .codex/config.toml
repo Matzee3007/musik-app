@@ -10,6 +10,9 @@ enabled = false
 [plugins."swarm@claude-code-mods"]
 enabled = false
 
+[plugins."web-ts@ecosystem-stacks"]
+enabled = true
+
 [plugins."vercel@claude-plugins-official"]
 enabled = true
 

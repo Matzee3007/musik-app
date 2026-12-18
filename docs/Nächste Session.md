@@ -97,35 +97,36 @@ prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Id
 
 Eigener kleiner PR, gern vor dem nächsten Schritt der Phase ([[0032-stack-pakete-als-lokaler-marktplatz|ADR 0032]], Plan [[docs/plaene/2026-12-02-stack-pakete|Stack-Pakete]]).
 
-- [ ] In `.claude/settings.json` die Pakete einschalten (Block `enabledPlugins` anlegen oder ergänzen):
+- [x] In `.claude/settings.json` die Pakete einschalten (Block `enabledPlugins` anlegen oder ergänzen):
 
   ```json
   "enabledPlugins": {
     "web-ts@ecosystem-stacks": true
   }
   ```
-- [ ] Alte Kopie löschen: `.claude/hooks/prettier-nach-aenderung.sh` und ihr Eintrag unter `hooks` in `.claude/settings.json`, sonst läuft der Hook doppelt. Das Paket `supabase` braucht musik-app nicht (kein SQL im Repo).
-- [ ] `checks.sh` nachrüsten (Regel „Erst das Skript, dann die KI“): `~/claude-ecosystem/vorlagen/projekt/checks.sh` kopieren, den Platzhalter durch `npm run check` ersetzen, `bash checks.sh` muss mit `checks.sh: alles grün` enden. In `CLAUDE.md` unter „Befehle“ nennen; läuft in der CI ein eigener Prüfbefehl, dort ebenfalls `bash checks.sh` nehmen.
+- [x] Alte Kopie löschen: `.claude/hooks/prettier-nach-aenderung.sh` und ihr Eintrag unter `hooks` in `.claude/settings.json`, sonst läuft der Hook doppelt. Das Paket `supabase` braucht musik-app nicht (kein SQL im Repo).
+- [x] `checks.sh` nachrüsten (Regel „Erst das Skript, dann die KI“): `~/claude-ecosystem/vorlagen/projekt/checks.sh` kopieren, den Platzhalter durch `npm run check` ersetzen, `bash checks.sh` muss mit `checks.sh: alles grün` enden. In `CLAUDE.md` unter „Befehle“ nennen; läuft in der CI ein eigener Prüfbefehl, dort ebenfalls `bash checks.sh` nehmen.
 - [ ] Prüfen: neue Session im Projekt starten, eine `.ts`-Datei ändern lassen, die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint einmal.
 
 **Aus dem Ecosystem (2026-12-18): Dependabot-Hinweise prüfen**, vor den anderen Punkten, weil die App öffentlich
 erreichbar ist: im Reiter „Security“ auf GitHub mit der höchsten Stufe beginnen.
+Erledigt am 2026-12-18 mit PR #116, siehe [[projects/musik-app/docs/tools/Dependabot - Einrichtung|Dependabot - Einrichtung]].
 
 ### Aus dem Ecosystem (2026-12-18): Codex-Adapter in Git bringen
 
 Ziel: Das Projekt lässt sich in Claude Code und Codex gleich bearbeiten. Die Codex-Dateien liegen bisher nur lokal und
 fehlen deshalb in jedem neuen Worktree und Klon. Der PR dafür ist fertig gebaut, aber offen. Gern als erste Aufgabe.
 
-- [ ] PR #110 prüfen (`/code-review`, Hooks sind ein Risikobereich: `medium`) und mergen. Vorher zwei Lücken gegenüber der
+- [x] PR #110 prüfen (`/code-review`, Hooks sind ein Risikobereich: `medium`) und mergen. Vorher zwei Lücken gegenüber der
   Paritätsprüfung klären: Die Agent-Dateien heißen dort `playwright_test_….toml`, das Inventar `codex/paritaet.json` im
   Ecosystem erwartet `playwright-test-….toml`. In `.codex/config.toml` fehlen die vier Abschaltungen für Claude-Mods
   (`blast-radius`, `replay-theater`, `session-wrapped`, `swarm`).
-- [ ] Vor dem `git pull` die lokalen, nicht versionierten Codex-Dateien (`.codex/`, dazu die Smoke-Dateien aus PR #110 in `e2e/` und `specs/`) in einen Sicherungsordner außerhalb des Repos
+- [x] Vor dem `git pull` die lokalen, nicht versionierten Codex-Dateien (`.codex/`, dazu die Smoke-Dateien aus PR #110 in `e2e/` und `specs/`) in einen Sicherungsordner außerhalb des Repos
   verschieben. Git bricht sonst ab, weil es sie nicht überschreibt. Inhalte vorher mit dem PR vergleichen, sie weichen ab.
-- [ ] Danach im Worktree `musik-app-buzzer-mode` (PR #113) `.codex/` ebenso sichern und verschieben, dann `main`
+- [x] Danach im Worktree `musik-app-buzzer-mode` (PR #113) `.codex/` ebenso sichern und verschieben, dann `main`
   hineinmergen. Die Dateien dort stammen vom automatischen Import der ChatGPT-App (seit 2026-12-18 abgeschaltet), haben
   ungültige Agent-Namen und machen `checks.sh` im Ecosystem lokal rot.
-- [ ] Prüfen: `python3 ~/claude-ecosystem/scripts/pruefe_paritaet.py --wurzel ~/claude-ecosystem` meldet für dieses Projekt
+- [x] Prüfen: `python3 ~/claude-ecosystem/scripts/pruefe_paritaet.py --wurzel ~/claude-ecosystem` meldet für dieses Projekt
   nichts mehr, auch kein `NICHT IN GIT`.
 
 ## Passende Skills
