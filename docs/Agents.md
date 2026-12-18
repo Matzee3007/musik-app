@@ -23,8 +23,8 @@ stehen im [[docs/Agents|Agents-Katalog]] (`~/claude-ecosystem/docs/Agents.md`).
 | `playwright-test-generator` | 2026-10-22 | macht aus einem Testplan Playwright-Tests | Playwright-MCP | mit Plan und Szenario aus `specs/` |
 | `playwright-test-healer` | 2026-10-22 | lässt Tests laufen und repariert scheiternde (nicht die App) | Playwright-MCP | „Repariere die e2e-Tests“ |
 
-Codex verwendet dieselben Rollen mit Unterstrichen: `playwright_test_planner`, `playwright_test_generator` und
-`playwright_test_healer`. Die Profile liegen unter `.codex/agents/`; sie verwenden den MCP-Server `playwright-test`
+Codex ruft dieselben Rollen mit Unterstrichen auf: `playwright_test_planner`, `playwright_test_generator` und
+`playwright_test_healer`. Die Profile liegen mit Bindestrich im Dateinamen unter `.codex/agents/`; sie verwenden den MCP-Server `playwright-test`
 und weichen bei nicht erreichbarem Browser-Host auf das lokale Playwright aus dem Terminal aus. Die Smoke-Tests
 `e2e/codex-parity-smoke.spec.ts` und `e2e/codex-parity-healer-smoke.spec.ts` prüfen die Startseite ohne Anmeldung.
 
