@@ -12,7 +12,7 @@ Stand vom 2026-12-18. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #@@)
+- **Branch:** `main` (nach dem Merge von PR #118)
 - **Offene PRs:** #113 Buzzer-Modus (siehe „Wartet auf dich“), #111 von Dependabot (siehe „Womit es weitergeht“)
 - **Nicht committet:** nichts
 - **Buzzer-Modus:** liegt im Worktree `~/claude-ecosystem/projects/musik-app-buzzer-mode`, Branch `feature/buzzer-mode`
