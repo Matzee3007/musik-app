@@ -27,6 +27,7 @@ laufende Tokenkosten bewertet werden.
   Musik und 30-Sekunden-Zähler pausieren während Antwort und Bewertung und laufen nach einer falschen Antwort weiter.
 - Bei richtiger Antwort wird die Lösung aufgedeckt; nur dieser Spieler darf ein Feld abhaken. Nach insgesamt 30
   Sekunden Spielzeit stoppt der Song. Findet niemand die richtige Antwort, deckt der DJ die Lösung manuell auf.
+- Bei der Kategorie „Jahr ±3“ zählt eine genannte Jahreszahl innerhalb der angezeigten Spanne als richtig.
 - Bei einer strittigen KI-Bewertung entscheidet die Gruppe.
 
 ## Alternativen

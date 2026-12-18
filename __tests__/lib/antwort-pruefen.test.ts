@@ -27,4 +27,25 @@ describe("gesprochene Antwort bewerten", () => {
   test("eine leere Transkription wird nicht als falsche Antwort gewertet", () => {
     expect(textAntwortBewerten("", "Bohemian Rhapsody")).toBe("strittig");
   });
+
+  test("Jahr ±3 akzeptiert eine Jahreszahl innerhalb der Spanne", () => {
+    expect(textAntwortBewerten("1975", "1972 bis 1978", "jahrPlusMinus3")).toBe(
+      "richtig",
+    );
+  });
+
+  test("Jahr ±3 akzeptiert beide Grenzen der Spanne", () => {
+    expect(textAntwortBewerten("1972", "1972 bis 1978", "jahrPlusMinus3")).toBe(
+      "richtig",
+    );
+    expect(textAntwortBewerten("1978", "1972 bis 1978", "jahrPlusMinus3")).toBe(
+      "richtig",
+    );
+  });
+
+  test("Jahr ±3 lehnt eine Jahreszahl außerhalb der Spanne ab", () => {
+    expect(textAntwortBewerten("1980", "1972 bis 1978", "jahrPlusMinus3")).toBe(
+      "falsch",
+    );
+  });
 });

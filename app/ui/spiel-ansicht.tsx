@@ -327,7 +327,7 @@ export default function SpielAnsicht({
     const loesung = spiel.runde.kategorie.loesung(spiel.runde.song);
     setKiLaedt(true);
     setKiMeldung("Lokale KI lädt oder prüft die Antwort …");
-    antwortPruefen(audio, loesung, (fortschritt) =>
+    antwortPruefen(audio, loesung, spiel.runde.kategorie.id, (fortschritt) =>
       setKiMeldung(
         fortschritt === "modell"
           ? "Lokales Sprachmodell wird geladen …"

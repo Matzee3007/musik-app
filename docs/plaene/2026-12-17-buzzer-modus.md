@@ -69,6 +69,7 @@ Spielbewertung.
   erneut buzzern.
 - Kumulative Spielzeit: Antwort und Bewertung halten den Zähler an; nach insgesamt 30 Sekunden Musik endet der Song.
 - Richtige Antwort: Lösung wird sichtbar und ausschließlich der erfolgreiche Spieler darf ein Feld abhaken.
+- Jahr ±3: Eine Jahreszahl an beiden Grenzen und innerhalb der Spanne zählt; eine Jahreszahl außerhalb zählt nicht.
 - Strittige KI-Bewertung: Die Gruppe kann die Entscheidung treffen; kein automatischer Treffer.
 - Modell fehlt oder Audio kommt nicht an: Der DJ erhält eine klare Rückmeldung und kann die Lösung manuell aufdecken.
 - Verborgene Lösung: Spielergerät und Supabase-Nachrichten enthalten die Lösung nicht vor Treffer oder manueller

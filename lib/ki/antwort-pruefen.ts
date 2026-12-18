@@ -1,4 +1,5 @@
 import type { BuzzerUrteil } from "@/lib/buzzer";
+import type { KategorieId } from "@/lib/kategorien";
 
 function vereinheitlichen(text: string): string {
   return text
@@ -30,11 +31,23 @@ function abstand(a: readonly string[], b: readonly string[]): number {
 export function textAntwortBewerten(
   transkript: string,
   loesung: string,
+  kategorie?: KategorieId,
 ): BuzzerUrteil {
   const antwort = vereinheitlichen(transkript);
   const erwartet = vereinheitlichen(loesung);
   if (!antwort || !erwartet) return "strittig";
   if (antwort === erwartet) return "richtig";
+
+  if (kategorie === "jahrPlusMinus3") {
+    const bereich = erwartet.match(/^(\d{4}) bis (\d{4})$/);
+    const jahre = antwort.match(/\b\d{4}\b/g);
+    if (bereich && jahre?.length === 1) {
+      const jahr = Number(jahre[0]);
+      return jahr >= Number(bereich[1]) && jahr <= Number(bereich[2])
+        ? "richtig"
+        : "falsch";
+    }
+  }
 
   const a = Array.from(antwort);
   const b = Array.from(erwartet);
@@ -99,6 +112,7 @@ async function audioInMono16Khz(audio: Blob): Promise<Float32Array> {
 export async function antwortPruefen(
   audio: Blob,
   loesung: string,
+  kategorie: KategorieId,
   beiFortschritt?: (fortschritt: PruefFortschritt) => void,
 ): Promise<{ urteil: BuzzerUrteil; transkript: string }> {
   beiFortschritt?.("modell");
@@ -106,5 +120,8 @@ export async function antwortPruefen(
   const daten = await audioInMono16Khz(audio);
   beiFortschritt?.("antwort");
   const transkript = await transkribieren(daten);
-  return { urteil: textAntwortBewerten(transkript, loesung), transkript };
+  return {
+    urteil: textAntwortBewerten(transkript, loesung, kategorie),
+    transkript,
+  };
 }
