@@ -23,8 +23,11 @@ Die Paketwahl wurde nach dem isolierten Spike bestätigt; kein KI-Dienst wird zu
 **Mock-Entscheidung:** Variante „Studio“ am 2026-12-17 ausgewählt.
 
 **Versuch:** Ein synthetischer deutscher Audiotest in Orcas Playwright-Browser zeigte lokale Whisper-Base-Inferenz.
-Die Modellgewichte umfassen rund 150 MB. Echte Mikrofonantworten, Gerätekompatibilität und Handy-zu-DJ-Transport sind
-noch nicht manuell geprüft.
+Die Modellgewichte umfassen rund 150 MB. Weitere Gerätekombinationen sind noch nicht manuell geprüft.
+
+**Gerätetest am 2026-12-18:** Der Entwickler bestätigt den Ablauf vom Handy-Buzzer über Mikrofon und Audioübertragung
+zum DJ bis zur lokalen KI-Bewertung. Eine falsche Antwort lässt den Song weiterlaufen. Zwei Handys im lokalen Spiel
+und der Online-Ablauf mit zwei PCs sind noch offen.
 
 **Versuch am 2026-12-17:** Chrome 159, 10 CPU-Kerne, 16 GB Arbeitsspeicher und 110 GB frei. Ein headless Chrome-Aufruf
 auf localhost zeigte `LanguageModel API fehlt`; das ist nicht aussagekräftig für ein sichtbares Browserfenster. Die
@@ -95,7 +98,7 @@ Latenzmessung. Noch keine Produktoberfläche.
 - [x] Isolierten Whisper-Prototyp in Orcas Browser ausführen; synthetischen Test und Cache-Aufruf messen.
 - [x] Prüfen, dass die Inferenz lokal ausgeführt wird; Modellgewichte kommen beim ersten Einsatz vom Modell-Host.
 - [x] Ergebnis, Downloadgröße und Laufzeit im Versuch dokumentieren.
-- [ ] Echte Mikrofonantworten und unterstützte Geräte manuell prüfen.
+- [x] Echte Mikrofonantwort vom Handy über Audioübertragung bis zur lokalen KI-Bewertung manuell prüfen.
 
 ### Aufgabe 2: Reinen Rundenablauf abbilden
 
@@ -149,5 +152,6 @@ Realtime trägt nur das Signaling. Ungültige oder fremde Raum-Nachrichten werde
 
 - [x] UI- und Raumtests prüfen falsche/richtige Zustände, Wiederbuzzer, manuelle Auflösung und Gewinnerrechte.
 - [x] Raumstand-Tests prüfen, dass der Song vor der Auflösung nicht an die Spieler geht.
+- [x] Handy-zu-DJ-Ablauf mit echter Mikrofonantwort und Fortsetzen nach falscher Antwort manuell bestätigen.
 - [ ] Lokalen Ablauf auf Tisch plus zwei Handys und den Online-Ablauf mit zwei PCs manuell prüfen.
 - [x] `npm run check` und `npm run build` ausführen; alle automatisierten Prüfläufe sind grün.

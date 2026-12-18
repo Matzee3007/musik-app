@@ -42,8 +42,10 @@ laufende Tokenkosten bewertet werden.
 - Der normale Spielmodus ändert sich nicht; die Antwortprüfung ist auf den Buzzer-Modus begrenzt.
 - Die lokale KI nutzt Whisper Base über Transformers.js im Browser. Die Gewichte umfassen rund 150 MB und werden beim
   ersten Einsatz geladen; spätere Aufrufe können den Browsercache nutzen. Inferenz und Antwortvergleich laufen lokal.
-- Der erste Versuch wurde in Orcas Playwright-Browser mit einer synthetischen deutschen Antwort geprüft. Echte
-  Mikrofonaufnahmen und der Tontransport zwischen Handy und DJ-Gerät müssen noch auf Geräten geprüft werden.
+- Der erste Versuch wurde in Orcas Playwright-Browser mit einer synthetischen deutschen Antwort geprüft. Am
+  2026-12-18 bestätigte der Entwickler zusätzlich den vollständigen Ablauf vom Handy-Mikrofon über den Audiotransport
+  zum DJ bis zur lokalen KI-Bewertung; nach einer falschen Antwort lief der Song weiter. Zwei Handys im lokalen Spiel
+  und der Online-Ablauf mit zwei PCs müssen noch geprüft werden.
 - Der lokale Modus braucht weiterhin Internetzugriff für den bestehenden Supabase-Raum. „Lokal“ bedeutet hier, dass
   die Spieler im selben Raum und WLAN sind, nicht dass das Spiel ohne Internet läuft.
 - Online braucht zusätzlich zum DJ-Ton eine Audioverbindung für die gesprochene Antwort und die lokale KI auf dem
