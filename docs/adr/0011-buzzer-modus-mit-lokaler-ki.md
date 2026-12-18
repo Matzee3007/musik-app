@@ -44,8 +44,8 @@ laufende Tokenkosten bewertet werden.
   ersten Einsatz geladen; spätere Aufrufe können den Browsercache nutzen. Inferenz und Antwortvergleich laufen lokal.
 - Der erste Versuch wurde in Orcas Playwright-Browser mit einer synthetischen deutschen Antwort geprüft. Am
   2026-12-18 bestätigte der Entwickler zusätzlich den vollständigen Ablauf vom Handy-Mikrofon über den Audiotransport
-  zum DJ bis zur lokalen KI-Bewertung; nach einer falschen Antwort lief der Song weiter. Zwei Handys im lokalen Spiel
-  und der Online-Ablauf mit zwei PCs müssen noch geprüft werden.
+  zum DJ bis zur lokalen KI-Bewertung mit zwei Handys im selben Raum; nach einer falschen Antwort lief der Song weiter.
+  Der Online-Ablauf mit zwei PCs muss noch geprüft werden.
 - Der lokale Modus braucht weiterhin Internetzugriff für den bestehenden Supabase-Raum. „Lokal“ bedeutet hier, dass
   die Spieler im selben Raum und WLAN sind, nicht dass das Spiel ohne Internet läuft.
 - Online braucht zusätzlich zum DJ-Ton eine Audioverbindung für die gesprochene Antwort und die lokale KI auf dem
