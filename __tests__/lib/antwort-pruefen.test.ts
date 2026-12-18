@@ -48,4 +48,12 @@ describe("gesprochene Antwort bewerten", () => {
       "falsch",
     );
   });
+
+  test("Jahrzehnt akzeptiert die Kurzform ohne Jahrhundert", () => {
+    expect(textAntwortBewerten("70er", "1970er", "jahrzehnt")).toBe("richtig");
+  });
+
+  test("Jahrzehnt lehnt ein anderes Jahrzehnt ab", () => {
+    expect(textAntwortBewerten("80er", "1970er", "jahrzehnt")).toBe("falsch");
+  });
 });

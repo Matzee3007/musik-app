@@ -38,6 +38,15 @@ export function textAntwortBewerten(
   if (!antwort || !erwartet) return "strittig";
   if (antwort === erwartet) return "richtig";
 
+  if (kategorie === "jahrzehnt") {
+    const jahrzehnt = (wert: string) =>
+      wert.match(/^(?:(?:18|19|20))?(\d{2})er(?: jahre)?$/)?.[1];
+    const antwortJahrzehnt = jahrzehnt(antwort);
+    if (antwortJahrzehnt && antwortJahrzehnt === jahrzehnt(erwartet)) {
+      return "richtig";
+    }
+  }
+
   if (kategorie === "jahrPlusMinus3") {
     const bereich = erwartet.match(/^(\d{4}) bis (\d{4})$/);
     const jahre = antwort.match(/\b\d{4}\b/g);
