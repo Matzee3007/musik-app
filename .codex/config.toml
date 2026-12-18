@@ -1,0 +1,19 @@
+[plugins."blast-radius@claude-code-playground-mods"]
+enabled = false
+
+[plugins."replay-theater@claude-code-playground-mods"]
+enabled = false
+
+[plugins."session-wrapped@claude-code-mods"]
+enabled = false
+
+[plugins."swarm@claude-code-mods"]
+enabled = false
+
+[plugins."vercel@claude-plugins-official"]
+enabled = true
+
+[mcp_servers.playwright-test]
+command = "npx"
+args = ["--no-install", "playwright", "mcp", "--isolated"]
+cwd = "."
