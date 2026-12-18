@@ -28,3 +28,5 @@ next-env.d.ts
 # Playwright: Ergebnisse und Bericht der Browser-Tests
 /test-results/
 /playwright-report/
+# Mitschnitte des Playwright-MCP (Seiten und Konsole)
+/.playwright-mcp/

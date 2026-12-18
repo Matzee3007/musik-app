@@ -15,5 +15,5 @@ enabled = true
 
 [mcp_servers.playwright-test]
 command = "npx"
-args = ["--no-install", "playwright", "mcp"]
+args = ["--no-install", "playwright", "mcp", "--isolated"]
 cwd = "."
