@@ -54,6 +54,13 @@ Die Versions-Updates regelt die Datei. Die Warnungen und Sicherheits-Updates sin
   Denial of Service über Glob-Muster) über `@typescript-eslint`. Das ist ein Entwicklungswerkzeug, kein Code, der in
   der App läuft. `npm audit fix --force` würde große Versionssprünge erzwingen, deshalb bleibt es liegen, bis
   `typescript-eslint` eine neue Version mitbringt.
+  **Gelöst am 2026-12-18:** `npm audit fix` (ohne `--force`) ändert nur `package-lock.json` und bringt
+  `typescript-eslint` 8.76.0 mit `minimatch` 11.0.18.
+- **Sechs Sicherheitswarnungen auf GitHub, eine kritisch** (2026-12-18): `vite` (kritisch, nur bei einem im Netzwerk
+  erreichbaren Entwicklungsserver), `cross-spawn` (nur Windows) und `minimatch`, alles Entwicklungswerkzeuge. `npm audit`
+  meldete zusätzlich `semver`, auch unter `sharp` (Laufzeit). Ursache: veraltete indirekte Pakete in
+  `package-lock.json`, jeder Dependabot-PR hob nur eines davon an. Lösung: ein Sammel-PR mit `npm audit fix`, danach
+  0 Funde.
 - **`.mcp.json` nach `npx playwright init-agents` geändert** (2026-11-09): Der Generator schreibt das Array mehrzeilig
   und ohne Zeilenumbruch am Ende, Prettier hatte die Datei glattgezogen. Am Inhalt ändert sich nichts:
   `git restore .mcp.json`.
