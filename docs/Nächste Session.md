@@ -108,6 +108,9 @@ Eigener kleiner PR, gern vor dem nächsten Schritt der Phase ([[0032-stack-paket
 - [ ] `checks.sh` nachrüsten (Regel „Erst das Skript, dann die KI“): `~/claude-ecosystem/vorlagen/projekt/checks.sh` kopieren, den Platzhalter durch `npm run check` ersetzen, `bash checks.sh` muss mit `checks.sh: alles grün` enden. In `CLAUDE.md` unter „Befehle“ nennen; läuft in der CI ein eigener Prüfbefehl, dort ebenfalls `bash checks.sh` nehmen.
 - [ ] Prüfen: neue Session im Projekt starten, eine `.ts`-Datei ändern lassen, die Statusmeldung „Prettier und ESLint prüfen die Datei …“ erscheint einmal.
 
+**Aus dem Ecosystem (2026-12-18): Dependabot-Hinweise prüfen**, vor den anderen Punkten, weil die App öffentlich
+erreichbar ist: im Reiter „Security“ auf GitHub mit der höchsten Stufe beginnen.
+
 ### Aus dem Ecosystem (2026-12-18): Codex-Adapter in Git bringen
 
 Ziel: Das Projekt lässt sich in Claude Code und Codex gleich bearbeiten. Die Codex-Dateien liegen bisher nur lokal und
