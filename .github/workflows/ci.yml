@@ -35,8 +35,5 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
 
-      - name: Prüfungen (lint, format:check, typecheck, test)
-        run: npm run check
-
-      - name: Produktionsfassung bauen
-        run: npm run build
+      - name: Prüfungen mit checks.sh (lint, format:check, typecheck, test, build)
+        run: bash checks.sh
