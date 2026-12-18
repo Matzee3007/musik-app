@@ -45,7 +45,12 @@ laufende Tokenkosten bewertet werden.
 - Der erste Versuch wurde in Orcas Playwright-Browser mit einer synthetischen deutschen Antwort geprüft. Am
   2026-12-18 bestätigte der Entwickler zusätzlich den vollständigen Ablauf vom Handy-Mikrofon über den Audiotransport
   zum DJ bis zur lokalen KI-Bewertung mit zwei Handys im selben Raum; nach einer falschen Antwort lief der Song weiter.
-  Der Online-Ablauf mit zwei PCs muss noch geprüft werden.
+  Der Online-Buzzer-, Antwort- und KI-Ablauf wurde ebenfalls mit zwei PCs in der Vercel-Vorschau bestätigt. Da die
+  Vorschau keine Spotify-Musik spielt, ist der DJ-Musikton im Online-Spiel noch nicht manuell geprüft.
+- Beim erneuten Online-Test startete `MediaRecorder` nach dem Strict-Mode-Effekt-Replay mit einer bereits beendeten
+  Mikrofonspur. Der Effekt-Cleanup hatte den vom Elternteil verwalteten Stream beendet. `BuzzerTonSenden` zeichnet nun
+  eine geklonte Spur auf und räumt nur diese im Effekt-Cleanup auf; der Elternteil beendet den Mikrofon-Stream beim
+  Ende der Antwortphase. Ein Strict-Mode-Regressionstest prüft, dass beide Recorder-Starts eine aktive Spur erhalten.
 - Der lokale Modus braucht weiterhin Internetzugriff für den bestehenden Supabase-Raum. „Lokal“ bedeutet hier, dass
   die Spieler im selben Raum und WLAN sind, nicht dass das Spiel ohne Internet läuft.
 - Online braucht zusätzlich zum DJ-Ton eine Audioverbindung für die gesprochene Antwort und die lokale KI auf dem

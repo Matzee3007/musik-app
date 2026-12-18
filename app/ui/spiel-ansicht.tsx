@@ -78,6 +78,7 @@ export default function SpielAnsicht({
   const [spiel, setSpiel] = useState<Spiel | null>(() =>
     sofort ? spielStarten(songs, zufall, modus) : null,
   );
+  const dj = raum?.dj;
   const [eigenerTab] = useState<string | null>(() =>
     typeof window === "undefined" || !raum ? null : tabSchluessel(),
   );
@@ -93,6 +94,15 @@ export default function SpielAnsicht({
   const [eigenesMikrofon, setEigenesMikrofon] = useState<MediaStream | null>(
     null,
   );
+  useEffect(() => {
+    if (!eigenesMikrofon) return;
+    const stream = eigenesMikrofon;
+    if (spiel?.buzzer?.phase !== "antwort" || spiel.buzzer.antworter !== dj) {
+      stream.getTracks().forEach((spur) => spur.stop());
+      return;
+    }
+    return () => stream.getTracks().forEach((spur) => spur.stop());
+  }, [eigenesMikrofon, spiel?.buzzer?.phase, spiel?.buzzer?.antworter, dj]);
   const djAntwortEmpfaenger = useMemo(
     () =>
       eigenerTab
@@ -388,6 +398,10 @@ export default function SpielAnsicht({
 
   async function djBuzzerVersuch() {
     if (!dj || !spiel?.runde || !kanal) return;
+    setEigenesMikrofon((strom) => {
+      strom?.getTracks().forEach((spur) => spur.stop());
+      return null;
+    });
     let mikrofon: Promise<MediaStream>;
     try {
       mikrofon = navigator.mediaDevices.getUserMedia({ audio: true });
@@ -433,7 +447,6 @@ export default function SpielAnsicht({
   }, [kanal, spielId]);
 
   // Online zählt auch das Bingo des DJs, seine Karte liegt hier am Tisch.
-  const dj = raum?.dj;
   const online = dj !== undefined;
   const djBuzzerTaste = useEffectEvent(() => void djBuzzerVersuch());
   useEffect(() => {

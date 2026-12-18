@@ -29,7 +29,8 @@ export default function BuzzerTonSenden({
   useEffect(() => {
     const ende = antwortTonSenden(kanal, ich, spieler, strom, empfaenger);
     if (!aufnehmen || typeof MediaRecorder === "undefined") return ende;
-    const aufnahme = new MediaRecorder(strom);
+    const aufnahmeStrom = strom.clone();
+    const aufnahme = new MediaRecorder(aufnahmeStrom);
     recorder.current = aufnahme;
     const teile: Blob[] = [];
     aufnahme.ondataavailable = (event) => {
@@ -43,14 +44,15 @@ export default function BuzzerTonSenden({
     return () => {
       ende();
       if (aufnahme.state !== "inactive") aufnahme.stop();
-      strom.getTracks().forEach((spur) => spur.stop());
-      recorder.current = null;
+      aufnahmeStrom.getTracks().forEach((spur) => spur.stop());
+      if (recorder.current === aufnahme) recorder.current = null;
     };
   }, [kanal, ich, spieler, strom, empfaenger, aufnehmen]);
 
   function antwortBeenden() {
     setAktiv(false);
     if (recorder.current?.state !== "inactive") recorder.current?.stop();
+    recorder.current?.stream.getTracks().forEach((spur) => spur.stop());
     strom.getTracks().forEach((spur) => spur.stop());
   }
 

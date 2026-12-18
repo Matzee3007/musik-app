@@ -27,7 +27,15 @@ Die Modellgewichte umfassen rund 150 MB. Weitere Gerätekombinationen sind noch 
 
 **Gerätetest am 2026-12-18:** Der Entwickler bestätigt den Ablauf vom Handy-Buzzer über Mikrofon und Audioübertragung
 zum DJ bis zur lokalen KI-Bewertung mit zwei Handys im selben Raum. Eine falsche Antwort lässt den Song weiterlaufen.
-Der Online-Ablauf mit zwei PCs ist noch offen.
+Der Online-Ablauf mit zwei PCs wurde in der Vorschau ebenfalls bestätigt: Buzzer, Antwortübertragung und lokale
+KI-Bewertung funktionieren, nach falscher Antwort ist erneutes Buzzern möglich. Die Vorschau spielt keine Spotify-Musik;
+der echte DJ-Musikton wurde bei diesem Online-Test deshalb nicht geprüft.
+
+Beim erneuten Test trat `MediaRecorder.start()` mit einer bereits beendeten Mikrofonspur fehl. Ursache war, dass der
+Strict-Mode-Effekt-Cleanup im Kind den Stream des Elternteils stoppte. Die Aufnahme verwendet nun eine geklonte Spur,
+deren Cleanup unabhängig vom Mikrofon-Stream des Elternteils läuft. Ein Strict-Mode-Regressionstest und die vollständigen
+Codeprüfungen samt Produktions-Build waren anschließend erfolgreich. Der aktuelle Online-Retest erreichte die
+Tonfreigabe nicht; deshalb bleibt die Prüfung mit echter Spotify-Wiedergabe offen.
 
 **Versuch am 2026-12-17:** Chrome 159, 10 CPU-Kerne, 16 GB Arbeitsspeicher und 110 GB frei. Ein headless Chrome-Aufruf
 auf localhost zeigte `LanguageModel API fehlt`; das ist nicht aussagekräftig für ein sichtbares Browserfenster. Die
@@ -154,5 +162,6 @@ Realtime trägt nur das Signaling. Ungültige oder fremde Raum-Nachrichten werde
 - [x] Raumstand-Tests prüfen, dass der Song vor der Auflösung nicht an die Spieler geht.
 - [x] Handy-zu-DJ-Ablauf mit echter Mikrofonantwort und Fortsetzen nach falscher Antwort manuell bestätigen.
 - [x] Lokalen Ablauf auf Tisch plus zwei Handys inklusive falscher Antwort manuell prüfen.
-- [ ] Online-Ablauf mit zwei PCs manuell prüfen.
+- [x] Online-Buzzer-, Antwort- und KI-Ablauf mit zwei PCs manuell prüfen.
+- [ ] DJ-Musikton in einem Online-Spiel mit echter Spotify-Wiedergabe prüfen; die PR-Vorschau enthält nur Demo-Musik.
 - [x] `npm run check` und `npm run build` ausführen; alle automatisierten Prüfläufe sind grün.
