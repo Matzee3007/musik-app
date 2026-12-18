@@ -18,10 +18,9 @@ Workflow `.github/workflows/ci.yml`, Job `check`, bei jedem Pull Request und jed
 
 1. `actions/checkout@v7` holt das Repo, `actions/setup-node@v7` installiert Node 24 (wie lokal) mit npm-Cache.
 2. `npm ci`: Abhängigkeiten genau nach `package-lock.json`.
-3. `npm run check`: lint, format:check, typecheck, test.
-4. `npm run build`: Produktionsfassung bauen.
+3. `bash checks.sh`: `npm run check` (lint, format:check, typecheck, test), dann `npm run build` (Produktionsfassung).
 
-Die CI benutzt nur die npm-Skripte aus `package.json`. So prüfen lokal und CI dasselbe. Ein Lauf dauert etwa
+Die CI ruft seit 2026-12-18 dasselbe Skript auf wie der Entwickler vor einem Commit. So prüfen lokal und CI dasselbe. Ein Lauf dauert etwa
 1,5 bis 2 Minuten (Stand 2026-10-26).
 
 Drei Einstellungen sichern den Workflow ab:

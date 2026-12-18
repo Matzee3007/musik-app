@@ -63,16 +63,19 @@ scripts/          Assistenten für Einrichtungen von Hand (supabase-einrichten.s
 portraet/         Projekt-Porträt als Artifact (index.html, data.json), erzeugt vom Skill portraet-bauen (Ecosystem)
 docs/             Obsidian-Vault: adr/, journal/, plaene/, tools/
 .github/          workflows/ci.yml: CI mit GitHub Actions, dependabot.yml: PRs für neue Paketversionen
-.claude/          agents/ (Playwright-Agents), hooks/ (Prettier nach Edit und Write), settings.json
+.claude/          agents/ (Playwright-Agents), settings.json (Pakete vercel und web-ts)
+.codex/           dasselbe für Codex: agents/, config.toml
 AGENTS.md         Regeln von Next.js für Coding-Agents (schreibt `next dev` neu)
 CLAUDE.md
 REVIEW.md         Regeln, die beim Review eines PRs zusätzlich gelten
 package.json      Abhängigkeiten und npm-Skripte
+checks.sh         alle Prüfungen in einem Befehl, auch in der CI
 ```
 
 ## Befehle
 
 ```bash
+bash checks.sh             # alle Prüfungen in einem Befehl: npm run check und npm run build, auch in der CI
 npm ci                     # Abhängigkeiten genau nach package-lock.json installieren
 npm install -D <paket>     # Entwicklungs-Abhängigkeit hinzufügen (ohne -D: Laufzeit)
 npm run dev                # App lokal starten, http://127.0.0.1:3000 (nicht localhost, Spotify verlangt 127.0.0.1)
@@ -81,20 +84,20 @@ npm run format             # Prettier formatiert den Code (Markdown nicht)
 npm run typecheck          # Next.js-Typen erzeugen, dann TypeScript prüfen
 npm test                   # Vitest einmal ausführen (npm run test:watch: bei jeder Änderung)
 npm run build              # Produktionsfassung bauen
-npm run check              # alle Prüfungen: lint, format:check, typecheck, test
+npm run check              # die Prüfungen ohne Build: lint, format:check, typecheck, test
 npm run e2e                # Playwright, nur lokal: braucht Supabase in .env.local, nicht in der CI
 npx playwright test --repeat-each=3   # jeden Browser-Test dreimal, nach Änderungen am Raum
 gh pr checks <nr>          # CI-Ergebnis eines PRs (GitHub Actions)
 ```
 
 Nach Änderungen per Shell (Heredoc, Python, `sed`) `npx prettier --write <dateien>` ausführen: Der Prettier-Hook
-greift nur bei Edit und Write.
+(Paket `web-ts` aus dem Ecosystem) greift nur bei Edit und Write.
 
 Änderungen an `app/globals.css` übernimmt ein laufender `npm run dev` nicht: Server neu starten, bevor Screenshots oder
 `npm run e2e` laufen.
 
-Vor jedem Commit, der etwas anderes als `*.md` ändert: `npm run check` muss mit Exit-Code 0 durchlaufen. Commits nur
-mit Markdown (Doku, `CLAUDE.md`, Skills, Agents) brauchen das nicht, `check` prüft kein Markdown (`.prettierignore`).
+Vor jedem Commit, der etwas anderes als `*.md` ändert: `bash checks.sh` muss mit Exit-Code 0 durchlaufen. Commits nur
+mit Markdown (Doku, `CLAUDE.md`, Skills, Agents) brauchen das nicht, `checks.sh` prüft kein Markdown (`.prettierignore`).
 Vor jedem Merge: `gh pr checks <nr>` muss grün sein (privates Repo mit GitHub Free, daher kein Branch-Schutz).
 
 Production: `https://musik-bingo.vercel.app`, jeder Merge in `main` erneuert sie, jeder PR bekommt eine Vorschau.
