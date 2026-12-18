@@ -15,7 +15,7 @@ Stand vom 2026-12-18. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 - **Branch:** `feature/buzzer-mode`
 - **Offene PRs dieser Session:** #113, wartet auf den Gerätetest und den formellen Code-Review.
 - **Weitere offene PRs:** #107, #109, #110, #111 und #112 (nicht bearbeitet in dieser Session).
-- **Nicht committet:** nichts.
+- **Nicht committet:** Im sauberen `feature/buzzer-mode`-Worktree nichts. Im separaten Projektordner auf `main` (`musik-app/`, drei Commits hinter `origin/main`) liegen `docs/Agents.md`, `.codex/`, `.playwright-mcp/`, `e2e/codex-parity-healer-smoke.spec.ts`, `e2e/codex-parity-smoke.spec.ts` und `specs/codex-parity-agent-smoke.md`; diese Dateien stammen nicht aus dieser Session und wurden nicht angefasst.
 
 ## Vor dem Start
 
