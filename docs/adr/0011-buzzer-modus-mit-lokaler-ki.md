@@ -29,6 +29,12 @@ laufende Tokenkosten bewertet werden.
   Sekunden Spielzeit stoppt der Song. Findet niemand die richtige Antwort, deckt der DJ die Lösung manuell auf.
 - Bei der Kategorie „Jahr ±3“ zählt eine genannte Jahreszahl innerhalb der angezeigten Spanne als richtig.
 - Bei einer strittigen KI-Bewertung entscheidet die Gruppe.
+- Ergänzt am 2026-12-19 nach dem Code-Review von PR #113:
+  - Der Buzzer öffnet erst, wenn das Rad steht. „Nochmal“ und „Weiterhören“ gibt es vor der Auflösung nur bei offenem
+    Buzzer und nur für den Rest der 30 Sekunden, nach der Auflösung läuft der Song ohne Grenze weiter.
+  - Jahr und Jahrzehnt werden im ganzen Satz gesucht und genau verglichen. Erkennt die KI keine oder mehrere Zahlen, ist
+    die Antwort strittig. Bei Titel und Interpret zählen Einleitungen wie „Das ist“ nicht mit; steht die Lösung mit
+    anderen Wörtern zusammen, ist die Antwort strittig.
 
 ## Alternativen
 

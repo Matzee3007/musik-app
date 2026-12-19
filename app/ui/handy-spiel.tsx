@@ -258,7 +258,9 @@ export default function HandySpiel({
                 ? "Antwort ins Mikrofon sagen"
                 : stand.buzzer.phase === "antwort"
                   ? `${stand.buzzer.antworter} ist dran`
-                  : "Buzzer geschlossen"
+                  : stand.buzzer.phase === "rad"
+                    ? "Das Rad dreht …"
+                    : "Buzzer geschlossen"
             }
           />
           {stand.online && stand.buzzer.phase === "laeuft" && (

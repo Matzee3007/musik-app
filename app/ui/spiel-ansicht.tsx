@@ -17,6 +17,7 @@ import { hatBingo } from "@/lib/bingo";
 import {
   antwortBewerten,
   buzzerDruecken,
+  buzzerOeffnen,
   gruppeEntscheidet,
   spielzeitFortschreiben,
   BUZZER_SPIELZEIT_MS,
@@ -135,6 +136,8 @@ export default function SpielAnsicht({
   // Der DJ hat angehalten, oder die Musik hört auf. Kommt ein Befehl zum Abspielen erst danach bei Spotify an,
   // hat die Pause ihn überholt: dann noch einmal pausieren.
   const angehalten = useRef(false);
+  // Nummer des letzten Antwortversuchs. Ein spätes KI-Urteil zu einem älteren Versuch zählt nicht mehr.
+  const versuchNr = useRef(0);
 
   // Neuer Start oder neue Runde: Musikspur von vorn, eine alte Meldung verschwindet.
   function neuerStart(): number {
@@ -160,7 +163,7 @@ export default function SpielAnsicht({
         pausieren(nr);
         setMusik((m) => m && { ...m, laeuft: false, vorbei: true });
         setSpiel((aktuell) =>
-          aktuell?.modus === "buzzer" && aktuell.buzzer
+          aktuell?.buzzer?.phase === "laeuft"
             ? {
                 ...aktuell,
                 buzzer: {
@@ -236,13 +239,21 @@ export default function SpielAnsicht({
     };
   }
 
+  // Im Buzzer-Modus bis zur Auflösung: was von den 30 Sekunden übrig ist. Sonst null: kein festes Ende.
+  function buzzerRestMs(): number | null {
+    const buzzer = buzzerRef.current;
+    if (!buzzer || buzzer.phase === "aufgeloest") return null;
+    return Math.max(0, BUZZER_SPIELZEIT_MS - buzzer.spielzeitMs);
+  }
+
   function songStarten() {
+    setSpiel((aktuell) =>
+      aktuell?.buzzer
+        ? { ...aktuell, buzzer: buzzerOeffnen(aktuell.buzzer) }
+        : aktuell,
+    );
     if (!abspieler || !spiel?.runde) return;
-    const dauer =
-      spiel.modus === "buzzer"
-        ? Math.max(0, BUZZER_SPIELZEIT_MS - (spiel.buzzer?.spielzeitMs ?? 0))
-        : ausschnittMs(ausschnitt);
-    const nr = ausschnittLaeuft(dauer);
+    const nr = ausschnittLaeuft(buzzerRestMs() ?? ausschnittMs(ausschnitt));
     startBefehl(abspieler.abspielen(spiel.runde.song.id), nr);
   }
 
@@ -250,7 +261,7 @@ export default function SpielAnsicht({
   // ein Song, dann neu abspielen statt nur an den Anfang springen.
   function nochmal() {
     if (!abspieler || !spiel?.runde) return;
-    const nr = ausschnittLaeuft(musik?.dauerMs ?? null);
+    const nr = ausschnittLaeuft(buzzerRestMs() ?? musik?.dauerMs ?? null);
     const befehl = musik?.fehler
       ? abspieler.abspielen(spiel.runde.song.id)
       : abspieler.vonVorn();
@@ -272,6 +283,7 @@ export default function SpielAnsicht({
   // Beim Drehen hört ein noch laufender Song sofort auf, der nächste startet, wenn das Rad steht.
   function radDrehen() {
     if (!spiel) return;
+    kiVerwerfen();
     setSpiel(rundeStarten(spiel, zufall));
     if (musik?.laeuft) musikAnhalten();
     neuerStart();
@@ -287,8 +299,17 @@ export default function SpielAnsicht({
   // Beim Aufdecken hört die Musik auf, "Weiterhören" in der Auflösung spielt sie weiter.
   function loesungZeigen() {
     if (!spiel) return;
+    kiVerwerfen();
     setSpiel(loesungAnzeigen(spiel));
     anhalten();
+  }
+
+  // Eine noch laufende KI-Prüfung zählt nicht mehr.
+  function kiVerwerfen() {
+    versuchNr.current += 1;
+    if (!kiLaedt) return;
+    setKiLaedt(false);
+    setKiMeldung(null);
   }
 
   function buzzerVersuch(spieler: string, nummer: number) {
@@ -296,6 +317,7 @@ export default function SpielAnsicht({
     if (!spiel?.runde || spiel.runde.nummer !== nummer || !vorher) return;
     const buzzer = buzzerDruecken(vorher, spieler);
     if (buzzer === vorher) return;
+    kiVerwerfen();
     buzzerRef.current = buzzer;
     setSpiel((aktuell) => (aktuell ? { ...aktuell, buzzer } : aktuell));
     setKiMeldung(null);
@@ -335,26 +357,32 @@ export default function SpielAnsicht({
   function antwortAudioEmpfangen(audio: Blob) {
     if (!spiel?.runde || buzzerRef.current?.phase !== "antwort") return;
     const loesung = spiel.runde.kategorie.loesung(spiel.runde.song);
+    const nr = versuchNr.current;
     setKiLaedt(true);
     setKiMeldung("Lokale KI lädt oder prüft die Antwort …");
-    antwortPruefen(audio, loesung, spiel.runde.kategorie.id, (fortschritt) =>
+    antwortPruefen(audio, loesung, spiel.runde.kategorie.id, (fortschritt) => {
+      if (nr !== versuchNr.current) return;
       setKiMeldung(
         fortschritt === "modell"
           ? "Lokales Sprachmodell wird geladen …"
           : "Die Antwort wird lokal geprüft …",
-      ),
-    )
+      );
+    })
       .then(({ urteil, transkript }) => {
+        if (nr !== versuchNr.current) return;
         setKiMeldung(`Erkannt: „${transkript}“`);
         urteilUebernehmen(urteil);
       })
       .catch(() => {
+        if (nr !== versuchNr.current) return;
         setKiMeldung(
           "Die KI konnte die Antwort nicht prüfen. Die Gruppe entscheidet oder der DJ zeigt die Lösung.",
         );
         urteilUebernehmen("strittig");
       })
-      .finally(() => setKiLaedt(false));
+      .finally(() => {
+        if (nr === versuchNr.current) setKiLaedt(false);
+      });
   }
 
   // Bei Bingo ist das Spiel vorbei, die Musik hört auf.
@@ -366,10 +394,7 @@ export default function SpielAnsicht({
   // Ist der Start gescheitert, lief vielleicht nie ein Song, dann neu abspielen statt fortsetzen.
   function weiterhoeren() {
     if (!abspieler || !spiel?.runde) return;
-    const rest =
-      spiel.modus === "buzzer"
-        ? Math.max(0, BUZZER_SPIELZEIT_MS - (spiel.buzzer?.spielzeitMs ?? 0))
-        : null;
+    const rest = buzzerRestMs();
     const nr = rest === null ? neuerStart() : ausschnittLaeuft(rest);
     const befehl = musik?.fehler
       ? abspieler.abspielen(spiel.runde.song.id)
@@ -410,9 +435,11 @@ export default function SpielAnsicht({
       return;
     }
     buzzerVersuch(dj, spiel.runde.nummer);
+    const nr = versuchNr.current;
     mikrofon
       .then((strom) => {
         if (
+          nr === versuchNr.current &&
           buzzerRef.current?.phase === "antwort" &&
           buzzerRef.current.antworter === dj
         )
@@ -420,6 +447,7 @@ export default function SpielAnsicht({
         else strom.getTracks().forEach((spur) => spur.stop());
       })
       .catch(() => {
+        if (nr !== versuchNr.current) return;
         setKiMeldung("Mikrofon nicht verfügbar. Die Gruppe entscheidet.");
         urteilUebernehmen("strittig");
       });

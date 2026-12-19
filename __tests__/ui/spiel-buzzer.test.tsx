@@ -1,0 +1,162 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { nachgebauterRaum } from "../hilfen/raum-kanal";
+import SpielAnsicht from "@/app/ui/spiel-ansicht";
+import { antwortPruefen } from "@/lib/ki/antwort-pruefen";
+import type { TischStand } from "@/lib/raum/stand";
+import { SONGLISTE } from "@/lib/songliste";
+import type { Abspieler } from "@/lib/spotify/player";
+
+vi.mock("@/lib/ki/antwort-pruefen", () => ({ antwortPruefen: vi.fn() }));
+// Statt WebRTC und Aufnahme: Der Knopf liefert die fertige Aufnahme des Antworters.
+vi.mock("@/app/ui/buzzer-ton-empfang", () => ({
+  default: ({ onAudio }: { onAudio?: (audio: Blob) => void }) => (
+    <button onClick={() => onAudio?.(new Blob(["ton"]))}>Aufnahme da</button>
+  ),
+}));
+
+type Ergebnis = Awaited<ReturnType<typeof antwortPruefen>>;
+
+let abspieler: { [K in keyof Abspieler]: ReturnType<typeof vi.fn> };
+// Je Aufruf der KI-Prüfung: Der Test bestimmt, wann und wie sie endet.
+let pruefungen: PromiseWithResolvers<Ergebnis>[];
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  abspieler = {
+    aktivieren: vi.fn(async () => {}),
+    abspielen: vi.fn(async () => {}),
+    pausieren: vi.fn(async () => {}),
+    fortsetzen: vi.fn(async () => {}),
+    vonVorn: vi.fn(async () => {}),
+    trennen: vi.fn(),
+  };
+  pruefungen = [];
+  vi.mocked(antwortPruefen).mockImplementation(() => {
+    const pruefung = Promise.withResolvers<Ergebnis>();
+    pruefungen.push(pruefung);
+    return pruefung.promise;
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function klick(name: string) {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
+function radSteht() {
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+}
+
+async function vergehen(ms: number) {
+  await act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
+function spielen() {
+  const raum = nachgebauterRaum();
+  const onStand = vi.fn<(stand: TischStand | null) => void>();
+  render(
+    <SpielAnsicht
+      songs={SONGLISTE.slice(0, 5)}
+      zufall={() => 0}
+      sofort
+      modus="buzzer"
+      abspieler={abspieler as unknown as Abspieler}
+      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand }}
+    />,
+  );
+  klick("Rad drehen");
+  return {
+    stand: () => onStand.mock.lastCall![0]!.buzzer,
+    buzzern: (spieler: string, runde = 1) =>
+      act(() => raum.nachrichtSchicken({ art: "buzzer", spieler, runde })),
+  };
+}
+
+test("solange das Rad dreht, ist der Buzzer zu", async () => {
+  const { stand, buzzern } = spielen();
+  await buzzern("Mia");
+  expect(stand()).toMatchObject({ phase: "rad", antworter: null });
+  radSteht();
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await buzzern("Mia");
+  expect(stand()).toMatchObject({ phase: "antwort", antworter: "Mia" });
+});
+
+test.each(["Urteil", "Fehler"])(
+  "ein spätes KI-%s aus der alten Runde trifft den neuen Antworter nicht",
+  async (art) => {
+    const { stand, buzzern } = spielen();
+    radSteht();
+    await buzzern("Mia");
+    klick("Aufnahme da");
+    klick("Lösung anzeigen");
+    klick("Nächste Runde");
+    radSteht();
+    await buzzern("Ben", 2);
+    await act(async () => {
+      if (art === "Urteil")
+        pruefungen[0].resolve({ urteil: "richtig", transkript: "alt" });
+      else pruefungen[0].reject(new Error("Modell fehlt"));
+    });
+    expect(stand()).toMatchObject({ phase: "antwort", antworter: "Ben" });
+    expect(screen.queryByText(/Erkannt|KI konnte/)).toBeNull();
+  },
+);
+
+test("nach der richtigen Antwort läuft Weiterhören ohne Ende", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await vergehen(10_000);
+  await buzzern("Mia");
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "richtig", transkript: "ja" }),
+  );
+  const pausen = abspieler.pausieren.mock.calls.length;
+  klick("Weiterhören");
+  await vergehen(60_000);
+  expect(abspieler.pausieren).toHaveBeenCalledTimes(pausen);
+  expect(stand()).toMatchObject({ phase: "aufgeloest", gewinner: "Mia" });
+  expect(screen.getByText("Mia lag richtig.")).toBeDefined();
+});
+
+test("während der Antwort und nach 30 Sekunden lässt sich der Song nicht starten", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await vergehen(10_000);
+  await buzzern("Mia");
+  expect(screen.queryByRole("button", { name: "Nochmal" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Weiterhören" })).toBeNull();
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "falsch", transkript: "nein" }),
+  );
+  await vergehen(20_000);
+  expect(stand()).toMatchObject({ phase: "beendet" });
+  expect(screen.queryByRole("button", { name: "Nochmal" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Weiterhören" })).toBeNull();
+});
+
+test("Nochmal nach dem Anhalten spielt nur die restliche Zeit", async () => {
+  const { stand } = spielen();
+  radSteht();
+  await vergehen(10_000);
+  klick("Anhalten");
+  klick("Nochmal");
+  await vergehen(19_000);
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await vergehen(1_000);
+  expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
+  expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
+});

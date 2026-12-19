@@ -383,18 +383,20 @@ export default function Tisch({
                 {!bingo && !runde && <Knopf onClick={drehen}>Rad drehen</Knopf>}
                 {!bingo && offen && (
                   <>
-                    {musik?.vorbei && (
-                      <>
-                        <Knopf art="neben" onClick={musik.onNochmal}>
-                          Nochmal
-                        </Knopf>
-                        {!musik.fehler && (
-                          <Knopf art="neben" onClick={musik.onWeiterhoeren}>
-                            Weiterhören
+                    {/* Mit Buzzer nur, solange er offen ist: nicht in eine Antwort hinein, nicht nach 30 Sekunden. */}
+                    {musik?.vorbei &&
+                      (!buzzer || buzzer.phase === "laeuft") && (
+                        <>
+                          <Knopf art="neben" onClick={musik.onNochmal}>
+                            Nochmal
                           </Knopf>
-                        )}
-                      </>
-                    )}
+                          {!musik.fehler && (
+                            <Knopf art="neben" onClick={musik.onWeiterhoeren}>
+                              Weiterhören
+                            </Knopf>
+                          )}
+                        </>
+                      )}
                     {musik?.laeuft && (
                       <Knopf art="neben" onClick={musik.onAnhalten}>
                         Anhalten

@@ -1,6 +1,6 @@
 import { hatBingo } from "@/lib/bingo";
 import {
-  buzzerStarten,
+  buzzerWarten,
   loesungManuellAnzeigen,
   type BuzzerStand,
 } from "@/lib/buzzer";
@@ -65,7 +65,7 @@ export function rundeStarten(
       aufgeloest: false,
       abgehaktesFeld: null,
     },
-    buzzer: spiel.modus === "buzzer" ? buzzerStarten() : null,
+    buzzer: spiel.modus === "buzzer" ? buzzerWarten() : null,
   };
 }
 

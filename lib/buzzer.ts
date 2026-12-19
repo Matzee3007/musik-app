@@ -1,7 +1,8 @@
 export type BuzzerUrteil = "richtig" | "falsch" | "strittig";
 
 export type BuzzerStand = {
-  phase: "laeuft" | "antwort" | "strittig" | "aufgeloest" | "beendet";
+  // rad: Das Rad dreht noch, der Buzzer ist zu.
+  phase: "rad" | "laeuft" | "antwort" | "strittig" | "aufgeloest" | "beendet";
   spielzeitMs: number;
   antworter: string | null;
   gewinner: string | null;
@@ -16,6 +17,15 @@ export function buzzerStarten(): BuzzerStand {
     antworter: null,
     gewinner: null,
   };
+}
+
+// Neue Runde: Der Buzzer öffnet erst, wenn das Rad steht und der Song startet.
+export function buzzerWarten(): BuzzerStand {
+  return { ...buzzerStarten(), phase: "rad" };
+}
+
+export function buzzerOeffnen(stand: BuzzerStand): BuzzerStand {
+  return stand.phase === "rad" ? { ...stand, phase: "laeuft" } : stand;
 }
 
 export function buzzerDruecken(
@@ -88,7 +98,8 @@ export function loesungManuellAnzeigen(stand: BuzzerStand): BuzzerStand {
 export function istBuzzerStand(wert: unknown): wert is BuzzerStand {
   const s = wert as BuzzerStand | null;
   return (
-    (s?.phase === "laeuft" ||
+    (s?.phase === "rad" ||
+      s?.phase === "laeuft" ||
       s?.phase === "antwort" ||
       s?.phase === "strittig" ||
       s?.phase === "aufgeloest" ||
