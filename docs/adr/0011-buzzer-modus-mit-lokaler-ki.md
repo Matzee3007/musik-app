@@ -51,8 +51,8 @@ laufende Tokenkosten bewertet werden.
 - Der erste Versuch wurde in Orcas Playwright-Browser mit einer synthetischen deutschen Antwort geprüft. Am
   2026-12-18 bestätigte der Entwickler zusätzlich den vollständigen Ablauf vom Handy-Mikrofon über den Audiotransport
   zum DJ bis zur lokalen KI-Bewertung mit zwei Handys im selben Raum; nach einer falschen Antwort lief der Song weiter.
-  Der Online-Buzzer-, Antwort- und KI-Ablauf wurde ebenfalls mit zwei PCs in der Vercel-Vorschau bestätigt. Da die
-  Vorschau keine Spotify-Musik spielt, ist der DJ-Musikton im Online-Spiel noch nicht manuell geprüft.
+  Der Online-Buzzer-, Antwort- und KI-Ablauf wurde ebenfalls mit zwei PCs in der Vercel-Vorschau bestätigt. Den
+  DJ-Musikton mit echter Spotify-Wiedergabe und Antworten vom zweiten PC bestätigte er am 2026-12-19.
 - Beim erneuten Online-Test startete `MediaRecorder` nach dem Strict-Mode-Effekt-Replay mit einer bereits beendeten
   Mikrofonspur. Der Effekt-Cleanup hatte den vom Elternteil verwalteten Stream beendet. `BuzzerTonSenden` zeichnet nun
   eine geklonte Spur auf und räumt nur diese im Effekt-Cleanup auf; der Elternteil beendet den Mikrofon-Stream beim

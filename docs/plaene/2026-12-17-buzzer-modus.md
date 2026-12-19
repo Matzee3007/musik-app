@@ -165,5 +165,6 @@ Realtime trägt nur das Signaling. Ungültige oder fremde Raum-Nachrichten werde
 - [x] Online-Buzzer-, Antwort- und KI-Ablauf mit zwei PCs manuell prüfen.
 - [x] DJ-Musikton in einem Online-Spiel mit echter Spotify-Wiedergabe prüfen: am 2026-12-19 vom Entwickler bestätigt,
   gebuzzert hat dabei der DJ am Laptop.
-- [ ] Nach den Korrekturen aus dem Code-Review: Antwort vom zweiten PC mit echter Spotify-Wiedergabe prüfen.
+- [x] Nach den Korrekturen aus dem Code-Review: Antwort vom zweiten PC mit echter Spotify-Wiedergabe prüfen, am
+  2026-12-19 vom Entwickler bestätigt.
 - [x] `npm run check` und `npm run build` ausführen; alle automatisierten Prüfläufe sind grün.
