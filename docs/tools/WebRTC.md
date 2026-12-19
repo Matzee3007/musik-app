@@ -80,3 +80,6 @@ wird deshalb von Hand an echten Geräten geprüft.
   Nachrichten zum aktuellen Versuch an.
 - **Spieler hört nichts nach dem Neuladen:** Browser spielen ohne Klick auf der Seite nichts ab. Die App zeigt dann
   „Ton einschalten“.
+- **„Antwort beenden“ beendet die Aufnahme beim DJ nicht (2026-12-19):** `track.stop()` beim Sender löst beim
+  Empfänger kein `ended` aus, sein Recorder nimmt weiter Stille auf. Lösung: Der Sender schickt `ende` und schließt die
+  Verbindung, der Empfänger schließt dann seine Seite.
