@@ -333,6 +333,18 @@ test("raumNachrichtLesen nimmt gültige Nachrichten und verwirft andere", () => 
   }
 });
 
+test("raumNachrichtLesen nimmt nur Buzzer-Signale mit Spieler und Rundennummer", () => {
+  expect(
+    raumNachrichtLesen({ art: "buzzer", spieler: "Mia", runde: 2 }),
+  ).toEqual({ art: "buzzer", spieler: "Mia", runde: 2 });
+  expect(
+    raumNachrichtLesen({ art: "buzzer", spieler: 3, runde: 2 }),
+  ).toBeNull();
+  expect(
+    raumNachrichtLesen({ art: "buzzer", spieler: "Mia", runde: 0 }),
+  ).toBeNull();
+});
+
 test("beiNachricht übergeht Nachrichten in falscher Form", () => {
   const { client, welt } = nachgebauterClient();
   const kanal = raumKanalUeber(client)("ABCD", "s1");

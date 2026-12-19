@@ -19,6 +19,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "2.120.1",
     "next": "16.5.2",
     "qrcode.react": "4.2.0",

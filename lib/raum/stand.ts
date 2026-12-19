@@ -1,4 +1,5 @@
 import { KATEGORIEN, type KategorieId } from "@/lib/kategorien";
+import { istBuzzerStand, type BuzzerStand } from "@/lib/buzzer";
 import type { Song } from "@/lib/song";
 import type { Runde } from "@/lib/spiel";
 
@@ -11,6 +12,7 @@ export type SongAngaben = Pick<Song, "titel" | "interpret" | "jahr" | "cover">;
 export type TischStand = {
   spiel: string;
   online?: true;
+  buzzer?: BuzzerStand;
   runde: {
     nummer: number;
     kategorie: KategorieId;
@@ -32,10 +34,12 @@ export function tischStand(
   runde: Runde | null,
   bingo: string[],
   online = false,
+  buzzer?: BuzzerStand | null,
 ): TischStand {
   return {
     spiel,
     ...(online && { online: true }),
+    ...(buzzer && { buzzer }),
     runde: runde && {
       nummer: runde.nummer,
       kategorie: runde.kategorie.id,
@@ -91,6 +95,7 @@ export function istTischStand(wert: unknown): wert is TischStand {
   return (
     typeof s?.spiel === "string" &&
     (s.online === undefined || s.online === true) &&
+    (s.buzzer === undefined || istBuzzerStand(s.buzzer)) &&
     Array.isArray(s.bingo) &&
     s.bingo.every((n) => typeof n === "string") &&
     (r === null ||

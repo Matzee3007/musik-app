@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
 import Knopf from "@/app/ui/knopf";
 import Tisch from "@/app/ui/tisch";
+import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
+import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
 import {
   AUSSCHNITTE,
   STANDARD_AUSSCHNITT,
@@ -12,9 +14,21 @@ import {
   type Ausschnitt,
 } from "@/lib/ausschnitt";
 import { hatBingo } from "@/lib/bingo";
+import {
+  antwortBewerten,
+  buzzerDruecken,
+  buzzerOeffnen,
+  gruppeEntscheidet,
+  spielzeitFortschreiben,
+  BUZZER_SPIELZEIT_MS,
+  type BuzzerUrteil,
+} from "@/lib/buzzer";
 import type { RaumKanal } from "@/lib/raum/kanal";
+import type { Anwesend } from "@/lib/raum/spieler";
 import { bingoNamen, tischStand, type TischStand } from "@/lib/raum/stand";
 import type { Song } from "@/lib/song";
+import { antwortPruefen } from "@/lib/ki/antwort-pruefen";
+import { tabSchluessel } from "@/lib/raum/speicher";
 import {
   abhakenZuruecknehmen,
   feldAbhaken,
@@ -23,6 +37,7 @@ import {
   rundeStarten,
   spielStarten,
   stapelNeuMischen,
+  type SpielModus,
   type Spiel,
 } from "@/lib/spiel";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
@@ -32,6 +47,7 @@ export default function SpielAnsicht({
   songs,
   zufall = Math.random,
   sofort = false,
+  modus = "normal",
   abspieler,
   onJahrKorrigiert,
   raum,
@@ -40,6 +56,8 @@ export default function SpielAnsicht({
   zufall?: Zufall;
   // Ohne eigenen Knopf starten, wenn schon vorher geklickt wurde (z. B. „Spiel starten“ nach dem Vorbereiten).
   sofort?: boolean;
+  // Im Raum wird der Modus nach dem Songladen vor der ersten Runde gewählt.
+  modus?: SpielModus;
   // Mit Spotify läuft zu jeder Runde der Song, ohne (Demo) nicht.
   abspieler?: Abspieler;
   // Nur mit Spotify: Eine Korrektur aus der Auflösung wird dauerhaft gespeichert.
@@ -59,14 +77,42 @@ export default function SpielAnsicht({
   // Eigene Liste für "Von vorn" und "Neues Spiel", damit Korrekturen aus der Auflösung erhalten bleiben.
   const [spielSongs, setSpielSongs] = useState(songs);
   const [spiel, setSpiel] = useState<Spiel | null>(() =>
-    sofort ? spielStarten(songs, zufall) : null,
+    sofort ? spielStarten(songs, zufall, modus) : null,
   );
+  const dj = raum?.dj;
+  const [eigenerTab] = useState<string | null>(() =>
+    typeof window === "undefined" || !raum ? null : tabSchluessel(),
+  );
+  const buzzerRef = useRef(spiel?.buzzer ?? null);
+  buzzerRef.current = spiel?.buzzer ?? null;
   // Nur im Raum: Kennung des Spiels und die Spieler mit Bingo darin.
   // Ohne Raum keine Kennung: randomUUID gibt es nur auf sicheren Seiten, nicht unter http im Heimnetz.
   const [spielId, setSpielId] = useState(() =>
     raum ? crypto.randomUUID() : "",
   );
   const [bingo, setBingo] = useState<string[]>([]);
+  const [anwesende, setAnwesende] = useState<Anwesend[]>([]);
+  const [eigenesMikrofon, setEigenesMikrofon] = useState<MediaStream | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!eigenesMikrofon) return;
+    const stream = eigenesMikrofon;
+    if (spiel?.buzzer?.phase !== "antwort" || spiel.buzzer.antworter !== dj) {
+      stream.getTracks().forEach((spur) => spur.stop());
+      return;
+    }
+    return () => stream.getTracks().forEach((spur) => spur.stop());
+  }, [eigenesMikrofon, spiel?.buzzer?.phase, spiel?.buzzer?.antworter, dj]);
+  const djAntwortEmpfaenger = useMemo(
+    () =>
+      eigenerTab
+        ? anwesende
+            .map((anwesend) => anwesend.schluessel)
+            .filter((schluessel) => schluessel !== eigenerTab)
+        : [],
+    [anwesende, eigenerTab],
+  );
 
   const [musik, setMusik] = useState<{
     laeuft: boolean;
@@ -79,6 +125,8 @@ export default function SpielAnsicht({
   } | null>(null);
   // Ein Befehl an Spotify ist gescheitert, das Spiel geht weiter. Gilt bis zum nächsten Start.
   const [meldung, setMeldung] = useState<string | null>(null);
+  const [kiMeldung, setKiMeldung] = useState<string | null>(null);
+  const [kiLaedt, setKiLaedt] = useState(false);
   // Gilt ab dem nächsten Song, der laufende behält seine Länge.
   const [ausschnitt, setAusschnitt] = useState<Ausschnitt>(STANDARD_AUSSCHNITT);
   // Beendet den Ausschnitt: Song pausieren, Musikspur anhalten.
@@ -88,6 +136,8 @@ export default function SpielAnsicht({
   // Der DJ hat angehalten, oder die Musik hört auf. Kommt ein Befehl zum Abspielen erst danach bei Spotify an,
   // hat die Pause ihn überholt: dann noch einmal pausieren.
   const angehalten = useRef(false);
+  // Nummer des letzten Antwortversuchs. Ein spätes KI-Urteil zu einem älteren Versuch zählt nicht mehr.
+  const versuchNr = useRef(0);
 
   // Neuer Start oder neue Runde: Musikspur von vorn, eine alte Meldung verschwindet.
   function neuerStart(): number {
@@ -112,6 +162,19 @@ export default function SpielAnsicht({
       zeitgeber.current = setTimeout(() => {
         pausieren(nr);
         setMusik((m) => m && { ...m, laeuft: false, vorbei: true });
+        setSpiel((aktuell) =>
+          aktuell?.buzzer?.phase === "laeuft"
+            ? {
+                ...aktuell,
+                buzzer: {
+                  ...aktuell.buzzer,
+                  phase: "beendet",
+                  spielzeitMs: BUZZER_SPIELZEIT_MS,
+                  antworter: null,
+                },
+              }
+            : aktuell,
+        );
       }, dauerMs);
     }
     return nr;
@@ -131,6 +194,28 @@ export default function SpielAnsicht({
   function pausieren(nr: number) {
     abspieler?.pausieren().catch(spotifyFehler(nr, false));
   }
+
+  useEffect(() => {
+    if (
+      !musik?.laeuft ||
+      spiel?.modus !== "buzzer" ||
+      spiel?.runde?.nummer === undefined
+    )
+      return;
+    let vorher = Date.now();
+    const timer = setInterval(() => {
+      const jetzt = Date.now();
+      const vergangen = jetzt - vorher;
+      vorher = jetzt;
+      setSpiel((aktuell) => {
+        if (aktuell?.modus !== "buzzer" || !aktuell.buzzer) return aktuell;
+        const buzzer = spielzeitFortschreiben(aktuell.buzzer, vergangen);
+        buzzerRef.current = buzzer;
+        return buzzer === aktuell.buzzer ? aktuell : { ...aktuell, buzzer };
+      });
+    }, 1_000);
+    return () => clearInterval(timer);
+  }, [musik?.laeuft, spiel?.modus, spiel?.runde?.nummer]);
 
   // Das Ende des Ausschnitts entfällt, der Song pausiert.
   function stoppen() {
@@ -154,9 +239,21 @@ export default function SpielAnsicht({
     };
   }
 
+  // Im Buzzer-Modus bis zur Auflösung: was von den 30 Sekunden übrig ist. Sonst null: kein festes Ende.
+  function buzzerRestMs(): number | null {
+    const buzzer = buzzerRef.current;
+    if (!buzzer || buzzer.phase === "aufgeloest") return null;
+    return Math.max(0, BUZZER_SPIELZEIT_MS - buzzer.spielzeitMs);
+  }
+
   function songStarten() {
+    setSpiel((aktuell) =>
+      aktuell?.buzzer
+        ? { ...aktuell, buzzer: buzzerOeffnen(aktuell.buzzer) }
+        : aktuell,
+    );
     if (!abspieler || !spiel?.runde) return;
-    const nr = ausschnittLaeuft(ausschnittMs(ausschnitt));
+    const nr = ausschnittLaeuft(buzzerRestMs() ?? ausschnittMs(ausschnitt));
     startBefehl(abspieler.abspielen(spiel.runde.song.id), nr);
   }
 
@@ -164,7 +261,7 @@ export default function SpielAnsicht({
   // ein Song, dann neu abspielen statt nur an den Anfang springen.
   function nochmal() {
     if (!abspieler || !spiel?.runde) return;
-    const nr = ausschnittLaeuft(musik?.dauerMs ?? null);
+    const nr = ausschnittLaeuft(buzzerRestMs() ?? musik?.dauerMs ?? null);
     const befehl = musik?.fehler
       ? abspieler.abspielen(spiel.runde.song.id)
       : abspieler.vonVorn();
@@ -186,6 +283,7 @@ export default function SpielAnsicht({
   // Beim Drehen hört ein noch laufender Song sofort auf, der nächste startet, wenn das Rad steht.
   function radDrehen() {
     if (!spiel) return;
+    kiVerwerfen();
     setSpiel(rundeStarten(spiel, zufall));
     if (musik?.laeuft) musikAnhalten();
     neuerStart();
@@ -201,8 +299,90 @@ export default function SpielAnsicht({
   // Beim Aufdecken hört die Musik auf, "Weiterhören" in der Auflösung spielt sie weiter.
   function loesungZeigen() {
     if (!spiel) return;
+    kiVerwerfen();
     setSpiel(loesungAnzeigen(spiel));
     anhalten();
+  }
+
+  // Eine noch laufende KI-Prüfung zählt nicht mehr.
+  function kiVerwerfen() {
+    versuchNr.current += 1;
+    if (!kiLaedt) return;
+    setKiLaedt(false);
+    setKiMeldung(null);
+  }
+
+  function buzzerVersuch(spieler: string, nummer: number) {
+    const vorher = buzzerRef.current;
+    if (!spiel?.runde || spiel.runde.nummer !== nummer || !vorher) return;
+    const buzzer = buzzerDruecken(vorher, spieler);
+    if (buzzer === vorher) return;
+    kiVerwerfen();
+    buzzerRef.current = buzzer;
+    setSpiel((aktuell) => (aktuell ? { ...aktuell, buzzer } : aktuell));
+    setKiMeldung(null);
+    anhalten();
+  }
+
+  function urteilUebernehmen(urteil: BuzzerUrteil) {
+    const vorher = buzzerRef.current;
+    if (!vorher) return;
+    const buzzer = antwortBewerten(vorher, urteil);
+    if (buzzer === vorher) return;
+    buzzerRef.current = buzzer;
+    setSpiel((aktuell) => {
+      if (!aktuell) return aktuell;
+      const bewertet = { ...aktuell, buzzer };
+      return urteil === "richtig" ? loesungAnzeigen(bewertet) : bewertet;
+    });
+    if (urteil === "richtig") anhalten();
+    else if (urteil === "falsch") weiterhoeren();
+  }
+
+  function gruppeEntscheidetUeberAntwort(richtig: boolean) {
+    const vorher = buzzerRef.current;
+    if (!vorher) return;
+    const buzzer = gruppeEntscheidet(vorher, richtig);
+    if (buzzer === vorher) return;
+    buzzerRef.current = buzzer;
+    setSpiel((aktuell) => {
+      if (!aktuell) return aktuell;
+      const bewertet = { ...aktuell, buzzer };
+      return richtig ? loesungAnzeigen(bewertet) : bewertet;
+    });
+    if (richtig) anhalten();
+    else weiterhoeren();
+  }
+
+  function antwortAudioEmpfangen(audio: Blob) {
+    if (!spiel?.runde || buzzerRef.current?.phase !== "antwort") return;
+    const loesung = spiel.runde.kategorie.loesung(spiel.runde.song);
+    const nr = versuchNr.current;
+    setKiLaedt(true);
+    setKiMeldung("Lokale KI lädt oder prüft die Antwort …");
+    antwortPruefen(audio, loesung, spiel.runde.kategorie.id, (fortschritt) => {
+      if (nr !== versuchNr.current) return;
+      setKiMeldung(
+        fortschritt === "modell"
+          ? "Lokales Sprachmodell wird geladen …"
+          : "Die Antwort wird lokal geprüft …",
+      );
+    })
+      .then(({ urteil, transkript }) => {
+        if (nr !== versuchNr.current) return;
+        setKiMeldung(`Erkannt: „${transkript}“`);
+        urteilUebernehmen(urteil);
+      })
+      .catch(() => {
+        if (nr !== versuchNr.current) return;
+        setKiMeldung(
+          "Die KI konnte die Antwort nicht prüfen. Die Gruppe entscheidet oder der DJ zeigt die Lösung.",
+        );
+        urteilUebernehmen("strittig");
+      })
+      .finally(() => {
+        if (nr === versuchNr.current) setKiLaedt(false);
+      });
   }
 
   // Bei Bingo ist das Spiel vorbei, die Musik hört auf.
@@ -214,24 +394,73 @@ export default function SpielAnsicht({
   // Ist der Start gescheitert, lief vielleicht nie ein Song, dann neu abspielen statt fortsetzen.
   function weiterhoeren() {
     if (!abspieler || !spiel?.runde) return;
-    const nr = neuerStart();
+    const rest = buzzerRestMs();
+    const nr = rest === null ? neuerStart() : ausschnittLaeuft(rest);
     const befehl = musik?.fehler
       ? abspieler.abspielen(spiel.runde.song.id)
       : abspieler.fortsetzen();
     startBefehl(befehl, nr);
-    setMusik({
-      laeuft: true,
-      vorbei: false,
-      dauerMs: null,
-      start: nr,
-      fehler: false,
-    });
+    if (rest === null)
+      setMusik({
+        laeuft: true,
+        vorbei: false,
+        dauerMs: null,
+        start: nr,
+        fehler: false,
+      });
   }
 
   const kanal = raum?.kanal;
   useEffect(() => {
     if (!kanal) return;
+    const abmelden = kanal.beiAnwesenden(setAnwesende);
+    kanal
+      .verbinden()
+      .then(setAnwesende)
+      .catch(() => {});
+    return abmelden;
+  }, [kanal]);
+
+  async function djBuzzerVersuch() {
+    if (!dj || !spiel?.runde || !kanal) return;
+    setEigenesMikrofon((strom) => {
+      strom?.getTracks().forEach((spur) => spur.stop());
+      return null;
+    });
+    let mikrofon: Promise<MediaStream>;
+    try {
+      mikrofon = navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setKiMeldung("Mikrofon nicht verfügbar. Lösung manuell anzeigen.");
+      return;
+    }
+    buzzerVersuch(dj, spiel.runde.nummer);
+    const nr = versuchNr.current;
+    mikrofon
+      .then((strom) => {
+        if (
+          nr === versuchNr.current &&
+          buzzerRef.current?.phase === "antwort" &&
+          buzzerRef.current.antworter === dj
+        )
+          setEigenesMikrofon(strom);
+        else strom.getTracks().forEach((spur) => spur.stop());
+      })
+      .catch(() => {
+        if (nr !== versuchNr.current) return;
+        setKiMeldung("Mikrofon nicht verfügbar. Die Gruppe entscheidet.");
+        urteilUebernehmen("strittig");
+      });
+  }
+
+  const buzzerEingang = useEffectEvent(buzzerVersuch);
+  useEffect(() => {
+    if (!kanal) return;
     return kanal.beiNachricht((nachricht) => {
+      if (nachricht.art === "buzzer") {
+        buzzerEingang(nachricht.spieler, nachricht.runde);
+        return;
+      }
       if (nachricht.art !== "spieler") return;
       // Dieselbe Liste, wenn niemand dazukommt: Sonst schickte jede Nachricht einen neuen Stand an alle.
       setBingo((alt) => {
@@ -246,8 +475,24 @@ export default function SpielAnsicht({
   }, [kanal, spielId]);
 
   // Online zählt auch das Bingo des DJs, seine Karte liegt hier am Tisch.
-  const dj = raum?.dj;
   const online = dj !== undefined;
+  const djBuzzerTaste = useEffectEvent(() => void djBuzzerVersuch());
+  useEffect(() => {
+    if (
+      !online ||
+      spiel?.modus !== "buzzer" ||
+      spiel.buzzer?.phase !== "laeuft" ||
+      spiel.runde?.nummer === undefined
+    )
+      return;
+    function tastatur(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      djBuzzerTaste();
+    }
+    window.addEventListener("keydown", tastatur);
+    return () => window.removeEventListener("keydown", tastatur);
+  }, [online, spiel?.modus, spiel?.buzzer?.phase, spiel?.runde?.nummer, dj]);
   const djBingo = online && spiel !== null && hatBingo(spiel.karte);
   const alleBingo = useMemo(
     () => (djBingo && !bingo.includes(dj!) ? [...bingo, dj!] : bingo),
@@ -265,12 +510,12 @@ export default function SpielAnsicht({
     if (!gestartet) return;
     // Lokal ändert eine Jahreskorrektur die Runde, aber nicht, was die Handys sehen: dann nichts melden. Online
     // sehen die Spieler das korrigierte Jahr, der Stand geht neu raus.
-    const stand = tischStand(spielId, runde, alleBingo, online);
+    const stand = tischStand(spielId, runde, alleBingo, online, spiel?.buzzer);
     const text = JSON.stringify(stand);
     if (text === gemeldet.current) return;
     gemeldet.current = text;
     standMelden(stand);
-  }, [gestartet, spielId, runde, alleBingo, online]);
+  }, [gestartet, spielId, runde, alleBingo, online, spiel?.buzzer]);
 
   // Verschwindet die Spielansicht (z. B. Spotify-Anmeldung abgelaufen), gibt es für die Handys kein Spiel mehr.
   useEffect(
@@ -291,16 +536,23 @@ export default function SpielAnsicht({
   }, [imRaumBingo]);
 
   function neuesSpiel() {
-    setSpiel(spielStarten(spielSongs, zufall));
+    setSpiel(spielStarten(spielSongs, zufall, spiel?.modus ?? modus));
     if (raum) setSpielId(crypto.randomUUID());
     setBingo([]);
   }
 
   if (!spiel) {
-    return (
-      <Knopf onClick={() => setSpiel(spielStarten(spielSongs, zufall))}>
-        Spiel starten
-      </Knopf>
+    const starten = (spielModus: SpielModus) =>
+      setSpiel(spielStarten(spielSongs, zufall, spielModus));
+    return raum ? (
+      <div className="flex flex-wrap justify-center gap-3">
+        <Knopf art="neben" onClick={() => starten("normal")}>
+          Klassisch starten
+        </Knopf>
+        <Knopf onClick={() => starten("buzzer")}>Buzzer-Modus starten</Knopf>
+      </div>
+    ) : (
+      <Knopf onClick={() => starten("normal")}>Spiel starten</Knopf>
     );
   }
 
@@ -312,6 +564,18 @@ export default function SpielAnsicht({
     >
       <Tisch
         runde={spiel.runde}
+        modus={spiel.modus}
+        buzzer={spiel.buzzer}
+        onModusWaehlen={
+          raum && !spiel.runde
+            ? (modus) => setSpiel({ ...spiel, modus, buzzer: null })
+            : undefined
+        }
+        onlineBuzzer={online && spiel.modus === "buzzer"}
+        onBuzzer={
+          online && spiel.runde ? () => void djBuzzerVersuch() : undefined
+        }
+        onGruppeEntscheidet={gruppeEntscheidetUeberAntwort}
         stapelLeer={spiel.stapel.length === 0}
         bingo={raum ? imRaumBingo : hatBingo(spiel.karte)}
         gewinner={raum ? alleBingo : undefined}
@@ -338,7 +602,7 @@ export default function SpielAnsicht({
           karte={spiel.karte}
           onFeldKlick={(index) => {
             if (!spiel.karte[index].abgehakt) {
-              const neu = feldAbhaken(spiel, index);
+              const neu = feldAbhaken(spiel, index, dj);
               setSpiel(neu);
               if (hatBingo(neu.karte)) musikAnhalten();
             } else if (
@@ -350,6 +614,44 @@ export default function SpielAnsicht({
             }
           }}
         />
+      )}
+      {kanal &&
+        eigenerTab &&
+        spiel.modus === "buzzer" &&
+        spiel.buzzer?.phase === "antwort" &&
+        spiel.buzzer.antworter &&
+        spiel.buzzer.antworter !== dj && (
+          <BuzzerTonEmpfang
+            key={`${spiel.runde?.nummer}-${spiel.buzzer.antworter}`}
+            kanal={kanal}
+            ich={eigenerTab}
+            antworter={spiel.buzzer.antworter}
+            aufnehmen
+            onAudio={antwortAudioEmpfangen}
+          />
+        )}
+      {kanal &&
+        eigenerTab &&
+        eigenesMikrofon &&
+        spiel.modus === "buzzer" &&
+        spiel.buzzer?.phase === "antwort" &&
+        spiel.buzzer.antworter === dj && (
+          <BuzzerTonSenden
+            key={`${spiel.runde?.nummer}-${dj}`}
+            kanal={kanal}
+            ich={eigenerTab}
+            spieler={dj}
+            strom={eigenesMikrofon}
+            empfaenger={djAntwortEmpfaenger}
+            aufnehmen
+            onAudio={antwortAudioEmpfangen}
+          />
+        )}
+      {kiMeldung && (
+        <p role="status" className="text-center text-sm text-licht/70">
+          {kiMeldung}
+          {kiLaedt && " …"}
+        </p>
       )}
     </div>
   );

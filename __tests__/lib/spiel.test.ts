@@ -35,6 +35,20 @@ describe("Spiel und Runden", () => {
     expect(spiel.runde).toBeNull();
   });
 
+  test("Buzzer-Spiel sperrt Felder für alle außer den Spieler mit richtigem Treffer", () => {
+    let spiel = spielStarten(SONGS, () => 0, "buzzer");
+    spiel = rundeStarten(spiel, () => 0);
+    spiel = {
+      ...spiel,
+      buzzer: { ...spiel.buzzer!, phase: "aufgeloest", gewinner: "Mia" },
+      runde: { ...spiel.runde!, aufgeloest: true },
+    };
+    const index = titelFeld(spiel);
+
+    expect(feldAbhaken(spiel, index, "Noah")).toBe(spiel);
+    expect(feldAbhaken(spiel, index, "Mia").karte[index].abgehakt).toBe(true);
+  });
+
   test("rundeStarten dreht das Rad und nimmt den ersten Song vom Stapel", () => {
     const spiel = spielStarten(SONGS, () => 0);
     const neu = rundeStarten(spiel, () => 0);

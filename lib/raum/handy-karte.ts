@@ -16,10 +16,12 @@ export function feldFrei(
   handy: HandyKarte,
   stand: TischStand,
   index: number,
+  spieler?: string,
 ): boolean {
   const { runde } = stand;
   const feld = handy.karte[index];
   if (!runde?.aufgeloest || !feld || feld.abgehakt) return false;
+  if (stand.buzzer && stand.buzzer.gewinner !== spieler) return false;
   if (handy.abgehakt?.runde === runde.nummer) return false;
   return feld.kategorie === runde.kategorie;
 }
@@ -29,8 +31,9 @@ export function abhaken(
   handy: HandyKarte,
   stand: TischStand,
   index: number,
+  spieler?: string,
 ): HandyKarte {
-  if (!feldFrei(handy, stand, index)) return handy;
+  if (!feldFrei(handy, stand, index, spieler)) return handy;
   return {
     ...handy,
     karte: feldSetzen(handy.karte, index, true),

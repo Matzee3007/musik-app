@@ -1,6 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Anwesend } from "@/lib/raum/spieler";
 import {
+  istAntwortTonSignal,
+  type AntwortTonSignal,
+} from "@/lib/raum/antwort-ton";
+import {
   istSpielerStand,
   istTischStand,
   type SpielerStand,
@@ -16,6 +20,8 @@ export type RaumNachricht =
   | { art: "anfrage" }
   | { art: "tisch"; stand: TischStand | null }
   | { art: "spieler"; name: string; stand: SpielerStand }
+  | { art: "buzzer"; spieler: string; runde: number }
+  | { art: "buzzer-ton"; signal: AntwortTonSignal }
   | { art: "ton"; signal: TonSignal };
 
 // Nachrichten kommen von anderen Geräten, etwa einer älteren Fassung der App: Form prüfen.
@@ -33,8 +39,18 @@ export function raumNachrichtLesen(wert: unknown): RaumNachricht | null {
       return typeof n.name === "string" && istSpielerStand(n.stand)
         ? { art: "spieler", name: n.name, stand: n.stand }
         : null;
+    case "buzzer":
+      return typeof n.spieler === "string" &&
+        Number.isInteger(n.runde) &&
+        (n.runde as number) > 0
+        ? { art: "buzzer", spieler: n.spieler, runde: n.runde as number }
+        : null;
     case "ton":
       return istTonSignal(n.signal) ? { art: "ton", signal: n.signal } : null;
+    case "buzzer-ton":
+      return istAntwortTonSignal(n.signal)
+        ? { art: "buzzer-ton", signal: n.signal }
+        : null;
     default:
       return null;
   }

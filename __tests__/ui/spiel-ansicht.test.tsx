@@ -164,6 +164,23 @@ test("mit sofort startet das Spiel ohne eigenen Knopf „Spiel starten“", () =
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 
+test("der Buzzer-Modus hält die Lösung bis zur manuellen Auflösung verborgen", () => {
+  render(
+    <SpielAnsicht songs={[bohemian]} zufall={() => 0} sofort modus="buzzer" />,
+  );
+  drehen("Rad drehen");
+  expect(tisch().getByRole("region", { name: "Runde" }).textContent).toContain(
+    "00:00 / 00:30",
+  );
+  expect(tisch().getAllByText("· · ·")).toHaveLength(4);
+  expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
+
+  klick("Lösung anzeigen");
+  expect(
+    screen.getByRole("heading", { level: 2, name: "Bohemian Rhapsody" }),
+  ).toBeDefined();
+});
+
 // Ein frisch eingehängtes Rad hat keinen alten Winkel, der Browser spielt dann keinen Übergang ab
 // und meldet nie transitionend: Nach der ersten Auflösung blieb das Spiel stehen (gefunden 2026-10-19).
 test("das Rad bleibt über die Auflösung hinweg dasselbe Element", () => {
