@@ -37,6 +37,7 @@ Die Versions-Updates regelt die Datei. Die Warnungen und Sicherheits-Updates sin
 1. Dependabot öffnet einen PR, z. B. „Bump the npm-klein group with 4 updates“.
 2. Die CI prüft ihn. Vercel baut eine Vorschau.
 3. Die CI prüft kein Playwright. Deshalb vor dem Merge den Branch lokal holen und `npm run e2e` laufen lassen.
+   Liegt der Branch hinter `main`, vorher `main` lokal dazunehmen, sonst prüft man einen alten Stand (2026-12-18, #111).
    Ist `@playwright/test` dabei, vorher `npx playwright install` (neue Browser), danach die Playwright-Agents neu
    erzeugen (siehe [[Playwright]]).
 4. Grün: mergen. Rot: das Paket hat etwas geändert, mit `fehler-diagnose` eingrenzen.

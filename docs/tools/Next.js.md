@@ -58,6 +58,9 @@ Server-Teil.
 6. Installationsskript von `unrs-resolver` abgelehnt: `npm install-scripts deny unrs-resolver` (steht als
    `allowScripts` in `package.json`). Es lädt nur eine Ersatzdatei, wenn die Programmdatei für den Mac fehlt.
    ESLint läuft ohne.
+7. **2026-12-18:** Next.js 16.5.2 (PR #111). `next dev` schreibt seit 16.5 einen zweiten Block in `AGENTS.md`
+   (`nextjs-agent-upgrade`): Claude soll Hinweise von Next.js auf Sicherheits-Updates beachten. Aktualisiert wird nichts
+   von selbst. Der Block ist committet, abschalten ließe er sich mit `experimental.agentUpgrade: false` in `next.config.ts`.
 
 ## Typischer Ablauf
 

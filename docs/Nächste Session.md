@@ -1,25 +1,25 @@
 ---
 titel: Nächste Session
 status: aktiv
-erstellt: 2026-12-18
+erstellt: 2026-12-19
 tags: [session, übergabe]
 ---
 
 # Nächste Session
 
-Stand vom 2026-12-18. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
+Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
 [[Lernjournal Phase 4 - Sicherheitswarnungen und Stack-Paket]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #118)
-- **Offene PRs:** #113 Buzzer-Modus (siehe „Wartet auf dich“), #111 von Dependabot (siehe „Womit es weitergeht“)
+- **Branch:** `main` (nach dem Merge von PR #119)
+- **Offene PRs:** #113 Buzzer-Modus (siehe „Wartet auf dich“)
 - **Nicht committet:** nichts
 - **Buzzer-Modus:** liegt im Worktree `~/claude-ecosystem/projects/musik-app-buzzer-mode`, Branch `feature/buzzer-mode`
 
 ## Vor dem Start
 
-1. Claude Code im Projektordner neu starten, erst eine neue Session lädt das Paket `web-ts`:
+1. Claude Code im Projektordner starten:
 
    ```bash
    cd ~/claude-ecosystem/projects/musik-app
@@ -45,15 +45,13 @@ Stand vom 2026-12-18. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Womit es weitergeht
 
-**Phase 4 – Eigene Ideen** läuft weiter. Reihenfolge der nächsten Session, vom Entwickler am 2026-12-18 so gewünscht:
+**Phase 4 – Eigene Ideen** läuft weiter:
 
-- [ ] **Hook testen:** Claude ändert eine `.ts`-Datei mit Edit. Die Meldung „Prettier und ESLint prüfen die Datei …“
-  erscheint genau einmal, danach die Änderung zurücknehmen.
-- [ ] **Buzzer-Modus abschließen:** Gerätetest (siehe „Wartet auf dich“), dann `/code-review low 113`, Funde
-  besprechen, bei grünen Checks mergen und den Worktree entfernen. Plan: `docs/plaene/2026-12-17-buzzer-modus.md` im Branch.
-- [ ] **PR #111 prüfen** (12 kleine Paket-Updates), Ablauf in
-  [[projects/musik-app/docs/tools/Dependabot - Einrichtung|Dependabot - Einrichtung]]. Steht er auf `CONFLICTING`:
-  `@dependabot rebase`.
+- [ ] **Buzzer-Modus abschließen:** Zuerst holt Claude `main` in `feature/buzzer-mode` und führt im Worktree `npm ci` aus,
+  damit der Test mit Next.js 16.5.2 läuft. Dann Gerätetest (siehe „Wartet auf dich“), der auch die Spotify-Wiedergabe
+  mit den neuen Paketen prüft. Danach `/code-review low 113`, Funde besprechen, bei grünen Checks mergen und den
+  Worktree entfernen. Plan: `docs/plaene/2026-12-17-buzzer-modus.md` im Branch.
+- [ ] **MIT-Lizenz** (Beschreibung unten), falls gerade kein zweiter PC da ist.
 
 Danach die weiteren Punkte:
 
@@ -63,7 +61,8 @@ Danach die weiteren Punkte:
      MusicBrainz-Anfrage; die Stichprobe für den Vergleich (89 ISRCs aus der MusicBrainz-Suche statt aus einer
      eigenen Playlist).
    - Aus [[Lernjournal Phase 4 - Sicherheitswarnungen und Stack-Paket]], von Claude ungefragt getroffen: `checks.sh`
-     enthält auch den Build; Codex fragt bei Browser-Aktionen wieder nach.
+     enthält auch den Build; Codex fragt bei Browser-Aktionen wieder nach; Dependabot-Branches hinter `main` vor den
+     Prüfungen mit `main` zusammenführen; PR #111 ohne `/code-review` gemergt.
    - Dependabot-PRs einzeln mergen, bei `CONFLICTING` `@dependabot rebase`. Ausnahme seit 2026-12-18:
      Sicherheitslücken gesammelt mit `npm audit fix`.
 2. **Offene Frage aus dem Vorbereiten:** Die Erscheinungsjahre liegen nur im `localStorage` des Browsers. Fängt das
