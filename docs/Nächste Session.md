@@ -12,7 +12,7 @@ Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #PRNR)
+- **Branch:** `main` (nach dem Merge von PR #121)
 - **Offene PRs:** keine
 - **Nicht committet:** nichts
 
