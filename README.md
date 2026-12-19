@@ -62,3 +62,7 @@ weitere Kategorien und der Tisch ganz am Handy. Die Roadmap steht in [`docs/Proj
 
 Das Projekt ist ein Lernprojekt. Ich entwickle es mit Claude Code als KI-Werkzeug: Plan, Entscheidungen und Prüfung liegen
 bei mir, Tests und CI prüfen jede Änderung. Pläne, Lernjournale und Notizen liegen in [`docs/`](docs/).
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE).
