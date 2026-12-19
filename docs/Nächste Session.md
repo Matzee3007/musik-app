@@ -8,14 +8,13 @@ tags: [session, übergabe]
 # Nächste Session
 
 Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
-[[Lernjournal Phase 4 - Sicherheitswarnungen und Stack-Paket]].
+[[Lernjournal Phase 4 - Buzzer-Modus live]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #119)
-- **Offene PRs:** #113 Buzzer-Modus (siehe „Wartet auf dich“)
+- **Branch:** `main` (nach dem Merge von PR #PRNR)
+- **Offene PRs:** keine
 - **Nicht committet:** nichts
-- **Buzzer-Modus:** liegt im Worktree `~/claude-ecosystem/projects/musik-app-buzzer-mode`, Branch `feature/buzzer-mode`
 
 ## Vor dem Start
 
@@ -29,16 +28,6 @@ Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
    `git pull` holt den Stand von GitHub, `claude` startet die Session.
 
-## Wartet auf dich
-
-- [ ] Echten Spotify-Musikton im Online-Buzzer testen (blockiert: PR #113). Claude führt durch den Test.
-  - Ort: Chrome-Fenster des DJs und ein zweiter PC, App aus dem Worktree `musik-app-buzzer-mode`.
-  - „Ton teilen“ anklicken, Spotify-Tab oder -Fenster wählen. Am zweiten PC demselben Raum beitreten.
-  - Buzzer-Modus starten, buzzern, eine falsche Antwort ins Mikrofon sprechen, „Antwort beenden“. Danach eine richtige.
-  - Erwartet: Der Song ist am zweiten PC hörbar. Nach der falschen Antwort bleibt die Lösung verborgen, der Song läuft
-    weiter, andere können buzzern. Nach der richtigen wird sie aufgedeckt, und nur dieser Spieler bekommt den Punkt. Kein
-    `MediaRecorder.start()`-Fehler.
-
 ## KI-Radar
 
 - [ ] 2026-12-06 chrome-devtools-mcp einrichten: Claude sieht in der laufenden Web-App Konsole, Netzwerk, Performance-Traces und Barrierefreiheit; nur hier in `.mcp.json` mit fester Version statt `@latest` und `--isolated --no-usage-statistics --no-performance-crux` (Nutzungsdaten gehen sonst an Google), vorher im Repo von chrome-devtools-mcp `docs/configuration.md` lesen, ob `--isolated` wirklich ohne deine Anmeldungen läuft, und gegen Claude in Chrome und Playwright abgrenzen (https://github.com/ChromeDevTools/chrome-devtools-mcp)
@@ -47,11 +36,11 @@ Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 **Phase 4 – Eigene Ideen** läuft weiter:
 
-- [ ] **Buzzer-Modus abschließen:** Zuerst holt Claude `main` in `feature/buzzer-mode` und führt im Worktree `npm ci` aus,
-  damit der Test mit Next.js 16.5.2 läuft. Dann Gerätetest (siehe „Wartet auf dich“), der auch die Spotify-Wiedergabe
-  mit den neuen Paketen prüft. Danach `/code-review low 113`, Funde besprechen, bei grünen Checks mergen und den
-  Worktree entfernen. Plan: `docs/plaene/2026-12-17-buzzer-modus.md` im Branch.
-- [ ] **MIT-Lizenz** (Beschreibung unten), falls gerade kein zweiter PC da ist.
+- [ ] **Teil 2 des Online-Modus mit `plan-schreiben` planen:** Notizen in der Auflösung. Jeder schickt seine Notizfläche
+  mit, die Auflösung zeigt alle Antworten, der DJ sieht vorher, wer schon etwas notiert hat. Vorher
+  `docs/Tools für später.md` auf vorgemerkte Werkzeuge für Phase 4 prüfen.
+- [ ] **Buzzer-Doku nachziehen** (klein): Tool-Notiz für Transformers.js und Whisper in `docs/tools/`, Buzzer-Modus in
+  der README, Plan `docs/plaene/2026-12-17-buzzer-modus.md` mit `plan-pruefer` prüfen und abschließen.
 
 Danach die weiteren Punkte:
 
@@ -63,6 +52,9 @@ Danach die weiteren Punkte:
    - Aus [[Lernjournal Phase 4 - Sicherheitswarnungen und Stack-Paket]], von Claude ungefragt getroffen: `checks.sh`
      enthält auch den Build; Codex fragt bei Browser-Aktionen wieder nach; Dependabot-Branches hinter `main` vor den
      Prüfungen mit `main` zusammenführen; PR #111 ohne `/code-review` gemergt.
+   - Aus [[Lernjournal Phase 4 - Buzzer-Modus live]], von Claude ungefragt getroffen: Antworten ohne eindeutige
+     Jahreszahl entscheidet die Gruppe, auch „keine Ahnung“; „Das ist Queen“ ist richtig, „Queen oder Abba“ strittig;
+     wer während einer Antwort beitritt, hört diese nicht.
    - Dependabot-PRs einzeln mergen, bei `CONFLICTING` `@dependabot rebase`. Ausnahme seit 2026-12-18:
      Sicherheitslücken gesammelt mit `npm audit fix`.
 2. **Offene Frage aus dem Vorbereiten:** Die Erscheinungsjahre liegen nur im `localStorage` des Browsers. Fängt das
@@ -74,39 +66,32 @@ Danach die weiteren Punkte:
    und Karte auf die Bildschirme? Fehler zuerst mit `fehler-diagnose` eingrenzen. Steht der Abend noch aus: vorher
    Supabase prüfen ([[projects/musik-app/docs/tools/Supabase|Supabase]], „Pausiert das kostenlose Projekt?“) und
    einen kurzen Probelauf mit zwei Geräten machen.
-4. **Teil 2 des Online-Modus mit `plan-schreiben` planen:** Notizen in der Auflösung. Jeder schickt seine Notizfläche
-   mit, die Auflösung zeigt alle Antworten, der DJ sieht vorher, wer schon etwas notiert hat. Vorher
-   `docs/Tools für später.md` auf vorgemerkte Werkzeuge für Phase 4 prüfen.
-5. **Offene Review-Funde**, je klein:
+4. **Offene Review-Funde**, je klein:
    - PR #88: Nr. 4 Scheitert der erste Abgleich des DJ-Kanals, bleibt die Liste der Sichtbaren leer bis zur nächsten
      Presence-Änderung; Nr. 5 wartende `hallo` werden nie aufgeräumt.
    - PR #85: Nr. 7 (Rahmen von Bühne und „Raum offen“ kopiert statt geteilt). PR #74: Nr. 5, 8, 9.
    - PR #65: Nr. 3, 5, 8, 9. PR #66: Nr. 9. Details in [[Lernjournal Phase 4 - Raum offen und Dependabot]] und
      früheren Journalen.
-6. **`.github/dependabot.yml` nachziehen** (ein PR mit `/code-review`): `npm-klein` mit `exclude-patterns` für `next`
+5. **`.github/dependabot.yml` nachziehen** (ein PR mit `/code-review`): `npm-klein` mit `exclude-patterns` für `next`
    und `react`, `cooldown` mit `default-days: 7`.
-7. **Aus [[Engineering for Vibe Coders - Auswertung]], ungeprüft:** Lädt ein Client nach einer Unterbrechung von
+6. **Aus [[Engineering for Vibe Coders - Auswertung]], ungeprüft:** Lädt ein Client nach einer Unterbrechung von
    Supabase Realtime den ganzen Stand neu (Artikel 84, 132)? Wird bei HTTP 429 von Spotify `Retry-After` beachtet
    (Artikel 38)?
-8. **Restpunkte**, wenn Zeit ist: `app/ui/vorbereiten-ansicht.tsx` (`tokenHolen`) ohne Netz, Karte im Querformat oder
+7. **Restpunkte**, wenn Zeit ist: `app/ui/vorbereiten-ansicht.tsx` (`tokenHolen`) ohne Netz, Karte im Querformat oder
    auf dem Tablet, `e2e/raum.spec.ts` beobachten, Funde aus PR #24 und PR #20, `noUncheckedIndexedAccess`.
    `portraet/data.json` nennt noch den gelöschten Hook. Nach dem Merge von PR #110 evtl. überflüssig, erst fragen: die
    Worktrees `parity-musik-app` und `review-musik-pr110` unter `~/orca/workspaces/musik-app/` und die Sicherung
-   `~/claude-ecosystem-sicherung/2026-12-18-musik-app-codex/`.
-
-**Aus dem Ecosystem (2026-11-17): MIT-Lizenz.** Das Repo ist seit 2026-11-16 öffentlich (siehe [[docs/GitHub-Profil|GitHub-Profil]]).
-Eine `LICENSE` mit MIT-Lizenz im Wurzelordner anlegen, als Rechteinhaber `Matzee3007` (kein Klarname, Entscheidung im
-GitHub-Profil), dazu in der README einen kurzen Abschnitt „Lizenz“. Eigener kleiner PR.
+   `~/claude-ecosystem-sicherung/2026-12-18-musik-app-codex/`. Alte, schon gemergte Branches lokal und auf GitHub
+   aufräumen.
 
 **Aus dem Ecosystem (2026-12-01): KI-Idee „Themenrunde“** (aus einer Stellenanzeige als Lernkarte, Begriffe im
 [KI-Kompass](https://claude.ai/artifact/3bW7k5dqcdV2GaVUJp6izD)). Der DJ nennt ein Thema („Deutschpop der 90er“), ein Agent sucht mit Werkzeugen
 (Spotify-Suche, MusicBrainz, Wikidata per SPARQL) passende Songs, prüft sie (Jahr vorhanden, abspielbar) und legt die
 Liste zur Freigabe vor. Lernziele: Agent mit Tools, Planung, Zustand, Fehlerbehandlung (Ratenlimits von Spotify, siehe
-Punkt 7), Human-in-the-Loop, Ontologie (die von Wikidata), SPARQL, Text-to-Query. Im ADR die einfachere Alternative
+Punkt 6), Human-in-the-Loop, Ontologie (die von Wikidata), SPARQL, Text-to-Query. Im ADR die einfachere Alternative
 prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Idee für Phase 4: erst fragen, dann `/grill-with-docs`.
 
 ## Passende Skills
 
-- `fehler-diagnose`: wenn beim Gerätetest Ton, Mikrofon oder Bewertung nicht gehen
-- `code-review`: PR #113 nach dem Gerätetest
-- `plan-schreiben`: danach Teil 2 des Online-Modus planen
+- `plan-schreiben`: Teil 2 des Online-Modus planen
+- `tdd`: beim Bauen der Notizen in der Auflösung
