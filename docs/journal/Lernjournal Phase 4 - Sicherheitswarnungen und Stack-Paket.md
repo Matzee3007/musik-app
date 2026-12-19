@@ -20,7 +20,11 @@ Parallel entstand der Buzzer-Modus, sein Journal liegt im Branch von PR #113.
 - [x] **Stack-Paket und `checks.sh` (PR #117):** Hook kommt aus `web-ts`, die CI ruft `checks.sh` auf.
 - [x] **Ecosystem-PR #362:** Der globale Codex-Hook nutzt für musik-app das Paket `web-ts`.
 - [x] **PR #113 (Buzzer-Modus):** auf den Stand von `main` gebracht, `checks.sh` und CI grün.
-- [ ] Neuer Hook in einer frischen Claude-Code-Session noch nicht getestet.
+- [x] **Hook aus `web-ts` getestet** (zweite Session am Abend): Eine absichtlich schlecht formatierte Zeile in
+  `lib/bingo.ts` war nach dem Edit sofort wieder richtig, die Meldung erschien genau einmal.
+- [x] **Paket-Updates (PR #111):** 12 Pakete, darunter Next.js 16.5.2, Playwright 1.66.0 und supabase-js 2.120.1. Grün:
+  397 Vitest-Tests, 20 Browser-Tests, Build und CI. Deployment erfolgreich, die Live-Seite antwortet.
+- [ ] Spotify-Wiedergabe mit den neuen Versionen noch nicht getestet.
 
 ## Entscheidungen
 
@@ -31,6 +35,9 @@ Parallel entstand der Buzzer-Modus, sein Journal liegt im Branch von PR #113.
 | Betrieb | Ecosystem-PR #362 vor musik-app-PR #117 mergen | Mit nur einem der beiden formatiert Codex ohne Meldung nicht mehr | Entwickler |
 | Prüfen | `checks.sh` enthält auch `npm run build`, die Übergabe nannte nur `npm run check` | Entspricht dem bisherigen Umfang der CI und dem Vorbild learn-it | ungefragt |
 | Betrieb | Vier Browser-Aktionen, die Codex lokal ohne Nachfrage ausführen durfte, stehen nicht in der versionierten `.codex/config.toml` | PR #110 enthielt sie nicht, sie wurden nicht ergänzt | ungefragt |
+| Betrieb | Der neue Next.js-Block in `AGENTS.md` wird committet, `experimental.agentUpgrade` bleibt auf dem Standard `security` | Hinweise auf Sicherheits-Updates kommen früh, das Arbeitsverzeichnis bleibt nach `npm run dev` sauber | Entwickler |
+| Prüfen | Einen Dependabot-Branch, der hinter `main` liegt, vor den Prüfungen mit `main` zusammenführen | So wird geprüft, was nach dem Merge in `main` steht | ungefragt |
+| Prüfen | PR #111 ohne `/code-review` gemergt | Kein App-Code geändert, alle Prüfungen und Browser-Tests grün | ungefragt |
 
 ## Befehle: Sicherheitslücken
 
@@ -54,7 +61,37 @@ bash checks.sh
 
 - `bash checks.sh`: Linter, Format, Typen, Tests und Build in einem Befehl, vor jedem Commit und in der CI.
 
+## Befehle: Dependabot-PR prüfen
+
+```bash
+gh pr checkout 111
+git checkout --detach
+git merge --no-edit origin/main
+npm ci
+npx playwright install
+npm run e2e
+npx playwright init-agents --loop=claude
+```
+
+- `gh pr checkout 111`: holt den Branch des PRs.
+- `git checkout --detach` und `git merge`: führen den PR mit `main` zusammen, zuerst nur lokal und ohne Branch.
+- `npm ci`: installiert genau die Versionen aus `package-lock.json`.
+- `npx playwright install`: lädt die Browser, die zur neuen Playwright-Version gehören.
+- `npm run e2e`: Browser-Tests, die CI führt sie nicht aus.
+- `npx playwright init-agents --loop=claude`: erzeugt die Test-Agents neu. Inhaltlich unverändert, nur `.mcp.json` war
+  anders formatiert und wurde zurückgesetzt.
+
 ## Neu gelernt
+
+### Ein grüner PR kann veraltet sein
+
+PR #111 lag 9 Commits hinter `main`, `checks.sh` fehlte dort noch. Grüne Checks gelten für den Stand, auf dem sie liefen.
+Erst zusammen mit `main` geprüft zeigt sich, was nach dem Merge herauskommt.
+
+### Was den Hook auslöst
+
+Ein Hook ist ein Skript, das Claude Code bei einem Ereignis startet, hier nach jedem `Edit` oder `Write`. Änderungen über
+die Shell lösen ihn nicht aus.
 
 ### Direkte und indirekte Abhängigkeiten
 
@@ -87,16 +124,22 @@ Vor dem Löschen einer alten Kopie nachsehen, wer sie noch benutzt: Hier war es 
 - **Lösung:** Beide Fassungen behalten, damit kein offener Punkt verloren geht.
 - **Prüfen:** `git status` zeigt keine Datei mit `UU`.
 
+### `ci-abwarten.sh: No such file or directory`
+
+- **Wo:** Warten auf die CI von PR #111, Exit-Code 127
+- **Ursache:** Claude hatte den Pfad ohne den Unterordner `scripts/` angegeben.
+- **Lösung:** `bash ~/.claude/skills/naechste-session/scripts/ci-abwarten.sh 111`
+- **Prüfen:** Das Skript endet mit Exit-Code 0 und „Checks grün“.
+
 ## Aus dem Chat
 
 -
 
 ## Offene Fragen
 
-- Startet der Hook aus `web-ts` in einer neuen Session genau einmal?
+- Startet der Hook aus `web-ts` in einer neuen Session genau einmal? Beantwortet am selben Abend: ja.
 
 ## Nächste Schritte
 
-1. Hook in einer neuen Session testen.
-2. Buzzer-Modus auf echten Geräten testen, dann Review und Merge von PR #113.
-3. Dependabot-PR #111 prüfen.
+1. `main` in den Buzzer-Branch holen, Buzzer-Modus auf echten Geräten testen, dann Review und Merge von PR #113.
+2. MIT-Lizenz als eigener kleiner PR.
