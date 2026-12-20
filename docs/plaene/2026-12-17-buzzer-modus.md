@@ -65,6 +65,7 @@ Spielbewertung.
 
 - Der bestehende Antwortmodus bleibt unverändert; die Bewertung gilt nur für den neuen Buzzer-Modus.
 - Der DJ wählt den Modus beim Start jedes Spiels; ein Raum kann mehrere Spiele in unterschiedlichen Modi enthalten.
+  Geändert am 2026-12-20: eigene Seite vor der Playlist ([[0012-spielmodus-vor-der-playlist|ADR 0012]]).
 - Das Geheimnis der richtigen Antwort darf vor einem Treffer oder der manuellen Auflösung nicht an die Spieler
   gesendet oder angezeigt werden.
 - Falsche Antworten decken die Lösung nicht auf; alle Spieler, auch der aktuelle Antworter, dürfen erneut buzzern.

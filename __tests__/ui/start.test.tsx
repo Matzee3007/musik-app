@@ -269,14 +269,16 @@ test("im Raum ohne Client-ID ist Anmelden aus, der Hinweis steht da, die Demo ge
   ).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
   expect(
-    screen.getByRole("button", { name: "Klassisch starten" }),
+    screen.getByRole("heading", { name: "Wie wollt ihr spielen?" }),
   ).toBeDefined();
-  expect(
-    screen.getByRole("button", { name: "Buzzer-Modus starten" }),
-  ).toBeDefined();
+  // Ohne Spiel gibt es nichts zu verlieren, also keine Rückfrage.
+  fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
+  fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
+  fireEvent.click(screen.getByRole("button", { name: /Buzzer/ }));
+  expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
 });
 
-test("im Raum nach dem Anmelden kommt die Playlist-Auswahl wie bisher", async () => {
+test("im Raum nach dem Anmelden kommt erst die Modus-Wahl, dann die Playlists mit dem Modus", async () => {
   mitSupabase();
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   angemeldet(Date.now() + 3_600_000);
@@ -290,10 +292,16 @@ test("im Raum nach dem Anmelden kommt die Playlist-Auswahl wie bisher", async ()
   );
   tischRaumSpeichern({ code: "ABCD", bekannt: [] });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  fireEvent.click(await screen.findByRole("button", { name: /Buzzer/ }));
   expect(
     await screen.findByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
+  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
   expect(screen.queryByRole("heading", { name: /ist offen/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "ändern" }));
+  expect(
+    screen.getByRole("heading", { name: "Wie wollt ihr spielen?" }),
+  ).toBeDefined();
 });
 
 test("mit Supabase kommen Anmelden und Demo erst nach dem Eröffnen", async () => {
@@ -367,7 +375,7 @@ test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () =>
   const raum = nachgebauterRaum();
   render(<Start kanalOeffnen={raum.oeffnen} />);
   fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
+  fireEvent.click(screen.getByRole("button", { name: /Klassisch/ }));
   expect(screen.getByRole("region", { name: "Tisch" })).toBeDefined();
   expect(screen.queryByRole("region", { name: "Karte" })).toBeNull();
   await waitFor(() =>
@@ -396,7 +404,7 @@ test("Online spielen fragt nach dem Namen und eröffnet einen Online-Raum", asyn
   expect(tischRaumLaden()).toMatchObject({ dj: "Matthias" });
   expect(screen.getByRole("button", { name: "Raum schließen" })).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
+  fireEvent.click(screen.getByRole("button", { name: /Klassisch/ }));
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 
@@ -405,7 +413,7 @@ test("gespeicherter Online-Raum ist nach dem Neuladen wieder online", async () =
   tischRaumSpeichern({ code: "ABCD", bekannt: [], dj: "Matthias" });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Klassisch starten" }));
+  fireEvent.click(screen.getByRole("button", { name: /Klassisch/ }));
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 

@@ -57,7 +57,7 @@ export class Tisch {
 
   async demoStarten() {
     await this.seite.getByRole("button", { name: "Demo starten" }).click();
-    await this.seite.getByRole("button", { name: "Spiel starten" }).click();
+    await this.seite.getByRole("button", { name: /^Klassisch/ }).click();
   }
 
   // Dreht das Rad, wartet auf den Stillstand und zeigt die Lösung. Liefert den Namen der Kategorie.

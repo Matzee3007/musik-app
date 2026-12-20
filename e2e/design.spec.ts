@@ -143,7 +143,7 @@ for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Bühne und Playlist-Raster bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
+  test(`Bühne, Modus-Wahl und Playlist-Raster bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
@@ -172,6 +172,11 @@ for (const [breite, hoch] of [
     await seite.getByRole("button", { name: "Online spielen" }).click();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     await seite.getByRole("button", { name: "Am Tisch spielen" }).click();
+    // Im Raum kommt vor den Playlists die Modus-Wahl (ADR 0012).
+    const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
+    await klassisch.waitFor();
+    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    await klassisch.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);

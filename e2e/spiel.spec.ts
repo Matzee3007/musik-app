@@ -37,7 +37,7 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
   await expect(anna.getByText("Warte auf das Spiel …")).toBeVisible();
 
   await tisch.getByRole("button", { name: "Demo starten" }).click();
-  await tisch.getByRole("button", { name: "Spiel starten" }).click();
+  await tisch.getByRole("button", { name: /^Klassisch/ }).click();
   await expect(felder(anna)).toHaveCount(25);
   await expect(anna.locator('[aria-disabled="true"]')).toHaveCount(25);
 

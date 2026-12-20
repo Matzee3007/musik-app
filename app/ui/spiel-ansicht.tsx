@@ -56,7 +56,7 @@ export default function SpielAnsicht({
   zufall?: Zufall;
   // Ohne eigenen Knopf starten, wenn schon vorher geklickt wurde (z. B. „Spiel starten“ nach dem Vorbereiten).
   sofort?: boolean;
-  // Im Raum wird der Modus nach dem Songladen vor der ersten Runde gewählt.
+  // Der DJ wählt den Modus vor der Playlist bzw. der Demo (ADR 0012), „Neues Spiel“ behält ihn.
   modus?: SpielModus;
   // Mit Spotify läuft zu jeder Runde der Song, ohne (Demo) nicht.
   abspieler?: Abspieler;
@@ -542,17 +542,10 @@ export default function SpielAnsicht({
   }
 
   if (!spiel) {
-    const starten = (spielModus: SpielModus) =>
-      setSpiel(spielStarten(spielSongs, zufall, spielModus));
-    return raum ? (
-      <div className="flex flex-wrap justify-center gap-3">
-        <Knopf art="neben" onClick={() => starten("normal")}>
-          Klassisch starten
-        </Knopf>
-        <Knopf onClick={() => starten("buzzer")}>Buzzer-Modus starten</Knopf>
-      </div>
-    ) : (
-      <Knopf onClick={() => starten("normal")}>Spiel starten</Knopf>
+    return (
+      <Knopf onClick={() => setSpiel(spielStarten(spielSongs, zufall, modus))}>
+        Spiel starten
+      </Knopf>
     );
   }
 
@@ -566,11 +559,6 @@ export default function SpielAnsicht({
         runde={spiel.runde}
         modus={spiel.modus}
         buzzer={spiel.buzzer}
-        onModusWaehlen={
-          raum && !spiel.runde
-            ? (modus) => setSpiel({ ...spiel, modus, buzzer: null })
-            : undefined
-        }
         onlineBuzzer={online && spiel.modus === "buzzer"}
         onBuzzer={
           online && spiel.runde ? () => void djBuzzerVersuch() : undefined

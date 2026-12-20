@@ -1,26 +1,56 @@
 import Knopf from "@/app/ui/knopf";
+import { MODUS_NAME, ModusSymbol } from "@/app/ui/modus-wahl";
+import type { SpielModus } from "@/lib/spiel";
 import type { Playlist } from "@/lib/spotify/playlists";
 
 // Playlists des DJs als Raster mit Cover (Plan docs/plaene/2026-11-08-startseite-buehne.md).
 // playlists null: Spotify hat noch nicht geantwortet, erst eine leere Liste heißt "keine Playlist".
+// Im Raum steht darunter der vorher gewählte Modus (ADR 0012).
 export default function PlaylistAuswahl({
   playlists,
   hinweis,
+  modus,
+  onModusAendern,
   onWaehlen,
   onDemo,
   onAbmelden,
 }: {
   playlists: Playlist[] | null;
   hinweis?: React.ReactNode;
+  modus?: SpielModus;
+  onModusAendern?: () => void;
   onWaehlen: (p: Playlist) => void;
   onDemo: () => void;
   onAbmelden: () => void;
 }) {
   return (
     <div className="w-full max-w-7xl text-left">
-      <h2 className="mb-8 font-schild text-[32px] sm:text-[44px]">
+      <h2
+        className={`${modus ? "mb-2" : "mb-8"} font-schild text-[32px] sm:text-[44px]`}
+      >
         Playlist wählen
       </h2>
+      {modus && (
+        <p className="mb-8 flex items-center gap-2 text-licht/70">
+          <ModusSymbol modus={modus} className="size-5 text-akzent" />
+          <span>
+            Modus:{" "}
+            <b className="font-semibold text-licht">{MODUS_NAME[modus]}</b>
+            {onModusAendern && (
+              <>
+                {" · "}
+                <button
+                  type="button"
+                  className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+                  onClick={onModusAendern}
+                >
+                  ändern
+                </button>
+              </>
+            )}
+          </span>
+        </p>
+      )}
       {hinweis}
       {playlists?.length === 0 && (
         <p className="max-w-md text-licht/70">

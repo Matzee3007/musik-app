@@ -31,7 +31,7 @@ test("nach dem Abhaken in Runde 1 ist in Runde 2 wieder ein Feld frei", async ({
   await anna.getByRole("button", { name: "Beitreten" }).click();
 
   await tisch.getByRole("button", { name: "Demo starten" }).click();
-  await tisch.getByRole("button", { name: "Spiel starten" }).click();
+  await tisch.getByRole("button", { name: /^Klassisch/ }).click();
 
   await runde(tisch, "Rad drehen");
   await expect(freieFelder(anna).first()).toBeVisible();
