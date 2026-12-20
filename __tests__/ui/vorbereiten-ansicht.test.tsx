@@ -211,6 +211,26 @@ test("zeigt beim Vorbereiten den Fortschritt", async () => {
   ).toBeDefined();
 });
 
+test("der gewählte Modus geht an das Spiel", async () => {
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
+  render(
+    <VorbereitenAnsicht
+      playlist={partyhits}
+      accessToken="a1"
+      onZurueck={vi.fn()}
+      warten={async () => {}}
+      modus="buzzer"
+    />,
+  );
+  await screen.findByText("1 Song bereit, 0 übersprungen");
+  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  fireEvent.click(screen.getByRole("button", { name: "Rad drehen" }));
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+  expect(screen.getByRole("region", { name: "Runde" }).textContent).toContain(
+    "00:00 / 00:30",
+  );
+});
+
 test("Spiel starten aktiviert den Player und spielt mit Musik", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const abspieler = nachgebauterAbspieler();

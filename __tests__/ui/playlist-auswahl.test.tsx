@@ -74,6 +74,28 @@ test("Demo starten und Abmelden rufen ihre Handler", () => {
   expect(onAbmelden).toHaveBeenCalledOnce();
 });
 
+test("mit Modus steht er unter der Überschrift, ändern ruft onModusAendern", () => {
+  const onModusAendern = vi.fn();
+  render(
+    <PlaylistAuswahl
+      playlists={[partyhits]}
+      modus="buzzer"
+      onModusAendern={onModusAendern}
+      onWaehlen={vi.fn()}
+      onDemo={vi.fn()}
+      onAbmelden={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
+  fireEvent.click(screen.getByRole("button", { name: "ändern" }));
+  expect(onModusAendern).toHaveBeenCalledOnce();
+});
+
+test("ohne Modus kein Hinweis", () => {
+  zeigen([partyhits]);
+  expect(screen.queryByText(/Modus:/)).toBeNull();
+});
+
 test("Platzhalter zeigt ein Emoji am Namensanfang ganz", () => {
   zeigen([{ ...rock, name: "🎸 Rock" }]);
   expect(screen.getByRole("button", { name: /Rock/ }).textContent).toMatch(

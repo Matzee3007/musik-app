@@ -28,7 +28,6 @@ export default function Tisch({
   modus = "normal",
   buzzer,
   onlineBuzzer = false,
-  onModusWaehlen,
   onBuzzer,
   onGruppeEntscheidet,
 }: {
@@ -66,7 +65,6 @@ export default function Tisch({
   modus?: SpielModus;
   buzzer?: BuzzerStand | null;
   onlineBuzzer?: boolean;
-  onModusWaehlen?: (modus: SpielModus) => void;
   onBuzzer?: () => void;
   onGruppeEntscheidet?: (richtig: boolean) => void;
 }) {
@@ -167,22 +165,6 @@ export default function Tisch({
               </span>
             )}
           </div>
-
-          {onModusWaehlen && !runde && (
-            <div className="flex items-center justify-end gap-1 rounded-lg bg-grund p-1">
-              {(["normal", "buzzer"] as const).map((wahl) => (
-                <button
-                  key={wahl}
-                  type="button"
-                  aria-pressed={modus === wahl}
-                  className={`rounded-md px-4 py-2 text-sm font-semibold outline-akzent focus-visible:outline-2 ${modus === wahl ? "bg-akzent text-grund" : "text-licht/70"}`}
-                  onClick={() => onModusWaehlen(wahl)}
-                >
-                  {wahl === "normal" ? "Klassisch" : "Buzzer"}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Großer Platz: immer zwei Zeilen hoch. */}
           <div className="flex h-[8.4rem] flex-col items-center justify-center rounded-xl bg-grund px-4 py-2 text-center">

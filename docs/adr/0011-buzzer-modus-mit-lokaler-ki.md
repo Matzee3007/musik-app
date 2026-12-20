@@ -18,6 +18,7 @@ laufende Tokenkosten bewertet werden.
 
 - Der Buzzer-Modus kommt zusätzlich zum bisherigen Modus. ADR 0002 gilt weiterhin für den bisherigen Modus.
 - Der DJ wählt den normalen oder den Buzzer-Modus beim Start jedes Spiels; ein Raum kann beide Modi enthalten.
+  Geändert am 2026-12-20: Gewählt wird auf einer eigenen Seite vor der Playlist ([[0012-spielmodus-vor-der-playlist|ADR 0012]]).
 - Der Spieler spricht nach dem Buzzer ins Mikrofon seines Geräts. Im Online-Modus wird die Antwort über die Website
   an die anderen Spieler übertragen.
 - Die KI läuft lokal auf dem Gerät des DJs und vergleicht die gesprochene Antwort mit der verborgenen Lösung des

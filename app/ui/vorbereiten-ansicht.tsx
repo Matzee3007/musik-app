@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Knopf from "@/app/ui/knopf";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
 import type { Song } from "@/lib/song";
+import type { SpielModus } from "@/lib/spiel";
 import { SpotifyFehler } from "@/lib/spotify/abruf";
 import { clientId } from "@/lib/spotify/konfig";
 import {
@@ -52,6 +53,7 @@ export default function VorbereitenAnsicht({
   warten,
   verbinden = standardVerbinden,
   raum,
+  modus,
 }: {
   playlist: Playlist;
   accessToken: string;
@@ -62,6 +64,8 @@ export default function VorbereitenAnsicht({
   verbinden?: () => Promise<Abspieler>;
   // Im Raum: wird an die Spielansicht durchgereicht.
   raum?: ComponentProps<typeof SpielAnsicht>["raum"];
+  // Vor der Playlist gewählt (ADR 0012), ohne Wahl klassisch.
+  modus?: SpielModus;
 }) {
   const [geladen, setGeladen] = useState<Geladen | null>(null);
   const [spielSongs, setSpielSongs] = useState<Song[] | null>(null);
@@ -167,6 +171,7 @@ export default function VorbereitenAnsicht({
           abspieler={abspieler}
           onJahrKorrigiert={korrekturSpeichern}
           raum={raum}
+          modus={modus}
         />
       </div>
     );

@@ -83,18 +83,21 @@ test("Rad drehen und Lösung anzeigen melden den Stand", () => {
   expect(stand().runde?.aufgeloest).toBe(true);
 });
 
-test("der Raum kann den Buzzer-Modus vor dem ersten Song wählen", () => {
+test("der Raum spielt im vorher gewählten Buzzer-Modus, am Tisch gibt es keinen Schalter", () => {
   const raum = nachgebauterRaum();
   const onStand = vi.fn<(stand: TischStand | null) => void>();
   render(
     <SpielAnsicht
       songs={SONGLISTE.slice(0, 5)}
       zufall={() => 0}
+      sofort
+      modus="buzzer"
       raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand }}
     />,
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Buzzer-Modus starten" }));
+  expect(screen.queryByRole("button", { name: "Klassisch" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Buzzer" })).toBeNull();
   drehen("Rad drehen");
   expect(onStand.mock.lastCall![0]).toMatchObject({
     runde: { nummer: 1, kategorie: "titel", aufgeloest: false },
