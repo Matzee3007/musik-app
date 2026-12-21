@@ -1,14 +1,20 @@
 @import "tailwindcss";
 
-/* Anthrazit und Messing, nur ein dunkles Thema (Plan docs/plaene/2026-10-22-design-ueberarbeitung.md). */
+/* Plattenseite: Schwarz mit Grünstich, Seladon als Akzent, nur ein dunkles Thema (docs/adr/0014-gestaltung-plattenseite.md). */
 @theme inline {
-  --color-grund: #16171b;
-  --color-flaeche: #23252b;
-  --color-akzent: #c9a45c;
-  --color-licht: #ece8e1;
-  --color-signal: #e0645c;
-  --font-sans: var(--font-barlow);
-  --font-schild: var(--font-barlow-condensed);
+  --color-grund: #0c110f;
+  --color-flaeche: #131b17;
+  --color-ebene: #1a251f;
+  --color-linie: #20352b;
+  --color-rand: #3a7a65;
+  --color-akzent: #a8d8c2;
+  --color-licht: #e3ece6;
+  --color-gedaempft: #9db3a8;
+  --color-signal: #d08a76;
+  --color-rost: #5c2a24;
+  --font-sans: var(--font-onest);
+  --font-schild: var(--font-jost);
+  --font-ziffer: var(--font-newsreader);
 }
 
 /* Auch Auswahllisten, Zahlenfelder und Scrollbalken des Browsers dunkel. */

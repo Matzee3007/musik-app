@@ -5,7 +5,7 @@ test("healer smoke: erkennt die Hauptüberschrift", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Dreh das Rad. Erkenn den Song.",
+      name: "Musik-Bingo aus deinen Playlists",
     }),
   ).toBeVisible();
 });

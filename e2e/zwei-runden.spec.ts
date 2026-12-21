@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { raumEroeffnen } from "./hilfen/raum";
 
 // Frei sind Felder, die weder grau noch abgehakt sind.
 function freieFelder(seite: Page) {
@@ -21,17 +22,14 @@ test("nach dem Abhaken in Runde 1 ist in Runde 2 wieder ein Feld frei", async ({
   browser,
 }) => {
   const tisch = await (await browser.newContext()).newPage();
-  await tisch.goto("/");
-  await tisch.getByRole("button", { name: "Am Tisch spielen" }).click();
-  const code = await tisch.getByText(/^[A-Z]{4}$/).textContent();
+  const code = await raumEroeffnen(tisch);
 
   const anna = await (await browser.newContext()).newPage();
   await anna.goto(`/raum/${code}`);
   await anna.getByLabel("Dein Name").fill("Anna");
   await anna.getByRole("button", { name: "Beitreten" }).click();
 
-  await tisch.getByRole("button", { name: "Demo starten" }).click();
-  await tisch.getByRole("button", { name: /^Klassisch/ }).click();
+  await tisch.getByRole("button", { name: "Spiel starten" }).click();
 
   await runde(tisch, "Rad drehen");
   await expect(freieFelder(anna).first()).toBeVisible();

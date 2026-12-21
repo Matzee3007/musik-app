@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Buehne from "@/app/ui/buehne";
+import Fortschritt from "@/app/ui/fortschritt";
 import Knopf from "@/app/ui/knopf";
 import ModusWahl from "@/app/ui/modus-wahl";
+import OrtWahl from "@/app/ui/ort-wahl";
 import PlaylistAuswahl from "@/app/ui/playlist-auswahl";
 import RaumKopf from "@/app/ui/raum-kopf";
-import RaumOffen from "@/app/ui/raum-offen";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
 import TonTeilen from "@/app/ui/ton-teilen";
 import VorbereitenAnsicht, { ZURUECK_LINK } from "@/app/ui/vorbereiten-ansicht";
@@ -17,6 +18,7 @@ import type { TischStand } from "@/lib/raum/stand";
 import {
   tabSchluessel,
   tischRaumLaden,
+  tischRaumModus,
   tischRaumSpeichern,
   type TischRaum,
 } from "@/lib/raum/speicher";
@@ -48,8 +50,11 @@ export default function Start({
   // null: Spotify hat die Playlists noch nicht geliefert.
   const [playlists, setPlaylists] = useState<Playlist[] | null>(null);
   const [gewaehlt, setGewaehlt] = useState<Playlist | null>(null);
-  // Im Raum wählt der DJ den Modus vor Playlist und Demo (ADR 0012), null: noch nicht gewählt.
+  // Erst der Modus, dann der Ort, dann entsteht der Raum (ADR 0013). null: noch nicht gewählt oder im offenen Raum
+  // gerade beim Ändern.
   const [modus, setModus] = useState<SpielModus | null>(null);
+  // Im Raum: false zeigt die Lobby, true Playlist oder Spiel.
+  const [weiter, setWeiter] = useState(false);
   // Wie das Token erst im Effekt gelesen: undefined heißt noch nicht gelesen.
   const [tischRaum, setTischRaum] = useState<TischRaum | null | undefined>(
     undefined,
@@ -62,7 +67,11 @@ export default function Start({
   useEffect(() => {
     // Den Raum unabhängig vom Token lesen: Die Bühne braucht keins und soll nicht auf Spotify warten. Wie das Token
     // über ein Promise, denn direkt im Effekt Zustand setzen verbietet react-hooks/set-state-in-effect.
-    Promise.resolve(tischRaumLaden()).then(setTischRaum);
+    // Ein gespeicherter Raum bringt seinen Modus mit und öffnet die Lobby.
+    Promise.resolve(tischRaumLaden()).then((raum) => {
+      setTischRaum(raum);
+      if (raum) setModus(tischRaumModus(raum));
+    });
     (id ? gueltigesToken(id) : Promise.resolve(null))
       .catch((fehler) => {
         console.error(fehler);
@@ -97,28 +106,46 @@ export default function Start({
 
   if (tischRaum === undefined) return null;
 
-  // Mit dj ein Online-Raum (ADR 0008), ohne ein lokaler.
-  function eroeffnen(dj?: string) {
+  // Mit dj ein Online-Raum (ADR 0008), ohne ein lokaler. Der Modus steht im Raum, damit er ein Neuladen übersteht.
+  function eroeffnen(gewaehlt: SpielModus, dj?: string) {
     const raum: TischRaum = {
       code: neuerRaumCode(),
       bekannt: [],
+      modus: gewaehlt,
       ...(dj !== undefined && { dj }),
     };
     tischRaumSpeichern(raum);
     setTischRaum(raum);
+    setWeiter(false);
   }
 
-  const raumWahl = (
-    <Buehne
-      supabase={supabase}
-      onTisch={() => eroeffnen()}
-      onOnline={eroeffnen}
-      onBeitreten={(c) => router.push(`/raum/${c}`)}
-    />
-  );
+  // Im offenen Raum ändert die Wahl nur den Modus, Raum und Code bleiben.
+  function modusAendern(neu: SpielModus) {
+    setModus(neu);
+    if (!tischRaum) return;
+    const raum = { ...tischRaum, modus: neu };
+    tischRaumSpeichern(raum);
+    setTischRaum(raum);
+  }
 
   async function anmelden() {
     window.location.assign(await anmeldungStarten(id!));
+  }
+
+  function abmeldenKlick() {
+    abmelden();
+    setToken(null);
+    setPlaylists(null);
+    setWeiter(false);
+    if (!tischRaum) setModus(null);
+  }
+
+  // Angemeldet führt Demo beenden zur Playlist, sonst zurück in die Lobby oder ohne Raum auf die Startseite.
+  function demoBeenden() {
+    setDemo(false);
+    if (token) return;
+    setWeiter(false);
+    if (!tischRaum) setModus(null);
   }
 
   const unerreichbarHinweis = unerreichbar && (
@@ -135,92 +162,141 @@ export default function Start({
     </p>
   );
 
-  // Mit Supabase zuerst der Raum, Anmelden und Demo erst danach.
-  if (supabase && !tischRaum) return raumWahl;
-  if (token === undefined) return null;
-
+  // Ohne Raum: Startseite, dann Modus und Ort. Ohne Supabase gibt es keinen Raum, dann gleich Playlist oder Demo.
   if (!tischRaum || !kanal) {
+    if (!token && !demo) {
+      // Ohne Supabase wartet die Startseite auf das Token, sonst blitzte sie vor den Playlists auf.
+      if (!supabase && token === undefined) return null;
+      return (
+        <Buehne
+          supabase={supabase}
+          anmeldenAus={!id}
+          hinweis={ohneClientIdHinweis || unerreichbarHinweis}
+          onAnmelden={anmelden}
+          onDemo={() => setDemo(true)}
+          onBeitreten={(c) => router.push(`/raum/${c}`)}
+        />
+      );
+    }
+    let inhalt: React.ReactNode;
+    if (!supabase) inhalt = ablauf();
+    else if (!modus)
+      inhalt = (
+        <ModusWahl
+          zurueck={token ? "Abmelden" : "Demo beenden"}
+          onWaehlen={setModus}
+          onZurueck={token ? abmeldenKlick : demoBeenden}
+        />
+      );
+    else
+      inhalt = (
+        <OrtWahl
+          modus={modus}
+          onTisch={() => eroeffnen(modus)}
+          onOnline={(dj) => eroeffnen(modus, dj)}
+          onModusAendern={() => setModus(null)}
+        />
+      );
     return (
-      <div className="flex w-full flex-col">
-        {raumWahl}
-        <div className="flex flex-col items-center gap-8 p-8 text-center">
-          {ablauf()}
-        </div>
-      </div>
+      <Huelle schritt={!supabase ? undefined : !modus ? 2 : 3}>{inhalt}</Huelle>
     );
   }
 
-  const schublade = (
-    <RaumKopf
-      code={tischRaum.code}
-      kanal={kanal}
-      stand={stand}
-      dj={tischRaum.dj}
-      onGeschlossen={() => {
-        setTischRaum(null);
-        setStand(null);
-        setModus(null);
-      }}
-    />
-  );
+  if (token === undefined) return null;
+  const raumOffen = tischRaum;
 
-  // Noch nicht angemeldet: im Stil der Bühne (Plan docs/plaene/2026-11-09-raum-offen-buehne.md).
-  if (!token && !demo) {
-    return (
-      <RaumOffen
-        code={tischRaum.code}
-        online={tischRaum.dj !== undefined}
-        adresse={window.location.origin}
-        schublade={schublade}
-        anmeldenAus={!id}
-        hinweis={ohneClientIdHinweis || unerreichbarHinweis}
-        onAnmelden={anmelden}
-        onDemo={() => setDemo(true)}
-      />
+  // Die Lobby, bis der DJ angemeldet ist oder die Demo läuft und weiter wählt. Beim Ändern des Modus (modus null)
+  // steht die Modus-Wahl neben der Schublade.
+  const inLobby = modus !== null && (!weiter || (!token && !demo));
+
+  let inhalt: React.ReactNode = null;
+  if (!modus) {
+    inhalt = (
+      <div className="w-full lg:pl-72">
+        <ModusWahl
+          zurueck="Zurück"
+          onWaehlen={modusAendern}
+          onZurueck={() => setModus(tischRaumModus(raumOffen))}
+        />
+      </div>
     );
+  } else if (!inLobby) {
+    inhalt = ablauf();
   }
 
-  // Im Raum wie im Studio: die Bühne über die ganze Breite, links oben die Schublade mit Code und Spielern.
-  // Schmaler als lg steht die Schublade über der Bühne, darüber Platz für den Knopf.
-  // Die Hülle mit der Überschrift stand bis zur Bühne in app/page.tsx, Tisch und Vorbereiten sehen aus wie vorher.
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 p-8 text-center">
-      <h1 className="font-schild text-4xl text-akzent sm:text-5xl">
-        Musik-Bingo
-      </h1>
-      <div className="relative flex w-full flex-col items-center gap-8 pt-14 lg:pt-0">
-        {schublade}
-        {/* Online hört jeder den Song im eigenen Browser (ADR 0008). */}
-        {tischRaum.dj !== undefined && <TonTeilen kanal={kanal} />}
-        <div className="flex w-full justify-center">{ablauf()}</div>
-      </div>
+  const lobbyAktion = inLobby && (
+    <div className="flex w-full flex-col items-start gap-4">
+      {token ? (
+        <Knopf onClick={() => setWeiter(true)}>Playlist wählen</Knopf>
+      ) : demo ? (
+        <Knopf onClick={() => setWeiter(true)}>Spiel starten</Knopf>
+      ) : (
+        <>
+          <Knopf disabled={!id} onClick={anmelden}>
+            Mit Spotify anmelden
+          </Knopf>
+          <Knopf
+            art="neben"
+            onClick={() => {
+              setDemo(true);
+              setWeiter(true);
+            }}
+          >
+            Demo starten
+          </Knopf>
+        </>
+      )}
+      {ohneClientIdHinweis}
+      {unerreichbarHinweis}
     </div>
   );
 
-  // Der Ablauf ohne Raum: Anmelden, Playlists, Vorbereiten, Demo.
+  // Im Raum wie im Studio: links oben die Schublade mit Code und Spielern, schmaler als lg steht sie über dem Inhalt.
+  // Sie bleibt beim Wechsel von der Lobby zur Playlist an derselben Stelle, damit der Kanal verbunden bleibt.
+  // Die Linie steht auf Modus, Lobby und Playlist, nicht im Spiel und nicht beim Vorbereiten.
+  const schritt = inLobby
+    ? 4
+    : !modus
+      ? 2
+      : !demo && token && !gewaehlt
+        ? 5
+        : undefined;
+  return (
+    <Huelle schritt={schritt}>
+      <div
+        className={`relative flex w-full flex-col items-center gap-8 ${inLobby ? "" : "pt-14 lg:pt-0"}`}
+      >
+        <RaumKopf
+          code={raumOffen.code}
+          kanal={kanal}
+          stand={stand}
+          dj={raumOffen.dj}
+          ansicht={inLobby ? "lobby" : "schublade"}
+          modus={modus ?? tischRaumModus(raumOffen)}
+          aktion={lobbyAktion}
+          onGeschlossen={() => {
+            setTischRaum(null);
+            setStand(null);
+            setModus(null);
+            setWeiter(false);
+            setGewaehlt(null);
+          }}
+        />
+        {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
+        {!inLobby && raumOffen.dj !== undefined && <TonTeilen kanal={kanal} />}
+        {inhalt && <div className="flex w-full justify-center">{inhalt}</div>}
+      </div>
+    </Huelle>
+  );
+
+  // Playlist, Vorbereiten und Demo, im Raum nach der Lobby, ohne Supabase gleich nach dem Anmelden.
   function ablauf() {
     const raum = kanal
       ? { kanal, onStand: setStand, dj: tischRaum?.dj }
       : undefined;
-    // Ohne Anmeldung führt Demo beenden zurück vor die Modus-Wahl, angemeldet zur Playlist mit dem Modus.
-    function demoBeenden() {
-      setDemo(false);
-      if (!token) setModus(null);
-    }
 
     if (demo) {
-      if (raum && !modus) {
-        return (
-          <div className="w-full lg:pl-72">
-            <ModusWahl
-              zurueck="Demo beenden"
-              onWaehlen={setModus}
-              onZurueck={demoBeenden}
-            />
-          </div>
-        );
-      }
-      // Im Raum startet die Demo gleich nach der Modus-Wahl, ohne Raum mit „Spiel starten“.
+      // Im Raum startet die Demo gleich, ohne Raum mit „Spiel starten“.
       return (
         <div className="flex w-full flex-col items-center gap-4">
           <button
@@ -249,54 +325,43 @@ export default function Start({
         />
       );
     }
-
-    function abmeldenKlick() {
-      abmelden();
-      setToken(null);
-      setPlaylists(null);
-      setModus(null);
-    }
-
-    const demoKnopf = (
-      <Knopf art="neben" onClick={() => setDemo(true)}>
-        Demo starten
-      </Knopf>
-    );
-
-    if (token) {
-      // Im Raum liegt ab lg links oben die Schublade (w-64) über dem Inhalt, das Raster lässt ihr Platz.
-      return (
-        <div className={kanal ? "w-full lg:pl-72" : "w-full"}>
-          {raum && !modus ? (
-            <ModusWahl
-              zurueck="Abmelden"
-              onWaehlen={setModus}
-              onZurueck={abmeldenKlick}
-            />
-          ) : (
-            <PlaylistAuswahl
-              playlists={playlists}
-              hinweis={unerreichbarHinweis}
-              modus={modus ?? undefined}
-              onModusAendern={() => setModus(null)}
-              onWaehlen={setGewaehlt}
-              onDemo={() => setDemo(true)}
-              onAbmelden={abmeldenKlick}
-            />
-          )}
-        </div>
-      );
-    }
-
     return (
-      <div className="flex flex-col items-center gap-4">
-        <Knopf disabled={!id} onClick={anmelden}>
-          Mit Spotify anmelden
-        </Knopf>
-        {ohneClientIdHinweis}
-        {unerreichbarHinweis}
-        {demoKnopf}
+      // Im Raum liegt ab lg links oben die Schublade (w-64) über dem Inhalt, das Raster lässt ihr Platz.
+      <div className={raum ? "w-full lg:pl-72" : "w-full"}>
+        <PlaylistAuswahl
+          playlists={playlists}
+          hinweis={unerreichbarHinweis}
+          modus={raum ? (modus ?? undefined) : undefined}
+          onModusAendern={raum ? () => setModus(null) : undefined}
+          onWaehlen={setGewaehlt}
+          onDemo={() => setDemo(true)}
+          onAbmelden={abmeldenKlick}
+        />
       </div>
     );
   }
+}
+
+// Hülle der Seiten nach der Startseite (mock-final.html): oben die Wortmarke über einer Haarlinie, darunter auf Modus,
+// Ort, Lobby und Playlist die Fortschrittslinie.
+function Huelle({
+  schritt,
+  children,
+}: {
+  schritt?: 1 | 2 | 3 | 4 | 5;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-1 flex-col gap-10 p-4 lg:px-16 lg:pt-10 lg:pb-16">
+      <header className="flex min-h-10 items-center border-b border-linie pb-3">
+        <h1 className="font-schild text-[23px] leading-none font-semibold tracking-[0.01em]">
+          Musik-Bingo
+        </h1>
+      </header>
+      {schritt && <Fortschritt schritt={schritt} />}
+      <div className="flex w-full flex-1 flex-col items-center gap-8 text-center">
+        {children}
+      </div>
+    </div>
+  );
 }

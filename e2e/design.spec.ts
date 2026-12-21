@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { alleSchliessen, Spieler, Tisch } from "./hilfen/raum";
+import { alleSchliessen, raumEroeffnen, Spieler, Tisch } from "./hilfen/raum";
 
 // Anforderungen aus dem Design (docs/plaene/2026-10-22-design-spielshow.md und 2026-10-22-design-ueberarbeitung.md),
 // die sich messen lassen.
@@ -11,6 +11,16 @@ test.afterEach(alleSchliessen);
 function hoehe(seite: Page) {
   return seite.evaluate(() => document.documentElement.scrollHeight);
 }
+
+test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
+  await page.goto("/");
+  const body = page.locator("body");
+  await expect(body).toHaveCSS("background-color", "rgb(12, 17, 15)");
+  await expect(body).toHaveCSS("color", "rgb(227, 236, 230)");
+  expect(await body.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(
+    /Onest/,
+  );
+});
 
 test("Tisch passt im Spiel ohne Scrollen auf den Laptop", async ({
   browser,
@@ -125,8 +135,8 @@ for (const [breite, hoch] of [
   });
 }
 
-// Startseite und Playlist-Auswahl (docs/plaene/2026-11-08-startseite-buehne.md). Spotify ist nachgebaut, damit die
-// Playlists ohne echte Anmeldung erscheinen.
+// Startseite, Modus, Ort, Lobby und Playlist (Plan 2026-12-21-redesign-plattenseite). Spotify ist nachgebaut, damit
+// die Playlists ohne echte Anmeldung erscheinen.
 const playlists = [
   "80er Party",
   "Indie Abend mit einem ziemlich langen Namen für die Kachel im Raster",
@@ -143,12 +153,20 @@ for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Bühne, Modus-Wahl und Playlist-Raster bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
+  test(`Startseite, Modus, Ort, Lobby und Playlist bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
       viewport: { width: breite, height: hoch },
     });
+    // Die Startseite auf einer eigenen Seite ohne Token, die zweite meldet sich gleich an.
+    const start = await kontext.newPage();
+    await start.goto("/");
+    await start.getByRole("button", { name: "Demo starten" }).waitFor();
+    expect(
+      await start.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(breite);
+    await start.close();
     const seite = await kontext.newPage();
     await seite.route("https://api.spotify.com/v1/me", (r) =>
       r.fulfill({ json: { id: "dj" } }),
@@ -169,14 +187,20 @@ for (const [breite, hoch] of [
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
     await seite.goto("/");
-    await seite.getByRole("button", { name: "Online spielen" }).click();
-    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-    await seite.getByRole("button", { name: "Am Tisch spielen" }).click();
-    // Im Raum kommt vor den Playlists die Modus-Wahl (ADR 0012).
+    // Angemeldet kommt zuerst die Modus-Wahl, dann der Ort, die Lobby und die Playlists (ADR 0013).
     const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
     await klassisch.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     await klassisch.click();
+    await seite.getByRole("button", { name: /^Online/ }).click();
+    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
+    const playlistWaehlen = seite.getByRole("button", {
+      name: "Playlist wählen",
+    });
+    await playlistWaehlen.waitFor();
+    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    await playlistWaehlen.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
@@ -188,49 +212,38 @@ for (const [breite, hoch] of [
   });
 }
 
-// Plan docs/plaene/2026-11-09-raum-offen-buehne.md: Raum offen, noch nicht bei Spotify angemeldet.
+// Lobby der Demo (ADR 0013): Die Hauptaktion steht ohne Scrollen da, auch am Handy, Raum schließen ist nicht überdeckt.
 for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Raum offen bei ${breite} px ohne seitliches Scrollen, Schublade ein und aus`, async ({
+  test(`Lobby bei ${breite} px: Spiel starten ohne Scrollen sichtbar, kein seitliches Scrollen`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
       viewport: { width: breite, height: hoch },
     });
     const seite = await kontext.newPage();
-    const breiteDerSeite = () =>
-      seite.evaluate(() => document.documentElement.scrollWidth);
-    await seite.goto("/");
-    await seite.getByRole("button", { name: "Am Tisch spielen" }).click();
-    await expect(
-      seite.getByRole("heading", { level: 1, name: /ist offen/ }),
-    ).toBeVisible();
-    const anmelden = seite.getByRole("button", {
-      name: "Mit Spotify anmelden",
-    });
-    for (const umschalten of [false, true]) {
-      if (umschalten)
-        await seite.getByRole("button", { name: "Raum ausblenden" }).click();
-      expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-      const pruefen = umschalten
-        ? [anmelden]
-        : [anmelden, seite.getByRole("button", { name: "Raum schließen" })];
-      for (const ziel of pruefen) {
-        await ziel.scrollIntoViewIfNeeded();
-        await expect(ziel).toBeInViewport();
-        // Liegt an der Mitte des Knopfs ein anderes Element obenauf, ist er überdeckt oder abgeschnitten.
-        // Anders als ein Probeklick geht das auch, wenn Anmelden ohne Client-ID aus ist (Review PR #85, Fund 5).
-        expect(
-          await ziel.evaluate((e) => {
-            const r = e.getBoundingClientRect();
-            return e.contains(
-              document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
-            );
-          }),
-        ).toBe(true);
-      }
+    await raumEroeffnen(seite);
+    const starten = seite.getByRole("button", { name: "Spiel starten" });
+    await expect(starten).toBeInViewport();
+    expect(
+      await seite.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(breite);
+    for (const ziel of [
+      starten,
+      seite.getByRole("button", { name: "Raum schließen" }),
+    ]) {
+      await ziel.scrollIntoViewIfNeeded();
+      // Liegt an der Mitte des Knopfs ein anderes Element obenauf, ist er überdeckt oder abgeschnitten.
+      expect(
+        await ziel.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return e.contains(
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+          );
+        }),
+      ).toBe(true);
     }
     await kontext.close();
   });

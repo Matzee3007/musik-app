@@ -12,7 +12,7 @@ test("Startseite zeigt Schlagzeile und „Demo starten“", async () => {
   expect(
     await screen.findByRole("heading", {
       level: 1,
-      name: "Dreh das Rad. Erkenn den Song.",
+      name: "Musik-Bingo aus deinen Playlists",
     }),
   ).toBeDefined();
   expect(

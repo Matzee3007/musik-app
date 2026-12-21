@@ -17,7 +17,7 @@ test("zeigt Überschrift und je Modus eine Karte mit Erklärung", () => {
   ).toBeDefined();
   expect(
     screen.getByRole("button", { name: /Klassisch/ }).textContent,
-  ).toContain("hakt selbst ab");
+  ).toContain("Wer richtig liegt, hakt ein Feld ab");
   expect(screen.getByRole("button", { name: /Buzzer/ }).textContent).toContain(
     "30 Sekunden je Song",
   );
@@ -35,4 +35,21 @@ test("der Knopf unten trägt den übergebenen Text und ruft onZurueck", () => {
   const { onZurueck } = zeigen();
   fireEvent.click(screen.getByRole("button", { name: "Abmelden" }));
   expect(onZurueck).toHaveBeenCalledOnce();
+});
+
+test("Modus-Wahl zeigt Seite A und Seite B", () => {
+  zeigen();
+  expect(
+    screen.getByRole("button", { name: /^Klassisch/ }).textContent,
+  ).toContain("Seite A");
+  expect(screen.getByRole("button", { name: /^Buzzer/ }).textContent).toContain(
+    "Seite B",
+  );
+});
+
+test("Buzzer-Karte nennt 30 Sekunden je Song und das Mikrofon in ihrer Trackliste", () => {
+  zeigen();
+  const buzzer = screen.getByRole("button", { name: /^Buzzer/ });
+  expect(buzzer.textContent).toMatch(/B1Ein Song läuft30 Sekunden je Song/);
+  expect(buzzer.textContent).toContain("Mikrofon nötig");
 });

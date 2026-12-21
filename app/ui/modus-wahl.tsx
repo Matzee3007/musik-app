@@ -1,19 +1,27 @@
-import Knopf from "@/app/ui/knopf";
+import { LINK } from "@/app/ui/knopf";
 import type { SpielModus } from "@/lib/spiel";
 
-// Ein Modus gilt für alle Spiele, bis der DJ ihn auf der Playlist-Seite ändert (ADR 0012, Mock-Variante A).
+// Ein Modus gilt für alle Spiele, bis der DJ ihn auf der Playlist-Seite ändert (ADR 0012). Wie eine Platte:
+// Klassisch ist Seite A, Buzzer Seite B, ihre Schritte stehen als Trackliste darunter (mock-final.html, „Modus“).
 const MODI: {
   modus: SpielModus;
   name: string;
-  text: string;
-  fakten: string[];
+  seite: "A" | "B";
+  notiz: string;
+  tracks: [string, string][];
   symbol: React.ReactNode;
 }[] = [
   {
     modus: "normal",
     name: "Klassisch",
-    text: "Das Rad wählt eine Kategorie, ein Song läuft. Alle raten, wer richtig liegt, hakt selbst ab.",
-    fakten: ["Alle gleichzeitig", "Spielzeit frei"],
+    seite: "A",
+    notiz: "Seite A, alle raten gleichzeitig",
+    tracks: [
+      ["Das Rad wählt eine Kategorie", "1 von 5"],
+      ["Ein Song aus deiner Playlist läuft", "Spielzeit frei"],
+      ["Alle raten gleichzeitig", ""],
+      ["Wer richtig liegt, hakt ein Feld ab", "Karte 5×5"],
+    ],
     symbol: (
       <>
         <circle cx="12" cy="13" r="9" />
@@ -28,8 +36,14 @@ const MODI: {
   {
     modus: "buzzer",
     name: "Buzzer",
-    text: "Wer zuerst buzzert, sagt die Antwort ins Mikrofon. Ist sie richtig, darf nur diese Person abhaken.",
-    fakten: ["30 Sekunden je Song", "Mikrofon nötig"],
+    seite: "B",
+    notiz: "Seite B, wer zuerst buzzert, antwortet",
+    tracks: [
+      ["Ein Song läuft", "30 Sekunden je Song"],
+      ["Wer zuerst buzzert, sagt die Antwort", "Mikrofon nötig"],
+      ["Eine KI im Browser prüft sie", ""],
+      ["Nur diese Person hakt ab", ""],
+    ],
     symbol: (
       <>
         <path d="M5 15a7 4.5 0 0 1 14 0" />
@@ -41,6 +55,11 @@ const MODI: {
     ),
   },
 ];
+
+export const SEITE: Record<SpielModus, string> = {
+  normal: "Seite A, Klassisch",
+  buzzer: "Seite B, Buzzer",
+};
 
 export function ModusSymbol({
   modus,
@@ -56,7 +75,7 @@ export function ModusSymbol({
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -65,10 +84,31 @@ export function ModusSymbol({
   );
 }
 
-export const MODUS_NAME: Record<SpielModus, string> = {
-  normal: "Klassisch",
-  buzzer: "Buzzer",
-};
+// Zeile „Modus · Seite B, Buzzer · ändern“ auf den Seiten nach der Modus-Wahl.
+export function ModusZeile({
+  modus,
+  onAendern,
+}: {
+  modus: SpielModus;
+  onAendern?: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+      <span className="text-[13.33px] text-gedaempft">Modus</span>
+      <b className="font-semibold">{SEITE[modus]}</b>
+      {onAendern && (
+        <button
+          type="button"
+          aria-label="Modus ändern"
+          className={LINK}
+          onClick={onAendern}
+        >
+          ändern
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function ModusWahl({
   zurueck,
@@ -81,41 +121,74 @@ export default function ModusWahl({
   onZurueck: () => void;
 }) {
   return (
-    <div className="w-full max-w-4xl text-left">
-      <h2 className="mb-2 font-schild text-[32px] sm:text-[44px]">
-        Wie wollt ihr spielen?
-      </h2>
-      <p className="mb-8 text-licht/70">
-        Den Modus kannst du später auf der Playlist-Seite ändern.
-      </p>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {MODI.map((m) => (
-          <button
-            key={m.modus}
-            type="button"
-            className="flex min-h-72 flex-col gap-3.5 rounded-xl border-2 border-transparent bg-flaeche p-7 text-left outline-akzent hover:border-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={() => onWaehlen(m.modus)}
-          >
-            <ModusSymbol modus={m.modus} className="size-16 text-akzent" />
-            <span className="mt-1.5 font-schild text-[40px] leading-none font-bold">
-              {m.name}
-            </span>
-            <span className="text-lg leading-snug text-licht/85">{m.text}</span>
-            <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-licht/10 pt-3.5 text-[15px] text-licht/70">
-              {m.fakten.map((f) => (
-                <span key={f}>{f}</span>
-              ))}
-            </span>
-            <span className="font-semibold text-akzent">
-              {m.name} spielen →
-            </span>
-          </button>
-        ))}
+    <div className="flex w-full flex-col gap-10 text-left">
+      <div className="flex flex-col gap-3">
+        <h2 className="font-schild text-[39.81px] leading-[1.04] font-semibold tracking-[-0.015em] text-balance lg:text-[57.33px]">
+          Wie wollt ihr spielen?
+        </h2>
+        <p className="max-w-[44ch] text-[19.2px]">
+          Den Modus kannst du später auf der Playlist-Seite noch ändern.
+        </p>
       </div>
-      <div className="mt-12 border-t border-licht/10 pt-6">
-        <Knopf art="neben" onClick={onZurueck}>
+      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-16">
+        {MODI.map((m, i) => {
+          const buzzer = m.modus === "buzzer";
+          return (
+            <button
+              key={m.modus}
+              type="button"
+              className={`group flex w-full flex-col gap-4 text-left outline-akzent focus-visible:outline-2 focus-visible:outline-offset-4 ${i > 0 ? "lg:mt-24" : ""}`}
+              onClick={() => onWaehlen(m.modus)}
+            >
+              <span
+                className={`flex items-end gap-4 pt-4 ${buzzer ? "border-t-2 border-signal" : "border-t border-rand"}`}
+              >
+                <span
+                  aria-hidden
+                  className={`flex-none font-ziffer text-[118.9px] leading-[0.78] font-medium tabular-nums ${i > 0 ? "" : "lg:text-[171.2px]"}`}
+                >
+                  {m.seite}
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5 pb-0.5">
+                  <span
+                    className={`flex items-center gap-2 font-schild text-[39.81px] leading-none font-semibold tracking-[-0.015em] decoration-akzent decoration-2 underline-offset-8 group-hover:underline ${i > 0 ? "lg:text-[47.78px]" : "lg:text-[68.8px]"}`}
+                  >
+                    <ModusSymbol
+                      modus={m.modus}
+                      className={`size-8 flex-none ${buzzer ? "text-signal" : ""}`}
+                    />
+                    {m.name}
+                  </span>
+                  <span className="text-[13.33px] text-gedaempft">
+                    {m.notiz}
+                  </span>
+                </span>
+              </span>
+              <span className="flex flex-col">
+                {m.tracks.map(([text, angabe], t) => (
+                  <span
+                    key={text}
+                    className="grid min-h-11 grid-cols-[2.6em_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-linie py-2"
+                  >
+                    <span className="font-ziffer text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
+                      {m.seite}
+                      {t + 1}
+                    </span>
+                    <span>{text}</span>
+                    <span className="text-right text-[13.33px] whitespace-nowrap text-gedaempft tabular-nums">
+                      {angabe}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div>
+        <button type="button" className={LINK} onClick={onZurueck}>
           {zurueck}
-        </Knopf>
+        </button>
       </div>
     </div>
   );

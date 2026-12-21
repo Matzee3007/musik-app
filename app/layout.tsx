@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Jost, Newsreader, Onest } from "next/font/google";
 import "./globals.css";
 
-// Barlow für den Text, die schmale Barlow Condensed für Schilder (Code, Kategorie, Bingo). Beide sind keine
-// variablen Fonts, deshalb die Gewichte einzeln.
-const barlowCondensed = Barlow_Condensed({
-  weight: ["600", "700"],
-  variable: "--font-barlow-condensed",
-  subsets: ["latin"],
-});
-
-const barlow = Barlow({
-  weight: ["400", "600", "700"],
-  variable: "--font-barlow",
+// Onest für den Text, Jost für Schilder (Code, Überschriften), Newsreader für Seitenbuchstaben und Tracknummern
+// (docs/adr/0014-gestaltung-plattenseite.md). Alle drei sind variable Fonts, deshalb ohne einzelne Gewichte.
+const onest = Onest({ variable: "--font-onest", subsets: ["latin"] });
+const jost = Jost({ variable: "--font-jost", subsets: ["latin"] });
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
 });
 
@@ -25,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de"
-      className={`${barlowCondensed.variable} ${barlow.variable} h-full antialiased`}
+      className={`${onest.variable} ${jost.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

@@ -45,9 +45,7 @@ test("Kachel mit Cover zeigt das Bild, ohne Cover den ersten Buchstaben", () => 
   expect(bilder).toHaveLength(1);
   expect(bilder[0].getAttribute("src")).toBe("https://i.scdn.co/partyhits");
   expect(bilder[0].getAttribute("alt")).toBe("");
-  expect(
-    screen.getByRole("button", { name: /Rock Hymnen/ }).textContent,
-  ).toMatch(/^R/);
+  expect(screen.getByText("R")).toBeDefined();
 });
 
 test("Klick auf eine Kachel ruft onWaehlen mit der Playlist", () => {
@@ -86,19 +84,37 @@ test("mit Modus steht er unter der Überschrift, ändern ruft onModusAendern", (
       onAbmelden={vi.fn()}
     />,
   );
-  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
-  fireEvent.click(screen.getByRole("button", { name: "ändern" }));
+  expect(
+    screen.getByRole("button", { name: "Modus ändern" }).parentElement!
+      .textContent,
+  ).toContain("Seite B, Buzzer");
+  fireEvent.click(screen.getByRole("button", { name: "Modus ändern" }));
   expect(onModusAendern).toHaveBeenCalledOnce();
 });
 
 test("ohne Modus kein Hinweis", () => {
   zeigen([partyhits]);
-  expect(screen.queryByText(/Modus:/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Modus ändern" })).toBeNull();
 });
 
 test("Platzhalter zeigt ein Emoji am Namensanfang ganz", () => {
   zeigen([{ ...rock, name: "🎸 Rock" }]);
-  expect(screen.getByRole("button", { name: /Rock/ }).textContent).toMatch(
-    /^🎸/,
+  expect(screen.getByText("🎸")).toBeDefined();
+});
+
+test("Playlist-Seite zeigt Seite B, Buzzer und nummeriert die Playlists", () => {
+  render(
+    <PlaylistAuswahl
+      playlists={[partyhits, rock]}
+      modus="buzzer"
+      onModusAendern={vi.fn()}
+      onWaehlen={vi.fn()}
+      onDemo={vi.fn()}
+      onAbmelden={vi.fn()}
+    />,
   );
+  expect(screen.getByText("Seite B, Buzzer")).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: /Rock Hymnen/ }).textContent,
+  ).toMatch(/^02/);
 });
