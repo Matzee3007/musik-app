@@ -15,6 +15,7 @@ import {
   tabSchluessel,
   tischRaumLaden,
   tischRaumLoeschen,
+  tischRaumModus,
   tischRaumSpeichern,
 } from "@/lib/raum/speicher";
 
@@ -28,6 +29,19 @@ test("Tischraum übersteht Speichern und Laden", () => {
   expect(tischRaumLaden()).toEqual({ code: "ABCD", bekannt: ["Anna"] });
   tischRaumLoeschen();
   expect(tischRaumLaden()).toBeNull();
+});
+
+test("ein gespeicherter Raum behält seinen Modus", () => {
+  tischRaumSpeichern({ code: "KWQZ", bekannt: [], modus: "buzzer" });
+  expect(tischRaumModus(tischRaumLaden()!)).toBe("buzzer");
+});
+
+test("ein Raum aus der alten Version ohne Modus spielt klassisch", () => {
+  localStorage.setItem(
+    "musik-app:tisch-raum",
+    JSON.stringify({ code: "KWQZ", bekannt: ["Anna"] }),
+  );
+  expect(tischRaumModus(tischRaumLaden()!)).toBe("normal");
 });
 
 test("ohne gespeicherten Raum liefert das Laden null", () => {

@@ -1,4 +1,5 @@
 import { istHandyKarte, type HandyKarte } from "@/lib/raum/handy-karte";
+import type { SpielModus } from "@/lib/spiel";
 
 // Merkt den Raum über Neuladen hinweg: am Tisch und am Handy im localStorage, die Kennung des Tabs im
 // sessionStorage. Die ist je Tab verschieden, damit Tisch und Handy im selben Browser getrennt bleiben.
@@ -10,12 +11,23 @@ const NOTIZEN = "musik-app:notizen";
 const RAUM_SICHTBAR = "musik-app:raum-sichtbar";
 const LAUTSTAERKE = "musik-app:lautstaerke";
 
-// dj ist der Name des DJs im Online-Raum (ADR 0008), lokal fehlt er.
-export type TischRaum = { code: string; bekannt: string[]; dj?: string };
+// dj ist der Name des DJs im Online-Raum (ADR 0008), lokal fehlt er. modus ist der gewählte Spielmodus (ADR 0013),
+// Räume aus älteren Versionen haben ihn nicht.
+export type TischRaum = {
+  code: string;
+  bekannt: string[];
+  dj?: string;
+  modus?: SpielModus;
+};
 export type HandyRaum = { code: string; name: string };
 
 export function tischRaumLaden(): TischRaum | null {
   return JSON.parse(localStorage.getItem(TISCH) ?? "null");
+}
+
+// Ein Raum ohne Modus stammt aus der Zeit vor der Modus-Wahl und spielt klassisch.
+export function tischRaumModus(raum: TischRaum): SpielModus {
+  return raum.modus ?? "normal";
 }
 
 export function tischRaumSpeichern(raum: TischRaum): void {
