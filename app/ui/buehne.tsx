@@ -2,33 +2,62 @@
 
 import { useState } from "react";
 import Knopf from "@/app/ui/knopf";
+import { KATEGORIEN } from "@/lib/kategorien";
 import { raumCodeLesen } from "@/lib/raum/code";
+import type { Song } from "@/lib/song";
 
-// Ring aus fünf Segmenten wie das Rad, in Messing-Tönen und Signal. Die Maske lässt nur den Kranz stehen.
-// Auch RaumOffen nimmt Ring und Logo von hier, damit die Messing-Werte nur in dieser Datei stehen.
-export const ring: React.CSSProperties = {
-  background:
-    "conic-gradient(from -20deg, var(--color-akzent) 0 72deg, #3a3226 0 144deg, #dcbd7e 0 216deg, #5a4a2d 0 288deg, var(--color-signal) 0)",
-  mask: "radial-gradient(circle, transparent 54%, #000 54.5%, #000 70%, transparent 70.5%)",
+// Beispiel für die Liste der Kategorien. Die Lösungen kommen aus den Kategorien selbst, damit eine neue Kategorie
+// hier ohne Umbau erscheint.
+const BEISPIEL: Song = {
+  id: "beispiel",
+  titel: "Wonderwall",
+  interpret: "Oasis",
+  jahr: 1995,
 };
 
-const logoRing: React.CSSProperties = {
-  background:
-    "conic-gradient(var(--color-akzent) 0 72deg, #8a6f3b 0 144deg, #dcbd7e 0 216deg, #6e5a35 0 288deg, var(--color-signal) 0)",
-  mask: "radial-gradient(circle, transparent 38%, #000 40%)",
-};
-
-export function Logo() {
+// Ein nummerierter Abschnitt wie ein Track auf der Plattenseite: große Ziffer, Name, Satz, darunter die Aktion.
+function Track({
+  nummer,
+  name,
+  text,
+  children,
+}: {
+  nummer: number;
+  name: string;
+  text: string;
+  children: React.ReactNode;
+}) {
+  const id = `start-${nummer}`;
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="size-[30px] rounded-full" style={logoRing} />
-      <span className="font-schild text-2xl font-bold">Musik-Bingo</span>
-    </div>
+    <li className="border-t border-rand last:border-b last:border-b-linie">
+      <section
+        aria-labelledby={id}
+        className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 pt-4 pb-6"
+      >
+        <span
+          aria-hidden
+          className="font-ziffer text-[68.8px] leading-[0.8] font-medium tabular-nums"
+        >
+          {nummer}
+        </span>
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <h2
+            id={id}
+            className="font-schild text-[33.18px] leading-none font-semibold tracking-[-0.015em]"
+          >
+            {name}
+          </h2>
+          <p>{text}</p>
+          {children}
+        </div>
+      </section>
+    </li>
   );
 }
 
-// Startseite (Plan docs/plaene/2026-11-08-startseite-buehne.md): oben der DJ, darunter die Mitspieler. Der Raum entsteht
-// erst nach Modus und Ort (ADR 0013), hier meldet sich der DJ an oder startet die Demo.
+// Startseite (docs/plaene/2026-12-21-redesign-plattenseite.md, Screen „Start“ in mock-final.html): links Titel und
+// Kategorien, rechts drei Abschnitte Auflegen, Mitspielen, Ausprobieren. Der Raum entsteht erst nach Modus und Ort
+// (ADR 0013), hier meldet sich der DJ an oder startet die Demo.
 export default function Buehne({
   supabase,
   anmeldenAus,
@@ -45,75 +74,52 @@ export default function Buehne({
   onBeitreten: (code: string) => void;
 }) {
   const [codeEingabe, setCodeEingabe] = useState("");
-  const code = raumCodeLesen(codeEingabe);
+  const code = supabase ? raumCodeLesen(codeEingabe) : null;
 
   return (
-    // Ohne Supabase (Vorschauen) bleibt die Bühne niedrig, damit Demo und Anmelden darunter gleich zu sehen sind.
-    <div
-      className={`flex w-full flex-col text-left ${supabase ? "flex-1" : ""}`}
-    >
-      <section
-        className={`relative overflow-hidden border-b border-licht/10 bg-[radial-gradient(ellipse_at_80%_40%,#2a2620_0,var(--color-grund)_60%)] ${supabase ? "flex-1 sm:min-h-[640px]" : ""}`}
-      >
-        <div
-          aria-hidden
-          className="absolute top-[70px] -right-[150px] size-[300px] rounded-full opacity-35 xl:top-[76px] xl:-right-[140px] xl:size-[720px] xl:opacity-90"
-          style={ring}
-        />
-        <div
-          aria-hidden
-          className="absolute top-[70px] right-[202px] z-[1] hidden border-x-[18px] border-t-[34px] border-x-transparent border-t-licht xl:block"
-        />
-        <header className="relative z-[2] flex h-[60px] items-center px-5 sm:h-[68px] sm:px-12">
-          <Logo />
-        </header>
-        <div className="relative z-[2] max-w-[660px] px-5 pt-7 pb-9 sm:px-12 sm:pt-[72px] sm:pb-16">
-          <h1 className="mb-[18px] font-schild text-[52px] leading-[0.95] font-bold sm:text-[84px]">
-            Dreh das Rad. <br />
-            <span className="text-akzent">Erkenn den Song.</span>
+    <div className="flex w-full flex-col gap-10 p-4 text-left lg:px-16 lg:pt-10 lg:pb-16">
+      <header className="flex min-h-10 items-center border-b border-linie pb-3">
+        <span className="font-schild text-[23px] leading-none font-semibold tracking-[0.01em]">
+          Musik-Bingo
+        </span>
+      </header>
+      <div className="grid gap-10 lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-x-16">
+        <div className="flex flex-col gap-3 lg:col-start-1 lg:row-start-1">
+          <h1 className="max-w-[13ch] font-schild text-[47.78px] leading-[1.02] font-semibold tracking-[-0.015em] text-balance lg:text-[82.56px]">
+            Musik-Bingo aus deinen Playlists
           </h1>
-          <p className="mb-6 max-w-[520px] text-[17px] text-licht/70 sm:mb-9 sm:text-xl">
-            Musik-Bingo für den Abend mit Freunden. Du bist der DJ und spielst
-            die Songs aus deinem Spotify.
+          <p className="max-w-[44ch] text-[19.2px]">
+            Das Rad wählt eine Kategorie, ein Song läuft, und wer richtig liegt,
+            hakt ein Feld seiner Karte ab.
           </p>
-          <div className="grid max-w-[560px] gap-4 sm:grid-cols-2 sm:gap-5">
-            <div className="flex flex-col">
-              <Knopf disabled={anmeldenAus} onClick={onAnmelden}>
-                Mit Spotify anmelden
-              </Knopf>
-              <p className="mt-2.5 text-[15px] text-licht/70">
-                Nur du brauchst ein Konto, deine Mitspieler nicht.
-              </p>
-            </div>
-            <div className="flex flex-col">
-              <Knopf art="neben" onClick={onDemo}>
-                Demo starten
-              </Knopf>
-              <p className="mt-2.5 text-[15px] text-licht/70">
-                Mit Beispielsongs, ganz ohne Spotify.
-              </p>
-            </div>
-          </div>
-          {hinweis && <div className="mt-6">{hinweis}</div>}
-          {!supabase && (
-            <p className="mt-6 max-w-sm text-sm text-licht/70">
-              Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.
-            </p>
-          )}
         </div>
-      </section>
-      {supabase && (
-        <section className="bg-flaeche">
-          <div className="flex flex-col items-stretch gap-3.5 px-5 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-7 sm:px-12 sm:py-7">
-            <div>
-              <h2 className="font-schild text-[28px]">Mitspielen</h2>
-              <p className="text-licht/70">Code vom DJ eingeben, ohne Konto.</p>
-            </div>
-            {/* Wie eine Anzeigetafel. Kein maxLength: raumCodeLesen nimmt auch "EH MF" mit Leerzeichen. */}
-            <div className="flex flex-col items-stretch gap-3 sm:ml-auto sm:flex-row sm:items-center">
+        <ol className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Track
+            nummer={1}
+            name="Auflegen"
+            text="Du bist DJ und meldest dich mit Spotify Premium an."
+          >
+            <Knopf disabled={anmeldenAus} onClick={onAnmelden}>
+              Mit Spotify anmelden
+            </Knopf>
+            {hinweis}
+          </Track>
+          <Track
+            nummer={2}
+            name="Mitspielen"
+            text="Ohne Konto, mit dem Code aus vier Buchstaben."
+          >
+            <label htmlFor="raum-code" className="font-semibold">
+              Raum-Code vom DJ
+            </label>
+            {/* Kein maxLength: raumCodeLesen nimmt auch "EH MF" mit Leerzeichen. */}
+            <div className="flex flex-wrap gap-2">
               <input
-                aria-label="Raum-Code"
-                className="rounded-lg border border-licht/10 bg-grund px-4 py-2 text-center font-schild text-[32px] tracking-[0.3em] uppercase outline-akzent focus-visible:outline-2 disabled:opacity-40 sm:w-[200px]"
+                id="raum-code"
+                placeholder="ABCD"
+                autoComplete="off"
+                spellCheck={false}
+                className="h-12 w-[7.2em] min-w-0 rounded-[4px] border border-rand bg-grund px-4 font-schild text-[23px] font-medium tracking-[0.16em] uppercase outline-akzent placeholder:text-gedaempft focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                 value={codeEingabe}
                 onChange={(e) => setCodeEingabe(e.target.value)}
                 disabled={!supabase}
@@ -126,9 +132,44 @@ export default function Buehne({
                 Beitreten
               </Knopf>
             </div>
-          </div>
+            {!supabase && (
+              <p className="text-[13.33px] text-gedaempft">
+                Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.
+              </p>
+            )}
+          </Track>
+          <Track
+            nummer={3}
+            name="Ausprobieren"
+            text="Die Demo spielt Beispielsongs, ohne Spotify."
+          >
+            <Knopf art="neben" onClick={onDemo}>
+              Demo starten
+            </Knopf>
+          </Track>
+        </ol>
+        <section className="lg:col-start-1 lg:row-start-2">
+          <h2 className="mb-2 font-schild text-[23px] leading-[1.1] font-semibold">
+            Fünf Kategorien, am Beispiel Wonderwall
+          </h2>
+          <ol>
+            {KATEGORIEN.map((kategorie, i) => (
+              <li
+                key={kategorie.id}
+                className="grid min-h-11 grid-cols-[2.6em_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-linie py-2"
+              >
+                <span className="font-ziffer text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>{kategorie.name}</span>
+                <span className="text-right whitespace-nowrap tabular-nums">
+                  {kategorie.loesung(BEISPIEL)}
+                </span>
+              </li>
+            ))}
+          </ol>
         </section>
-      )}
+      </div>
     </div>
   );
 }

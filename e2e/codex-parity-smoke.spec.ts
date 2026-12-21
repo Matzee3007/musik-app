@@ -12,7 +12,7 @@ test.describe("Startseite ohne Anmeldung", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Dreh das Rad. Erkenn den Song.",
+        name: "Musik-Bingo aus deinen Playlists",
       }),
     ).toBeVisible();
 
@@ -28,8 +28,8 @@ test.describe("Startseite ohne Anmeldung", () => {
     );
     if (await ohneSupabase.isVisible()) {
       await expect(
-        page.getByRole("heading", { name: "Mitspielen" }),
-      ).toHaveCount(0);
+        page.getByRole("button", { name: "Beitreten" }),
+      ).toBeDisabled();
     } else {
       const raumCode = page.getByRole("textbox", { name: "Raum-Code" });
       await expect(raumCode).toBeVisible();

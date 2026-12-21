@@ -40,16 +40,38 @@ test("anmeldenAus schaltet nur Anmelden aus", () => {
 test("Beitreten ist erst mit gültigem Code an und ruft onBeitreten", () => {
   const { onBeitreten } = zeigen();
   expect(knopf("Beitreten").disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText("Raum-Code"), {
+  fireEvent.change(screen.getByLabelText("Raum-Code vom DJ"), {
     target: { value: "ab cd" },
   });
   fireEvent.click(knopf("Beitreten"));
   expect(onBeitreten).toHaveBeenCalledWith("ABCD");
 });
 
-test("ohne Supabase entfällt Mitspielen, ein Hinweis erklärt warum", () => {
+test("Startseite zeigt Auflegen, Mitspielen und Ausprobieren als Überschriften", () => {
+  zeigen();
+  for (const name of ["Auflegen", "Mitspielen", "Ausprobieren"]) {
+    expect(screen.getByRole("heading", { level: 2, name })).toBeDefined();
+  }
+});
+
+test("Code-Feld heißt Raum-Code vom DJ, mit Platzhalter ABCD", () => {
+  zeigen();
+  const feld = screen.getByLabelText<HTMLInputElement>("Raum-Code vom DJ");
+  expect(feld.placeholder).toBe("ABCD");
+});
+
+test("die Kategorien stehen mit Beispiel da, aus den Daten der Kategorien", () => {
+  zeigen();
+  expect(screen.getByText("1992 bis 1998")).toBeDefined();
+  expect(screen.getByText("Jahr ±3")).toBeDefined();
+});
+
+test("ohne Supabase ist Beitreten aus und der Hinweis steht da", () => {
   zeigen(false);
-  expect(screen.queryByLabelText("Raum-Code")).toBeNull();
+  const feld = screen.getByLabelText<HTMLInputElement>("Raum-Code vom DJ");
+  fireEvent.change(feld, { target: { value: "ABCD" } });
+  expect(feld.disabled).toBe(true);
+  expect(knopf("Beitreten").disabled).toBe(true);
   expect(
     screen.getByText(
       "Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.",

@@ -292,12 +292,12 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
   entfallen. `Knopf` „haupt“: Fläche `akzent`, Schrift `grund`; „neben“: Rand `rand`, Schrift `licht`; eckig
   (Radius 4 px), mindestens 48 px hoch.
 
-- [ ] **Schritt 1: Fehlschlagende Tests** („Startseite zeigt Auflegen, Mitspielen und Ausprobieren als Überschriften“,
+- [x] **Schritt 1: Fehlschlagende Tests** („Startseite zeigt Auflegen, Mitspielen und Ausprobieren als Überschriften“,
   „Code-Feld heißt Raum-Code vom DJ“, „ohne Supabase ist Beitreten aus und der Hinweis steht da“)
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach `mock-final.html`, Screen „Start“, Desktop und Handy**
-- [ ] **Schritt 4: Tests müssen bestehen**
-- [ ] **Schritt 5: Prüfen und committen** · Commit „Restyle the start page as record sides“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach `mock-final.html`, Screen „Start“, Desktop und Handy**
+- [x] **Schritt 4: Tests müssen bestehen**
+- [x] **Schritt 5: Prüfen und committen** · Commit „Restyle the start page as record sides“
 
 ### Aufgabe 6: Modus, Ort und Playlist im neuen Stil
 
