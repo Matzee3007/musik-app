@@ -18,6 +18,9 @@ vor der Playlist wählt.
 
 ## Entscheidung
 
+> Geändert am 2026-12-21 durch [[0013-raum-erst-nach-modus-und-ort|ADR 0013]]: Modus und Ort kommen vor dem Raum,
+> der Raum entsteht erst danach. Raum schließen führt zurück zur Modus-Wahl.
+
 - Im Raum kommt nach der Spotify-Anmeldung eine eigene Seite „Wie wollt ihr spielen?“ mit zwei großen Karten,
   Klassisch und Buzzer (Mock-Variante A, 2026-12-20). Ein Klick wählt den Modus und führt zur Playlist-Auswahl.
 - Die Demo im Raum fragt genauso zuerst nach dem Modus und startet danach gleich das Spiel.

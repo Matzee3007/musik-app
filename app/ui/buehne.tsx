@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Knopf from "@/app/ui/knopf";
 import { raumCodeLesen } from "@/lib/raum/code";
-import { nameLesen } from "@/lib/raum/spieler";
 
 // Ring aus fünf Segmenten wie das Rad, in Messing-Tönen und Signal. Die Maske lässt nur den Kranz stehen.
 // Auch RaumOffen nimmt Ring und Logo von hier, damit die Messing-Werte nur in dieser Datei stehen.
@@ -28,22 +27,24 @@ export function Logo() {
   );
 }
 
-// Startseite vor dem Raum (Plan docs/plaene/2026-11-08-startseite-buehne.md): oben der DJ, darunter die Mitspieler.
+// Startseite (Plan docs/plaene/2026-11-08-startseite-buehne.md): oben der DJ, darunter die Mitspieler. Der Raum entsteht
+// erst nach Modus und Ort (ADR 0013), hier meldet sich der DJ an oder startet die Demo.
 export default function Buehne({
   supabase,
-  onTisch,
-  onOnline,
+  anmeldenAus,
+  hinweis,
+  onAnmelden,
+  onDemo,
   onBeitreten,
 }: {
   supabase: boolean;
-  onTisch: () => void;
-  onOnline: (dj: string) => void;
+  anmeldenAus: boolean;
+  hinweis?: React.ReactNode;
+  onAnmelden: () => void;
+  onDemo: () => void;
   onBeitreten: (code: string) => void;
 }) {
-  // Name des DJs für einen Online-Raum, null: "Online spielen" noch nicht gewählt.
-  const [djEingabe, setDjEingabe] = useState<string | null>(null);
   const [codeEingabe, setCodeEingabe] = useState("");
-  const djName = djEingabe === null ? null : nameLesen(djEingabe);
   const code = raumCodeLesen(codeEingabe);
 
   return (
@@ -77,45 +78,26 @@ export default function Buehne({
           </p>
           <div className="grid max-w-[560px] gap-4 sm:grid-cols-2 sm:gap-5">
             <div className="flex flex-col">
-              <Knopf disabled={!supabase} onClick={onTisch}>
-                Am Tisch spielen
+              <Knopf disabled={anmeldenAus} onClick={onAnmelden}>
+                Mit Spotify anmelden
               </Knopf>
               <p className="mt-2.5 text-[15px] text-licht/70">
-                Alle in einem Raum, der Laptop spielt den Ton.
+                Nur du brauchst ein Konto, deine Mitspieler nicht.
               </p>
             </div>
             <div className="flex flex-col">
-              <Knopf
-                art="neben"
-                disabled={!supabase}
-                onClick={() => setDjEingabe("")}
-              >
-                Online spielen
+              <Knopf art="neben" onClick={onDemo}>
+                Demo starten
               </Knopf>
               <p className="mt-2.5 text-[15px] text-licht/70">
-                Jeder bei sich, du teilst den Ton über den Browser.
+                Mit Beispielsongs, ganz ohne Spotify.
               </p>
             </div>
           </div>
-          {djEingabe !== null && (
-            <div className="mt-6 flex max-w-[560px] flex-col gap-3">
-              <label htmlFor="dj-name" className="font-semibold">
-                Dein Name
-              </label>
-              <input
-                id="dj-name"
-                className="rounded-lg bg-flaeche px-4 py-3 text-xl outline-akzent focus-visible:outline-2"
-                value={djEingabe}
-                onChange={(e) => setDjEingabe(e.target.value)}
-              />
-              <Knopf disabled={!djName} onClick={() => onOnline(djName!)}>
-                Online-Raum eröffnen
-              </Knopf>
-            </div>
-          )}
+          {hinweis && <div className="mt-6">{hinweis}</div>}
           {!supabase && (
             <p className="mt-6 max-w-sm text-sm text-licht/70">
-              Supabase ist hier nicht eingerichtet, nur die Demo ohne Raum.
+              Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.
             </p>
           )}
         </div>
