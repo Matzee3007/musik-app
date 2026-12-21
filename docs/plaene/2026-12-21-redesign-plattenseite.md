@@ -97,7 +97,7 @@ Regeln: [[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/design
 - Liefert: `type TischRaum = { code: string; bekannt: string[]; dj?: string; modus?: SpielModus }` und
   `tischRaumModus(raum: TischRaum): SpielModus` (fehlt `modus`, dann `"normal"`).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 test("ein gespeicherter Raum behält seinen Modus", () => {
@@ -111,15 +111,15 @@ test("ein Raum aus der alten Version ohne Modus spielt klassisch", () => {
 });
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/lib/raum/speicher.test.ts` · Erwartet: FAIL, `tischRaumModus` ist nicht exportiert.
 
-- [ ] **Schritt 3: `modus?: SpielModus` in `TischRaum`, `tischRaumModus(raum: TischRaum): SpielModus` in `lib/raum/speicher.ts`**
+- [x] **Schritt 3: `modus?: SpielModus` in `TischRaum`, `tischRaumModus(raum: TischRaum): SpielModus` in `lib/raum/speicher.ts`**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
