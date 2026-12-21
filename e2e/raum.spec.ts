@@ -33,3 +33,24 @@ test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist"
   await tisch.getByRole("button", { name: "Raum schließen" }).click();
   await expect(handy1.getByText("Raum geschlossen")).toBeVisible();
 });
+
+// Lobby als Trackliste (Plan 2026-12-21-redesign-plattenseite): Wer beitritt, steht nummeriert und verbunden da.
+test("Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy wartet auf das Spiel", async ({
+  browser,
+}) => {
+  const tisch = await (await browser.newContext()).newPage();
+  const code = await raumEroeffnen(tisch);
+  const spieler = tisch.getByRole("list").filter({ hasText: "Anna" });
+
+  const handy = await (await browser.newContext()).newPage();
+  await handy.goto(`/raum/${code}`);
+  await handy.getByLabel("Dein Name").fill("Anna");
+  await handy.getByRole("button", { name: "Beitreten" }).click();
+
+  await expect(spieler.getByRole("listitem")).toHaveText(/^01Anna.*verbunden$/);
+  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible();
+  await expect(handy.getByText("Warte auf das Spiel …")).toBeVisible();
+  await expect(
+    tisch.getByRole("button", { name: "Spiel starten" }),
+  ).toBeInViewport();
+});

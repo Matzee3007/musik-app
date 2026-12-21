@@ -348,11 +348,17 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
 - Liefert: `Tisch.eroeffnen(browser, dj?)` klickt „Demo starten“ → „Klassisch“ → „Am Tisch“ bzw. „Online“ mit Namen;
   `demoStarten()` klickt in der Lobby „Spiel starten“.
 
-- [ ] **Schritt 1: Tests anpassen und ergänzen:** Design-Test „Lobby bei 390 × 844: Spiel starten ohne Scrollen
+- [x] **Schritt 1: Tests anpassen und ergänzen:** Design-Test „Lobby bei 390 × 844: Spiel starten ohne Scrollen
   sichtbar, kein seitliches Scrollen“ (`toBeInViewport()`), „Startseite, Modus, Ort, Lobby und Playlist bei 1440 und
   390 px ohne seitliches Scrollen“; Raum-Test „Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy
   wartet auf das Spiel“
-- [ ] **Schritt 2: `npm run e2e` und `npx playwright test --repeat-each=3`, alle grün**
-- [ ] **Schritt 3: Screenshots der fünf Screens (Desktop und Handy) neben den Mock legen, Abweichungen beheben oder in
+- [x] **Schritt 2: `npm run e2e` und `npx playwright test --repeat-each=3`, alle grün**
+- [x] **Schritt 3: Screenshots der fünf Screens (Desktop und Handy) neben den Mock legen, Abweichungen beheben oder in
   der Übergabe nennen**
-- [ ] **Schritt 4: Prüfen und committen** · `bash checks.sh` · Commit „Update browser tests for the new flow“
+- [x] **Schritt 4: Prüfen und committen** · `bash checks.sh` · Commit „Update browser tests for the new flow“
+
+> Abgleich mit `mock-final.html` (2026-12-21): Start, Modus, Ort, Lobby und Playlist stimmen bei 1280 und 390 px.
+> Offen und nicht umgesetzt, weil neues Verhalten: rechts in der Kopfzeile „Bei Spotify angemeldet als …“ und
+> „Zurück zur Lobby“. Die Schublade hat Farben und Ecken des Mocks, aber noch nicht seinen Aufbau (Überschrift „Raum
+> für Nachzügler“, Adresse, „verbunden“ je Spieler). Playlists ohne Cover zeigen den ersten Buchstaben statt eines
+> Musters. Im Spiel liegt die offene Schublade am Laptop über dem Rad, wie schon auf `main`.

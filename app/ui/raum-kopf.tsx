@@ -338,7 +338,7 @@ export default function RaumKopf({
         aria-label={sichtbar ? "Raum ausblenden" : `Raum ${code} zeigen`}
         title={sichtbar ? "Raum ausblenden" : "Raum zeigen"}
         onClick={umschalten}
-        className="absolute top-0 left-0 z-20 flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-akzent/50 bg-flaeche px-2.5 outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="absolute top-0 left-0 z-20 flex h-11 min-w-11 items-center justify-center gap-2 rounded-[4px] border border-rand bg-flaeche px-2.5 outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <svg
           viewBox="0 0 24 24"
@@ -368,20 +368,20 @@ export default function RaumKopf({
         <section
           id="raum"
           aria-label="Raum"
-          className="flex w-full max-w-xs flex-col items-center gap-4 rounded-2xl bg-grund/95 px-4 pt-14 pb-5 shadow-[0_16px_40px_rgb(0_0_0/0.5)] ring-1 ring-akzent/25 lg:absolute lg:top-0 lg:left-0 lg:z-10 lg:w-64"
+          className="flex w-full max-w-xs flex-col items-center gap-4 border border-linie bg-flaeche px-4 pt-14 pb-5 lg:absolute lg:top-0 lg:left-0 lg:z-10 lg:w-64"
         >
-          <p className="font-schild text-6xl tracking-wider text-akzent">
+          <p className="font-schild text-6xl font-semibold tracking-wider text-akzent">
             {code}
           </p>
           {qrCode}
           {fehler && <p className="text-sm text-signal">{fehler}</p>}
           {/* "Anna 3" bleibt ein Text, die Browser-Tests suchen die Zeile so. */}
-          <ul className="flex w-full flex-col gap-1.5">
+          <ul className="flex w-full flex-col">
             {spieler.map((s) => (
               <li
                 key={s.name}
                 aria-disabled={s.verbunden ? undefined : true}
-                className="rounded-lg bg-flaeche px-4 py-2 text-lg font-semibold aria-disabled:opacity-40"
+                className="border-t border-linie py-2 text-left text-lg font-medium aria-disabled:text-gedaempft aria-disabled:line-through"
               >
                 {s.abgehakt === null ? s.name : `${s.name} ${s.abgehakt}`}
               </li>

@@ -69,7 +69,7 @@ export default function PlaylistAuswahl({
                     {[...p.name][0]}
                   </span>
                 )}
-                <span className="line-clamp-2 text-[19.2px] font-medium break-words decoration-akzent underline-offset-4 group-hover:underline">
+                <span className="line-clamp-2 text-[19.2px] leading-6 font-medium break-words decoration-akzent underline-offset-4 group-hover:underline">
                   {p.name}
                 </span>
                 <span className="text-right whitespace-nowrap tabular-nums">

@@ -135,8 +135,8 @@ for (const [breite, hoch] of [
   });
 }
 
-// Startseite und Playlist-Auswahl (docs/plaene/2026-11-08-startseite-buehne.md). Spotify ist nachgebaut, damit die
-// Playlists ohne echte Anmeldung erscheinen.
+// Startseite, Modus, Ort, Lobby und Playlist (Plan 2026-12-21-redesign-plattenseite). Spotify ist nachgebaut, damit
+// die Playlists ohne echte Anmeldung erscheinen.
 const playlists = [
   "80er Party",
   "Indie Abend mit einem ziemlich langen Namen für die Kachel im Raster",
@@ -153,12 +153,20 @@ for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Bühne, Modus-Wahl und Playlist-Raster bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
+  test(`Startseite, Modus, Ort, Lobby und Playlist bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
       viewport: { width: breite, height: hoch },
     });
+    // Die Startseite auf einer eigenen Seite ohne Token, die zweite meldet sich gleich an.
+    const start = await kontext.newPage();
+    await start.goto("/");
+    await start.getByRole("button", { name: "Demo starten" }).waitFor();
+    expect(
+      await start.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(breite);
+    await start.close();
     const seite = await kontext.newPage();
     await seite.route("https://api.spotify.com/v1/me", (r) =>
       r.fulfill({ json: { id: "dj" } }),
@@ -187,7 +195,12 @@ for (const [breite, hoch] of [
     await seite.getByRole("button", { name: /^Online/ }).click();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
-    await seite.getByRole("button", { name: "Playlist wählen" }).click();
+    const playlistWaehlen = seite.getByRole("button", {
+      name: "Playlist wählen",
+    });
+    await playlistWaehlen.waitFor();
+    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    await playlistWaehlen.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
