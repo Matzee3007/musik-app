@@ -215,15 +215,17 @@ export default function Start({
   let inhalt: React.ReactNode;
   if (!modus) {
     inhalt = (
-      <ModusWahl
-        zurueck="Zurück"
-        onWaehlen={modusAendern}
-        onZurueck={() => setModus(tischRaumModus(raumOffen))}
-      />
+      <div className="w-full lg:pl-72">
+        <ModusWahl
+          zurueck="Zurück"
+          onWaehlen={modusAendern}
+          onZurueck={() => setModus(tischRaumModus(raumOffen))}
+        />
+      </div>
     );
   } else if (inLobby) {
     inhalt = (
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-4 lg:pl-72">
         {token ? (
           <Knopf onClick={() => setWeiter(true)}>Playlist wählen</Knopf>
         ) : demo ? (
@@ -275,7 +277,7 @@ export default function Start({
         />
         {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
         {!inLobby && raumOffen.dj !== undefined && <TonTeilen kanal={kanal} />}
-        <div className="flex w-full justify-center lg:pl-72">{inhalt}</div>
+        <div className="flex w-full justify-center">{inhalt}</div>
       </div>
     </div>
   );
@@ -317,7 +319,8 @@ export default function Start({
       );
     }
     return (
-      <div className="w-full">
+      // Im Raum liegt ab lg links oben die Schublade (w-64) über dem Inhalt, das Raster lässt ihr Platz.
+      <div className={raum ? "w-full lg:pl-72" : "w-full"}>
         <PlaylistAuswahl
           playlists={playlists}
           hinweis={unerreichbarHinweis}

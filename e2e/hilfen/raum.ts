@@ -28,6 +28,24 @@ export async function alleSchliessen() {
   await Promise.all(kontexte.splice(0).map((k) => k.close()));
 }
 
+// Der Raum entsteht erst nach Modus und Ort (ADR 0013): Startseite, Demo, Klassisch, Am Tisch oder Online mit Namen.
+// Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert den Code aus der Lobby.
+export async function raumEroeffnen(seite: Page, dj?: string): Promise<string> {
+  await seite.goto("/");
+  await seite.getByRole("button", { name: "Demo starten" }).click();
+  await seite.getByRole("button", { name: /^Klassisch/ }).click();
+  if (dj === undefined) {
+    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
+  } else {
+    await seite.getByRole("button", { name: /^Online/ }).click();
+    await seite.getByLabel("Dein Name").fill(dj);
+    await seite.getByRole("button", { name: "Online-Raum eröffnen" }).click();
+  }
+  const code = await seite.getByText(/^[A-Z]{4}$/).textContent();
+  expect(code).toMatch(/^[A-Z]{4}$/);
+  return code!;
+}
+
 export class Tisch {
   readonly fehler: string[] = [];
   seite!: Page;
@@ -37,27 +55,13 @@ export class Tisch {
   static async eroeffnen(browser: Browser, dj?: string): Promise<Tisch> {
     const tisch = new Tisch();
     tisch.seite = await geraet(browser, tisch.fehler);
-    await tisch.seite.goto("/");
-    if (dj === undefined) {
-      await tisch.seite
-        .getByRole("button", { name: "Am Tisch spielen" })
-        .click();
-    } else {
-      await tisch.seite.getByRole("button", { name: "Online spielen" }).click();
-      await tisch.seite.getByLabel("Dein Name").fill(dj);
-      await tisch.seite
-        .getByRole("button", { name: "Online-Raum eröffnen" })
-        .click();
-    }
-    const code = await tisch.seite.getByText(/^[A-Z]{4}$/).textContent();
-    expect(code).toMatch(/^[A-Z]{4}$/);
-    tisch.code = code!;
+    tisch.code = await raumEroeffnen(tisch.seite, dj);
     return tisch;
   }
 
+  // In der Lobby der Demo heißt der Knopf "Spiel starten".
   async demoStarten() {
-    await this.seite.getByRole("button", { name: "Demo starten" }).click();
-    await this.seite.getByRole("button", { name: /^Klassisch/ }).click();
+    await this.seite.getByRole("button", { name: "Spiel starten" }).click();
   }
 
   // Dreht das Rad, wartet auf den Stillstand und zeigt die Lösung. Liefert den Namen der Kategorie.

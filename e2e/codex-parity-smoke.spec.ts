@@ -16,20 +16,17 @@ test.describe("Startseite ohne Anmeldung", () => {
       }),
     ).toBeVisible();
 
-    // 3. Prüfe, dass beide Spielaktionen sichtbar sind.
-    for (const name of ["Am Tisch spielen", "Online spielen"]) {
+    // 3. Prüfe, dass Anmelden und Demo sichtbar sind.
+    for (const name of ["Mit Spotify anmelden", "Demo starten"]) {
       const aktion = page.getByRole("button", { name });
       await expect(aktion).toBeVisible();
     }
 
     // 4. Prüfe den passenden Zustand ohne oder mit Supabase-Konfiguration.
     const ohneSupabase = page.getByText(
-      "Supabase ist hier nicht eingerichtet, nur die Demo ohne Raum.",
+      "Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.",
     );
     if (await ohneSupabase.isVisible()) {
-      for (const name of ["Am Tisch spielen", "Online spielen"]) {
-        await expect(page.getByRole("button", { name })).toBeDisabled();
-      }
       await expect(
         page.getByRole("heading", { name: "Mitspielen" }),
       ).toHaveCount(0);

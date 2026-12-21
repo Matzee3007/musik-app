@@ -152,7 +152,7 @@ git commit -m "Remember the game mode with the table room"
   Raum setzt den Modus mit `tischRaumModus` und öffnet die Lobby. „Modus ändern“ mit offenem Raum zeigt `ModusWahl`, die
   Wahl speichert den Modus im Raum und führt zurück zur Playlist. „Raum schließen“ führt zur Modus-Wahl.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben** (in `start.test.tsx`; alte Tests zu Bühne mit Raum-Knöpfen und
+- [x] **Schritt 1: Fehlschlagende Tests schreiben** (in `start.test.tsx`; alte Tests zu Bühne mit Raum-Knöpfen und
   `RaumOffen` werden auf den neuen Ablauf umgeschrieben, nicht gelöscht)
 
 ```ts
@@ -183,28 +183,32 @@ test("ohne Supabase: Anmelden führt direkt zur Playlist, die Demo zu Spiel star
   Knöpfen“. In `buehne.test.tsx`: „keine Knöpfe Am Tisch spielen und Online spielen“, „Mit Spotify anmelden und Demo
   starten rufen ihre Handler“.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/ui/start.test.tsx __tests__/ui/ort-wahl.test.tsx __tests__/ui/buehne.test.tsx`
 
-- [ ] **Schritt 3: `OrtWahl` anlegen, `Buehne` umbauen, Zustandsfolge in `start.tsx`, `RaumOffen` löschen**
+- [x] **Schritt 3: `OrtWahl` anlegen, `Buehne` umbauen, Zustandsfolge in `start.tsx`, `RaumOffen` löschen**
 
   Lobby in dieser Aufgabe: `RaumKopf` wie heute plus Hauptaktion darunter; das Aussehen kommt in Aufgabe 3.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
-- [ ] **Schritt 5: ADR 0013 schreiben** (Kontext: Raum entstand am Anfang, Kachel schon vor Modus; Entscheidung: Raum
+- [x] **Schritt 5: ADR 0013 schreiben** (Kontext: Raum entstand am Anfang, Kachel schon vor Modus; Entscheidung: Raum
   nach Modus und Ort, Modus im Raum gespeichert, Raum schließen → Modus-Wahl; Alternativen: Raum wie bisher und Kachel
   später, Modus ganz am Anfang; Konsequenzen: `RaumOffen` entfällt, Spieler können erst ab der Lobby beitreten). In
   ADR 0012 unter Entscheidung den Satz „Geändert am 2026-12-21 durch ADR 0013“.
 
-- [ ] **Schritt 6: Prüfen und committen**
+- [x] **Schritt 6: Prüfen und committen**
 
 ```bash
 bash checks.sh
 git add -A app/ui __tests__/ui docs/adr
 git commit -m "Open the room only after mode and place are chosen"
 ```
+
+Umgesetzt mit einer Abweichung: Die Browser-Tests (`e2e/hilfen/raum.ts` mit `raumEroeffnen(seite, dj?)`, die Specs mit
+dem alten Ablauf, `design.spec.ts` „Lobby bei … px“) sind schon hier umgestellt, weil `npm run e2e` nach Aufgabe 2 sonst
+nicht läuft. Aufgabe 8 ergänzt nur noch die neuen Prüfungen. `npx playwright test --repeat-each=3`: 60 bestanden.
 
 ### Aufgabe 3: Lobby als Plattenseite
 

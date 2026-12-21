@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { raumEroeffnen } from "./hilfen/raum";
 
 // Tisch und zwei Handys als getrennte Browser-Kontexte, verbunden über das echte Supabase.
 test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist", async ({
   browser,
 }) => {
   const tisch = await (await browser.newContext()).newPage();
-  await tisch.goto("/");
-  await tisch.getByRole("button", { name: "Am Tisch spielen" }).click();
-  const code = await tisch.getByText(/^[A-Z]{4}$/).textContent();
-  expect(code).toMatch(/^[A-Z]{4}$/);
+  const code = await raumEroeffnen(tisch);
 
   const handy1 = await (await browser.newContext()).newPage();
   await handy1.goto(`/raum/${code}`);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { raumEroeffnen } from "./hilfen/raum";
 
 function felder(seite: Page) {
   return seite.getByRole("button", { name: /^Feld / });
@@ -27,17 +28,13 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
   browser,
 }) => {
   const tisch = await (await browser.newContext()).newPage();
-  await tisch.goto("/");
-  await tisch.getByRole("button", { name: "Am Tisch spielen" }).click();
-  const code = await tisch.getByText(/^[A-Z]{4}$/).textContent();
-  expect(code).toMatch(/^[A-Z]{4}$/);
+  const code = await raumEroeffnen(tisch);
 
   const anna = await (await browser.newContext()).newPage();
   await beitreten(anna, code!, "Anna");
   await expect(anna.getByText("Warte auf das Spiel …")).toBeVisible();
 
-  await tisch.getByRole("button", { name: "Demo starten" }).click();
-  await tisch.getByRole("button", { name: /^Klassisch/ }).click();
+  await tisch.getByRole("button", { name: "Spiel starten" }).click();
   await expect(felder(anna)).toHaveCount(25);
   await expect(anna.locator('[aria-disabled="true"]')).toHaveCount(25);
 

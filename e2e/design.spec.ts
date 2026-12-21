@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { alleSchliessen, Spieler, Tisch } from "./hilfen/raum";
+import { alleSchliessen, raumEroeffnen, Spieler, Tisch } from "./hilfen/raum";
 
 // Anforderungen aus dem Design (docs/plaene/2026-10-22-design-spielshow.md und 2026-10-22-design-ueberarbeitung.md),
 // die sich messen lassen.
@@ -169,14 +169,15 @@ for (const [breite, hoch] of [
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
     await seite.goto("/");
-    await seite.getByRole("button", { name: "Online spielen" }).click();
-    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-    await seite.getByRole("button", { name: "Am Tisch spielen" }).click();
-    // Im Raum kommt vor den Playlists die Modus-Wahl (ADR 0012).
+    // Angemeldet kommt zuerst die Modus-Wahl, dann der Ort, die Lobby und die Playlists (ADR 0013).
     const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
     await klassisch.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     await klassisch.click();
+    await seite.getByRole("button", { name: /^Online/ }).click();
+    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
+    await seite.getByRole("button", { name: "Playlist wählen" }).click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
@@ -188,12 +189,12 @@ for (const [breite, hoch] of [
   });
 }
 
-// Plan docs/plaene/2026-11-09-raum-offen-buehne.md: Raum offen, noch nicht bei Spotify angemeldet.
+// Lobby der Demo (ADR 0013): Hauptaktion und Raum schließen sichtbar und nicht überdeckt.
 for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Raum offen bei ${breite} px ohne seitliches Scrollen, Schublade ein und aus`, async ({
+  test(`Lobby bei ${breite} px ohne seitliches Scrollen, Schublade ein und aus`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
@@ -202,14 +203,8 @@ for (const [breite, hoch] of [
     const seite = await kontext.newPage();
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
-    await seite.goto("/");
-    await seite.getByRole("button", { name: "Am Tisch spielen" }).click();
-    await expect(
-      seite.getByRole("heading", { level: 1, name: /ist offen/ }),
-    ).toBeVisible();
-    const anmelden = seite.getByRole("button", {
-      name: "Mit Spotify anmelden",
-    });
+    await raumEroeffnen(seite);
+    const anmelden = seite.getByRole("button", { name: "Spiel starten" });
     for (const umschalten of [false, true]) {
       if (umschalten)
         await seite.getByRole("button", { name: "Raum ausblenden" }).click();
