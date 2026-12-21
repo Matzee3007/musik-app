@@ -15,9 +15,10 @@ import { spielerleiste, type Anwesend } from "@/lib/raum/spieler";
 import type { SpielerStaende, TischStand } from "@/lib/raum/stand";
 import type { SpielModus } from "@/lib/spiel";
 
-// Farben des QR-Codes: dunkel auf hell bleibt er lesbar. QRCodeSVG braucht Farbwerte, keine Klassen.
-const QR_HELL = "#ece8e1";
-const QR_DUNKEL = "#16171b";
+// Farben des QR-Codes aus den Tokens licht und grund (app/globals.css): dunkel auf hell bleibt er lesbar.
+// QRCodeSVG braucht Farbwerte, keine Klassen.
+const QR_HELL = "#e3ece6";
+const QR_DUNKEL = "#0c110f";
 
 const SEITE: Record<SpielModus, string> = {
   normal: "Seite A, Klassisch",

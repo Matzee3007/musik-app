@@ -257,7 +257,7 @@ test("ohne gespeicherte Wahl beginnt die Schublade unter lg zugeklappt", ...); /
 - Liefert: Tailwind-Klassen `bg-grund`, `bg-flaeche`, `bg-ebene`, `border-linie`, `border-rand`, `text-akzent`,
   `text-licht`, `text-gedaempft`, `text-signal`, `bg-rost`, `font-sans`, `font-schild`, `font-ziffer`.
 
-- [ ] **Schritt 1: Fehlschlagenden Browser-Test schreiben**
+- [x] **Schritt 1: Fehlschlagenden Browser-Test schreiben**
 
 ```ts
 test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
@@ -269,15 +269,15 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
 });
 ```
 
-- [ ] **Schritt 2: `npx playwright test e2e/design.spec.ts -g "Plattenseite"`, er muss fehlschlagen**
-- [ ] **Schritt 3: Tokens nach „Feste Vorgaben“ in `globals.css`, Schriften mit `next/font/google` in `layout.tsx`
+- [x] **Schritt 2: `npx playwright test e2e/design.spec.ts -g "Plattenseite"`, er muss fehlschlagen**
+- [x] **Schritt 3: Tokens nach „Feste Vorgaben“ in `globals.css`, Schriften mit `next/font/google` in `layout.tsx`
   (vorher `fonts.md` lesen), QR-Farben aus `licht` und `grund`, Barlow entfernen, Dev-Server neu starten**
-- [ ] **Schritt 4: Test muss bestehen; `bash checks.sh`**
-- [ ] **Schritt 5: ADR 0014 schreiben** (Kontext: alter Look „Anthrazit und Messing“ wirkte KI-generiert; Entscheidung:
+- [x] **Schritt 4: Test muss bestehen; `bash checks.sh`**
+- [x] **Schritt 5: ADR 0014 schreiben** (Kontext: alter Look „Anthrazit und Messing“ wirkte KI-generiert; Entscheidung:
   Plattenseite mit Tokens und Schriften wie oben, Regeln aus dem Design-Brief nach Hallmark; Alternativen: Runden 1–4
   mit A/B/C, D1–D3, S1/S2, V2/V3; Konsequenzen: Tisch und Handy erben die Farben, ihr Aufbau folgt später; ersetzt den
   Stil aus `docs/plaene/2026-10-22-design-ueberarbeitung.md`)
-- [ ] **Schritt 6: Committen** · Commit „Switch colors and fonts to the record sleeve style“
+- [x] **Schritt 6: Committen** · Commit „Switch colors and fonts to the record sleeve style“
 
 ### Aufgabe 5: Startseite im neuen Stil
 
