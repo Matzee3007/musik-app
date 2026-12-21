@@ -21,7 +21,10 @@ Plan nur die neuen Farben und Schriften über die Tokens, ihr Aufbau folgt in ei
 
 **Anforderung:** Gespräch vom 2026-12-21: Raum-Kachel erst nach Modus und Lobby, Design „zu KI-generiert“, Mock-Runden
 1–4, freigegeben **V1 „Plattenseite“ plus Fortschrittslinie aus V3**. Mock:
-[[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/mock.html|mock.html]] (`#v1`, Linie aus `#v3`),
+[[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/mock.html|mock.html]] (`#v1`, Linie aus `#v3`), daraus
+zusammengeführt und am 2026-12-21 freigegeben:
+[[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/mock-final.html|mock-final.html]] (`#s1` bis `#s5`,
+`#s4-leer`). Bei Abweichungen gilt `mock-final.html`.
 Regeln: [[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/design-brief|Design-Brief]].
 
 ## Feste Vorgaben
@@ -39,6 +42,9 @@ Regeln: [[projects/musik-app/docs/plaene/2026-12-21-redesign-plattenseite/design
 - Klassisch heißt „Seite A“, Buzzer „Seite B“. Fortschritt: 1 Spotify, 2 Modus, 3 Ort, 4 Lobby, 5 Playlist.
 - Ohne Supabase (Vorschauen) gibt es weder Modus noch Ort noch Raum: Anmelden führt zur Playlist, Demo zu „Spiel
   starten“, wie heute.
+- Am Handy (unter `lg`) ist die Raum-Schublade auf der Playlist-Seite anfangs zugeklappt, damit die Playlists oben
+  stehen (Entscheidung 2026-12-21). Am Desktop steht sie offen links. Gilt nur für den ersten Aufruf ohne gespeicherte
+  Wahl in `raumSichtbar()`.
 - Prüfbefehle: `bash checks.sh` vor jedem Commit, `npm run e2e` nach Aufgabe 2 und 8, nach Änderungen am Raum zusätzlich
   `npx playwright test --repeat-each=3`.
 
@@ -225,6 +231,7 @@ test("Lobby zeigt Code auf dem Label, Modus und Ort, Spieler als nummerierte Lis
 test("Lobby ohne Spieler zeigt den Leer-Zustand", ...);
 test("Lobby zeigt die übergebene Aktion und Raum schließen", ...);
 test("Wechsel von Lobby zu Schublade verbindet den Kanal nicht neu", ...); // verbinden genau 1-mal
+test("ohne gespeicherte Wahl beginnt die Schublade unter lg zugeklappt", ...); // matchMedia("(min-width: 1024px)") false → Knopf "Raum KWQZ zeigen"
 ```
 
 - [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
@@ -284,7 +291,7 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
 - [ ] **Schritt 1: Fehlschlagende Tests** („Startseite zeigt Auflegen, Mitspielen und Ausprobieren als Überschriften“,
   „Code-Feld heißt Raum-Code vom DJ“, „ohne Supabase ist Beitreten aus und der Hinweis steht da“)
 - [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock `#v1`, Screen „Start“, Desktop und Handy**
+- [ ] **Schritt 3: Umbau nach `mock-final.html`, Screen „Start“, Desktop und Handy**
 - [ ] **Schritt 4: Tests müssen bestehen**
 - [ ] **Schritt 5: Prüfen und committen** · Commit „Restyle the start page as record sides“
 
@@ -303,7 +310,7 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
 - [ ] **Schritt 1: Fehlschlagende Tests** („Modus-Wahl zeigt Seite A und Seite B“, „Buzzer-Karte nennt 30 Sekunden je
   Song“, „Ort-Wahl nummeriert 01 und 02“, „Playlist-Seite zeigt Seite B, Buzzer“)
 - [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock `#v1`, Screens „Modus“, „Ort“, „Playlist“ mit Laden, Leer und Fehler**
+- [ ] **Schritt 3: Umbau nach `mock-final.html`, Screens „Modus“, „Ort“, „Playlist“ mit Laden, Leer und Fehler**
 - [ ] **Schritt 4: Tests müssen bestehen**
 - [ ] **Schritt 5: Prüfen und committen** · Commit „Restyle mode, place and playlist pages“
 

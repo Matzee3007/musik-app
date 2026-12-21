@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musik-Bingo, Redesign Plattenseite: zusammengeführter Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Onest:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+:root{
+  /* Farben: nur diese zehn */
+  --grund:#0C110F;--flaeche:#131B17;--ebene:#1A251F;--linie:#20352B;--rand:#3A7A65;
+  --akzent:#A8D8C2;--licht:#E3ECE6;--gedaempft:#9DB3A8;--signal:#D08A76;--rost:#5C2A24;
+  /* Schriften */
+  --font-schild:"Jost",sans-serif;--font-sans:"Onest",sans-serif;--font-ziffer:"Newsreader",serif;
+  /* Abstände und Schriftgrößen (Faktor 1.2) */
+  --s1:2px;--s2:4px;--s3:8px;--s4:12px;--s5:16px;--s6:24px;--s7:40px;--s8:64px;--s9:96px;
+  --t-1:13.33px;--t0:16px;--t1:19.2px;--t2:23.04px;--t3:27.65px;--t4:33.18px;--t5:39.81px;--t6:47.78px;
+  --t7:57.33px;--t8:68.8px;--t9:82.56px;--t10:99.07px;--t11:118.9px;--t12:142.7px;--t13:171.2px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--grund);color:var(--licht);font:400 var(--t0)/1.55 var(--font-sans)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{list-style:none;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Hülle des Mocks (gehört nicht zum Entwurf) ---------- */
+.hull{max-width:1440px;margin:0 auto;padding:var(--s7) var(--s6) var(--s9)}
+.hull>header{display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s7);max-width:90ch}
+.hull>header h1{font:600 var(--t4)/1.15 var(--font-schild)}
+.hull>header p{color:var(--gedaempft)}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);margin-top:var(--s3)}
+.nav a{color:var(--licht);text-decoration:underline;text-decoration-color:var(--rand);text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.mf{border-top:1px solid var(--rand);padding-top:var(--s6);margin-top:var(--s8)}
+.mf>h2{font:600 var(--t3)/1.15 var(--font-schild);margin-bottom:var(--s3)}
+.mf>p{color:var(--gedaempft);max-width:90ch;margin-bottom:var(--s3)}
+.mrow{display:flex;flex-wrap:wrap;gap:var(--s7);align-items:flex-start;margin-top:var(--s6)}
+.mcol{min-width:0;max-width:100%}
+.mcol.full{width:100%}
+.mcol.phone{width:390px}
+.mcol>h3{font-size:var(--t-1);font-weight:500;color:var(--gedaempft);margin-bottom:var(--s3)}
+.frame{outline:1px solid var(--linie);overflow:hidden}
+.solo .app{min-height:100vh}
+
+/* ---------- Entwurf ---------- */
+.app{container:app/inline-size;background:var(--grund);color:var(--licht)}
+.ic{width:24px;height:24px;flex:none}
+.wm{font:600 var(--t2)/1 var(--font-schild);letter-spacing:.01em}
+.meta{font-size:var(--t-1);color:var(--gedaempft)}
+.lead{font-size:var(--t1);max-width:44ch}
+.scr{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s7)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3) var(--s5);flex-wrap:wrap;min-height:40px;border-bottom:1px solid var(--linie);padding-bottom:var(--s4)}
+.d1{font:600 var(--t6)/1.02 var(--font-schild);letter-spacing:-.015em;text-wrap:balance;max-width:13ch}
+.d2{font:600 var(--t5)/1.04 var(--font-schild);letter-spacing:-.015em;text-wrap:balance}
+.h-sm{font:600 var(--t2)/1.1 var(--font-schild)}
+.head{display:flex;flex-direction:column;gap:var(--s4)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s3);min-height:48px;padding:0 var(--s6);border-radius:4px;border:1px solid var(--rand);font-weight:600;white-space:nowrap;transition:transform 120ms ease-out,background-color 120ms ease-out}
+.btn:active{transform:translateY(1px)}
+.pri{background:var(--akzent);border-color:var(--akzent);color:var(--grund)}
+.sec{background:transparent;color:var(--licht)}
+.big{min-height:56px;font-size:var(--t1)}
+.lnk{background:none;border:0;padding:0 var(--s1);min-height:44px;text-decoration:underline;text-decoration-color:var(--rand);text-underline-offset:4px;font-weight:500;white-space:nowrap;color:inherit}
+.lnk.rost{color:var(--signal);text-decoration-color:var(--signal)}
+@media (hover:hover){.pri:hover{background:var(--licht);border-color:var(--licht)}.sec:hover{background:var(--ebene)}.lnk:hover{text-decoration-color:var(--akzent)}.lnk.rost:hover{background:var(--rost)}}
+.acts{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:center}
+.acts-col{display:flex;flex-direction:column;gap:var(--s3);align-items:stretch}
+.acts-col .lnk{align-self:flex-start}
+
+label{font-weight:600}
+.join-f{display:flex;flex-direction:column;gap:var(--s3)}
+.inrow{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.code-in{height:48px;width:7.2em;min-width:0;padding:0 var(--s5);border:1px solid var(--rand);border-radius:4px;background:var(--grund);color:var(--licht);font:500 var(--t2)/48px var(--font-schild);letter-spacing:.16em;text-transform:uppercase}
+.code-in::placeholder{color:var(--gedaempft);opacity:1}
+.err{min-height:24px;font-size:var(--t-1)}
+.txt-in{height:48px;width:100%;max-width:320px;padding:0 var(--s5);border:1px solid var(--rand);border-radius:4px;background:var(--grund);color:var(--licht);font-size:var(--t1)}
+.field{display:flex;flex-direction:column;gap:var(--s3)}
+
+/* Fortschritt (aus V3) */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2)}
+.steps li{border-top:2px solid var(--linie);padding-top:var(--s3);font-size:var(--t-1);color:var(--gedaempft);line-height:1.25;display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.steps .n{display:flex;align-items:center;height:18px;font-variant-numeric:tabular-nums}
+.steps .n .ic{width:18px;height:18px}
+.steps li.done{border-top-color:var(--rand);color:var(--licht)}
+.steps li[aria-current]{border-top:4px solid var(--akzent);padding-top:calc(var(--s3) - 2px);color:var(--licht);font-weight:600}
+
+/* Trackliste */
+.sl{font:500 var(--t11)/.78 var(--font-ziffer);font-variant-numeric:lining-nums tabular-nums;color:var(--licht);flex:none}
+.tl{display:flex;flex-direction:column}
+.tl>*{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:var(--s4);align-items:baseline;padding:var(--s3) 0;border-top:1px solid var(--linie);min-height:44px}
+.tn{font:500 var(--t1)/1.2 var(--font-ziffer);font-variant-numeric:lining-nums tabular-nums;color:var(--gedaempft)}
+.tr{font-variant-numeric:tabular-nums;color:var(--gedaempft);font-size:var(--t-1);text-align:right;white-space:nowrap}
+.tr.strong{color:var(--licht);font-size:var(--t0)}
+.tt{font-size:var(--t1);font-weight:500}
+.ctx{display:flex;align-items:center;gap:var(--s2) var(--s4);flex-wrap:wrap}
+.ctx b{font-weight:600}
+
+/* Große Tracks (Start, Ort) */
+.big-tl>li{border-top:1px solid var(--rand)}
+.big-tl>li:last-child{border-bottom:1px solid var(--linie)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s5);align-items:start;width:100%;text-align:left;background:none;border:0;padding:var(--s5) 0;color:inherit}
+.rnum{font:500 var(--t9)/.8 var(--font-ziffer);font-variant-numeric:lining-nums tabular-nums}
+.rname{font:600 var(--t5)/1 var(--font-schild);letter-spacing:-.015em;display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.rtext{display:flex;flex-direction:column;gap:var(--s3);align-items:flex-start;min-width:0}
+.rfacts{display:flex;flex-direction:column;color:var(--gedaempft);font-size:var(--t-1);font-variant-numeric:tabular-nums;grid-column:2}
+@media (hover:hover){button.row:hover .rname{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--akzent)}}
+li.marked{border-top:2px solid var(--akzent)}
+li.marked .rnum{color:var(--akzent)}
+.sel{display:inline-flex;align-items:center;gap:var(--s2);font:600 var(--t0)/1.2 var(--font-sans);letter-spacing:0;color:var(--akzent)}
+.sel .ic{width:20px;height:20px}
+.more{padding:0 0 var(--s6);display:flex;flex-direction:column;gap:var(--s5);align-items:flex-start}
+
+/* Start */
+.s1grid{display:grid;gap:var(--s7)}
+.s1grid .cats{order:3}
+.start-tl .rnum{font-size:var(--t8)}
+.start-tl .rname{font-size:var(--t4)}
+.start-tl .row{padding:var(--s5) 0 var(--s6)}
+
+/* Modus: Seite A und B */
+.duo{display:flex;flex-direction:column;gap:var(--s7)}
+.sd{display:flex;flex-direction:column;gap:var(--s5);align-items:stretch}
+.sdbtn{background:none;border:0;padding:0;text-align:left;color:inherit;width:100%}
+.sdh{display:flex;align-items:flex-end;gap:var(--s5);padding-top:var(--s5);border-top:1px solid var(--rand)}
+.sdt{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s1);min-width:0}
+.sn{font:600 var(--t5)/1 var(--font-schild);letter-spacing:-.015em;display:flex;align-items:center;gap:var(--s3)}
+.sn .ic{width:32px;height:32px}
+.sdbtn.buzz .sdh{border-top:2px solid var(--signal)}
+.sdbtn.buzz .sn .ic{color:var(--signal)}
+@media (hover:hover){.sdbtn:hover .sn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--akzent)}}
+
+/* Lobby */
+.lobby{display:flex;flex-direction:column;gap:var(--s6)}
+.disc{width:100%;height:auto;display:block}
+.disc .rille{fill:none;stroke:var(--linie);stroke-width:1}
+.disc .aussen{fill:var(--flaeche);stroke:var(--rand);stroke-width:1.5}
+.disc .label{fill:var(--akzent)}
+.disc .loch{fill:var(--grund)}
+.disc text{fill:var(--grund);text-anchor:middle}
+.l-disc{max-width:200px;width:100%;align-self:center}
+.howto{display:flex;gap:var(--s5);align-items:center}
+.howto p{max-width:30ch}
+.qrbox{background:var(--licht);padding:var(--s3);width:120px;flex:none}
+.qr{display:block;width:100%;height:auto;shape-rendering:crispEdges;color:var(--grund)}
+.plhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);margin-bottom:var(--s3)}
+li.off .tt{color:var(--gedaempft);text-decoration:line-through;text-decoration-thickness:1px}
+.pst{display:inline-flex;gap:var(--s2);align-items:center;font-size:var(--t-1);color:var(--gedaempft)}
+.pst .ic{width:18px;height:18px}
+.pst.ok .ic{color:var(--akzent)}
+.empty{border-top:1px solid var(--linie);padding-top:var(--s4)}
+
+/* Playlist */
+.plg{display:flex;flex-direction:column;gap:var(--s7)}
+.drawer{background:var(--flaeche);border:1px solid var(--linie);padding:var(--s5);display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s4) var(--s5);align-items:start}
+.drawer .dtop{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--rand);border-radius:4px;background:transparent;color:var(--licht)}
+@media (hover:hover){.iconbtn:hover{background:var(--ebene)}}
+.dcode{font:600 var(--t6)/1 var(--font-schild);letter-spacing:.08em;color:var(--akzent);font-variant-numeric:tabular-nums}
+.dqr{background:var(--licht);padding:var(--s2);width:96px}
+.dinfo{display:flex;flex-direction:column;gap:var(--s2)}
+.dpl{grid-column:1/-1}
+.dpl li{display:flex;justify-content:space-between;gap:var(--s4);border-top:1px solid var(--linie);padding:var(--s2) 0;min-height:36px;align-items:center}
+.dpl li.off .dn{color:var(--gedaempft);text-decoration:line-through}
+.drawer .lnk{grid-column:1/-1;justify-self:start}
+.plmain{display:flex;flex-direction:column;gap:var(--s7);min-width:0}
+.pls{display:grid;gap:0 var(--s7)}
+.pltl>li>button{display:grid;grid-template-columns:2.2em 48px minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--linie);padding:var(--s3) 0;text-align:left;color:inherit;min-height:64px}
+.pltl .tn{font-size:var(--t2)}
+.cover{display:block;width:48px;height:48px}
+.cover .cg{fill:var(--ebene);stroke:var(--linie)}
+.cover .cf{fill:var(--rand)}
+.cover .cs{fill:none;stroke:var(--rand);stroke-width:3}
+@media (hover:hover){.pltl button:hover .tt{text-decoration:underline;text-decoration-color:var(--akzent);text-underline-offset:4px}}
+.demo{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);align-items:center;border-top:1px solid var(--linie);padding-top:var(--s5)}
+
+@container app (min-width:60rem){
+  .scr{padding:var(--s7) var(--s8) var(--s8);gap:var(--s7)}
+  .d1{font-size:var(--t9)}
+  .d2{font-size:var(--t7)}
+  .sl{font-size:var(--t13)}
+  .small .sl{font-size:var(--t11)}
+  .s1grid{grid-template-columns:7fr 5fr;gap:var(--s7) var(--s8);align-items:start}
+  .s1grid .intro{grid-column:1;grid-row:1}
+  .s1grid .cats{grid-column:1;grid-row:2;order:0}
+  .s1grid .start-tl{grid-column:2;grid-row:1/3}
+  .duo{display:grid;grid-template-columns:7fr 5fr;gap:var(--s8);align-items:start}
+  .duo .small{margin-top:var(--s9)}
+  .sdbtn .sn{font-size:var(--t8)}
+  .sdbtn.small .sn{font-size:var(--t6)}
+  .ort-tl .row{grid-template-columns:11rem minmax(0,1fr) 14rem;padding:var(--s6) 0}
+  .ort-tl .rnum{font-size:var(--t11)}
+  .ort-tl .rname{font-size:var(--t7)}
+  .ort-tl .rfacts{grid-column:auto;padding-top:var(--s3);text-align:right;font-size:var(--t0)}
+  .ort-tl .more{padding-left:calc(11rem + var(--s5))}
+  .lobby{display:grid;grid-template-columns:6fr 5fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:"disc head" "disc pl" "disc acts" "qr .";gap:var(--s6) var(--s8);align-items:start}
+  .l-h{grid-area:head}.l-disc{grid-area:disc;max-width:440px;align-self:start;justify-self:start}.l-pl{grid-area:pl}.l-acts{grid-area:acts}.l-qr{grid-area:qr}
+  .qrbox{width:144px}
+  .plg{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--s8);align-items:start}
+  .drawer{display:flex;flex-direction:column;gap:var(--s5);align-items:stretch}
+  .drawer .dtop{order:0}
+  .dqr{width:100%;padding:var(--s3)}
+  .drawer .lnk{align-self:flex-start}
+  .pls{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const IC = {
+  klassisch: '<circle cx="12" cy="13" r="9"/><line x1="12" y1="13" x2="12" y2="4"/><line x1="12" y1="13" x2="20.2" y2="16.5"/><line x1="12" y1="13" x2="3.8" y2="16.5"/><circle cx="12" cy="13" r="1.6"/><path d="M10 1.5h4L12 4z"/>',
+  buzzer: '<path d="M5 15a7 4.5 0 0 1 14 0"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><line x1="12" y1="8" x2="12" y2="5"/><line x1="6.5" y1="9.5" x2="5" y2="7.5"/><line x1="17.5" y1="9.5" x2="19" y2="7.5"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  off: '<path d="M7 7l10 10M17 7L7 17"/>',
+  schublade: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/>',
+};
+const ic = (k, c = "ic") => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+let n = 0;
+const uid = (p) => p + "-" + (++n);
+const pad = (i) => String(i + 1).padStart(2, "0");
+
+function qr(seed) {
+  const N = 25; let s = 7;
+  for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const m = [...Array(N)].map(() => Array(N).fill(0));
+  const finder = (r, c) => { for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) { const rr = r + i, cc = c + j; if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue; const inside = i >= 0 && i <= 6 && j >= 0 && j <= 6; const on = inside && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)); m[rr][cc] = on ? 1 : 2; } };
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 ? 2 : 1; m[i][6] = i % 2 ? 2 : 1; }
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m[18 + i][18 + j] = Math.max(Math.abs(i), Math.abs(j)) === 1 ? 2 : 1;
+  let d = "";
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (m[r][c] === 0) m[r][c] = rnd() < 0.47 ? 1 : 2; if (m[r][c] === 1) d += `M${c + 2} ${r + 2}h1v1h-1z`; }
+  return `<svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR-Code für Raum ${seed}"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+const CODE = "KWQZ";
+const CATS = ["Titel", "Interpret", "Jahrzehnt", "Erschei&shy;nungs&shy;jahr", "Jahr ±3"];
+const BEISPIEL = ["Wonderwall", "Oasis", "90er", "1995", "1992 bis 1998"];
+const PLAYERS = [["Anna", 1], ["Ben", 1], ["Cem", 0]];
+const PLAYLISTS = [["Roadtrip 2019", 48], ["90er Party", 112], ["Deutschrap Klassiker", 64], ["Sommer am See", 37],
+  ["Indie-Abend", 52], ["Schlager bei Oma", 29], ["Hochzeit Lena und Tim", 85], ["Weihnachten", 41]];
+const MODI = [
+  { k: "klassisch", name: "Klassisch", L: "A", note: "Seite A, alle raten gleichzeitig",
+    tracks: [["Das Rad wählt eine Kategorie", "1 von 5"], ["Ein Song aus deiner Playlist läuft", "Spielzeit frei"], ["Alle raten gleichzeitig", ""], ["Wer richtig liegt, hakt ein Feld ab", "Karte 5×5"]] },
+  { k: "buzzer", name: "Buzzer", L: "B", note: "Seite B, wer zuerst buzzert, antwortet",
+    tracks: [["Ein Song läuft", "30 Sekunden je Song"], ["Wer zuerst buzzert, sagt die Antwort", "Mikrofon nötig"], ["Eine KI im Browser prüft sie", ""], ["Nur diese Person hakt ab", ""]] },
+];
+const ORTE = [
+  { name: "Am Tisch", text: "Alle sitzen im selben Raum. Der Laptop ist der Tisch und spielt den Ton, die Karten sind auf den Handys.", facts: ["Ein Laptop für alle", "Karten auf den Handys"] },
+  { name: "Online", text: "Jeder spielt am eigenen Gerät. Du streamst den Ton über den Browser zu den anderen.", facts: ["Jeder bei sich", "Ton kommt von dir"] },
+];
+const signedIn = '<span class="meta">Bei Spotify angemeldet als Jonas</span>';
+const kopf = (right = signedIn) => `<div class="top"><span class="wm">Musik-Bingo</span>${right}</div>`;
+const modusZeile = () => `<div class="ctx"><span class="meta">Modus</span><b>Seite B, Buzzer</b><button class="lnk" type="button" aria-label="Modus ändern">ändern</button></div>`;
+
+const STEPS = ["Spotify", "Modus", "Ort", "Lobby", "Playlist"];
+function steps(cur) {
+  return `<ol class="steps" aria-label="Fortschritt">${STEPS.map((t, i) => {
+    const done = i + 1 < cur, now = i + 1 === cur;
+    return `<li class="${done ? "done" : ""}"${now ? ' aria-current="step"' : ""}><span class="n">${done ? ic("ok") : i + 1}</span><span>${t}${done ? '<span class="vh">, erledigt</span>' : ""}</span></li>`;
+  }).join("")}</ol>`;
+}
+
+function disc(code) {
+  let g = "";
+  for (let r = 156; r <= 212; r += 7) g += `<circle class="rille" cx="220" cy="220" r="${r}"/>`;
+  return `<svg class="disc" viewBox="0 0 440 440" role="img" aria-label="Raum-Code ${code}, Seite B, Buzzer, Am Tisch">
+    <circle class="aussen" cx="220" cy="220" r="218"/>${g}
+    <circle class="label" cx="220" cy="220" r="150"/>
+    <text x="220" y="140" font-family="Onest" font-size="27" font-weight="500">Raum-Code</text>
+    <text x="220" y="232" font-family="Jost" font-size="80" font-weight="600" letter-spacing="4">${code}</text>
+    <circle class="loch" cx="220" cy="264" r="6"/>
+    <text x="220" y="312" font-family="Newsreader" font-size="29" font-weight="500">Seite B, Buzzer</text>
+    <text x="220" y="346" font-family="Onest" font-size="27" font-weight="500">Am Tisch</text>
+  </svg>`;
+}
+function cover(i) {
+  const shapes = [
+    '<circle class="cf" cx="30" cy="19" r="10"/>',
+    '<rect class="cf" x="0" y="0" width="48" height="22"/>',
+    '<path class="cs" d="M0 12h48M0 24h48M0 36h48"/>',
+    '<rect class="cf" x="8" y="8" width="12" height="12"/><rect class="cf" x="28" y="28" width="12" height="12"/>',
+  ];
+  return `<svg class="cover" viewBox="0 0 48 48" aria-hidden="true"><rect class="cg" x=".5" y=".5" width="47" height="47"/>${shapes[i % 4]}</svg>`;
+}
+
+function joinForm() {
+  const id = uid("code");
+  return `<form class="join-f" onsubmit="return false">
+    <label for="${id}">Raum-Code vom DJ</label>
+    <div class="inrow"><input id="${id}" class="code-in" placeholder="ABCD" autocomplete="off" spellcheck="false" maxlength="4" aria-describedby="${id}e"><button class="btn sec" type="submit">Beitreten</button></div>
+    <p class="err" id="${id}e" aria-live="polite"></p>
+  </form>`;
+}
+function nameField() {
+  const id = uid("name");
+  return `<div class="field"><label for="${id}">Dein Name</label><input id="${id}" class="txt-in" value="Jonas"><p class="meta">Die anderen sehen ihn, wenn sie beitreten.</p></div><button class="btn pri" type="button">Online-Raum eröffnen</button>`;
+}
+
+const S = {
+  start() {
+    const rows = [
+      { name: "Auflegen", text: "Du bist DJ und meldest dich mit Spotify Premium an.", body: '<button class="btn pri" type="button">Mit Spotify anmelden</button>' },
+      { name: "Mitspielen", text: "Ohne Konto, mit dem Code aus vier Buchstaben.", body: joinForm() },
+      { name: "Ausprobieren", text: "Die Demo spielt Beispielsongs, ohne Spotify.", body: '<button class="btn sec" type="button">Demo starten</button>' },
+    ];
+    return `<div class="scr">${kopf("")}
+      <div class="s1grid">
+        <div class="intro head"><h1 class="d1">Musik-Bingo aus deinen Playlists</h1><p class="lead">Das Rad wählt eine Kategorie, ein Song läuft, und wer richtig liegt, hakt ein Feld seiner Karte ab.</p></div>
+        <section class="cats"><h2 class="h-sm" style="margin-bottom:var(--s3)">Fünf Kategorien, am Beispiel Wonderwall</h2>
+          <ol class="tl">${CATS.map((c, i) => `<li><span class="tn">${pad(i)}</span><span>${c}</span><span class="tr strong">${BEISPIEL[i]}</span></li>`).join("")}</ol></section>
+        <ol class="big-tl start-tl">${rows.map((r, i) => `<li><section class="row" aria-labelledby="st${i}"><span class="rnum" aria-hidden="true">${i + 1}</span><div class="rtext"><h2 class="rname" id="st${i}">${r.name}</h2><p>${r.text}</p>${r.body}</div></section></li>`).join("")}</ol>
+      </div></div>`;
+  },
+  modus() {
+    const side = (m, cls) => `<button class="sd sdbtn ${cls}" type="button"><span class="sdh"><span class="sl" aria-hidden="true">${m.L}</span><span class="sdt"><span class="sn">${ic(m.k)}${m.name}</span><span class="meta">${m.note}</span></span></span>
+      <span class="tl">${m.tracks.map((t, i) => `<span><span class="tn">${m.L}${i + 1}</span><span>${t[0]}</span><span class="tr">${t[1]}</span></span>`).join("")}</span></button>`;
+    return `<div class="scr">${kopf()}${steps(2)}
+      <div class="head"><h1 class="d2">Wie wollt ihr spielen?</h1><p class="lead">Den Modus kannst du später auf der Playlist-Seite noch ändern.</p></div>
+      <div class="duo">${side(MODI[0], "")}${side(MODI[1], "small buzz")}</div>
+      <div><button class="lnk" type="button">Abmelden</button></div></div>`;
+  },
+  ort() {
+    const row = (m, i) => {
+      const mk = i === 1;
+      const head = `<span class="rnum">${pad(i)}</span><span class="rtext"><span class="rname">${m.name}${mk ? `<span class="sel">${ic("ok")}Gewählt</span>` : ""}</span><span>${m.text}</span></span><span class="rfacts">${m.facts.map((f) => `<span>${f}</span>`).join("")}</span>`;
+      return mk ? `<li class="marked"><div class="row" aria-current="true">${head}</div><div class="more">${nameField()}</div></li>` : `<li><button class="row" type="button">${head}</button></li>`;
+    };
+    return `<div class="scr">${kopf()}${steps(3)}
+      <div class="head"><h1 class="d2">Wo spielt ihr?</h1>${modusZeile()}</div>
+      <ol class="big-tl ort-tl">${ORTE.map(row).join("")}</ol></div>`;
+  },
+  lobby(o = {}) {
+    const pl = o.empty
+      ? `<div class="plhead"><h2 class="h-sm">Spieler</h2></div><p class="empty">Noch niemand im Raum. Code oder QR zeigen.</p>`
+      : `<div class="plhead"><h2 class="h-sm">Spieler</h2><span class="meta">2 von 3 verbunden</span></div><ol class="tl">${PLAYERS.map(([nm, v], i) => `<li class="${v ? "" : "off"}"><span class="tn">${pad(i)}</span><span class="tt">${nm}</span><span class="pst ${v ? "ok" : ""}">${ic(v ? "ok" : "off")}${v ? "verbunden" : "getrennt"}</span></li>`).join("")}</ol>`;
+    return `<div class="scr">${kopf()}${steps(4)}
+      <div class="lobby">
+        <h1 class="d2 l-h">Der Raum ist offen</h1>
+        <div class="l-disc">${disc(CODE)}</div>
+        <div class="l-acts acts-col"><button class="btn pri big" type="button" data-pruef="hauptaktion">Playlist wählen</button><button class="lnk rost" type="button">Raum schließen</button></div>
+        <section class="l-pl">${pl}</section>
+        <div class="l-qr howto"><div class="qrbox">${qr(CODE)}</div><p>QR-Code scannen oder <span style="white-space:nowrap">musik-bingo.vercel.app</span> öffnen und den Code eingeben.</p></div>
+      </div></div>`;
+  },
+  playlist() {
+    const half = (a, off) => `<ol class="pltl">${a.map((p, i) => `<li><button type="button"><span class="tn">${pad(i + off)}</span>${cover(i + off)}<span class="tt">${p[0]}</span><span class="tr strong">${p[1]} Songs</span></button></li>`).join("")}</ol>`;
+    return `<div class="scr">${kopf('<button class="lnk" type="button">Zurück zur Lobby</button>')}${steps(5)}
+      <div class="plg">
+        <aside class="drawer" id="raum" aria-label="Raum">
+          <div class="dtop"><span class="meta">Raum für Nachzügler</span><button class="iconbtn" type="button" aria-expanded="true" aria-controls="raum" aria-label="Raum ausblenden" title="Raum ausblenden">${ic("schublade")}</button></div>
+          <div class="dqr">${qr(CODE)}</div>
+          <div class="dinfo"><span class="dcode" aria-label="Raum-Code ${CODE}">${CODE}</span><span class="meta">musik-bingo.vercel.app</span></div>
+          <ol class="dpl" aria-label="Spieler">${PLAYERS.map(([nm, v]) => `<li class="${v ? "" : "off"}"><span class="dn">${nm}</span><span class="pst ${v ? "ok" : ""}">${ic(v ? "ok" : "off")}${v ? "verbunden" : "getrennt"}</span></li>`).join("")}</ol>
+          <button class="lnk rost" type="button">Raum schließen</button>
+        </aside>
+        <div class="plmain">
+          <div class="head">${modusZeile()}<h1 class="d2">Playlist wählen</h1></div>
+          <div class="pls">${half(PLAYLISTS.slice(0, 4), 0)}${half(PLAYLISTS.slice(4), 4)}</div>
+          <div class="demo"><p>Erst ausprobieren? Die Demo spielt Beispielsongs.</p><button class="btn sec" type="button">Demo starten</button><button class="lnk" type="button">Abmelden</button></div>
+        </div>
+      </div></div>`;
+  },
+};
+
+const PLAN = [
+  { id: "s1", fn: "start", h: "1 Start", p: "Aus V1: Schriften, Trackliste der fünf Kategorien, große Newsreader-Ziffern. Angepasst: statt Seite A/B drei nummerierte Abschnitte Auflegen, Mitspielen, Ausprobieren; die Demo ist ein eigener Abschnitt. Keine Fortschrittslinie, kein Raum-Code." },
+  { id: "s2", fn: "modus", h: "2 Modus", p: "Aus V1: Seite A und Seite B mit großem Seitenbuchstaben, Trackliste A1 bis A4 und B1 bis B4, B kleiner und tiefer gesetzt. Angepasst: Überschrift „Wie wollt ihr spielen?“, Buzzer mit Rost-Linie und Rost-Symbol, rechts „30 Sekunden je Song“ und „Mikrofon nötig“, Fortschritt Schritt 2." },
+  { id: "s3", fn: "ort", h: "3 Ort", p: "Aus V1: Tracks 01 Am Tisch und 02 Online mit großen Nummern, Online aufgeklappt mit „Dein Name“ und „Online-Raum eröffnen“. Angepasst: Modus als Zeile „Seite B, Buzzer“ mit „ändern“, Fortschritt Schritt 3." },
+  { id: "s4", fn: "lobby", h: "4 Lobby", p: "Aus V1: Code auf dem runden Plattenlabel, QR-Code mit Satz, Spieler als nummerierte Trackliste. Angepasst: Label größer, damit „Seite B, Buzzer“ und „Am Tisch“ auch bei 200 px noch 12 px groß sind; am Handy Platte 200 px und „Playlist wählen“ direkt unter der Platte, vor Spielern und QR-Code; „Raum schließen“ in Rost. Cem ist getrennt.", extra: true },
+  { id: "s5", fn: "playlist", h: "5 Playlist", p: "Aus V1: Raster der Playlists als zwei Tracklisten mit Cover und Songzahl, Demo-Zeile, „Zurück zur Lobby“. Angepasst: Überschrift „Playlist wählen“, Modus-Zeile mit „ändern“, links (am Handy oben) die bisherige Raum-Schublade in neuen Farben mit eckigem Knopf statt Code-Pille." },
+];
+
+function render() {
+  const h = location.hash.slice(1);
+  const root = document.getElementById("root");
+  n = 0;
+  const solo = PLAN.find((p) => h === p.id || h === p.id + "-leer");
+  if (solo) {
+    document.body.classList.add("solo");
+    root.innerHTML = `<div class="app">${S[solo.fn]({ empty: h.endsWith("-leer") })}</div>`;
+    const messen = () => {
+      const el = document.querySelector("[data-pruef]");
+      window.__pruef = { breite: innerWidth, scrollBreite: document.documentElement.scrollWidth, hoehe: innerHeight, hauptaktionUnten: el ? Math.round(el.getBoundingClientRect().bottom) : null };
+    };
+    messen();
+    document.fonts.ready.then(messen);
+    return;
+  }
+  document.body.classList.remove("solo");
+  root.innerHTML = `<div class="hull"><header>
+      <h1>Musik-Bingo, Redesign Plattenseite: zusammengeführter Mock</h1>
+      <p>Variante V1 „Plattenseite“ aus dem freigegebenen Mock, dazu die Fortschrittslinie aus V3 (Spotify, Modus, Ort, Lobby, Playlist). Jeder Screen steht unten einmal in Desktop-Breite und einmal in 390 px.</p>
+      <p>Alle Daten sind Beispiele: Raum-Code KWQZ, DJ Jonas, Spieler Anna, Ben und Cem, Playlists mit Songzahlen, Beispielsong Wonderwall von Oasis. QR-Code und Cover sind Platzhalter.</p>
+      <nav class="nav" aria-label="Einzelne Screens">${PLAN.map((p) => `<a href="#${p.id}">${p.h} allein</a>`).join("")}<a href="#s4-leer">4 Lobby leer allein</a></nav>
+    </header>
+    ${PLAN.map((p) => `<section class="mf"><h2>${p.h}</h2><p>${p.p}</p>
+      <div class="mrow"><div class="mcol full"><h3>Desktop</h3><div class="frame app">${S[p.fn]()}</div></div></div>
+      <div class="mrow"><div class="mcol phone"><h3>Handy, 390 px</h3><div class="frame app">${S[p.fn]()}</div></div>
+      ${p.extra ? `<div class="mcol phone"><h3>Handy, noch niemand im Raum</h3><div class="frame app">${S[p.fn]({ empty: true })}</div></div>` : ""}</div></section>`).join("")}
+  </div>`;
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
