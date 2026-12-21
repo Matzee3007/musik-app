@@ -41,3 +41,6 @@ sind.
 - Die Ansicht „Raum offen, noch nicht angemeldet“ (`app/ui/raum-offen.tsx`) entfällt.
 - Spieler können erst ab der Lobby beitreten.
 - Die Browser-Tests klicken einen längeren Weg bis zum Raum (Demo → Modus → Ort).
+- Im Online-Raum erscheint „Ton teilen“ erst nach der Lobby. In der Lobby läuft noch kein Song.
+- Aus ADR 0012 gelten nicht mehr: „Abmelden und Demo beenden setzen den Modus zurück“ (im offenen Raum bleibt der
+  Modus des Raums) und „Die Demo im Raum startet gleich das Spiel“ (sie führt erst in die Lobby, dort „Spiel starten“).

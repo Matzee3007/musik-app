@@ -54,3 +54,27 @@ test("Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy wa
     tisch.getByRole("button", { name: "Spiel starten" }),
   ).toBeInViewport();
 });
+
+// Prüf-Schwerpunkt 1 des Plans: Lädt der DJ in der Lobby neu, bleibt der Raum mit Code und Modus, Anna bleibt drin.
+test("DJ lädt in der Lobby neu: gleicher Code und Modus, Anna bleibt im Raum", async ({
+  browser,
+}) => {
+  const tisch = await (await browser.newContext()).newPage();
+  const code = await raumEroeffnen(tisch);
+  const handy = await (await browser.newContext()).newPage();
+  await handy.goto(`/raum/${code}`);
+  await handy.getByLabel("Dein Name").fill("Anna");
+  await handy.getByRole("button", { name: "Beitreten" }).click();
+  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible();
+
+  await tisch.reload();
+  await expect(tisch.getByText(code, { exact: true })).toBeVisible();
+  await expect(tisch.getByText("Seite A, Klassisch")).toBeVisible();
+  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(
+    handy.getByText(`Du bist im Raum ${code} als Anna.`),
+  ).toBeVisible();
+  await expect(handy.getByText("Raum geschlossen")).toHaveCount(0);
+});

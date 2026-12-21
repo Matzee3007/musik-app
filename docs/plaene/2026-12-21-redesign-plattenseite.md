@@ -220,7 +220,7 @@ nicht läuft. Aufgabe 8 ergänzt nur noch die neuen Prüfungen. `npx playwright 
 - Nutzt: Lobby-Zustand aus Aufgabe 2.
 - Liefert: `RaumKopf` bekommt `ansicht?: "schublade" | "lobby"` (Standard `"schublade"`, Verhalten wie heute) und
   `modus?: SpielModus`, `aktion?: React.ReactNode`. In `"lobby"`: Überschrift „Der Raum ist offen“, der Code groß auf
-  einem runden Label (`aria-label="Raum-Code KWQZ"`), darunter „Seite A, Klassisch“ bzw. „Seite B, Buzzer“ und
+  einem runden Label (`aria-label="Raum-Code KWQZ, Seite B, Buzzer, Online"`), darunter „Seite A, Klassisch“ bzw. „Seite B, Buzzer“ und
   „Am Tisch“ oder „Online“, QR-Code mit dem Satz „QR-Code scannen oder <Adresse> öffnen und den Code eingeben.“ (online:
   „Link schicken: <Adresse>/raum/<Code>“), Spieler als `<ol>` mit Nummer „01“, Name und „verbunden“ oder „getrennt“,
   Kopf „Spieler“ mit „n von m verbunden“, leer: „Noch niemand im Raum. Code oder QR zeigen.“; `aktion` und „Raum

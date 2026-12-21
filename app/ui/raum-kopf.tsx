@@ -240,7 +240,7 @@ export default function RaumKopf({
   );
   const schliessenKnopf = (
     <button
-      className="text-signal underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="inline-flex min-h-11 items-center text-signal underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
       onClick={schliessen}
     >
       Raum schließen

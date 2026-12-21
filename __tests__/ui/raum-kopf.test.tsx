@@ -353,6 +353,13 @@ test("Lobby im Online-Raum zeigt Seite A und den Link", () => {
   expect(screen.getByText(/^Link schicken: .*\/raum\/ABCD$/)).toBeDefined();
 });
 
+test("Raum schließen ist mindestens 44 px hoch (Plan 2026-12-21-redesign-plattenseite)", () => {
+  lobby();
+  expect(
+    screen.getByRole("button", { name: "Raum schließen" }).className.split(" "),
+  ).toContain("min-h-11");
+});
+
 test("Lobby ohne Spieler zeigt den Leer-Zustand", () => {
   lobby();
   expect(
