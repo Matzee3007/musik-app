@@ -13,17 +13,13 @@ import {
 } from "@/lib/raum/speicher";
 import { spielerleiste, type Anwesend } from "@/lib/raum/spieler";
 import type { SpielerStaende, TischStand } from "@/lib/raum/stand";
+import { SEITE } from "@/app/ui/modus-wahl";
 import type { SpielModus } from "@/lib/spiel";
 
 // Farben des QR-Codes aus den Tokens licht und grund (app/globals.css): dunkel auf hell bleibt er lesbar.
 // QRCodeSVG braucht Farbwerte, keine Klassen.
 const QR_HELL = "#e3ece6";
 const QR_DUNKEL = "#0c110f";
-
-const SEITE: Record<SpielModus, string> = {
-  normal: "Seite A, Klassisch",
-  buzzer: "Seite B, Buzzer",
-};
 
 // Rillen der Platte von innen nach außen, zwischen Label (r 150) und Rand (r 218).
 const RILLEN = Array.from({ length: 9 }, (_, i) => 156 + i * 7);

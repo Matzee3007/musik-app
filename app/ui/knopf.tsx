@@ -25,3 +25,7 @@ export default function Knopf({
     </button>
   );
 }
+
+// Unterstrichener Text-Knopf für Nebenwege (Abmelden, ändern), mindestens 44 px hoch.
+export const LINK =
+  "inline-flex min-h-11 items-center px-0.5 font-medium whitespace-nowrap underline decoration-rand underline-offset-4 outline-akzent hover:decoration-akzent focus-visible:outline-2 focus-visible:outline-offset-2";

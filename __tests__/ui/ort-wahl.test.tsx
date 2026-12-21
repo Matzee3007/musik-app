@@ -20,7 +20,10 @@ const knopf = (name: string | RegExp) =>
 test("fragt nach dem Ort und nennt den gewählten Modus", () => {
   zeigen();
   expect(screen.getByRole("heading", { name: "Wo spielt ihr?" })).toBeDefined();
-  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
+  expect(
+    screen.getByRole("button", { name: "Modus ändern" }).parentElement!
+      .textContent,
+  ).toContain("Seite B, Buzzer");
 });
 
 test("Am Tisch ruft onTisch", () => {
@@ -43,6 +46,12 @@ test("Online fragt nach dem Namen, Online-Raum eröffnen erst mit gültigem Name
 
 test("ändern ruft onModusAendern", () => {
   const { onModusAendern } = zeigen();
-  fireEvent.click(knopf("ändern"));
+  fireEvent.click(knopf("Modus ändern"));
   expect(onModusAendern).toHaveBeenCalledOnce();
+});
+
+test("Ort-Wahl nummeriert 01 und 02", () => {
+  zeigen();
+  expect(knopf(/^Am Tisch/).closest("li")!.textContent).toMatch(/^01/);
+  expect(knopf(/^Online/).closest("li")!.textContent).toMatch(/^02/);
 });

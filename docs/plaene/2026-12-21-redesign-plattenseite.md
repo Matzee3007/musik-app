@@ -311,12 +311,12 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
   mit „Klassisch“ bzw. „Buzzer“. `OrtWahl`: zwei Tracks „01 Am Tisch“, „02 Online“. `PlaylistAuswahl`: Überschrift bleibt
   „Playlist wählen“, Modus-Zeile „Seite A, Klassisch“ bzw. „Seite B, Buzzer“ mit „ändern“.
 
-- [ ] **Schritt 1: Fehlschlagende Tests** („Modus-Wahl zeigt Seite A und Seite B“, „Buzzer-Karte nennt 30 Sekunden je
+- [x] **Schritt 1: Fehlschlagende Tests** („Modus-Wahl zeigt Seite A und Seite B“, „Buzzer-Karte nennt 30 Sekunden je
   Song“, „Ort-Wahl nummeriert 01 und 02“, „Playlist-Seite zeigt Seite B, Buzzer“)
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach `mock-final.html`, Screens „Modus“, „Ort“, „Playlist“ mit Laden, Leer und Fehler**
-- [ ] **Schritt 4: Tests müssen bestehen**
-- [ ] **Schritt 5: Prüfen und committen** · Commit „Restyle mode, place and playlist pages“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach `mock-final.html`, Screens „Modus“, „Ort“, „Playlist“ mit Laden, Leer und Fehler**
+- [x] **Schritt 4: Tests müssen bestehen**
+- [x] **Schritt 5: Prüfen und committen** · Commit „Restyle mode, place and playlist pages“
 
 ### Aufgabe 7: Fortschrittslinie
 

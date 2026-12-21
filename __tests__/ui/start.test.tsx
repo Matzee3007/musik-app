@@ -35,6 +35,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// Text der Zeile „Modus · Seite …“ über dem Knopf „Modus ändern“.
+const modusZeile = () =>
+  screen.getByRole("button", { name: "Modus ändern" }).parentElement!
+    .textContent;
+
 test("abgemeldet: Anmelden und Demo, die Demo startet das Spiel aus Phase 1", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   render(<Start />);
@@ -260,7 +265,7 @@ test("angemeldet: Modus, dann Ort, erst dann Raum und Kanal", async () => {
   expect(
     await screen.findByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
-  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
+  expect(modusZeile()).toContain("Seite B, Buzzer");
 });
 
 test("Online fragt nach dem Namen und eröffnet einen Online-Raum", async () => {
@@ -319,7 +324,7 @@ test("nach dem Neuladen öffnet ein gespeicherter Raum die Lobby mit seinem Modu
     screen.queryByRole("heading", { name: "Wie wollt ihr spielen?" }),
   ).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Playlist wählen" }));
-  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
+  expect(modusZeile()).toContain("Seite B, Buzzer");
 });
 
 test("ein alter Raum ohne Modus öffnet die Lobby und spielt klassisch", async () => {
@@ -330,7 +335,7 @@ test("ein alter Raum ohne Modus öffnet die Lobby und spielt klassisch", async (
   fireEvent.click(
     await screen.findByRole("button", { name: "Playlist wählen" }),
   );
-  expect(screen.getByText(/Modus:/).textContent).toContain("Klassisch");
+  expect(modusZeile()).toContain("Seite A, Klassisch");
 });
 
 test("Modus ändern im offenen Raum behält den Code und speichert den neuen Modus", async () => {
@@ -341,12 +346,12 @@ test("Modus ändern im offenen Raum behält den Code und speichert den neuen Mod
   fireEvent.click(
     await screen.findByRole("button", { name: "Playlist wählen" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "ändern" }));
+  fireEvent.click(screen.getByRole("button", { name: "Modus ändern" }));
   fireEvent.click(screen.getByRole("button", { name: /^Buzzer/ }));
   expect(
     screen.getByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
-  expect(screen.getByText(/Modus:/).textContent).toContain("Buzzer");
+  expect(modusZeile()).toContain("Seite B, Buzzer");
   expect(tischRaumLaden()).toMatchObject({ code: "ABCD", modus: "buzzer" });
   expect(screen.getByText("ABCD")).toBeDefined();
 });
