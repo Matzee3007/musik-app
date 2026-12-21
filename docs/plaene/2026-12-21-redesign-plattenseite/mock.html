@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musik-Bingo, vierte Runde: Signatur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600&family=Onest:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --s1:2px;--s2:4px;--s3:8px;--s4:12px;--s5:16px;--s6:24px;--s7:40px;--s8:64px;--s9:96px;
+  --t-1:13.33px;--t0:16px;--t1:19.2px;--t2:23.04px;--t3:27.65px;--t4:33.18px;--t5:39.81px;--t6:47.78px;
+  --t7:57.33px;--t8:68.8px;--t9:82.56px;--t10:99.07px;--t11:118.9px;--t12:142.7px;--t13:171.2px;
+  /* Hülle des Mocks (gehört nicht zum Entwurf) */
+  --m-bg:#E6E7E3;--m-ink:#202227;--m-muted:#4C4F56;--m-line:#B9BBB5;--m-sel:#202227;--m-onsel:#F3F3F0;--m-focus:#1F5FBF;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--m-bg);color:var(--m-ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.chrome{max-width:1280px;margin:0 auto;padding:var(--s7) var(--s6) var(--s6)}
+.chrome h1{font-size:var(--t3);line-height:1.15;margin:0 0 var(--s3)}
+.chrome p{margin:0 0 var(--s3);max-width:80ch;color:var(--m-muted)}
+.switch{display:inline-flex;flex-wrap:wrap;border:1px solid var(--m-ink);margin-top:var(--s4)}
+.switch button{min-height:44px;padding:0 var(--s5);border:0;background:transparent;white-space:nowrap}
+.switch button+button{border-left:1px solid var(--m-ink)}
+.switch button[aria-selected="true"]{background:var(--m-sel);color:var(--m-onsel)}
+.switch button:focus-visible{outline:2px solid var(--m-focus);outline-offset:2px}
+.screens{max-width:1280px;margin:0 auto;padding:0 var(--s6) var(--s9)}
+.dirhead{border-top:1px solid var(--m-line);padding-top:var(--s6);margin-bottom:var(--s7)}
+.dirhead h2{font-size:var(--t4);line-height:1.1;margin:0 0 var(--s3)}
+.dirhead p{margin:0 0 var(--s2);max-width:80ch;color:var(--m-muted)}
+.mf{margin:0 0 var(--s8)}
+.mf>h3{font-size:var(--t2);line-height:1.2;margin:0 0 var(--s2)}
+.mf>p{margin:0 0 var(--s4);color:var(--m-muted);max-width:80ch}
+.mrow{display:flex;flex-wrap:wrap;gap:var(--s7);align-items:flex-start;margin-top:var(--s6)}
+.mcol{min-width:0;max-width:100%}
+.mcol.full{width:100%}
+.mcol>h4{font-size:var(--t-1);font-weight:600;margin:0 0 var(--s3);color:var(--m-muted)}
+.frame{container:s/inline-size;border:1px solid var(--m-line);overflow:hidden}
+.mcol.phone{width:min(390px,100%)}
+.mcol.mid{width:min(376px,100%)}
+.endmark{font-size:var(--t-1);color:var(--m-muted);border-top:1px solid var(--m-line);padding-top:var(--s4)}
+
+/* =================== Entwurf: gemeinsame Basis aus S2 =================== */
+.V{
+  --grund:#0C110F;--ebene:#131B17;--ebene2:#1A251F;
+  --linie:#20352B;--gl:#3A7A65;--rand:#6F8F80;
+  --text:#E3ECE6;--ged:#9DB3A8;
+  --akz:#A8D8C2;--akz2:#BEE4D2;--aufakz:#0C110F;--fokus:#CFEFE0;
+  --rostlinie:#B87462;--rosttext:#D08A76;
+  --fd:"Jost",sans-serif;--ft:"Onest",sans-serif;--fz:"IBM Plex Mono",monospace;--fs:"Newsreader",serif;
+  --r:999px;
+  --qrbg:var(--text);--qrfg:var(--grund);--cv1:#5E8C79;--cv2:var(--ebene2);--cv3:var(--linie);
+  background:var(--grund);color:var(--text);font:400 var(--t0)/1.55 var(--ft)}
+.V :focus-visible{outline:2px solid var(--fokus);outline-offset:2px}
+.V h1,.V h2,.V h3,.V p,.V ol,.V ul{margin:0}
+.V ol,.V ul{list-style:none;padding:0}
+.ic{width:24px;height:24px;flex:none}
+.qr{display:block;width:100%;height:auto;shape-rendering:crispEdges;background:var(--qrbg);color:var(--qrfg)}
+.cover{display:block;aspect-ratio:1;background-color:var(--cv2);outline:1px solid var(--linie);outline-offset:-1px}
+.cv0{background-image:repeating-linear-gradient(45deg,var(--cv3) 0 3px,transparent 3px 14px)}
+.cv1{background-image:linear-gradient(var(--cv1) 0 46%,transparent 46%)}
+.cv2{background-image:radial-gradient(circle at 62% 40%,var(--cv1) 0 26%,transparent 26.5%)}
+.cv3{background-image:repeating-linear-gradient(0deg,var(--cv3) 0 3px,transparent 3px 20px),repeating-linear-gradient(90deg,var(--cv3) 0 3px,transparent 3px 20px)}
+.sk{display:block;background:var(--ebene2);animation:sk 1.2s ease-out infinite alternate}
+@keyframes sk{from{opacity:.55}to{opacity:1}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.V .wm{font:600 var(--t2)/1 var(--fd);letter-spacing:.01em}
+.V .meta{font-size:var(--t-1);color:var(--ged)}
+.V .lead{font-size:var(--t1);max-width:44ch}
+.V .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s3);min-height:48px;padding:0 var(--s6);border-radius:var(--r);border:1px solid var(--rand);font-weight:600;white-space:nowrap;transition:transform 120ms ease-out,background-color 120ms ease-out}
+.V .btn:active{transform:translateY(1px)}
+.V .pri{background:var(--akz);border-color:var(--akz);color:var(--aufakz)}
+.V .sec{background:transparent;color:var(--text)}
+.V .lnk{background:none;border:0;padding:0 var(--s1);min-height:44px;text-decoration:underline;text-decoration-color:var(--gl);text-underline-offset:4px;font-weight:500;white-space:nowrap;color:inherit}
+@media (hover:hover){.V .pri:hover{background:var(--akz2)}.V .sec:hover{background:var(--ebene2)}.V .lnk:hover{text-decoration-color:var(--akz)}}
+.V .acts{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:center}
+.V label{font-weight:600}
+.V .join-f{display:flex;flex-direction:column;gap:var(--s3)}
+.V .inrow{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.V .code-in{height:48px;width:7.2em;min-width:0;padding:0 var(--s5);border:1px solid var(--rand);border-radius:var(--r);background:var(--grund);color:var(--text);font:500 var(--t2)/48px var(--fd);letter-spacing:.16em;text-transform:uppercase}
+.V .code-in::placeholder{color:var(--ged);opacity:1}
+.V .code-in[aria-invalid="true"]{border:2px solid var(--rostlinie)}
+.V .err{min-height:24px;font-size:var(--t-1);display:flex;gap:var(--s3);align-items:flex-start;font-weight:500}
+.V .err .ic{width:20px;height:20px;color:var(--rosttext)}
+.V .txt-in{height:48px;width:100%;max-width:320px;padding:0 var(--s5);border:1px solid var(--rand);border-radius:var(--r);background:var(--grund);color:var(--text);font-size:var(--t1)}
+.V .field{display:flex;flex-direction:column;gap:var(--s3)}
+.V .stateb{display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start;padding:var(--s6) 0}
+.V .stateb p{display:flex;gap:var(--s3);max-width:52ch}
+.V .stateb .ic{color:var(--rosttext)}
+.V .sel{display:inline-flex;align-items:center;gap:var(--s2);font-weight:600;color:var(--akz);font-size:var(--t0)}
+.V .sel .ic{width:20px;height:20px}
+.V .ok{color:var(--akz)}
+.V .off-ic{color:var(--ged)}
+
+/* =================== V1 Plattenseite =================== */
+.v1 .scr{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s7)}
+.v1 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s5);flex-wrap:wrap;min-height:40px;border-bottom:1px solid var(--linie);padding-bottom:var(--s4)}
+.v1 .d1{font:600 var(--t6)/1.02 var(--fd);letter-spacing:-.015em;text-wrap:balance;max-width:13ch}
+.v1 .d2{font:600 var(--t5)/1.04 var(--fd);letter-spacing:-.015em;text-wrap:balance}
+.v1 .h-sm{font:600 var(--t2)/1.1 var(--fd)}
+.v1 .sl{font:500 var(--t11)/.78 var(--fs);font-variant-numeric:lining-nums tabular-nums;color:var(--text);flex:none}
+.v1 .sdh{display:flex;align-items:flex-end;gap:var(--s5);padding-top:var(--s5);border-top:1px solid var(--gl)}
+.v1 .sdh>span:last-child,.v1 .sdh>div{display:flex;flex-direction:column;gap:var(--s1);padding-bottom:var(--s1)}
+.v1 .sn{font:600 var(--t5)/1 var(--fd);letter-spacing:-.015em}
+.v1 .sd{display:flex;flex-direction:column;gap:var(--s5);align-items:stretch}
+.v1 .sdbtn{background:none;border:0;padding:0;text-align:left;color:inherit;width:100%}
+.v1 .sdbtn.buzz .sdh{border-top-color:var(--rostlinie)}
+.v1 .sdbtn.buzz .ic{color:var(--rosttext)}
+@media (hover:hover){.v1 .sdbtn:hover .sn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--akz)}}
+.v1 .tl{display:flex;flex-direction:column}
+.v1 .tl>*{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:var(--s4);align-items:baseline;padding:var(--s3) 0;border-top:1px solid var(--linie);min-height:44px}
+.v1 .tn{font:500 var(--t1)/1.2 var(--fs);font-variant-numeric:lining-nums tabular-nums;color:var(--ged)}
+.v1 .tr{font-variant-numeric:tabular-nums;color:var(--ged);font-size:var(--t-1);text-align:right;white-space:nowrap}
+.v1 .tr.strong{color:var(--text);font-size:var(--t0)}
+.v1 .ctx{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.v1 .mini{width:48px;height:48px;flex:none}
+.v1 .s1grid{display:grid;gap:var(--s7)}
+.v1 .s1grid .cats{order:3}
+.v1 .intro{display:flex;flex-direction:column;gap:var(--s5)}
+/* Ort als Trackliste mit großen Nummern */
+.v1 .big-tl>li{border-top:1px solid var(--gl)}
+.v1 .big-tl>li:last-child{border-bottom:1px solid var(--linie)}
+.v1 .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s5);align-items:start;width:100%;text-align:left;background:none;border:0;padding:var(--s5) 0;color:inherit}
+.v1 .rnum{font:500 var(--t9)/.8 var(--fs);font-variant-numeric:lining-nums tabular-nums;grid-row:span 2}
+.v1 .rname{font:600 var(--t5)/1 var(--fd);letter-spacing:-.015em;display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.v1 .rtext{display:flex;flex-direction:column;gap:var(--s3)}
+.v1 .rfacts{display:flex;flex-direction:column;color:var(--ged);font-size:var(--t-1);font-variant-numeric:tabular-nums}
+@media (hover:hover){.v1 button.row:hover .rname{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--akz)}}
+.v1 li.marked .rnum{color:var(--akz)}
+.v1 li.marked{border-top:2px solid var(--akz)}
+.v1 .more{padding:0 0 var(--s6);display:flex;flex-direction:column;gap:var(--s5);align-items:flex-start}
+/* Lobby */
+.v1 .lobby{display:grid;gap:var(--s7)}
+.v1 .disc{width:100%;max-width:520px;height:auto;display:block}
+.v1 .howto{display:flex;gap:var(--s5);align-items:center}
+.v1 .howto p{max-width:28ch}
+.v1 .qrbox{background:var(--qrbg);padding:var(--s3);width:120px;flex:none}
+.v1 .rside{display:flex;flex-direction:column;gap:var(--s6)}
+.v1 .plhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);margin-bottom:var(--s3)}
+.v1 li.off .tt{color:var(--ged);text-decoration:line-through;text-decoration-thickness:1px}
+.v1 .tt{font-size:var(--t1);font-weight:500}
+.v1 .pst{display:inline-flex;gap:var(--s2);align-items:center;font-size:var(--t-1);color:var(--ged)}
+.v1 .pst .ic{width:18px;height:18px}
+.v1 .acts-col{display:flex;flex-direction:column;gap:var(--s3);align-items:stretch}
+.v1 .empty{display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start;border-top:1px solid var(--linie);padding-top:var(--s4)}
+/* Playlist */
+.v1 .pls{display:grid;gap:0 var(--s7)}
+.v1 .pltl>li>button{display:grid;grid-template-columns:2.2em 48px minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--linie);padding:var(--s3) 0;text-align:left;color:inherit;min-height:64px}
+.v1 .pltl .tn{font-size:var(--t2)}
+.v1 .pltl .cover{width:48px}
+@media (hover:hover){.v1 .pltl button:hover .tt{text-decoration:underline;text-decoration-color:var(--akz);text-underline-offset:4px}}
+.v1 .demo{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);align-items:center;border-top:1px solid var(--linie);padding-top:var(--s5)}
+@container s (min-width:60rem){
+  .v1 .scr{padding:var(--s7) var(--s8) var(--s8);gap:var(--s8)}
+  .v1 .d1{font-size:var(--t10)}
+  .v1 .d2{font-size:var(--t7)}
+  .v1 .sl{font-size:var(--t13)}
+  .v1 .sdbtn.small .sl,.v1 .sd.small .sl{font-size:var(--t11)}
+  .v1 .s1grid{grid-template-columns:7fr 5fr;gap:var(--s8) var(--s8)}
+  .v1 .s1grid .cats{align-self:end;order:0}
+  .v1 .s1grid .sdB{margin-top:var(--s9)}
+  .v1 .duo{display:grid;grid-template-columns:7fr 5fr;gap:var(--s8);align-items:start}
+  .v1 .duo .small{margin-top:var(--s9)}
+  .v1 .sdbtn .sn{font-size:var(--t8)}
+  .v1 .sdbtn.small .sn{font-size:var(--t6)}
+  .v1 .row{grid-template-columns:9rem minmax(0,1fr) 14rem;padding:var(--s6) 0}
+  .v1 .rnum{font-size:var(--t12);grid-row:auto}
+  .v1 .rname{font-size:var(--t7)}
+  .v1 .rfacts{padding-top:var(--s3);text-align:right;font-size:var(--t0)}
+  .v1 .more{padding-left:calc(9rem + var(--s5))}
+  .v1 .lobby{grid-template-columns:6fr 5fr;gap:var(--s8);align-items:start}
+  .v1 .qrbox{width:144px}
+  .v1 .pls{grid-template-columns:1fr 1fr}
+}
+
+/* =================== V2 Die Karte als Raster =================== */
+.v2{--r:0}
+.v2 .R{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-left:1px solid var(--linie);border-top:1px solid var(--linie)}
+.v2 .R>*{border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);padding:var(--s4);min-width:0}
+.v2 .scr{padding:var(--s5)}
+.v2 .s2,.v2 .s3,.v2 .s5{grid-column:span 5}.v2 .p2{grid-column:span 2}.v2 .p3{grid-column:span 3}
+.v2 .chd{font-size:var(--t-1);color:var(--ged);padding:var(--s3) var(--s3);display:flex;align-items:flex-end;min-height:48px;line-height:1.2;hyphens:manual}
+.v2 .chd b{font-weight:500;color:var(--text)}
+.v2 .xy{font:500 var(--t-1)/1 var(--fz);color:var(--ged);font-variant-numeric:tabular-nums}
+.v2 .d1{font:600 var(--t6)/1.02 var(--fd);letter-spacing:-.015em;text-wrap:balance}
+.v2 .d2{font:600 var(--t5)/1.04 var(--fd);letter-spacing:-.015em;text-wrap:balance}
+.v2 .stackc{display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start}
+.v2 .tall{padding:var(--s6) var(--s5)}
+.v2 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s4);text-align:left;background:none;border:0;border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);color:inherit;padding:var(--s6) var(--s5);position:relative;min-height:240px;transition:background-color 120ms ease-out}
+.v2 .opt .ic{width:40px;height:40px;color:var(--akz)}
+.v2 .opt.buzz .ic{color:var(--rosttext)}
+.v2 .oname{font:600 var(--t6)/1 var(--fd);letter-spacing:-.015em}
+.v2 .ofacts{margin-top:auto;display:flex;flex-direction:column;font-size:var(--t-1);color:var(--ged)}
+@media (hover:hover){.v2 button.opt:hover{background:var(--ebene)}}
+/* abgehakt wie auf der Karte */
+.v2 .hak{background:var(--akz);color:var(--aufakz)}
+.v2 .hak .ic,.v2 .hak .ofacts,.v2 .hak .meta,.v2 .hak .xy{color:var(--aufakz)}
+.v2 .tick{position:absolute;top:var(--s4);right:var(--s4);width:36px;height:36px;color:var(--aufakz)}
+.v2 .chip{display:flex;flex-direction:column;gap:var(--s2);justify-content:space-between;position:relative;min-height:88px}
+.v2 .chip .tick{width:24px;height:24px;top:var(--s3);right:var(--s3)}
+.v2 .chip b{font:600 var(--t1)/1.1 var(--fd)}
+.v2 .cellbtn{display:flex;align-items:flex-end;background:none;border:0;border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);padding:var(--s4);text-align:left;color:inherit}
+/* Lobby: Code in Zellen */
+.v2 .letter{font:600 var(--t6)/1 var(--fd);color:var(--akz);display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:0;background:var(--ebene)}
+.v2 .qrc{padding:var(--s3);display:flex;align-items:center;justify-content:center;background:var(--ebene)}
+.v2 .qrc .qr{max-width:100%}
+.v2 .pcell{display:flex;flex-direction:column;justify-content:space-between;gap:var(--s3);min-height:96px;padding:var(--s3)!important}
+.v2 .pcell .nm{font-weight:600;font-size:var(--t0);line-height:1.1}
+.v2 .pcell.off .nm{color:var(--ged);text-decoration:line-through;text-decoration-thickness:1px}
+.v2 .pcell .st{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-1);color:var(--ged)}
+.v2 .pcell .st .ic{width:18px;height:18px}
+.v2 .pcell.frei .nm{color:var(--ged);font-weight:500}
+.v2 .actc{display:flex;align-items:center}
+/* Playlist-Zellen */
+.v2 .plc{display:flex;flex-direction:column;gap:var(--s2);background:none;border:0;border-right:1px solid var(--linie);border-bottom:1px solid var(--linie);padding:var(--s4);text-align:left;color:inherit}
+.v2 .plc .cover{width:100%;margin-bottom:var(--s3)}
+.v2 .plc b{font-weight:600;line-height:1.25}
+@media (hover:hover){.v2 button.plc:hover{background:var(--ebene)}}
+.v2 .codeS{font:500 var(--t2)/1 var(--fz);letter-spacing:.08em;color:var(--akz)}
+@container s (min-width:60rem){
+  .v2 .s1{grid-column:span 1}.v2 .s2{grid-column:span 2}.v2 .s3{grid-column:span 3}.v2 .s5{grid-column:span 5}
+  .v2 .scr{padding:var(--s7) var(--s8) var(--s8)}
+  .v2 .R>*{padding:var(--s5)}
+  .v2 .chd{padding:var(--s3) var(--s5);min-height:56px;font-size:var(--t0)}
+  .v2 .d1{font-size:var(--t9)}
+  .v2 .d2{font-size:var(--t7)}
+  .v2 .tall{padding:var(--s7) var(--s6)}
+  .v2 .opt{min-height:400px;padding:var(--s7) var(--s6)}
+  .v2 .opt.s3 .oname{font-size:var(--t9)}
+  .v2 .opt.s2 .oname{font-size:var(--t7)}
+  .v2 .letter{font-size:var(--t12)}
+  .v2 .qrc{padding:var(--s6)}
+  .v2 .pcell{min-height:120px;padding:var(--s5)!important}
+  .v2 .pcell .nm{font-size:var(--t1)}
+  .v2 .plc{padding:var(--s5)}
+}
+
+/* =================== V3 Mischpult / Setlist =================== */
+.v3{--r:2px}
+.v3 .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--gl);background:var(--ebene)}
+.v3 .bar>*{padding:var(--s3) var(--s4);border-right:1px solid var(--linie);border-top:1px solid var(--linie);display:flex;flex-direction:column;justify-content:center;gap:var(--s1);min-height:56px;min-width:0}
+.v3 .bar .k{font-size:var(--t-1);color:var(--ged);line-height:1.2}
+.v3 .bar .v{font:500 var(--t0)/1.2 var(--fz);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3 .bar .v.leer{color:var(--ged);font-family:var(--ft);font-weight:400}
+.v3 .bar .v.code{color:var(--akz);letter-spacing:.08em}
+.v3 .bar .rest{grid-column:1/-1}
+.v3 .bar .rest .v{white-space:normal}
+.v3 .bar .djc{display:none}
+.v3 .bar .wmc{grid-column:span 2;flex-direction:row;justify-content:space-between;align-items:center;border-top:0}
+.v3 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);counter-reset:st}
+.v3 .steps li{border-top:2px solid var(--linie);padding-top:var(--s3);font-size:var(--t-1);color:var(--ged);line-height:1.25;display:flex;flex-direction:column;gap:var(--s1)}
+.v3 .steps .n{font:500 var(--t-1)/1 var(--fz)}
+.v3 .steps li.done{border-top-color:var(--gl)}
+.v3 .steps li[aria-current]{border-top:4px solid var(--akz);color:var(--text);font-weight:600;padding-top:calc(var(--s3) - 2px)}
+.v3 .scr{display:flex;flex-direction:column}
+.v3 .body{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s7)}
+.v3 .d1{font:600 var(--t6)/1.02 var(--fd);letter-spacing:-.015em;text-wrap:balance;max-width:13ch}
+.v3 .d2{font:600 var(--t5)/1.04 var(--fd);letter-spacing:-.015em;text-wrap:balance}
+.v3 .h-sm{font:600 var(--t2)/1.1 var(--fd)}
+.v3 .set>li{border-top:1px solid var(--gl)}
+.v3 .set>li:last-child{border-bottom:1px solid var(--gl)}
+.v3 .srow{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:var(--s3) var(--s4);align-items:start;width:100%;background:none;border:0;padding:var(--s5) 0;text-align:left;color:inherit;transition:background-color 120ms ease-out}
+.v3 .snum{font:500 var(--t8)/.8 var(--fz);font-variant-numeric:tabular-nums;color:var(--ged)}
+.v3 .sname{font:600 var(--t4)/1 var(--fd);letter-spacing:-.01em;display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.v3 .smain{display:flex;flex-direction:column;gap:var(--s3);align-items:flex-start;min-width:0}
+.v3 .sfacts{grid-column:2;display:flex;flex-direction:column;font-size:var(--t-1);color:var(--ged);font-variant-numeric:tabular-nums}
+.v3 .sfacts b{font-weight:600;font-size:var(--t0);color:var(--text)}
+.v3 li.buzz .snum{color:var(--rosttext)}
+@media (hover:hover){.v3 button.srow:hover{background:var(--ebene)}}
+.v3 li.marked{background:var(--ebene2);border-top:2px solid var(--akz)}
+.v3 li.marked .snum{color:var(--akz)}
+.v3 .more{padding:0 0 var(--s6) calc(3.2rem + var(--s4));display:flex;flex-direction:column;gap:var(--s5);align-items:flex-start}
+.v3 .cats ol{display:flex;flex-direction:column}
+.v3 .cats li{display:grid;grid-template-columns:2rem 1fr;border-top:1px solid var(--linie);padding:var(--s3) 0;align-items:baseline}
+.v3 .cats .n{font:500 var(--t-1)/1 var(--fz);color:var(--ged)}
+.v3 .startg,.v3 .lobbyg,.v3 .ortg{display:grid;gap:var(--s7)}
+.v3 .code{font:500 min(var(--t12),calc((100cqi - 32px) / 3.2))/.9 var(--fz);letter-spacing:.04em;color:var(--akz);display:block}
+.v3 .howto{display:flex;gap:var(--s5);align-items:center}
+.v3 .howto p{max-width:28ch}
+.v3 .qrbox{background:var(--qrbg);padding:var(--s3);width:120px;flex:none}
+.v3 .plist li{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto;gap:var(--s4);align-items:baseline;border-top:1px solid var(--linie);padding:var(--s3) 0;min-height:52px}
+.v3 .plist .n{font:500 var(--t3)/1 var(--fz);color:var(--ged)}
+.v3 .plist .nm{font-size:var(--t1);font-weight:500}
+.v3 .plist li.off .nm{color:var(--ged);text-decoration:line-through;text-decoration-thickness:1px}
+.v3 .plist .st{display:inline-flex;gap:var(--s2);align-items:center;font-size:var(--t-1);color:var(--ged)}
+.v3 .plist .st .ic{width:18px;height:18px}
+.v3 .plhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);margin-bottom:var(--s3)}
+.v3 .acts-col{display:flex;flex-direction:column;gap:var(--s3);align-items:stretch}
+.v3 .empty{display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start;border-top:1px solid var(--linie);padding-top:var(--s4)}
+.v3 .pls{display:grid;gap:0 var(--s7)}
+.v3 .pls li>button{display:grid;grid-template-columns:3.2rem 56px minmax(0,1fr) auto;gap:var(--s4);align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--linie);padding:var(--s3) 0;text-align:left;color:inherit;min-height:72px}
+.v3 .pls .n{font:500 var(--t3)/1 var(--fz);color:var(--ged)}
+.v3 .pls .cover{width:56px}
+.v3 .pls .nm{font-weight:600;font-size:var(--t1);line-height:1.2}
+.v3 .pls .cnt{font:500 var(--t0)/1 var(--fz);color:var(--ged);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media (hover:hover){.v3 .pls button:hover{background:var(--ebene)}}
+.v3 .demo{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);align-items:center;border-top:1px solid var(--linie);padding-top:var(--s5)}
+@container s (min-width:60rem){
+  .v3 .bar{grid-template-columns:auto repeat(5,minmax(0,1fr))}
+  .v3 .bar>*{border-top:0;padding:var(--s3) var(--s5)}
+  .v3 .bar .wmc{grid-column:auto;padding:0 var(--s8) 0 var(--s8);border-right:1px solid var(--linie)}
+  .v3 .bar .wmc .dj{display:none}
+  .v3 .bar .djc{display:flex}
+  .v3 .bar .rest{grid-column:2/-1}
+  .v3 .body{padding:var(--s7) var(--s8) var(--s8);gap:var(--s7)}
+  .v3 .d1{font-size:var(--t10)}
+  .v3 .d2{font-size:var(--t7)}
+  .v3 .srow{grid-template-columns:8rem minmax(0,1fr) 15rem;padding:var(--s6) 0}
+  .v3 .snum{font-size:var(--t12)}
+  .v3 .sname{font-size:var(--t7)}
+  .v3 .sfacts{grid-column:auto;padding-top:var(--s3)}
+  .v3 .more{padding-left:calc(8rem + var(--s4))}
+  .v3 .startg{grid-template-columns:8fr 4fr;gap:var(--s8)}
+  .v3 .ortg{grid-template-columns:minmax(0,1fr)}
+  .v3 .lobbyg{grid-template-columns:7fr 5fr;gap:var(--s8);align-items:start}
+  .v3 .code{font-size:var(--t13)}
+  .v3 .qrbox{width:144px}
+  .v3 .pls{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="chrome">
+  <h1>Musik-Bingo, vierte Runde: eine Idee pro Variante</h1>
+  <p>Farben, Texte und Ablauf aus S2 „Schwarz, grüne Linien“. Neu ist je Variante eine durchgehende Idee, die auf allen fünf Screens trägt: V1 Plattenseite, V2 die Karte als Raster, V3 Mischpult und Setlist.</p>
+  <p>Schriften: Jost (Überschriften), Onest (Text), dazu je Variante eine Stimme für Zahlen: V1 Newsreader (Seitenbuchstaben und Tracknummern wie auf einem Plattenlabel), V2 und V3 IBM Plex Mono (Zellkoordinaten, Statusleiste, Setlist-Nummern). Alle Daten sind Beispiele: Raum-Code KWQZ, DJ Jonas, Spieler Anna, Ben, Clara und Deniz, Playlists mit Songzahlen, Beispielsong Wonderwall von Oasis. QR-Code und Cover sind Platzhalter.</p>
+  <div class="switch" role="tablist" aria-label="Variante">
+    <button role="tab" data-d="V1" type="button">V1 Plattenseite</button>
+    <button role="tab" data-d="V2" type="button">V2 Die Karte als Raster</button>
+    <button role="tab" data-d="V3" type="button">V3 Mischpult und Setlist</button>
+  </div>
+</header>
+<main class="screens" id="out"></main>
+
+<script>
+let n = 0;
+const uid = (p) => p + "-" + (++n);
+const IC = {
+  klassisch: '<circle cx="12" cy="13" r="9"/><line x1="12" y1="13" x2="12" y2="4"/><line x1="12" y1="13" x2="20.2" y2="16.5"/><line x1="12" y1="13" x2="3.8" y2="16.5"/><circle cx="12" cy="13" r="1.6"/><path d="M10 1.5h4L12 4z"/>',
+  buzzer: '<path d="M5 15a7 4.5 0 0 1 14 0"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><line x1="12" y1="8" x2="12" y2="5"/><line x1="6.5" y1="9.5" x2="5" y2="7.5"/><line x1="17.5" y1="9.5" x2="19" y2="7.5"/>',
+  tisch: '<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',
+  online: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.5 3.2 14.5 0 18M12 3c-3.2 3.5-3.2 14.5 0 18"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  off: '<path d="M7 7l10 10M17 7L7 17"/>',
+  fehler: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.4v.2"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+};
+const ic = (k, c = "ic") =>
+  `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const tick = () => `<svg class="tick" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>`;
+
+function qr(seed) {
+  const N = 25; let s = 7;
+  for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const m = [...Array(N)].map(() => Array(N).fill(0));
+  const finder = (r, c) => { for (let i = -1; i < 8; i++) for (let j = -1; j < 8; j++) { const rr = r + i, cc = c + j; if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue; const inside = i >= 0 && i <= 6 && j >= 0 && j <= 6; const on = inside && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)); m[rr][cc] = on ? 1 : 2; } };
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 ? 2 : 1; m[i][6] = i % 2 ? 2 : 1; }
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) m[18 + i][18 + j] = Math.max(Math.abs(i), Math.abs(j)) === 1 ? 2 : 1;
+  let d = "";
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { if (m[r][c] === 0) m[r][c] = rnd() < 0.47 ? 1 : 2; if (m[r][c] === 1) d += `M${c + 2} ${r + 2}h1v1h-1z`; }
+  return `<svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR-Code für Raum ${seed}"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+const CODE = "KWQZ";
+const CATS = ["Titel", "Interpret", "Jahrzehnt", "Erschei&shy;nungs&shy;jahr", "Jahr ±3"];
+const BEISPIEL = ["Wonderwall", "Oasis", "90er", "1995", "1992 bis 1998"];
+const PLAYERS = [["Anna", 1], ["Ben", 1], ["Clara", 1], ["Deniz", 0]];
+const PLAYLISTS = [["Roadtrip 2019", 48], ["90er Party", 112], ["Deutschrap Klassiker", 64], ["Sommer am See", 37],
+  ["Indie-Abend", 52], ["Schlager bei Oma", 29], ["Hochzeit Lena und Tim", 85], ["Weihnachten", 41]];
+const MODI = [
+  { k: "klassisch", name: "Klassisch", text: "Das Rad wählt eine Kategorie, ein Song läuft. Alle raten, und wer richtig liegt, hakt selbst ein Feld ab.", facts: ["Alle raten gleichzeitig", "Spielzeit frei"],
+    tracks: [["Das Rad wählt eine Kategorie", "1 von 5"], ["Ein Song aus deiner Playlist läuft", ""], ["Alle raten gleichzeitig", ""], ["Wer richtig liegt, hakt ein Feld ab", "5×5"]] },
+  { k: "buzzer", name: "Buzzer", text: "Wer zuerst buzzert, sagt die Antwort ins Mikrofon. Eine KI im Browser prüft sie, nur diese Person darf abhaken.", facts: ["30 Sekunden je Song", "Mikrofon nötig"],
+    tracks: [["Ein Song läuft", "0:30"], ["Wer zuerst buzzert, antwortet", "Mikrofon"], ["Eine KI im Browser prüft", ""], ["Nur diese Person hakt ab", ""]] },
+];
+const ORTE = [
+  { k: "tisch", name: "Am Tisch", text: "Alle sitzen im selben Raum. Der Laptop ist der Tisch und spielt den Ton, die Karten sind auf den Handys.", facts: ["Ein Laptop für alle", "Karten auf den Handys"] },
+  { k: "online", name: "Online", text: "Jeder spielt am eigenen Gerät. Du streamst den Ton über den Browser zu den anderen.", facts: ["Jeder bei sich", "Ton kommt von dir"] },
+];
+const pad = (i) => String(i + 1).padStart(2, "0");
+
+function joinForm(o) {
+  const id = uid("code"), e = o.error;
+  return `<form class="join-f" onsubmit="return false">
+    <label for="${id}">Raum-Code vom DJ</label>
+    <div class="inrow"><input id="${id}" class="code-in" value="${e ? "KWQA" : ""}" placeholder="ABCD" autocomplete="off" spellcheck="false" aria-describedby="${id}e"${e ? ' aria-invalid="true"' : ""}><button class="btn sec" type="submit">Beitreten</button></div>
+    <p class="err" id="${id}e" aria-live="polite">${e ? ic("fehler") + "<span>Raum KWQA gibt es nicht. Frag den DJ nach dem Code.</span>" : ""}</p>
+  </form>`;
+}
+function nameField(btn = true) {
+  const id = uid("name");
+  return `<div class="field"><label for="${id}">Dein Name</label><input id="${id}" class="txt-in" value="Jonas"><p class="meta">Die anderen sehen ihn, wenn sie beitreten.</p></div>${btn ? '<button class="btn pri" type="button">Online-Raum eröffnen</button>' : ""}`;
+}
+const stateText = {
+  leer: `<div class="stateb"><p><span><b>Noch keine eigene Playlist mit Songs.</b> Leg in Spotify eine an und lade dann neu.</span></p><button class="btn sec" type="button">Neu laden</button></div>`,
+  fehler: `<div class="stateb" role="alert"><p>${ic("fehler")}<span><b>Spotify hat die Playlists nicht geschickt.</b> Prüf die Verbindung und lade neu.</span></p><button class="btn sec" type="button">Neu laden</button></div>`,
+};
+const signedIn = '<span class="meta">Bei Spotify angemeldet als Jonas</span>';
+
+/* ---------- V1 Plattenseite ---------- */
+function disc(code, size) {
+  // Platte mit Rillen, in der Mitte das Label mit dem Raum-Code
+  let g = "";
+  for (let r = 124; r <= 212; r += 6) g += `<circle cx="220" cy="220" r="${r}" fill="none" stroke="var(--linie)" stroke-width="1"/>`;
+  return `<svg class="disc" viewBox="0 0 440 440" role="img" aria-label="Raum-Code ${code.split("").join(" ")}" style="max-width:${size}px">
+    <circle cx="220" cy="220" r="218" fill="var(--ebene)" stroke="var(--gl)" stroke-width="1.5"/>${g}
+    <circle cx="220" cy="220" r="112" fill="var(--akz)"/>
+    <text x="220" y="160" text-anchor="middle" fill="var(--aufakz)" font-family="Onest" font-size="15" font-weight="500">Raum-Code</text>
+    <text x="220" y="207" text-anchor="middle" fill="var(--aufakz)" font-family="Jost" font-size="50" font-weight="600" letter-spacing="3">${code}</text>
+    <circle cx="220" cy="232" r="6" fill="var(--grund)"/>
+    <text x="220" y="268" text-anchor="middle" fill="var(--aufakz)" font-family="Newsreader" font-size="20" font-weight="500">Seite A, Klassisch</text>
+    <text x="220" y="290" text-anchor="middle" fill="var(--aufakz)" font-family="Onest" font-size="15" font-weight="500">Am Tisch</text>
+  </svg>`;
+}
+const miniDisc = (code) => `<svg class="mini" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--ebene)" stroke="var(--gl)"/><circle cx="24" cy="24" r="18" fill="none" stroke="var(--linie)"/><circle cx="24" cy="24" r="14" fill="var(--akz)"/><circle cx="24" cy="24" r="2" fill="var(--grund)"/></svg>`;
+const sideCtx = (withLink = true) => `<div class="ctx"><span class="meta">Seite A</span><b>Klassisch</b>${withLink ? '<button class="lnk" type="button">Modus ändern</button>' : ""}</div>`;
+
+const V1 = {
+  start(o) {
+    return `<div class="scr">
+      <div class="top"><span class="wm">Musik-Bingo</span><span class="meta">Seite A legt auf, Seite B spielt mit</span></div>
+      <div class="s1grid">
+        <div class="intro"><h1 class="d1">Musik-Bingo aus deinen Playlists</h1><p class="lead">Das Rad wählt eine Kategorie, ein Song läuft, und wer richtig liegt, hakt ein Feld seiner Karte ab.</p></div>
+        <section class="cats"><h2 class="h-sm" style="margin-bottom:var(--s3)">Fünf Kategorien, am Beispiel Wonderwall</h2>
+          <ol class="tl">${CATS.map((c, i) => `<li><span class="tn">${pad(i)}</span><span>${c}</span><span class="tr strong">${BEISPIEL[i]}</span></li>`).join("")}</ol></section>
+        <section class="sd"><div class="sdh"><span class="sl">A</span><div><h2 class="sn">Auflegen</h2><p class="meta">Du bist DJ, mit Spotify Premium.</p></div></div>
+          <div class="acts"><button class="btn pri" type="button">Mit Spotify anmelden</button><button class="btn sec" type="button">Demo ohne Spotify</button></div>
+          <p class="meta">Die Demo spielt Beispielsongs.</p></section>
+        <section class="sd small sdB"><div class="sdh"><span class="sl">B</span><div><h2 class="sn">Mitspielen</h2><p class="meta">Ohne Konto, mit vier Buchstaben vom DJ.</p></div></div>${joinForm(o)}</section>
+      </div></div>`;
+  },
+  side(m, L, cls) {
+    return `<button class="sd sdbtn ${cls}" type="button"><span class="sdh"><span class="sl">${L}</span><span><span class="sn">${m.name}</span><span class="meta">${m.facts.join(", ")}</span></span></span>
+      <span class="tl">${m.tracks.map((t, i) => `<span><span class="tn">${L}${i + 1}</span><span>${t[0]}</span><span class="tr">${t[1]}</span></span>`).join("")}</span></button>`;
+  },
+  modus() {
+    return `<div class="scr">
+      <div class="top"><span class="wm">Musik-Bingo</span>${signedIn}</div>
+      <div style="display:flex;flex-direction:column;gap:var(--s4)"><h1 class="d2">Welche Seite legst du auf?</h1><p class="lead">Den Modus kannst du später auf der Playlist-Seite noch ändern.</p></div>
+      <div class="duo">${V1.side(MODI[0], "A", "")}${V1.side(MODI[1], "B", "small buzz")}</div>
+      <div><button class="lnk" type="button">Abmelden</button></div></div>`;
+  },
+  ort(o) {
+    const row = (m, i) => {
+      const mk = o.online && i === 1;
+      const head = `<span class="rnum">${pad(i)}</span><span class="rtext"><span class="rname">${m.name}${mk ? `<span class="sel">${ic("ok")}Gewählt</span>` : ""}</span><span>${m.text}</span></span><span class="rfacts">${m.facts.map((f) => `<span>${f}</span>`).join("")}</span>`;
+      return mk ? `<li class="marked"><div class="row" aria-current="true">${head}</div><div class="more">${nameField()}</div></li>` : `<li><button class="row" type="button">${head}</button></li>`;
+    };
+    return `<div class="scr">
+      <div class="top"><span class="wm">Musik-Bingo</span>${signedIn}</div>
+      <div style="display:flex;flex-direction:column;gap:var(--s4)"><h1 class="d2">Wo spielt ihr?</h1>${sideCtx()}</div>
+      <ol class="big-tl">${ORTE.map(row).join("")}</ol></div>`;
+  },
+  lobby(o) {
+    const pl = o.empty
+      ? `<div class="plhead"><h2 class="h-sm">Spieler</h2></div><div class="empty"><p>Noch niemand im Raum. Zeig den Code oder lass den QR-Code scannen.</p><button class="btn sec" type="button">Link kopieren</button></div>`
+      : `<div class="plhead"><h2 class="h-sm">Spieler</h2><span class="meta">3 von 4 verbunden</span></div><ol class="tl">${PLAYERS.map(([nm, v], i) => `<li class="${v ? "" : "off"}"><span class="tn">${pad(i)}</span><span class="tt">${nm}</span><span class="pst">${ic(v ? "ok" : "off")}${v ? "verbunden" : "getrennt"}</span></li>`).join("")}</ol>`;
+    return `<div class="scr">
+      <div class="top"><span class="wm">Musik-Bingo</span>${signedIn}</div>
+      <div class="lobby">
+        <section aria-label="Raum-Code" style="display:flex;flex-direction:column;gap:var(--s6)">${disc(CODE, 520)}
+          <div class="howto"><div class="qrbox">${qr(CODE)}</div><p>QR-Code scannen oder <span style="white-space:nowrap">musik-bingo.vercel.app</span> öffnen und den Code eingeben.</p></div></section>
+        <div class="rside"><h1 class="d2">Der Raum ist offen</h1><div class="ctx"><span class="meta">Seite A</span><b>Klassisch</b><span class="meta">am Tisch</span></div>
+          <section>${pl}</section>
+          <div class="acts-col"><button class="btn pri" type="button" style="min-height:56px;font-size:var(--t1)">Playlist wählen</button><button class="lnk" type="button">Raum schließen</button></div></div>
+      </div></div>`;
+  },
+  playlist(o) {
+    const st = o.state;
+    let body;
+    if (st === "laden") body = `<ol class="pltl" aria-busy="true"><li class="vh">Playlists werden geladen</li>${[0, 1, 2, 3].map((i) => `<li><span style="display:grid;grid-template-columns:2.2em 48px 1fr;gap:var(--s4);align-items:center;border-top:1px solid var(--linie);padding:var(--s3) 0;min-height:64px"><span class="tn">${pad(i)}</span><span class="sk" style="width:48px;height:48px"></span><span class="sk" style="height:14px;width:70%"></span></span></li>`).join("")}</ol>`;
+    else if (st) body = stateText[st];
+    else {
+      const half = (a, off) => `<ol class="pltl">${a.map((p, i) => `<li><button type="button"><span class="tn">${pad(i + off)}</span><span class="cover cv${(i + off) % 4}"></span><span class="tt">${p[0]}</span><span class="tr strong">${p[1]} Songs</span></button></li>`).join("")}</ol>`;
+      body = `<div class="pls">${half(PLAYLISTS.slice(0, 4), 0)}${half(PLAYLISTS.slice(4), 4)}</div>`;
+    }
+    return `<div class="scr">
+      <div class="top"><span class="wm">Musik-Bingo</span><button class="lnk" type="button">Zurück zur Lobby</button></div>
+      <div style="display:flex;flex-direction:column;gap:var(--s5)"><div class="ctx">${miniDisc()}<span>Raum <b style="font:600 var(--t2)/1 var(--fd);letter-spacing:.1em;color:var(--akz)">${CODE}</b></span>${o.ph ? "" : `<span class="meta">Seite A</span><b>Klassisch</b><span class="meta">am Tisch</span><button class="lnk" type="button">Modus ändern</button>`}</div>
+        <h1 class="d2">Welche Platte läuft heute?</h1></div>
+      ${body}
+      ${o.ph ? "" : `<div class="demo"><p>Erst ausprobieren? Die Demo spielt Beispielsongs.</p><button class="btn sec" type="button">Demo starten</button></div>`}</div>`;
+  },
+};
+
+/* ---------- V2 Die Karte als Raster ---------- */
+const heads = () => CATS.map((c, i) => `<div class="chd" aria-hidden="true">${c}</div>`).join("");
+const chip = (name, cls, extra = "") => `<div class="chip hak s1 ${cls}">${tick()}<span class="meta">${extra}</span><b>${name}</b></div>`;
+const V2 = {
+  start(o) {
+    return `<div class="scr"><div class="R">
+      ${heads()}
+      <div class="s3 tall stackc"><span class="wm">Musik-Bingo</span><h1 class="d1">Musik-Bingo aus deinen Playlists</h1><p class="lead">Das Rad wählt eine dieser fünf Kategorien, ein Song läuft, und wer richtig liegt, hakt ein Feld seiner Karte ab.</p></div>
+      <section class="s2 tall stackc"><h2 class="d2" style="font-size:var(--t3)">Einem Raum beitreten</h2><p>Der DJ zeigt dir einen Code aus vier Buchstaben. Ein Konto brauchst du nicht.</p>${joinForm(o)}</section>
+      <div class="s3 stackc"><div class="acts"><button class="btn pri" type="button">Mit Spotify anmelden</button><button class="btn sec" type="button">Demo ohne Spotify</button></div></div>
+      <div class="s2"><p class="meta">Nur wer auflegt, braucht Spotify Premium. Die Demo spielt Beispielsongs.</p></div>
+    </div></div>`;
+  },
+  opt(m, cls) {
+    return `<button class="opt ${cls}" type="button">${ic(m.k)}<span class="oname">${m.name}</span><span>${m.text}</span><span class="ofacts">${m.facts.map((f) => `<span>${f}</span>`).join("")}</span></button>`;
+  },
+  modus(o) {
+    return `<div class="scr"><div class="R">
+      ${heads()}
+      <div class="s3 tall stackc"><span class="wm">Musik-Bingo</span><h1 class="d2">Wie wollt ihr spielen?</h1></div>
+      <div class="s2 stackc" style="justify-content:flex-end">${signedIn}<p>Den Modus kannst du später auf der Playlist-Seite noch ändern.</p></div>
+      ${V2.opt(MODI[0], "s3")}${V2.opt(MODI[1], "s2 buzz")}
+      <div class="s5"><button class="lnk" type="button">Abmelden</button></div>
+    </div></div>`;
+  },
+  ort(o) {
+    const on = o.online;
+    const optOn = `<div class="opt s2 hak" aria-current="true">${tick()}${ic("online")}<span class="oname">Online</span><span>${ORTE[1].text}</span><span class="ofacts"><span>Gewählt</span></span></div>`;
+    return `<div class="scr"><div class="R">
+      ${heads()}
+      <div class="s3 tall stackc"><span class="wm">Musik-Bingo</span><h1 class="d2">Wo spielt ihr?</h1></div>
+      ${chip("Klassisch", "p2", "Modus")}<button class="cellbtn s1 p3" type="button"><span class="lnk" style="min-height:0">Modus ändern</span></button>
+      ${V2.opt(ORTE[0], "s3")}${on ? optOn : V2.opt(ORTE[1], "s2")}
+      ${on ? `<div class="s5 stackc">${nameField()}</div>` : `<div class="s5">${signedIn}</div>`}
+    </div></div>`;
+  },
+  lobby(o) {
+    const letters = CODE.split("").map((c) => `<span class="letter" aria-hidden="true">${c}</span>`).join("");
+    const pcells = o.empty
+      ? `<div class="s3 pcell"><p>Noch niemand im Raum. Zeig den Code oder lass den QR-Code scannen.</p></div><div class="s2 actc"><button class="btn sec" type="button">Link kopieren</button></div>`
+      : PLAYERS.map(([nm, v]) => `<div class="pcell ${v ? "" : "off"}"><span class="nm">${nm}</span><span class="st">${ic(v ? "ok" : "off")}<span${o.ph ? ' class="vh"' : ""}>${v ? "verbunden" : "getrennt"}</span></span></div>`).join("") +
+        `<div class="pcell frei"><span class="nm">${o.ph ? "frei" : "Platz frei"}</span><button class="lnk" type="button" style="min-height:44px;min-width:44px;font-size:var(--t-1);text-align:left;display:inline-flex;align-items:center;gap:var(--s2)">${ic("link")}<span${o.ph ? ' class="vh"' : ""}>Link kopieren</span></button></div>`;
+    return `<div class="scr"><div class="R">
+      <div class="s3 tall stackc"><span class="wm">Musik-Bingo</span><h1 class="d2">Der Raum ist offen</h1></div>
+      ${chip("Klassisch", "p2", "Modus")}${chip("Am Tisch", "p3", "Ort")}
+      <div class="vh">Raum-Code ${CODE}</div>
+      ${o.ph
+        ? `<div style="display:flex;align-items:flex-end"><span class="meta">Raum-Code</span></div>${letters}<div class="p2 qrc">${qr(CODE)}</div><div class="p3" style="display:flex;align-items:flex-end"><p class="meta">QR-Code scannen oder musik-bingo.vercel.app öffnen und den Code eingeben.</p></div>`
+        : `<div class="s2"><span class="meta">Raum-Code</span></div><div class="s3"><p class="meta">QR-Code scannen oder musik-bingo.vercel.app öffnen und den Code eingeben.</p></div>${letters}<div class="qrc">${qr(CODE)}</div>`}
+      <div class="s3 p3" style="display:flex;align-items:flex-end"><h2 style="font:600 var(--t2)/1.1 var(--fd)">Spieler</h2></div><div class="s2 p2" style="display:flex;align-items:flex-end"><span class="meta">${o.empty ? "noch niemand" : "3 von 4 verbunden"}</span></div>
+      ${pcells}
+      <div class="s3 actc"><button class="btn pri" type="button" style="min-height:56px;font-size:var(--t1)">Playlist wählen</button></div><div class="s2 actc"><button class="lnk" type="button">Raum schließen</button></div>
+    </div></div>`;
+  },
+  playlist(o) {
+    const st = o.state;
+    let cells;
+    if (st === "laden") cells = `<div class="vh">Playlists werden geladen</div>` + [0, 1, 2, 3, 4].map(() => `<div class="plc" aria-hidden="true"><span class="sk cover" style="outline:0"></span><span class="sk" style="height:12px;width:80%"></span></div>`).join("");
+    else if (st) cells = `<div class="s5" style="padding-top:0;padding-bottom:0">${stateText[st]}</div>`;
+    else cells = PLAYLISTS.map((p, i) => `<button class="plc" type="button"><span class="cover cv${i % 4}"></span><b>${p[0]}</b><span class="meta">${p[1]} Songs</span></button>`).join("") +
+      `<div class="s2 stackc" style="justify-content:flex-end"><p>Erst ausprobieren? Die Demo spielt Beispielsongs.</p><button class="btn sec" type="button">Demo starten</button></div>`;
+    const head = o.ph
+      ? `<div class="p2 chip"><span class="meta">Raum</span><span class="codeS">${CODE}</span></div><div class="p3 actc"><button class="lnk" type="button">Zurück zur Lobby</button></div>`
+      : `<div class="chip"><span class="meta">Raum</span><span class="codeS">${CODE}</span></div>${chip("Klassisch", "", "Modus")}${chip("Am Tisch", "", "Ort")}<button class="cellbtn" type="button"><span class="lnk" style="min-height:0">Modus ändern</span></button><button class="cellbtn" type="button"><span class="lnk" style="min-height:0">Zurück zur Lobby</span></button>`;
+    return `<div class="scr"><div class="R">
+      ${head}
+      <div class="s5 tall"><h1 class="d2">Welche Playlist läuft heute?</h1></div>
+      ${cells}
+    </div></div>`;
+  },
+};
+
+/* ---------- V3 Mischpult / Setlist ---------- */
+const STEPS = ["Spotify", "Modus", "Ort", "Lobby", "Playlist"];
+function bar(s) {
+  const cell = (k, v, cls = "") => `<div><span class="k">${k}</span><span class="v ${v ? cls : "leer"}">${v || "noch offen"}</span></div>`;
+  return `<div class="bar" role="status" aria-label="Stand des Raums">
+    <div class="wmc"><span class="wm">Musik-Bingo</span><span class="meta dj">${s.dj ? "DJ Jonas" : ""}</span></div>
+    ${cell("Raum", s.raum, "code")}${cell("Modus", s.modus)}${cell("Ort", s.ort)}${cell("Spieler", s.sp)}${cell("DJ", s.dj).replace("<div>", '<div class="djc">')}
+  </div>`;
+}
+function steps(cur, label = "Ablauf für den DJ") {
+  return `<ol class="steps" aria-label="${label}">${STEPS.map((t, i) => `<li class="${i < cur ? "done" : ""}"${i === cur ? ' aria-current="step"' : ""}><span class="n">${i + 1}</span>${t}</li>`).join("")}</ol>`;
+}
+const V3 = {
+  srow(m, i, o = {}) {
+    const inner = `<span class="snum">${i + 1}</span><span class="smain"><span class="sname">${m.name}${o.marked ? `<span class="sel">${ic("ok")}Gewählt</span>` : ""}</span><span>${m.text}</span></span><span class="sfacts">${m.facts.map((f, j) => j === 0 ? `<b>${f}</b>` : `<span>${f}</span>`).join("")}</span>`;
+    return o.marked ? `<li class="marked"><div class="srow" aria-current="true">${inner}</div><div class="more">${o.extra}</div></li>` : `<li class="${o.cls || ""}"><button class="srow" type="button">${inner}</button></li>`;
+  },
+  start(o) {
+    const rows = [
+      { name: "Auflegen", text: "Du bist DJ und meldest dich mit Spotify Premium an.", body: `<div class="acts"><button class="btn pri" type="button">Mit Spotify anmelden</button></div>` },
+      { name: "Mitspielen", text: "Ohne Konto, mit dem Code aus vier Buchstaben.", body: joinForm(o) },
+      { name: "Ausprobieren", text: "Die Demo spielt Beispielsongs, ohne Spotify.", body: `<button class="btn sec" type="button">Demo starten</button>` },
+    ];
+    return `<div class="scr"><div class="bar"><div class="wmc"><span class="wm">Musik-Bingo</span></div><div class="rest"><span class="k">Raum</span><span class="v leer">Noch kein Raum offen. Wer auflegt, eröffnet einen.</span></div></div><div class="body">
+      <div class="startg">
+        <div style="display:flex;flex-direction:column;gap:var(--s7)">
+          <div style="display:flex;flex-direction:column;gap:var(--s4)"><h1 class="d1">Musik-Bingo aus deinen Playlists</h1><p class="lead">Das Rad wählt eine Kategorie, ein Song läuft, und wer richtig liegt, hakt ein Feld seiner Karte ab.</p></div>
+          <ol class="set">${rows.map((r, i) => `<li><div class="srow"><span class="snum">${i + 1}</span><span class="smain"><span class="sname">${r.name}</span><span>${r.text}</span>${r.body}</span></div></li>`).join("")}</ol>
+        </div>
+        <aside style="display:flex;flex-direction:column;gap:var(--s7)">
+          <section class="cats"><h2 class="h-sm" style="margin-bottom:var(--s3)">Das Rad</h2><ol>${CATS.map((c, i) => `<li><span class="n">${i + 1}</span><span>${c}</span></li>`).join("")}</ol></section>
+          <section><h2 class="meta" style="margin-bottom:var(--s3);font-weight:500">So läuft es für den DJ</h2>${steps(0, "Ablauf für den DJ, Vorschau")}</section>
+        </aside>
+      </div></div></div>`;
+  },
+  modus() {
+    return `<div class="scr">${bar({ dj: "Jonas" })}<div class="body">
+      ${steps(1)}
+      <div style="display:flex;flex-direction:column;gap:var(--s4)"><h1 class="d2">Wie wollt ihr spielen?</h1><p class="lead">Den Modus kannst du später auf der Playlist-Seite noch ändern.</p></div>
+      <ol class="set">${V3.srow(MODI[0], 0)}${V3.srow(MODI[1], 1, { cls: "buzz" })}</ol>
+      <div><button class="lnk" type="button">Abmelden</button></div></div></div>`;
+  },
+  ort(o) {
+    return `<div class="scr">${bar({ dj: "Jonas", modus: "Klassisch" })}<div class="body">
+      ${steps(2)}
+      <div style="display:flex;flex-direction:column;gap:var(--s3)"><h1 class="d2">Wo spielt ihr?</h1><div><button class="lnk" type="button">Modus ändern</button></div></div>
+      <ol class="set">${V3.srow(ORTE[0], 0)}${o.online ? V3.srow(ORTE[1], 1, { marked: true, extra: nameField() }) : V3.srow(ORTE[1], 1)}</ol></div></div>`;
+  },
+  lobby(o) {
+    const pl = o.empty
+      ? `<div class="plhead"><h2 class="h-sm">Spieler</h2></div><div class="empty"><p>Noch niemand im Raum. Zeig den Code oder lass den QR-Code scannen.</p><button class="btn sec" type="button">Link kopieren</button></div>`
+      : `<div class="plhead"><h2 class="h-sm">Spieler</h2><span class="meta">3 von 4 verbunden</span></div><ol class="plist">${PLAYERS.map(([nm, v], i) => `<li class="${v ? "" : "off"}"><span class="n">${pad(i)}</span><span class="nm">${nm}</span><span class="st">${ic(v ? "ok" : "off")}${v ? "verbunden" : "getrennt"}</span></li>`).join("")}</ol>`;
+    return `<div class="scr">${bar({ dj: "Jonas", modus: "Klassisch", ort: "Am Tisch", raum: CODE, sp: o.empty ? "0" : "3 von 4" })}<div class="body">
+      ${steps(3)}
+      <div class="lobbyg">
+        <section aria-label="Raum-Code" style="display:flex;flex-direction:column;gap:var(--s5)"><h1 class="d2">Der Raum ist offen</h1><span class="code">${CODE}</span>
+          <div class="howto"><div class="qrbox">${qr(CODE)}</div><p>QR-Code scannen oder <span style="white-space:nowrap">musik-bingo.vercel.app</span> öffnen und den Code eingeben.</p></div></section>
+        <div style="display:flex;flex-direction:column;gap:var(--s6)"><section>${pl}</section>
+          <div class="acts-col"><button class="btn pri" type="button" style="min-height:56px;font-size:var(--t1)">Playlist wählen</button><button class="lnk" type="button">Raum schließen</button></div></div>
+      </div></div></div>`;
+  },
+  playlist(o) {
+    const st = o.state;
+    let body;
+    if (st === "laden") body = `<ol class="pls" aria-busy="true"><li class="vh">Playlists werden geladen</li>${[0, 1, 2].map((i) => `<li><span style="display:grid;grid-template-columns:3.2rem 56px 1fr;gap:var(--s4);align-items:center;border-top:1px solid var(--linie);padding:var(--s3) 0;min-height:72px"><span class="n">${pad(i)}</span><span class="sk" style="width:56px;height:56px"></span><span class="sk" style="height:14px;width:70%"></span></span></li>`).join("")}</ol>`;
+    else if (st) body = stateText[st];
+    else {
+      const half = (a, off) => `<ol class="set-pl">${a.map((p, i) => `<li><button type="button"><span class="n">${pad(i + off)}</span><span class="cover cv${(i + off) % 4}"></span><span class="nm">${p[0]}</span><span class="cnt">${p[1]} Songs</span></button></li>`).join("")}</ol>`;
+      body = `<div class="pls">${half(PLAYLISTS.slice(0, 4), 0)}${half(PLAYLISTS.slice(4), 4)}</div>`;
+    }
+    return `<div class="scr">${bar({ dj: "Jonas", modus: "Klassisch", ort: "Am Tisch", raum: CODE, sp: "3 von 4" })}<div class="body">
+      ${steps(4)}
+      <div style="display:flex;flex-direction:column;gap:var(--s3)"><h1 class="d2">Welche Playlist läuft heute?</h1><div class="acts"><button class="lnk" type="button">Zurück zur Lobby</button><button class="lnk" type="button">Modus ändern</button></div></div>
+      ${body}
+      ${o.ph ? "" : `<div class="demo"><p>Erst ausprobieren? Die Demo spielt Beispielsongs.</p><button class="btn sec" type="button">Demo starten</button></div>`}</div></div>`;
+  },
+};
+
+const VS = { V1, V2, V3 };
+const DIRS = {
+  V1: { name: "V1 Plattenseite", text: "Die Schallplatte als Ordnung: Klassisch und Buzzer sind Seite A und Seite B, jede Liste ist eine Trackliste mit Nummer links und Zahl rechts. In der Lobby steht der Raum-Code auf dem Label einer Platte.", roles: "Neue Stimme: Newsreader für Seitenbuchstaben und Tracknummern, wie die Serifen auf alten Plattenlabels. Die Rillen sind die einzige Linienstruktur, das Label ist die einzige große Seladon-Fläche." },
+  V2: { name: "V2 Die Karte als Raster", text: "Jeder Screen liegt auf dem 5-Spalten-Raster der Bingokarte, die fünf Kategorien stehen als Spaltenköpfe darüber. Wählen heißt ein Feld abhaken: Die Zelle füllt sich in Seladon und bekommt einen Haken. Was schon entschieden ist, bleibt als abgehaktes Feld oben stehen.", roles: "Neue Stimme: IBM Plex Mono für den Code in der Kopfzelle. Ecken sind eckig wie die Karte, Knöpfe ohne Rundung." },
+  V3: { name: "V3 Mischpult und Setlist", text: "Die Sicht des DJs: oben eine Statusleiste wie an einem Gerät mit Raum, Modus, Ort, Spielern und DJ, darunter der Ablauf in fünf Schritten. Optionen sind Zeilen einer Setlist mit großer Nummer statt Kästen.", roles: "Neue Stimme: IBM Plex Mono für Nummern, Statuswerte und den Raum-Code, weil Geräte-Anzeigen so lesen. Leere Werte stehen als „noch offen“ in gedämpfter Schrift." },
+};
+const PLAN = [
+  { h: "1 Start", p: "Anmelden als DJ oder mit Code beitreten. Noch kein Raum-Code sichtbar.",
+    rows: [[["start", "full", {}, "Desktop"]], [["start", "phone", {}, "Handy, 390 breit"], ["start", "phone", { error: true }, "Handy, Code falsch eingegeben"]]] },
+  { h: "2 Modus", p: "Eine Entscheidung: Klassisch oder Buzzer. Zurück heißt abmelden.",
+    rows: [[["modus", "full", {}, "Desktop"]], [["modus", "phone", {}, "Handy, 390 breit"]]] },
+  { h: "3 Wo wird gespielt", p: "Am Tisch eröffnet den Raum sofort, Online fragt vorher nach dem Namen des DJs.",
+    rows: [[["ort", "full", {}, "Desktop"]], [["ort", "phone", { online: true }, "Handy, Online gewählt"]]] },
+  { h: "4 Lobby", p: "Erst hier erscheinen Raum-Code und QR-Code. Deniz hat die Verbindung verloren.",
+    rows: [[["lobby", "full", {}, "Desktop"]], [["lobby", "phone", {}, "Handy, 390 breit"], ["lobby", "phone", { empty: true }, "Handy, noch niemand im Raum"]]] },
+  { h: "5 Playlist", p: "Raum-Code bleibt oben stehen, damit Nachzügler beitreten können.",
+    rows: [[["playlist", "full", {}, "Desktop"]], [["playlist", "mid", { state: "laden" }, "Laden"], ["playlist", "mid", { state: "leer" }, "Leer"], ["playlist", "mid", { state: "fehler" }, "Fehler"]]] },
+];
+
+function render() {
+  const [hd, hr] = (location.hash.slice(1) || "v1").split(":");
+  const D = DIRS[hd.toUpperCase()] ? hd.toUpperCase() : "V1", dir = DIRS[D];
+  const [von, bis] = hr ? hr.split("-").map(Number) : [0, 99];
+  document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-selected", b.dataset.d === D));
+  n = 0;
+  document.getElementById("out").innerHTML =
+    `<section class="dirhead"><h2>${dir.name}</h2><p>${dir.text}</p><p>${dir.roles}</p></section>` +
+    PLAN.filter((_, i) => i >= von && i <= bis).map((f) => `<section class="mf"><h3>${f.h}</h3><p>${f.p}</p>${f.rows.map((r) => `<div class="mrow">${r.map(([fn, w, o, lab]) => `<div class="mcol ${w}"><h4>${lab}</h4><div class="frame V ${D.toLowerCase()}">${VS[D][fn]({ ...o, ph: w !== "full" })}</div></div>`).join("")}</div>`).join("")}</section>`).join("") +
+    `<p class="endmark">Ende der Variante ${D}</p>`;
+}
+document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.d.toLowerCase(); }));
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
