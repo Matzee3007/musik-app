@@ -331,12 +331,12 @@ test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
   markiert (Text für Screenreader, nicht nur Farbe). Gezeigt auf Modus (2), Ort (3), Lobby (4), Playlist (5); nicht auf
   der Startseite, nicht im Spiel, nicht ohne Supabase.
 
-- [ ] **Schritt 1: Fehlschlagende Tests** („Schritt 3 ist aktuell, 1 und 2 erledigt“, „in start.tsx steht die Linie
+- [x] **Schritt 1: Fehlschlagende Tests** („Schritt 3 ist aktuell, 1 und 2 erledigt“, „in start.tsx steht die Linie
   auf Modus, Ort, Lobby und Playlist, im Spiel nicht“)
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: `Fortschritt` nach Mock `#v3` (Linie unten), in `start.tsx` einbauen**
-- [ ] **Schritt 4: Tests müssen bestehen**
-- [ ] **Schritt 5: Prüfen und committen** · Commit „Show progress from Spotify to playlist“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: `Fortschritt` nach Mock `#v3` (Linie unten), in `start.tsx` einbauen**
+- [x] **Schritt 4: Tests müssen bestehen**
+- [x] **Schritt 5: Prüfen und committen** · Commit „Show progress from Spotify to playlist“
 
 ### Aufgabe 8: Browser-Tests und Abgleich mit dem Mock
 

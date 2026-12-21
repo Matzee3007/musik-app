@@ -298,6 +298,40 @@ test("Demo ohne Anmeldung: Modus, Ort, Lobby, dann Spiel im gewählten Modus", a
   );
 });
 
+// Name des aktuellen Schritts der Fortschrittslinie, null ohne Linie.
+const aktuellerSchritt = () =>
+  screen
+    .queryByRole("list", { name: "Fortschritt" })
+    ?.querySelector('[aria-current="step"]')?.textContent ?? null;
+
+test("die Fortschrittslinie steht auf Modus, Ort und Lobby, im Spiel nicht", async () => {
+  mitSupabase();
+  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
+  expect(aktuellerSchritt()).toBe("2Modus");
+  fireEvent.click(screen.getByRole("button", { name: /^Klassisch/ }));
+  expect(aktuellerSchritt()).toBe("3Ort");
+  fireEvent.click(screen.getByRole("button", { name: /^Am Tisch/ }));
+  expect(aktuellerSchritt()).toBe("4Lobby");
+  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  expect(aktuellerSchritt()).toBeNull();
+});
+
+test("die Fortschrittslinie steht auf der Playlist, nicht auf der Startseite", async () => {
+  mitSupabase();
+  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  await screen.findByRole("button", { name: "Demo starten" });
+  expect(aktuellerSchritt()).toBeNull();
+  cleanup();
+  angemeldetOhnePlaylists();
+  tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
+  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Playlist wählen" }),
+  );
+  expect(aktuellerSchritt()).toBe("5Playlist");
+});
+
 test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () => {
   mitSupabase();
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });

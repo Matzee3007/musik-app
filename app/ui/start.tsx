@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Buehne from "@/app/ui/buehne";
+import Fortschritt from "@/app/ui/fortschritt";
 import Knopf from "@/app/ui/knopf";
 import ModusWahl from "@/app/ui/modus-wahl";
 import OrtWahl from "@/app/ui/ort-wahl";
@@ -197,12 +198,7 @@ export default function Start({
         />
       );
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 p-8 text-center">
-        <h1 className="font-schild text-4xl text-akzent sm:text-5xl">
-          Musik-Bingo
-        </h1>
-        {inhalt}
-      </div>
+      <Huelle schritt={!supabase ? undefined : !modus ? 2 : 3}>{inhalt}</Huelle>
     );
   }
 
@@ -257,11 +253,16 @@ export default function Start({
 
   // Im Raum wie im Studio: links oben die Schublade mit Code und Spielern, schmaler als lg steht sie über dem Inhalt.
   // Sie bleibt beim Wechsel von der Lobby zur Playlist an derselben Stelle, damit der Kanal verbunden bleibt.
+  // Die Linie steht auf Modus, Lobby und Playlist, nicht im Spiel und nicht beim Vorbereiten.
+  const schritt = inLobby
+    ? 4
+    : !modus
+      ? 2
+      : !demo && token && !gewaehlt
+        ? 5
+        : undefined;
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 p-8 text-center">
-      <h1 className="font-schild text-4xl text-akzent sm:text-5xl">
-        Musik-Bingo
-      </h1>
+    <Huelle schritt={schritt}>
       <div
         className={`relative flex w-full flex-col items-center gap-8 ${inLobby ? "" : "pt-14 lg:pt-0"}`}
       >
@@ -285,7 +286,7 @@ export default function Start({
         {!inLobby && raumOffen.dj !== undefined && <TonTeilen kanal={kanal} />}
         {inhalt && <div className="flex w-full justify-center">{inhalt}</div>}
       </div>
-    </div>
+    </Huelle>
   );
 
   // Playlist, Vorbereiten und Demo, im Raum nach der Lobby, ohne Supabase gleich nach dem Anmelden.
@@ -339,4 +340,28 @@ export default function Start({
       </div>
     );
   }
+}
+
+// Hülle der Seiten nach der Startseite (mock-final.html): oben die Wortmarke über einer Haarlinie, darunter auf Modus,
+// Ort, Lobby und Playlist die Fortschrittslinie.
+function Huelle({
+  schritt,
+  children,
+}: {
+  schritt?: 1 | 2 | 3 | 4 | 5;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-1 flex-col gap-10 p-4 lg:px-16 lg:pt-10 lg:pb-16">
+      <header className="flex min-h-10 items-center border-b border-linie pb-3">
+        <h1 className="font-schild text-[23px] leading-none font-semibold tracking-[0.01em]">
+          Musik-Bingo
+        </h1>
+      </header>
+      {schritt && <Fortschritt schritt={schritt} />}
+      <div className="flex w-full flex-1 flex-col items-center gap-8 text-center">
+        {children}
+      </div>
+    </div>
+  );
 }
