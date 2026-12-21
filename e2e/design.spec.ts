@@ -189,43 +189,38 @@ for (const [breite, hoch] of [
   });
 }
 
-// Lobby der Demo (ADR 0013): Hauptaktion und Raum schließen sichtbar und nicht überdeckt.
+// Lobby der Demo (ADR 0013): Die Hauptaktion steht ohne Scrollen da, auch am Handy, Raum schließen ist nicht überdeckt.
 for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Lobby bei ${breite} px ohne seitliches Scrollen, Schublade ein und aus`, async ({
+  test(`Lobby bei ${breite} px: Spiel starten ohne Scrollen sichtbar, kein seitliches Scrollen`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
       viewport: { width: breite, height: hoch },
     });
     const seite = await kontext.newPage();
-    const breiteDerSeite = () =>
-      seite.evaluate(() => document.documentElement.scrollWidth);
     await raumEroeffnen(seite);
-    const anmelden = seite.getByRole("button", { name: "Spiel starten" });
-    for (const umschalten of [false, true]) {
-      if (umschalten)
-        await seite.getByRole("button", { name: "Raum ausblenden" }).click();
-      expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-      const pruefen = umschalten
-        ? [anmelden]
-        : [anmelden, seite.getByRole("button", { name: "Raum schließen" })];
-      for (const ziel of pruefen) {
-        await ziel.scrollIntoViewIfNeeded();
-        await expect(ziel).toBeInViewport();
-        // Liegt an der Mitte des Knopfs ein anderes Element obenauf, ist er überdeckt oder abgeschnitten.
-        // Anders als ein Probeklick geht das auch, wenn Anmelden ohne Client-ID aus ist (Review PR #85, Fund 5).
-        expect(
-          await ziel.evaluate((e) => {
-            const r = e.getBoundingClientRect();
-            return e.contains(
-              document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
-            );
-          }),
-        ).toBe(true);
-      }
+    const starten = seite.getByRole("button", { name: "Spiel starten" });
+    await expect(starten).toBeInViewport();
+    expect(
+      await seite.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(breite);
+    for (const ziel of [
+      starten,
+      seite.getByRole("button", { name: "Raum schließen" }),
+    ]) {
+      await ziel.scrollIntoViewIfNeeded();
+      // Liegt an der Mitte des Knopfs ein anderes Element obenauf, ist er überdeckt oder abgeschnitten.
+      expect(
+        await ziel.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return e.contains(
+            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+          );
+        }),
+      ).toBe(true);
     }
     await kontext.close();
   });

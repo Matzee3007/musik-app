@@ -14,7 +14,8 @@ test("ein Handy, das zurückkommt, wird am Tisch wieder normal", async ({
   await handy.goto(`/raum/${code}`);
   await handy.getByLabel("Dein Name").fill("Anna");
   await handy.getByRole("button", { name: "Beitreten" }).click();
-  const anna = tisch.getByText("Anna", { exact: true });
+  // In der Lobby trägt die Zeile der Spielerliste den Zustand.
+  const anna = tisch.getByRole("listitem").filter({ hasText: "Anna" });
   await expect(anna).not.toHaveAttribute("aria-disabled");
 
   await handyKontext.setOffline(true);

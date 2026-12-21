@@ -209,10 +209,11 @@ export default function Start({
   if (token === undefined) return null;
   const raumOffen = tischRaum;
 
-  // Die Lobby, bis der DJ angemeldet ist oder die Demo läuft und weiter wählt.
-  const inLobby = !weiter || (!token && !demo);
+  // Die Lobby, bis der DJ angemeldet ist oder die Demo läuft und weiter wählt. Beim Ändern des Modus (modus null)
+  // steht die Modus-Wahl neben der Schublade.
+  const inLobby = modus !== null && (!weiter || (!token && !demo));
 
-  let inhalt: React.ReactNode;
+  let inhalt: React.ReactNode = null;
   if (!modus) {
     inhalt = (
       <div className="w-full lg:pl-72">
@@ -223,36 +224,36 @@ export default function Start({
         />
       </div>
     );
-  } else if (inLobby) {
-    inhalt = (
-      <div className="flex flex-col items-center gap-4 lg:pl-72">
-        {token ? (
-          <Knopf onClick={() => setWeiter(true)}>Playlist wählen</Knopf>
-        ) : demo ? (
-          <Knopf onClick={() => setWeiter(true)}>Spiel starten</Knopf>
-        ) : (
-          <>
-            <Knopf disabled={!id} onClick={anmelden}>
-              Mit Spotify anmelden
-            </Knopf>
-            <Knopf
-              art="neben"
-              onClick={() => {
-                setDemo(true);
-                setWeiter(true);
-              }}
-            >
-              Demo starten
-            </Knopf>
-          </>
-        )}
-        {ohneClientIdHinweis}
-        {unerreichbarHinweis}
-      </div>
-    );
-  } else {
+  } else if (!inLobby) {
     inhalt = ablauf();
   }
+
+  const lobbyAktion = inLobby && (
+    <div className="flex w-full flex-col items-start gap-4">
+      {token ? (
+        <Knopf onClick={() => setWeiter(true)}>Playlist wählen</Knopf>
+      ) : demo ? (
+        <Knopf onClick={() => setWeiter(true)}>Spiel starten</Knopf>
+      ) : (
+        <>
+          <Knopf disabled={!id} onClick={anmelden}>
+            Mit Spotify anmelden
+          </Knopf>
+          <Knopf
+            art="neben"
+            onClick={() => {
+              setDemo(true);
+              setWeiter(true);
+            }}
+          >
+            Demo starten
+          </Knopf>
+        </>
+      )}
+      {ohneClientIdHinweis}
+      {unerreichbarHinweis}
+    </div>
+  );
 
   // Im Raum wie im Studio: links oben die Schublade mit Code und Spielern, schmaler als lg steht sie über dem Inhalt.
   // Sie bleibt beim Wechsel von der Lobby zur Playlist an derselben Stelle, damit der Kanal verbunden bleibt.
@@ -261,12 +262,17 @@ export default function Start({
       <h1 className="font-schild text-4xl text-akzent sm:text-5xl">
         Musik-Bingo
       </h1>
-      <div className="relative flex w-full flex-col items-center gap-8 pt-14 lg:pt-0">
+      <div
+        className={`relative flex w-full flex-col items-center gap-8 ${inLobby ? "" : "pt-14 lg:pt-0"}`}
+      >
         <RaumKopf
           code={raumOffen.code}
           kanal={kanal}
           stand={stand}
           dj={raumOffen.dj}
+          ansicht={inLobby ? "lobby" : "schublade"}
+          modus={modus ?? tischRaumModus(raumOffen)}
+          aktion={lobbyAktion}
           onGeschlossen={() => {
             setTischRaum(null);
             setStand(null);
@@ -277,7 +283,7 @@ export default function Start({
         />
         {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
         {!inLobby && raumOffen.dj !== undefined && <TonTeilen kanal={kanal} />}
-        <div className="flex w-full justify-center">{inhalt}</div>
+        {inhalt && <div className="flex w-full justify-center">{inhalt}</div>}
       </div>
     </div>
   );

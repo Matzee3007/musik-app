@@ -137,7 +137,13 @@ test("Raum ist sichtbar, bis er ausgeblendet wird, und bleibt es über ein Neula
   raumSichtbarSpeichern(false);
   expect(raumSichtbar()).toBe(false);
   raumSichtbarSpeichern(true);
-  expect(localStorage.getItem("musik-app:raum-sichtbar")).toBeNull();
+  expect(raumSichtbar()).toBe(true);
+});
+
+test("ohne gespeicherte Wahl gilt der Standard, eine Wahl geht vor", () => {
+  expect(raumSichtbar(false)).toBe(false);
+  raumSichtbarSpeichern(true);
+  expect(raumSichtbar(false)).toBe(true);
 });
 
 test("Schließen des Raums vergisst, dass er ausgeblendet war", () => {

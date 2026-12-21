@@ -78,8 +78,17 @@ export class Tisch {
     return (await this.seite.getByRole("status").textContent())!;
   }
 
+  // Am Handy beginnt die Schublade im Spiel zugeklappt (Plan 2026-12-21-redesign-plattenseite), dann erst aufklappen.
+  private async schubladeOeffnen() {
+    const zeigen = this.seite.getByRole("button", {
+      name: /^Raum [A-Z]{4} zeigen$/,
+    });
+    if (await zeigen.isVisible()) await zeigen.click();
+  }
+
   // Verbundene Spieler stehen normal in der Leiste, gegangene ausgegraut.
   async zeigtVerbunden(name: string, verbunden: boolean) {
+    await this.schubladeOeffnen();
     const eintrag = this.seite.getByRole("listitem").filter({
       hasText: new RegExp(`^${name}( \\d+)?$`),
     });
@@ -96,6 +105,7 @@ export class Tisch {
 
   // Die Leiste zeigt "Anna 3" für verbundene Spieler mit Stand im laufenden Spiel.
   async zeigt(name: string, abgehakt: number) {
+    await this.schubladeOeffnen();
     await expect(
       this.seite.getByText(`${name} ${abgehakt}`, { exact: true }),
     ).toBeVisible();

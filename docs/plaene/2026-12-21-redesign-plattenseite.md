@@ -227,7 +227,7 @@ nicht läuft. Aufgabe 8 ergänzt nur noch die neuen Prüfungen. `npx playwright 
   schließen“ darunter. Kanal, Presence und Nachrichten laufen in beiden Ansichten gleich, die Komponente bleibt beim
   Wechsel Lobby → Playlist gemountet (nur `ansicht` wechselt).
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 test("Lobby zeigt Code auf dem Label, Modus und Ort, Spieler als nummerierte Liste", ...);
@@ -238,13 +238,13 @@ test("Wechsel von Lobby zu Schublade verbindet den Kanal nicht neu", ...); // ve
 test("ohne gespeicherte Wahl beginnt die Schublade unter lg zugeklappt", ...); // matchMedia("(min-width: 1024px)") false → Knopf "Raum KWQZ zeigen"
 ```
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
-- [ ] **Schritt 3: Lobby-Ansicht in `raum-kopf.tsx`, `start.tsx` gibt `ansicht`, `modus` und `aktion` weiter**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 3: Lobby-Ansicht in `raum-kopf.tsx`, `start.tsx` gibt `ansicht`, `modus` und `aktion` weiter**
 
   Am Handy: Label höchstens 200 px, Hauptaktion vor dem QR-Code, damit sie ohne Scrollen sichtbar ist.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
-- [ ] **Schritt 5: Prüfen und committen** · `bash checks.sh` · Commit „Show the lobby as a record label“
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 5: Prüfen und committen** · `bash checks.sh` · Commit „Show the lobby as a record label“
 
 ### Aufgabe 4: Farben und Schriften
 

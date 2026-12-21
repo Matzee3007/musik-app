@@ -6,9 +6,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import RaumKopf from "@/app/ui/raum-kopf";
+import type { SpielModus } from "@/lib/spiel";
 import {
   raumSichtbar,
   raumSichtbarSpeichern,
@@ -292,4 +294,109 @@ test("ausgeblendet steht ein Fehler unter dem Knopf", async () => {
   raum.stoerung = "Keine Verbindung zum Raum.";
   raum.neuerStand({ spiel: "s1", runde: null, bingo: [] });
   expect(await screen.findByText("Keine Verbindung zum Raum.")).toBeDefined();
+});
+
+function lobby(
+  raum = nachgebauterRaum(),
+  modus: SpielModus = "buzzer",
+  dj?: string,
+) {
+  tischRaumSpeichern({ code: "ABCD", bekannt: [], modus, ...(dj && { dj }) });
+  return render(
+    <RaumKopf
+      code="ABCD"
+      kanal={raum.oeffnen("ABCD", "t")}
+      stand={null}
+      onGeschlossen={() => {}}
+      dj={dj}
+      ansicht="lobby"
+      modus={modus}
+      aktion={<button type="button">Playlist wählen</button>}
+    />,
+  );
+}
+
+test("Lobby zeigt Code auf dem Label, Modus und Ort, Spieler als nummerierte Liste", () => {
+  const raum = nachgebauterRaum();
+  lobby(raum);
+  expect(
+    screen.getByRole("heading", { name: "Der Raum ist offen" }),
+  ).toBeDefined();
+  expect(screen.getByLabelText(/^Raum-Code ABCD/)).toBeDefined();
+  expect(screen.getByText("Seite B, Buzzer")).toBeDefined();
+  expect(screen.getByText("Am Tisch")).toBeDefined();
+  expect(screen.getByTitle("QR-Code für Raum ABCD")).toBeDefined();
+  act(() =>
+    raum.anwesendeSetzen([
+      { schluessel: "s1", rolle: "spieler", name: "Anna" },
+      { schluessel: "s2", rolle: "spieler", name: "Ben" },
+    ]),
+  );
+  act(() =>
+    raum.anwesendeSetzen([{ schluessel: "s2", rolle: "spieler", name: "Ben" }]),
+  );
+  const zeilen = within(
+    screen.getByRole("list", { name: "Spieler" }),
+  ).getAllByRole("listitem");
+  expect(zeilen.map((z) => z.textContent)).toEqual([
+    "01Annagetrennt",
+    "02Benverbunden",
+  ]);
+  expect(zeilen[0].getAttribute("aria-disabled")).toBe("true");
+  expect(screen.getByText("1 von 2 verbunden")).toBeDefined();
+});
+
+test("Lobby im Online-Raum zeigt Seite A und den Link", () => {
+  lobby(nachgebauterRaum(), "normal", "Matthias");
+  expect(screen.getByText("Seite A, Klassisch")).toBeDefined();
+  expect(screen.getByText("Online")).toBeDefined();
+  expect(screen.getByText(/^Link schicken: .*\/raum\/ABCD$/)).toBeDefined();
+});
+
+test("Lobby ohne Spieler zeigt den Leer-Zustand", () => {
+  lobby();
+  expect(
+    screen.getByText("Noch niemand im Raum. Code oder QR zeigen."),
+  ).toBeDefined();
+});
+
+test("Lobby zeigt die übergebene Aktion und Raum schließen, aber keinen Knopf zum Ausblenden", () => {
+  lobby();
+  expect(screen.getByRole("button", { name: "Playlist wählen" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Raum schließen" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Raum ausblenden" })).toBeNull();
+});
+
+test("Wechsel von Lobby zu Schublade verbindet den Kanal nicht neu", async () => {
+  const raum = nachgebauterRaum();
+  const verbinden = vi.fn(async () => []);
+  const kanal = { ...raum.oeffnen("ABCD", "t"), verbinden };
+  tischRaumSpeichern({ code: "ABCD", bekannt: [] });
+  const zeigen = (ansicht: "lobby" | "schublade") => (
+    <RaumKopf
+      code="ABCD"
+      kanal={kanal}
+      stand={null}
+      onGeschlossen={() => {}}
+      ansicht={ansicht}
+      modus="normal"
+    />
+  );
+  const { rerender } = render(zeigen("lobby"));
+  await waitFor(() => expect(verbinden).toHaveBeenCalledOnce());
+  rerender(zeigen("schublade"));
+  expect(screen.getByRole("button", { name: "Raum ausblenden" })).toBeDefined();
+  await waitFor(() => expect(verbinden).toHaveBeenCalledOnce());
+});
+
+test("ohne gespeicherte Wahl beginnt die Schublade unter lg zugeklappt", () => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: false })),
+  );
+  kopf();
+  expect(
+    screen.getByRole("button", { name: "Raum ABCD zeigen" }),
+  ).toBeDefined();
+  vi.unstubAllGlobals();
 });

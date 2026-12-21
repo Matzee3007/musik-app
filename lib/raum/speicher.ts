@@ -107,14 +107,15 @@ export function lautstaerkeSpeichern(wert: number): void {
   localStorage.setItem(LAUTSTAERKE, String(wert));
 }
 
-// Am Tisch: Code, QR-Code und Spieler sind sichtbar, bis der DJ sie ausblendet, auch über ein Neuladen hinweg.
-export function raumSichtbar(): boolean {
-  return localStorage.getItem(RAUM_SICHTBAR) !== "aus";
+// Am Tisch: Code, QR-Code und Spieler bleiben so, wie der DJ sie zuletzt gestellt hat, auch über ein Neuladen hinweg.
+// Ohne gespeicherte Wahl gilt standard (am Handy zugeklappt, Plan 2026-12-21-redesign-plattenseite).
+export function raumSichtbar(standard = true): boolean {
+  const wert = localStorage.getItem(RAUM_SICHTBAR);
+  return wert === null ? standard : wert !== "aus";
 }
 
 export function raumSichtbarSpeichern(an: boolean): void {
-  if (an) localStorage.removeItem(RAUM_SICHTBAR);
-  else localStorage.setItem(RAUM_SICHTBAR, "aus");
+  localStorage.setItem(RAUM_SICHTBAR, an ? "an" : "aus");
 }
 
 export function tabSchluessel(): string {
