@@ -163,14 +163,21 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   Name“ unter den Karten, „Weiter“ erst mit gültigem Namen (`nameLesen`).
 - `e2e/hilfen/raum.ts` `raumEroeffnen` klickt nach jeder Karte „Weiter“.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** „Modus: Klick auf eine Karte wählt sie, erst Weiter ruft onWaehlen“,
+- [x] **Schritt 1: Fehlschlagende Tests:** „Modus: Klick auf eine Karte wählt sie, erst Weiter ruft onWaehlen“,
   „Modus: ohne Wahl ist Weiter aus“, „Ort: Online ohne Namen lässt Weiter aus, mit Namen ruft Weiter onOnline“, „Ort:
   Am Tisch und Weiter ruft onTisch“, „genau ein haupt-knopf auf Modus und Ort“. In `start.test.tsx` die Abläufe um
   „Weiter“ ergänzen.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock (Screens „Modus“ und „Ort“)**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3`**
-- [ ] **Schritt 5: Committen** · „Choose mode and place with a clear next button“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach Mock (Screens „Modus“ und „Ort“)**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3`**
+- [x] **Schritt 5: Committen** · „Choose mode and place with a clear next button“
+
+> Abweichung (technischer Weg): `Seite` ist in `Rahmen`, `Spalte` und `Inhalt` geteilt. Modus und Ort liefern nur
+> Spalte und Inhalt, den Rahmen setzt `start.tsx`, damit `RaumKopf` (hält die Verbindung zum Raum) beim Wechsel der
+> Screens nicht neu verbindet. Dazu `Frage`, `Auswahlen` und `TextKnopf`. „← Zurück“ auf dem Ort ersetzt „Modus
+> ändern“, der Modus steht in der Kopfzeile. Beobachtung: Im Dreifachlauf aller Browser-Tests hing
+> `spieleabend.spec.ts` (WebKit) dreimal an einem Klick, den Playwright als „html intercepts pointer events“ meldet,
+> einmal auch direkt danach einzeln. Danach einzeln 1/1 und dreifach 3/3 grün. Bei Aufgabe 8 erneut beobachten.
 
 ### Aufgabe 4: Lobby, Playlist und Vorbereiten
 

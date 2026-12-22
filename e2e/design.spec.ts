@@ -191,10 +191,13 @@ for (const [breite, hoch] of [
     const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
     await klassisch.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    const weiter = seite.getByRole("button", { name: /^Weiter/ });
     await klassisch.click();
+    await weiter.click();
     await seite.getByRole("button", { name: /^Online/ }).click();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
+    await weiter.click();
     const playlistWaehlen = seite.getByRole("button", {
       name: "Playlist wählen",
     });

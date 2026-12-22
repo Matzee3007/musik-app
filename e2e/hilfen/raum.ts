@@ -33,14 +33,16 @@ export async function alleSchliessen() {
 export async function raumEroeffnen(seite: Page, dj?: string): Promise<string> {
   await seite.goto("/");
   await seite.getByRole("button", { name: "Demo starten" }).click();
+  const weiter = seite.getByRole("button", { name: /^Weiter/ });
   await seite.getByRole("button", { name: /^Klassisch/ }).click();
+  await weiter.click();
   if (dj === undefined) {
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
   } else {
     await seite.getByRole("button", { name: /^Online/ }).click();
     await seite.getByLabel("Dein Name").fill(dj);
-    await seite.getByRole("button", { name: "Online-Raum eröffnen" }).click();
   }
+  await weiter.click();
   const code = await seite.getByText(/^[A-Z]{4}$/).textContent();
   expect(code).toMatch(/^[A-Z]{4}$/);
   return code!;

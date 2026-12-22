@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Rahmen } from "@/app/ui/aktionsspalte";
 import Buehne from "@/app/ui/buehne";
 import Fortschritt from "@/app/ui/fortschritt";
 import Knopf from "@/app/ui/knopf";
-import ModusWahl from "@/app/ui/modus-wahl";
+import ModusWahl, { MODUS_NAME } from "@/app/ui/modus-wahl";
 import OrtWahl from "@/app/ui/ort-wahl";
 import PlaylistAuswahl from "@/app/ui/playlist-auswahl";
 import RaumKopf from "@/app/ui/raum-kopf";
@@ -197,8 +198,13 @@ export default function Start({
           onModusAendern={() => setModus(null)}
         />
       );
+    if (!supabase) return <Huelle>{inhalt}</Huelle>;
     return (
-      <Huelle schritt={!supabase ? undefined : !modus ? 2 : 3}>{inhalt}</Huelle>
+      <Rahmen
+        kontext={modus ? `Neuer Raum · ${MODUS_NAME[modus]}` : "Neuer Raum"}
+      >
+        {inhalt}
+      </Rahmen>
     );
   }
 

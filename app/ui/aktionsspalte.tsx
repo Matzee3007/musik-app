@@ -16,6 +16,23 @@ export function Seite({
   children: React.ReactNode;
 }) {
   return (
+    <Rahmen kontext={kontext}>
+      <Spalte>{spalte}</Spalte>
+      <Inhalt>{children}</Inhalt>
+    </Rahmen>
+  );
+}
+
+// Kopfzeile und Raster. Die Screens liefern Spalte und Inhalt als Kinder, so kann start.tsx den Rahmen und den
+// RaumKopf (hält die Verbindung zum Raum) beim Wechsel der Screens an derselben Stelle lassen.
+export function Rahmen({
+  kontext,
+  children,
+}: {
+  kontext?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
     <div className="flex w-full flex-1 flex-col text-left">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linie px-5 py-3.5 md:px-10 md:py-4">
         <h1 className="font-schild text-[22px] leading-none tracking-[0.5px] uppercase">
@@ -23,20 +40,46 @@ export function Seite({
         </h1>
         {kontext && <p className="text-[15px] text-gedaempft">{kontext}</p>}
       </header>
-      <div className="grid flex-1 content-start md:grid-cols-[360px_minmax(0,1fr)] md:content-stretch">
-        <aside
-          aria-label="Was jetzt?"
-          className="grid min-w-0 content-start gap-4 border-b border-linie bg-flaeche px-5 py-[22px] md:border-r md:border-b-0 md:px-7 md:py-8"
-        >
-          <h2 className="text-2xl leading-tight font-bold">Was jetzt?</h2>
-          {spalte}
-        </aside>
-        <main className="grid min-w-0 content-start gap-6 px-5 py-6 md:px-10 md:py-9">
-          {children}
-        </main>
+      <div className="grid flex-1 grid-rows-[auto_1fr] content-start md:grid-cols-[360px_minmax(0,1fr)] md:content-stretch">
+        {children}
       </div>
     </div>
   );
+}
+
+// Die Spalte „Was jetzt?“: am Laptop links über die volle Höhe, am Handy oben.
+export function Spalte({ children }: { children: React.ReactNode }) {
+  return (
+    <aside
+      aria-label="Was jetzt?"
+      className="grid min-w-0 content-start gap-4 border-b border-linie bg-flaeche px-5 py-[22px] md:col-start-1 md:row-span-2 md:row-start-1 md:border-r md:border-b-0 md:px-7 md:py-8"
+    >
+      <h2 className="text-2xl leading-tight font-bold">Was jetzt?</h2>
+      {children}
+    </aside>
+  );
+}
+
+export function Inhalt({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="grid min-w-0 content-start gap-6 px-5 py-6 md:col-start-2 md:row-span-2 md:row-start-1 md:px-10 md:py-9">
+      {children}
+    </main>
+  );
+}
+
+// Große Frage oben im Inhalt, z. B. „Wähle einen Modus“.
+export function Frage({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="font-schild text-[40px] leading-none tracking-[0.5px] uppercase md:text-[60px]">
+      {children}
+    </h2>
+  );
+}
+
+// Zwei Auswahlkarten nebeneinander, am Handy untereinander.
+export function Auswahlen({ children }: { children: React.ReactNode }) {
+  return <div className="grid gap-3.5 lg:grid-cols-2">{children}</div>;
 }
 
 // Der eine gefüllte Knopf je Screen. Die Klasse haupt-knopf ist das Prüfmerkmal der Tests.
