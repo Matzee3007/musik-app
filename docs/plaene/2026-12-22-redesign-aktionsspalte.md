@@ -318,9 +318,18 @@ Supabase und Spotify ruft der Plan nicht neu auf.
 - Ändern: `e2e/design.spec.ts`, betroffene Specs; ungenutzte Komponenten entfernen (`Knopf`, `LINK`, `Platte`,
   `ModusZeile`, falls nichts sie mehr nutzt)
 
-- [ ] **Schritt 1: Browser-Test „Startseite, Modus, Ort, Lobby und Playlist bei 1440 und 390 px ohne seitliches
+- [x] **Schritt 1: Browser-Test „Startseite, Modus, Ort, Lobby und Playlist bei 1440 und 390 px ohne seitliches
   Scrollen“ und „auf Modus, Ort, Lobby, Playlist und Tisch genau ein Hauptknopf sichtbar“ (`.haupt-knopf` zählt 1)**
-- [ ] **Schritt 2: `npx playwright test --repeat-each=3` grün**
-- [ ] **Schritt 3: Screenshots aller Screens (1280 und 390) neben `mock.html?v=b3` legen, Abweichungen beheben oder hier
+- [x] **Schritt 2: `npx playwright test --repeat-each=3` grün**
+- [x] **Schritt 3: Screenshots aller Screens (1280 und 390) neben `mock.html?v=b3` legen, Abweichungen beheben oder hier
   notieren**
-- [ ] **Schritt 4: `bash checks.sh`, committen** · „Update browser tests for the action column“
+- [x] **Schritt 4: `bash checks.sh`, committen** · „Update browser tests for the action column“
+
+> Abgleich mit dem Mock (Screenshots bei 1280 × 800 und 390 px): Tisch, Spalte, Zeitleiste und Handy-Karte entsprechen
+> B3. Behoben: Der Punkt der Zeitleiste wurde vom Scrollen der Liste halb abgeschnitten (Linie jetzt je Eintrag).
+> Bleibende Abweichungen: Kontext der Kopfzeile ist Raum, Modus und Ort statt „Runde 7“ (Aufgabe 6); „Andere Playlist“
+> und „Demo beenden“ bleiben als Links über dem Inhalt; das Handy zeigt „Was jetzt?“ als kompakten Kasten über der
+> Karte statt als volle Spalte (Aufgabe 7). `Knopf` bleibt, er dient noch Speichern, Richtig/Falsch und dem Ton;
+> `Platte` und `ModusZeile` gibt es nicht mehr.
+> Prüfung: `checks.sh` grün (490 Tests), Browser-Tests dreifach 69/69 grün, auch der Spieleabend in WebKit.
+

@@ -187,16 +187,20 @@ for (const [breite, hoch] of [
     );
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
+    // Jeder Screen hat genau eine Hauptaktion (Plan 2026-12-22-redesign-aktionsspalte).
+    const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
     await seite.goto("/");
     // Angemeldet kommt zuerst die Modus-Wahl, dann der Ort, die Lobby und die Playlists (ADR 0013).
     const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
     await klassisch.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     const weiter = seite.getByRole("button", { name: /^Weiter/ });
     await klassisch.click();
     await weiter.click();
     await seite.getByRole("button", { name: /^Online/ }).click();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
     await weiter.click();
     const playlistWaehlen = seite.getByRole("button", {
@@ -204,10 +208,12 @@ for (const [breite, hoch] of [
     });
     await playlistWaehlen.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     await playlistWaehlen.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     const zeilen = await lang.evaluate(
       (e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight),
     );
@@ -249,6 +255,12 @@ for (const [breite, hoch] of [
         }),
       ).toBe(true);
     }
+    // Am Tisch genau ein Hauptknopf, auch in der Lobby.
+    const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
+    expect(await hauptKnoepfe()).toBe(1);
+    await starten.click();
+    await seite.getByRole("button", { name: "Rad drehen" }).waitFor();
+    expect(await hauptKnoepfe()).toBe(1);
     await kontext.close();
   });
 }

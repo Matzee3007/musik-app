@@ -10,11 +10,11 @@ export default function Zeitleiste({ runden }: { runden: Runde[] }) {
         <p className="text-gedaempft">Noch kein Song gespielt.</p>
       ) : (
         // Höhe begrenzt, damit der Tisch auch nach vielen Runden ohne Scrollen auf den Laptop passt.
-        <ol className="max-h-56 overflow-y-auto border-l border-dashed border-rand/70 pl-4">
+        <ol className="max-h-56 overflow-y-auto pl-5">
           {runden.map((r) => (
             <li
               key={r.nummer}
-              className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-2 before:-left-[21px] before:size-[9px] before:rounded-full before:bg-licht"
+              className="relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pb-3 before:absolute before:top-2 before:-left-5 before:z-10 before:size-[9px] before:rounded-full before:bg-licht after:absolute after:inset-y-0 after:-left-[16px] after:border-l after:border-dashed after:border-rand/70"
             >
               <time
                 dateTime={new Date(r.beginn).toISOString()}
