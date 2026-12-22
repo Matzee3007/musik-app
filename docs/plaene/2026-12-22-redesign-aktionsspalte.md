@@ -333,3 +333,14 @@ Supabase und Spotify ruft der Plan nicht neu auf.
 > `Platte` und `ModusZeile` gibt es nicht mehr.
 > Prüfung: `checks.sh` grün (490 Tests), Browser-Tests dreifach 69/69 grün, auch der Spieleabend in WebKit.
 
+## Nachtrag: Funde des plan-pruefer (2026-12-23)
+
+- Behoben: Legende unter der Handy-Karte; `Knopf` nie mehr gefüllt (Richtig, Antwort beenden), „Spiel starten“ ohne Raum
+  als `HauptKnopf`; `LINK` entfernt; Vorbereiten nennt den Fortschritt in der Spalte („Jahre gesucht: n von m.“);
+  Fokusrahmen überall `fokus` 3 px. Neue Tests: Kopfzeile im Spiel (`e2e/design.spec.ts`), „Raum zeigen klappt Code und
+  QR in der Spalte auf“, genau ein Hauptknopf beim Vorbereiten, `Knopf` nie gefüllt.
+- Entschieden (Entwickler, 2026-12-23): Am Handy bleibt im Spiel der kompakte Kasten statt voller Spalte. ADR 0015 und
+  die Projektvision (Song am Tisch in der Spalte) sind angepasst.
+- Zum Abnicken, bleibt so: Die Spalte setzt bei Tailwind `md` (768 px) statt 760 px ein. Während das Rad dreht, gibt es
+  keinen Hauptknopf, der Satz sagt „Gleich steht das Rad.“
+

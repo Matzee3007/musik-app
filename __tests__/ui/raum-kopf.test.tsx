@@ -288,6 +288,15 @@ test("ausgeblendet bleibt der Raum nach dem Neuladen ausgeblendet", () => {
   expect(raumSichtbar()).toBe(true);
 });
 
+test("Raum zeigen klappt Code und QR in der Spalte auf", () => {
+  raumSichtbarSpeichern(false);
+  kopf();
+  fireEvent.click(screen.getByRole("button", { name: "Raum ABCD zeigen" }));
+  const raum = screen.getByRole("region", { name: "Raum" });
+  expect(within(raum).getByText("ABCD")).toBeDefined();
+  expect(within(raum).getByTitle("QR-Code für Raum ABCD")).toBeDefined();
+});
+
 test("ausgeblendet steht ein Fehler unter dem Knopf", async () => {
   const raum = kopf();
   await waitFor(() => expect(raum.angemeldet).toHaveLength(1));

@@ -23,10 +23,14 @@ Variante **B3 Aktionsspalte** aus
 [[projects/musik-app/docs/plaene/2026-12-22-redesign-aktionsspalte|Plan Redesign Aktionsspalte]], Mock
 `docs/plaene/2026-12-22-redesign-aktionsspalte/mock.html?v=b3`.
 
-- Jeder Screen hat genau einen gefüllten Hauptknopf (weiß, mindestens 64 px). Ausnahme ist die Startseite mit einem
+- Jeder Screen hat genau einen gefüllten Hauptknopf (weiß, mindestens 64 px). Alle anderen Knöpfe haben einen Rahmen. Ausnahme ist die Startseite mit einem
   Knopf je Weg (DJ und Mitspieler).
 - Am Laptop steht links die feste Spalte „Was jetzt?“ mit einem Satz Anleitung, Hauptknopf und Nebenaktionen, rechts
-  nur Inhalt. Am Handy steht die Spalte oben.
+  nur Inhalt. Am Handy steht die Spalte oben (Start, Modus, Ort, Lobby, Beitritt). Im Spiel zeigt das Handy statt der
+  Spalte einen kompakten Kasten „Was jetzt?“ über der Karte, damit Karte und Notizen bei 360 × 780 px ohne Scrollen
+  passen (Entscheidung des Entwicklers am 2026-12-23).
+- Am Tisch steht der Song (Cover, Titel, Interpret, Jahr, Jahrzehnt) in der Spalte, groß im Inhalt nur die Lösung der
+  Kategorie (Entscheidung des Entwicklers am 2026-12-22, Plan Aufgabe 6).
 - Auswahlen (Modus, Ort, Playlist) sind Karten mit „Auswählen“. Weiter geht es mit dem Hauptknopf „Weiter“.
 - Farben als Tailwind-Tokens: `grund` #131313, `flaeche` #1b1b1b, `ebene` #262626, `linie` #2e2e2e, `rand` #8a8a8a,
   `akzent` und `licht` #ffffff, `gedaempft` #a8a8a8, `signal` #ff6b5a, `rost` #3a1a16, `fokus` #4cc3ff, `verbunden`
@@ -48,7 +52,7 @@ Variante **B3 Aktionsspalte** aus
 
 ## Konsequenzen
 
-- Alle Screens ziehen in die Aktionsspalte, auch Tisch, Handy-Karte und Beitritt.
+- Alle Screens ziehen in die Aktionsspalte, auch Tisch und Beitritt. Die Handy-Karte bekommt nur den Kasten „Was jetzt?“.
 - Die Fortschrittslinie und das Plattenlabel aus ADR 0014 entfallen.
 - Modus, Ort und Playlist brauchen zwei Klicks (Auswählen, Weiter).
 - Der Spielzustand bekommt einen Verlauf der Runden (nur am Tisch, nicht gespeichert, nicht an die Handys geschickt).

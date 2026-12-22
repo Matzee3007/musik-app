@@ -261,6 +261,10 @@ for (const [breite, hoch] of [
     await starten.click();
     await seite.getByRole("button", { name: "Rad drehen" }).waitFor();
     expect(await hauptKnoepfe()).toBe(1);
+    // Auch im Spiel nennt die Kopfzeile den Raum, Nachzügler finden den Code ohne Aufklappen.
+    await expect(seite.locator("header")).toContainText(
+      /Raum [A-Z]{4} · Klassisch · Am Tisch/,
+    );
     await kontext.close();
   });
 }

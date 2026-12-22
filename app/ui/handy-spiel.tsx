@@ -398,6 +398,21 @@ export default function HandySpiel({
             hervorgehoben={linie ?? undefined}
             felder={notizen ? "hoch" : "hoeher"}
           />
+          <ul
+            aria-label="Kategorien"
+            className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-licht/75"
+          >
+            {KATEGORIEN.map((k) => (
+              <li key={k.id} className="flex items-center gap-1.5">
+                <i
+                  aria-hidden
+                  className="inline-block size-2.5 rounded-[2px]"
+                  style={{ backgroundColor: k.farbe }}
+                />
+                {k.name}
+              </li>
+            ))}
+          </ul>
         </div>
         {notizen && (
           <label className="flex w-full max-w-sm flex-col gap-1 text-left text-licht/70">
@@ -407,12 +422,12 @@ export default function HandySpiel({
               key={`${stand.spiel}-${stand.runde?.nummer}`}
               rows={3}
               // Auf niedrigen Handys nur 2 Zeilen, damit Karte und Notizen auch mit „Bingo!“ ohne Scrollen passen.
-              className="rounded-lg bg-flaeche px-3 py-2 text-licht outline-akzent focus-visible:outline-2 [@media(max-height:800px)]:h-[calc(2lh+1rem)]"
+              className="rounded-lg bg-flaeche px-3 py-2 text-licht outline-fokus focus-visible:outline-3 [@media(max-height:800px)]:h-[calc(2lh+1rem)]"
             />
           </label>
         )}
         <button
-          className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
           onClick={() => {
             notizenSpeichern(!notizen);
             setNotizen(!notizen);

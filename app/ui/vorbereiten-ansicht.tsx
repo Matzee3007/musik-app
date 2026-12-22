@@ -32,7 +32,7 @@ import {
 
 // Rechts oben: Links liegt im Raum ab lg die Schublade mit Code und QR-Code darüber.
 export const ZURUECK_LINK =
-  "self-end text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2";
+  "self-end text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2";
 
 type Geladen = {
   songs: PlaylistSong[];
@@ -191,7 +191,9 @@ export default function VorbereitenAnsicht({
         <Satz>
           {bereit
             ? "Die Songs sind vorbereitet. Starte das Spiel, wenn alle bereit sind."
-            : "Die Songs werden vorbereitet. Das dauert etwas, beim nächsten Mal geht es schneller."}
+            : fortschritt
+              ? `Jahre gesucht: ${fortschritt.fertig} von ${fortschritt.gesamt}. Das dauert etwas, beim nächsten Mal geht es schneller.`
+              : "Die Songs werden vorbereitet. Das dauert etwas, beim nächsten Mal geht es schneller."}
         </Satz>
         {fehler
           ? fehler.nochmal && (

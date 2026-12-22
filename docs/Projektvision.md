@@ -20,8 +20,8 @@ So läuft eine Runde (Vorbild: Seite B „Experten“ des Originals, Begriffe im
    des Originals) oder ganz. Das lässt sich vor und während des Spiels einstellen. Der Tisch zeigt dazu eine
    animierte Musikspur, die nach dem Ausschnitt stehen bleibt.
 3. Jeder schreibt seine Antwort in die Notizfläche auf dem Handy oder auf Papier, ohne Zeitlimit.
-4. Der DJ drückt „Lösung anzeigen“: Das Bild dreht sich um und zeigt groß die Lösung der Kategorie, darunter Titel,
-   Interpret, Jahr und Jahrzehnt (ab Phase 2 mit Cover).
+4. Der DJ drückt „Lösung anzeigen“: Das Bild dreht sich um und zeigt groß die Lösung der Kategorie, daneben Titel,
+   Interpret, Jahr und Jahrzehnt (ab Phase 2 mit Cover; seit ADR 0015 in der Spalte „Was jetzt?“).
 5. Jeder prüft selbst ([[0002-spieler-pruefen-selbst|ADR 0002]]). Wer richtig liegt, hakt auf seiner Karte ein
    freies Feld in der Farbe der Kategorie nach eigener Wahl ab. Abhaken lässt sich nach einer Rückfrage jederzeit
    zurücknehmen, das Feld ist dann wieder frei.

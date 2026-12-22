@@ -103,7 +103,7 @@ export default function HandyRaum({
       <Mitte>
         <p>Ungültiger Raum-Code.</p>
         <Link
-          className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
           href="/"
         >
           Zur Startseite
