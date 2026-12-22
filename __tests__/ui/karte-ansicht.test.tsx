@@ -52,12 +52,29 @@ test("ohne Angaben ist kein Feld grau oder hervorgehoben", () => {
   ).toBe(false);
 });
 
-test("ein abgehaktes Feld zeigt ein Kreuz, ein freies keins", () => {
+test("ein abgehaktes Feld zeigt ✓, ein freies keins", () => {
   render(
     <KarteAnsicht karte={feldSetzen(karte, 2, true)} onFeldKlick={() => {}} />,
   );
-  expect(felder()[2].querySelector("[data-kreuz]")).not.toBeNull();
-  expect(felder()[3].querySelector("[data-kreuz]")).toBeNull();
+  expect(felder()[2].querySelector("[data-haken]")?.textContent).toBe("✓");
+  expect(felder()[3].querySelector("[data-haken]")).toBeNull();
+});
+
+// Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 7: Nur antippbare Felder sind farbig hervorgehoben.
+test("antippbare Felder tragen data-jetzt, graue und abgehakte nicht", () => {
+  render(
+    <KarteAnsicht
+      karte={feldSetzen(karte, 0, true)}
+      onFeldKlick={() => {}}
+      ausgegraut={(i) => i > 2}
+    />,
+  );
+  expect(felder().map((f) => f.dataset.jetzt === "true")).toEqual([
+    false,
+    true,
+    true,
+    ...Array(22).fill(false),
+  ]);
 });
 
 test("ohne Angabe sind die Felder quadratisch, am Handy hochkant", () => {

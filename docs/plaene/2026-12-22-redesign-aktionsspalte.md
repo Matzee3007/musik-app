@@ -297,13 +297,20 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   „Warte auf das Spiel …“. Kontext „Raum KWQZ · Anna“.
 - Beitritt: Spalte mit „Dein Name“ und HauptKnopf „Beitreten“, Inhalt erklärt kurz das Spiel.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** „antippbare Felder tragen data-jetzt, andere nicht“, „abgehakte Felder
+- [x] **Schritt 1: Fehlschlagende Tests:** „antippbare Felder tragen data-jetzt, andere nicht“, „abgehakte Felder
   zeigen ✓“, „Handy zeigt <Kategorie> ist dran“, „Beitritt hat genau einen haupt-knopf“.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock (Screen „Karte“)**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3` (darin „Felder am Handy zeigen
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach Mock (Screen „Karte“)**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3` (darin „Felder am Handy zeigen
   ihr Wort ganz“ und „Handy … passt ohne Scrollen“)**
-- [ ] **Schritt 5: Committen** · „Restyle the phone card and join page“
+- [x] **Schritt 5: Committen** · „Restyle the phone card and join page“
+
+> Umgesetzt: Felder mit `data-jetzt` (Kategoriefarbe, 3 px weißer Rand), graue Felder dunkel mit farbigem Wort,
+> abgehakte mit ✓ (`data-haken`) statt Kreuz-Stempel, Animation `stempel` aus `globals.css` entfernt. Am Handy ein
+> kompakter Abschnitt „Was jetzt?“ über der Karte („Hör zu und rate: Titel“ bzw. „Titel ist dran“), keine volle
+> Spalte, damit Karte und Notizen bei 360 × 780 ohne Scrollen passen. Beitritt als `Seite` mit genau einem Hauptknopf
+> „Beitreten“. Die Seiten in `app/` rahmen jetzt mit `div` statt `main`, damit es nur ein `main` gibt.
+> Prüfung: `checks.sh` grün (490 Tests), Browser-Tests dreifach 69/69 grün.
 
 ### Aufgabe 8: Aufräumen, Browser-Tests, Abgleich mit dem Mock
 

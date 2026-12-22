@@ -57,6 +57,15 @@ test("Name eingeben und beitreten meldet den Spieler an", async () => {
   expect(handyRaumLaden("ABCD")).toEqual({ code: "ABCD", name: "Anna" });
 });
 
+test("Beitritt hat genau einen Hauptknopf, Beitreten", async () => {
+  const raum = raumMitTisch();
+  render(<HandyRaum code="ABCD" kanalOeffnen={raum.oeffnen} />);
+  await screen.findByLabelText("Dein Name");
+  expect(
+    [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent),
+  ).toEqual(["Beitreten→"]);
+});
+
 test("Name schon vergeben", async () => {
   const raum = nachgebauterRaum();
   raum.anwesendeSetzen([
