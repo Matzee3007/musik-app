@@ -1,19 +1,19 @@
 ---
 titel: Nächste Session
 status: aktiv
-erstellt: 2026-12-19
+erstellt: 2026-12-23
 tags: [session, übergabe]
 ---
 
 # Nächste Session
 
-Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
-[[Lernjournal Phase 4 - Buzzer-Modus live]].
+Stand vom 2026-12-23. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
+[[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #121)
-- **Offene PRs:** keine
+- **Branch:** `main` (nach dem Merge von PR #127, Journal und Übergabe)
+- **Offene PRs:** #124 Next.js-Update und #125 Playwright-Update (Dependabot, noch nicht geprüft)
 - **Nicht committet:** nichts
 
 ## Vor dem Start
@@ -28,19 +28,33 @@ Stand vom 2026-12-19. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
    `git pull` holt den Stand von GitHub, `claude` startet die Session.
 
+## Wartet auf dich
+
+- [ ] Die neue Aktionsspalte einmal selbst ansehen (blockiert: nichts)
+  - Ort im Browser: `https://musik-bingo.vercel.app`, mit Spotify anmelden, Modus, Ort, Lobby, eine Runde spielen
+  - Erwartet: Jeder Screen hat links „Was jetzt?“ mit genau einem weißen Knopf. Was nicht gefällt, als Punkt mitbringen.
+
 ## KI-Radar
 
 - [ ] 2026-12-06 chrome-devtools-mcp einrichten: Claude sieht in der laufenden Web-App Konsole, Netzwerk, Performance-Traces und Barrierefreiheit; nur hier in `.mcp.json` mit fester Version statt `@latest` und `--isolated --no-usage-statistics --no-performance-crux` (Nutzungsdaten gehen sonst an Google), vorher im Repo von chrome-devtools-mcp `docs/configuration.md` lesen, ob `--isolated` wirklich ohne deine Anmeldungen läuft, und gegen Claude in Chrome und Playwright abgrenzen (https://github.com/ChromeDevTools/chrome-devtools-mcp)
 
 ## Womit es weitergeht
 
-**Phase 4 – Eigene Ideen** läuft weiter:
+**Phase 4 – Eigene Ideen** läuft weiter. Das Redesign „Aktionsspalte“ ist fertig (PR #126, [[0015-gestaltung-aktionsspalte|ADR 0015]]).
 
+- [ ] **Dependabot-PRs #124 und #125** einzeln prüfen (`bash checks.sh`, Browser-Tests) und mergen. #124 hebt Next.js
+  an: vorher den Hinweis in `AGENTS.md` zu Upgrades beachten.
 - [ ] **Teil 2 des Online-Modus mit `plan-schreiben` planen:** Notizen in der Auflösung. Jeder schickt seine Notizfläche
   mit, die Auflösung zeigt alle Antworten, der DJ sieht vorher, wer schon etwas notiert hat. Vorher
   `docs/Tools für später.md` auf vorgemerkte Werkzeuge für Phase 4 prüfen.
 - [ ] **Buzzer-Doku nachziehen** (klein): Tool-Notiz für Transformers.js und Whisper in `docs/tools/`, Buzzer-Modus in
   der README, Plan `docs/plaene/2026-12-17-buzzer-modus.md` mit `plan-pruefer` prüfen und abschließen.
+
+**Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
+getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
+neben QR, Spieler als Kärtchen); Kopfzeile zeigt Raum, Modus und Ort statt „Runde 7“; `Knopf` nie mehr gefüllt; Seiten
+rahmen mit `div` statt `main`. Neu beobachten: Der Spieleabend in WebKit hing gelegentlich mit „html intercepts pointer
+events“.
 
 Danach die weiteren Punkte:
 
@@ -95,3 +109,4 @@ prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Id
 
 - `plan-schreiben`: Teil 2 des Online-Modus planen
 - `tdd`: beim Bauen der Notizen in der Auflösung
+- `fehler-diagnose`: falls der WebKit-Hänger wieder auftritt
