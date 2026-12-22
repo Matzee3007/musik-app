@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import Knopf from "@/app/ui/knopf";
+import {
+  Frage,
+  HauptKnopf,
+  Inhalt,
+  Satz,
+  Spalte,
+  TextKnopf,
+} from "@/app/ui/aktionsspalte";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
 import type { Song } from "@/lib/song";
 import type { SpielModus } from "@/lib/spiel";
@@ -157,7 +164,7 @@ export default function VorbereitenAnsicht({
 
   if (spielSongs) {
     return (
-      <div className="flex w-full flex-col items-center gap-4">
+      <Inhalt>
         {/* Beendet das Spiel, die Spielansicht meldet den Handys beim Verschwinden selbst "kein Spiel". */}
         <button
           className={ZURUECK_LINK}
@@ -173,82 +180,89 @@ export default function VorbereitenAnsicht({
           raum={raum}
           modus={modus}
         />
-      </div>
+      </Inhalt>
     );
   }
 
+  const bereit = geladen !== null && geladen.songs.length > 0;
   return (
-    <div className="flex w-full flex-col items-center gap-4">
-      <button className={ZURUECK_LINK} onClick={onZurueck}>
-        Zurück
-      </button>
-      <h2 className="font-schild text-3xl text-akzent">{playlist.name}</h2>
-      {geladen ? (
-        <>
-          <p className="text-sm text-licht/70">
-            {musik === null
-              ? "Musik wird verbunden …"
-              : "fehler" in musik
-                ? `Musik nicht verfügbar: ${musik.fehler}`
-                : "Musik bereit"}
-          </p>
-          <h2 className="font-schild text-2xl">
-            {geladen.songs.length}{" "}
-            {geladen.songs.length === 1 ? "Song" : "Songs"} bereit,{" "}
-            {geladen.uebersprungen} übersprungen
-          </h2>
-          {geladen.songs.length === 0 ? (
-            <p>Keine spielbaren Songs</p>
-          ) : (
-            <Knopf
-              onClick={() => {
-                // Im Klick, sonst lässt der Browser keinen Ton zu.
-                abspieler?.aktivieren();
-                setSpielSongs(
-                  songsFuersSpiel(geladen.songs, gespeicherteJahre()),
-                );
-              }}
-            >
-              Spiel starten
-            </Knopf>
-          )}
-          {geladen.unsicher > 0 && (
-            <p className="text-sm text-licht/70">
-              {geladen.unsicher === 1
-                ? "1 Song mit unsicherem Jahr. Prüfe es bei der Auflösung."
-                : `${geladen.unsicher} Songs mit unsicherem Jahr. Prüfe sie bei der Auflösung.`}
+    <>
+      <Spalte>
+        <Satz>
+          {bereit
+            ? "Die Songs sind vorbereitet. Starte das Spiel, wenn alle bereit sind."
+            : "Die Songs werden vorbereitet. Das dauert etwas, beim nächsten Mal geht es schneller."}
+        </Satz>
+        {fehler
+          ? fehler.nochmal && (
+              <HauptKnopf
+                onClick={() => {
+                  setFehler(null);
+                  setFortschritt(null);
+                  setVersuch((v) => v + 1);
+                }}
+              >
+                Nochmal versuchen
+              </HauptKnopf>
+            )
+          : geladen?.songs.length !== 0 && (
+              <HauptKnopf
+                disabled={!bereit}
+                onClick={() => {
+                  if (!geladen) return;
+                  // Im Klick, sonst lässt der Browser keinen Ton zu.
+                  abspieler?.aktivieren();
+                  setSpielSongs(
+                    songsFuersSpiel(geladen.songs, gespeicherteJahre()),
+                  );
+                }}
+              >
+                Spiel starten
+              </HauptKnopf>
+            )}
+        <TextKnopf onClick={onZurueck}>← Zurück</TextKnopf>
+      </Spalte>
+      <Inhalt>
+        <Frage>{playlist.name}</Frage>
+        {geladen ? (
+          <div className="grid gap-2 text-lg">
+            <p className="text-2xl font-bold">
+              {geladen.songs.length}{" "}
+              {geladen.songs.length === 1 ? "Song" : "Songs"} bereit,{" "}
+              {geladen.uebersprungen} übersprungen
             </p>
-          )}
-        </>
-      ) : fehler ? (
-        <>
-          <p className="text-signal">{fehler.meldung}</p>
-          {fehler.nochmal && (
-            <Knopf
-              art="neben"
-              onClick={() => {
-                setFehler(null);
-                setFortschritt(null);
-                setVersuch((v) => v + 1);
-              }}
-            >
-              Nochmal versuchen
-            </Knopf>
-          )}
-        </>
-      ) : fortschritt ? (
-        <>
-          <p>{`Erscheinungsjahre: ${fortschritt.fertig} von ${fortschritt.gesamt}`}</p>
-          <progress
-            aria-label={`Erscheinungsjahre: ${fortschritt.fertig} von ${fortschritt.gesamt}`}
-            className="w-64 accent-akzent"
-            value={fortschritt.fertig}
-            max={fortschritt.gesamt}
-          />
-        </>
-      ) : (
-        <p>Songs werden geladen …</p>
-      )}
-    </div>
+            {geladen.songs.length === 0 && <p>Keine spielbaren Songs</p>}
+            <p className="text-gedaempft">
+              {musik === null
+                ? "Musik wird verbunden …"
+                : "fehler" in musik
+                  ? `Musik nicht verfügbar: ${musik.fehler}`
+                  : "Musik bereit"}
+            </p>
+            {geladen.unsicher > 0 && (
+              <p className="text-gedaempft">
+                {geladen.unsicher === 1
+                  ? "1 Song mit unsicherem Jahr. Prüfe es bei der Auflösung."
+                  : `${geladen.unsicher} Songs mit unsicherem Jahr. Prüfe sie bei der Auflösung.`}
+              </p>
+            )}
+          </div>
+        ) : fehler ? (
+          <p className="text-lg text-signal">{fehler.meldung}</p>
+        ) : fortschritt ? (
+          <div className="grid max-w-md gap-2 text-lg">
+            <p>{`Erscheinungsjahre: ${fortschritt.fertig} von ${fortschritt.gesamt}`}</p>
+            <progress
+              aria-label={`Erscheinungsjahre: ${fortschritt.fertig} von ${fortschritt.gesamt}`}
+              className="w-full accent-akzent"
+              value={fortschritt.fertig}
+              max={fortschritt.gesamt}
+            />
+          </div>
+        ) : (
+          <p className="text-lg">Songs werden geladen …</p>
+        )}
+      </Inhalt>
+    </>
   );
 }

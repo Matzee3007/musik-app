@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
+import { HauptKnopf } from "@/app/ui/aktionsspalte";
 import RaumKopf from "@/app/ui/raum-kopf";
 import type { SpielModus } from "@/lib/spiel";
 import {
@@ -310,22 +311,19 @@ function lobby(
       onGeschlossen={() => {}}
       dj={dj}
       ansicht="lobby"
-      modus={modus}
-      aktion={<button type="button">Playlist wählen</button>}
+      aktion={<HauptKnopf onClick={() => {}}>Playlist wählen</HauptKnopf>}
     />,
   );
 }
 
-test("Lobby zeigt Code auf dem Label, Modus und Ort, Spieler als nummerierte Liste", () => {
+test("Lobby zeigt den Code groß, Spieler mit verbunden und getrennt", () => {
   const raum = nachgebauterRaum();
   lobby(raum);
-  expect(
-    screen.getByRole("heading", { name: "Der Raum ist offen" }),
-  ).toBeDefined();
-  expect(screen.getByLabelText(/^Raum-Code ABCD/)).toBeDefined();
-  expect(screen.getByText("Seite B, Buzzer")).toBeDefined();
-  expect(screen.getByText("Am Tisch")).toBeDefined();
+  expect(screen.getByLabelText("Raum-Code ABCD").textContent).toBe("ABCD");
   expect(screen.getByTitle("QR-Code für Raum ABCD")).toBeDefined();
+  expect(
+    screen.getByRole("complementary", { name: "Was jetzt?" }).textContent,
+  ).toContain("Zeig den Code deinen Freunden.");
   act(() =>
     raum.anwesendeSetzen([
       { schluessel: "s1", rolle: "spieler", name: "Anna" },
@@ -339,25 +337,28 @@ test("Lobby zeigt Code auf dem Label, Modus und Ort, Spieler als nummerierte Lis
     screen.getByRole("list", { name: "Spieler" }),
   ).getAllByRole("listitem");
   expect(zeilen.map((z) => z.textContent)).toEqual([
-    "01Annagetrennt",
-    "02Benverbunden",
+    "Anna○ getrennt",
+    "Ben● verbunden",
   ]);
   expect(zeilen[0].getAttribute("aria-disabled")).toBe("true");
-  expect(screen.getByText("1 von 2 verbunden")).toBeDefined();
+  expect(screen.getByText("1 von 2 Spielern verbunden")).toBeDefined();
 });
 
-test("Lobby im Online-Raum zeigt Seite A und den Link", () => {
+test("Lobby im Online-Raum zeigt den Link", () => {
   lobby(nachgebauterRaum(), "normal", "Matthias");
-  expect(screen.getByText("Seite A, Klassisch")).toBeDefined();
-  expect(screen.getByText("Online")).toBeDefined();
   expect(screen.getByText(/^Link schicken: .*\/raum\/ABCD$/)).toBeDefined();
 });
 
-test("Raum schließen ist mindestens 44 px hoch (Plan 2026-12-21-redesign-plattenseite)", () => {
+test("Raum schließen ist in der Lobby ein Rahmenknopf, die Aktion der einzige Hauptknopf", () => {
   lobby();
   expect(
-    screen.getByRole("button", { name: "Raum schließen" }).className.split(" "),
-  ).toContain("min-h-11");
+    screen
+      .getByRole("button", { name: "Raum schließen" })
+      .classList.contains("haupt-knopf"),
+  ).toBe(false);
+  expect(
+    [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent),
+  ).toEqual(["Playlist wählen→"]);
 });
 
 test("Lobby ohne Spieler zeigt den Leer-Zustand", () => {
@@ -386,7 +387,6 @@ test("Wechsel von Lobby zu Schublade verbindet den Kanal nicht neu", async () =>
       stand={null}
       onGeschlossen={() => {}}
       ansicht={ansicht}
-      modus="normal"
     />
   );
   const { rerender } = render(zeigen("lobby"));

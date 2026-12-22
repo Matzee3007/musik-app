@@ -35,10 +35,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Text der Zeile „Modus · Seite …“ über dem Knopf „Modus ändern“.
-const modusZeile = () =>
-  screen.getByRole("button", { name: "Modus ändern" }).parentElement!
-    .textContent;
+// Kontext der Kopfzeile, z. B. „Raum ABCD · Buzzer · Am Tisch“.
+const modusZeile = () => document.querySelector("header")!.textContent;
 
 test("abgemeldet: Anmelden und Demo, die Demo startet das Spiel aus Phase 1", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
@@ -224,8 +222,9 @@ test("ein Klick auf eine Playlist öffnet das Vorbereiten, Zurück führt zur Li
   );
   render(<Start />);
   fireEvent.click(await screen.findByRole("button", { name: /Partyhits/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
   expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Zurück" }));
+  fireEvent.click(screen.getByRole("button", { name: "← Zurück" }));
   expect(
     await screen.findByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
@@ -267,7 +266,7 @@ test("angemeldet: Modus, dann Ort, erst dann Raum und Kanal", async () => {
   expect(
     await screen.findByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
-  expect(modusZeile()).toContain("Seite B, Buzzer");
+  expect(modusZeile()).toContain("Buzzer");
 });
 
 test("Online fragt nach dem Namen und eröffnet einen Online-Raum", async () => {
@@ -303,40 +302,16 @@ test("Demo ohne Anmeldung: Modus, Ort, Lobby, dann Spiel im gewählten Modus", a
   );
 });
 
-// Name des aktuellen Schritts der Fortschrittslinie, null ohne Linie.
-const aktuellerSchritt = () =>
-  screen
-    .queryByRole("list", { name: "Fortschritt" })
-    ?.querySelector('[aria-current="step"]')?.textContent ?? null;
-
-test("Modus und Ort ohne Fortschrittslinie, die Lobby noch mit, im Spiel nicht", async () => {
+test("keine Fortschrittslinie mehr, weder vor noch im Raum", async () => {
   mitSupabase();
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
-  expect(aktuellerSchritt()).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /^Klassisch/ }));
   fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
-  expect(aktuellerSchritt()).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /^Am Tisch/ }));
   fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
-  expect(aktuellerSchritt()).toBe("4Lobby");
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
-  expect(aktuellerSchritt()).toBeNull();
-});
-
-test("die Fortschrittslinie steht auf der Playlist, nicht auf der Startseite", async () => {
-  mitSupabase();
-  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  await screen.findByRole("button", { name: "Demo starten" });
-  expect(aktuellerSchritt()).toBeNull();
-  cleanup();
-  angemeldetOhnePlaylists();
-  tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
-  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Playlist wählen" }),
-  );
-  expect(aktuellerSchritt()).toBe("5Playlist");
+  expect(screen.getByText(/^Raum [A-Z]{4} · Klassisch · Am Tisch$/));
+  expect(screen.queryByRole("list", { name: "Fortschritt" })).toBeNull();
 });
 
 test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () => {
@@ -365,7 +340,7 @@ test("nach dem Neuladen öffnet ein gespeicherter Raum die Lobby mit seinem Modu
     screen.queryByRole("heading", { name: "Wähle einen Modus" }),
   ).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Playlist wählen" }));
-  expect(modusZeile()).toContain("Seite B, Buzzer");
+  expect(modusZeile()).toContain("Buzzer");
 });
 
 test("ein alter Raum ohne Modus öffnet die Lobby und spielt klassisch", async () => {
@@ -376,7 +351,7 @@ test("ein alter Raum ohne Modus öffnet die Lobby und spielt klassisch", async (
   fireEvent.click(
     await screen.findByRole("button", { name: "Playlist wählen" }),
   );
-  expect(modusZeile()).toContain("Seite A, Klassisch");
+  expect(modusZeile()).toContain("Klassisch");
 });
 
 test("Modus ändern im offenen Raum behält den Code und speichert den neuen Modus", async () => {
@@ -393,7 +368,7 @@ test("Modus ändern im offenen Raum behält den Code und speichert den neuen Mod
   expect(
     screen.getByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
-  expect(modusZeile()).toContain("Seite B, Buzzer");
+  expect(modusZeile()).toContain("Buzzer");
   expect(tischRaumLaden()).toMatchObject({ code: "ABCD", modus: "buzzer" });
   expect(screen.getByText("ABCD")).toBeDefined();
 });

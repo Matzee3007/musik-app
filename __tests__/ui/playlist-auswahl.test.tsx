@@ -18,28 +18,31 @@ const rock: Playlist = {
   cover: null,
 };
 
-function zeigen(playlists: Playlist[] | null) {
+function zeigen(playlists: Playlist[] | null, onModusAendern?: () => void) {
   const handler = { onWaehlen: vi.fn(), onDemo: vi.fn(), onAbmelden: vi.fn() };
   const { container } = render(
-    <PlaylistAuswahl playlists={playlists} {...handler} />,
+    <PlaylistAuswahl
+      playlists={playlists}
+      onModusAendern={onModusAendern}
+      {...handler}
+    />,
   );
   return { ...handler, container };
 }
 
-test("zeigt Titel und je Playlist eine Kachel mit Name und Anzahl", () => {
+const knopf = (name: string | RegExp) =>
+  screen.getByRole<HTMLButtonElement>("button", { name });
+
+test("zeigt Titel und je Playlist eine Zeile mit Name und Anzahl", () => {
   zeigen([partyhits, rock]);
   expect(
     screen.getByRole("heading", { name: "Playlist wählen" }),
   ).toBeDefined();
-  expect(
-    screen.getByRole("button", { name: /Partyhits/ }).textContent,
-  ).toContain("98 Songs");
-  expect(
-    screen.getByRole("button", { name: /Rock Hymnen/ }).textContent,
-  ).toContain("52 Songs");
+  expect(knopf(/Partyhits/).textContent).toContain("98 Songs");
+  expect(knopf(/Rock Hymnen/).textContent).toContain("52 Songs");
 });
 
-test("Kachel mit Cover zeigt das Bild, ohne Cover den ersten Buchstaben", () => {
+test("Zeile mit Cover zeigt das Bild, ohne Cover den ersten Buchstaben", () => {
   const { container } = zeigen([partyhits, rock]);
   const bilder = container.querySelectorAll("img");
   expect(bilder).toHaveLength(1);
@@ -48,13 +51,23 @@ test("Kachel mit Cover zeigt das Bild, ohne Cover den ersten Buchstaben", () => 
   expect(screen.getByText("R")).toBeDefined();
 });
 
-test("Klick auf eine Kachel ruft onWaehlen mit der Playlist", () => {
+test("Klick wählt, erst Weiter ruft onWaehlen mit der Playlist", () => {
   const { onWaehlen } = zeigen([partyhits, rock]);
-  fireEvent.click(screen.getByRole("button", { name: /Rock Hymnen/ }));
+  fireEvent.click(knopf(/Rock Hymnen/));
+  expect(knopf(/Rock Hymnen/).getAttribute("aria-pressed")).toBe("true");
+  expect(knopf(/Partyhits/).getAttribute("aria-pressed")).toBe("false");
+  expect(onWaehlen).not.toHaveBeenCalled();
+  fireEvent.click(knopf(/^Weiter/));
   expect(onWaehlen).toHaveBeenCalledWith(rock);
 });
 
-test("ohne Playlists: Hinweis statt leerem Raster, solange geladen wird keiner", () => {
+test("ohne Wahl ist Weiter aus, genau ein Hauptknopf", () => {
+  zeigen([partyhits, rock]);
+  expect(knopf(/^Weiter/).disabled).toBe(true);
+  expect(document.querySelectorAll(".haupt-knopf")).toHaveLength(1);
+});
+
+test("ohne Playlists: Hinweis statt leerer Liste, solange geladen wird keiner", () => {
   const hinweis =
     "Du hast noch keine eigene Playlist mit Songs. Leg in Spotify eine an und lade die Seite neu.";
   zeigen([]);
@@ -66,33 +79,18 @@ test("ohne Playlists: Hinweis statt leerem Raster, solange geladen wird keiner",
 
 test("Demo starten und Abmelden rufen ihre Handler", () => {
   const { onDemo, onAbmelden } = zeigen([partyhits]);
-  fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+  fireEvent.click(knopf("Demo starten"));
+  fireEvent.click(knopf("Abmelden"));
   expect(onDemo).toHaveBeenCalledOnce();
   expect(onAbmelden).toHaveBeenCalledOnce();
 });
 
-test("mit Modus steht er unter der Überschrift, ändern ruft onModusAendern", () => {
+test("Modus ändern steht nur da, wenn es geht", () => {
   const onModusAendern = vi.fn();
-  render(
-    <PlaylistAuswahl
-      playlists={[partyhits]}
-      modus="buzzer"
-      onModusAendern={onModusAendern}
-      onWaehlen={vi.fn()}
-      onDemo={vi.fn()}
-      onAbmelden={vi.fn()}
-    />,
-  );
-  expect(
-    screen.getByRole("button", { name: "Modus ändern" }).parentElement!
-      .textContent,
-  ).toContain("Seite B, Buzzer");
-  fireEvent.click(screen.getByRole("button", { name: "Modus ändern" }));
+  zeigen([partyhits], onModusAendern);
+  fireEvent.click(knopf("Modus ändern"));
   expect(onModusAendern).toHaveBeenCalledOnce();
-});
-
-test("ohne Modus kein Hinweis", () => {
+  cleanup();
   zeigen([partyhits]);
   expect(screen.queryByRole("button", { name: "Modus ändern" })).toBeNull();
 });
@@ -100,21 +98,4 @@ test("ohne Modus kein Hinweis", () => {
 test("Platzhalter zeigt ein Emoji am Namensanfang ganz", () => {
   zeigen([{ ...rock, name: "🎸 Rock" }]);
   expect(screen.getByText("🎸")).toBeDefined();
-});
-
-test("Playlist-Seite zeigt Seite B, Buzzer und nummeriert die Playlists", () => {
-  render(
-    <PlaylistAuswahl
-      playlists={[partyhits, rock]}
-      modus="buzzer"
-      onModusAendern={vi.fn()}
-      onWaehlen={vi.fn()}
-      onDemo={vi.fn()}
-      onAbmelden={vi.fn()}
-    />,
-  );
-  expect(screen.getByText("Seite B, Buzzer")).toBeDefined();
-  expect(
-    screen.getByRole("button", { name: /Rock Hymnen/ }).textContent,
-  ).toMatch(/^02/);
 });

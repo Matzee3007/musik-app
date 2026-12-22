@@ -40,19 +40,20 @@ export function Rahmen({
         </h1>
         {kontext && <p className="text-[15px] text-gedaempft">{kontext}</p>}
       </header>
-      <div className="grid flex-1 grid-rows-[auto_1fr] content-start md:grid-cols-[360px_minmax(0,1fr)] md:content-stretch">
+      {/* Ab md malt der Rahmen den Grund der Spalte über die volle Höhe: Darunter steht im Raum der RaumKopf. */}
+      <div className="grid flex-1 content-start md:grid-cols-[360px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:content-stretch md:bg-[linear-gradient(to_right,var(--color-flaeche)_359px,var(--color-linie)_359px_360px,transparent_360px)]">
         {children}
       </div>
     </div>
   );
 }
 
-// Die Spalte „Was jetzt?“: am Laptop links über die volle Höhe, am Handy oben.
+// Die Spalte „Was jetzt?“: am Laptop links oben, am Handy oben.
 export function Spalte({ children }: { children: React.ReactNode }) {
   return (
     <aside
       aria-label="Was jetzt?"
-      className="grid min-w-0 content-start gap-4 border-b border-linie bg-flaeche px-5 py-[22px] md:col-start-1 md:row-span-2 md:row-start-1 md:border-r md:border-b-0 md:px-7 md:py-8"
+      className="grid min-w-0 content-start gap-4 border-b border-linie bg-flaeche px-5 py-[22px] md:col-start-1 md:row-start-1 md:border-b-0 md:bg-transparent md:px-7 md:py-8"
     >
       <h2 className="text-2xl leading-tight font-bold">Was jetzt?</h2>
       {children}

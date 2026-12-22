@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { LINK } from "@/app/ui/knopf";
 import {
   Auswahl,
   Auswahlen,
@@ -32,37 +31,6 @@ export const MODUS_NAME: Record<SpielModus, string> = {
   normal: "Klassisch",
   buzzer: "Buzzer",
 };
-
-export const SEITE: Record<SpielModus, string> = {
-  normal: "Seite A, Klassisch",
-  buzzer: "Seite B, Buzzer",
-};
-
-// Zeile „Modus · Seite B, Buzzer · ändern“ auf den Seiten nach der Modus-Wahl.
-export function ModusZeile({
-  modus,
-  onAendern,
-}: {
-  modus: SpielModus;
-  onAendern?: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-      <span className="text-[13.33px] text-gedaempft">Modus</span>
-      <b className="font-semibold">{SEITE[modus]}</b>
-      {onAendern && (
-        <button
-          type="button"
-          aria-label="Modus ändern"
-          className={LINK}
-          onClick={onAendern}
-        >
-          ändern
-        </button>
-      )}
-    </div>
-  );
-}
 
 // Spalte und Inhalt für den Rahmen aus start.tsx (Plan 2026-12-22-redesign-aktionsspalte, Screen „Modus“): Eine
 // Karte wählt, erst „Weiter“ übernimmt den Modus.

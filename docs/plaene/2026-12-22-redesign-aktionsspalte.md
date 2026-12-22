@@ -198,13 +198,19 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   „Demo starten“, „Abmelden“. Inhalt: Playlists als `Auswahl`-Zeilen mit Cover, Name, „n Songs“.
 - Vorbereiten: Spalte mit Fortschritt der Jahre als Satz, HauptKnopf wie heute („Spiel starten“), Nebenweg „Zurück“.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** „Lobby zeigt den Code groß, Spieler mit verbunden und getrennt, genau ein
+- [x] **Schritt 1: Fehlschlagende Tests:** „Lobby zeigt den Code groß, Spieler mit verbunden und getrennt, genau ein
   haupt-knopf“, „Playlist: Klick wählt, erst Weiter ruft onWaehlen“, „Playlist ohne Wahl: Weiter aus“, „keine
   Fortschrittslinie mehr“ (start.test: `queryByRole("list", { name: "Fortschritt" })` null).
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock (Screen „Lobby“; Playlist und Vorbereiten im selben Muster)**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3`**
-- [ ] **Schritt 5: Committen** · „Move lobby, playlist and preparation into the action column“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach Mock (Screen „Lobby“; Playlist und Vorbereiten im selben Muster)**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3`**
+- [x] **Schritt 5: Committen** · „Move lobby, playlist and preparation into the action column“
+
+> Stand nach Aufgabe 4: `checks.sh` grün (483 Tests). Browser-Tests dreifach: alle grün außer drei Tests zur Größe des
+> Tischs im Spiel („Tisch passt im Spiel ohne Scrollen auf den Laptop“, „Abschnitt zur Runde bleibt in jedem Zustand
+> gleich groß“, Spieleabend „Bingo am Tisch“, Höhe 1136 statt höchstens 800 px). Der Tisch steht bis Aufgabe 6 nur
+> im Inhaltsbereich, die drei Tests gehören zu deren Schritt 4. `RaumKopf` hat keinen `modus` mehr (Modus steht in der
+> Kopfzeile), `ModusZeile`, `SEITE` und die Platte sind entfernt, die Lobby nummeriert die Spieler nicht mehr (Mock).
 
 ### Aufgabe 5: Verlauf der Runden
 
