@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Redesign Aktionsspalte"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-22
 tags: [plan, design, oberflaeche, redesign]
 ---
