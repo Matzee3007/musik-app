@@ -1,3 +1,8 @@
+"use client";
+
+import { createContext, useContext, useState } from "react";
+import { createPortal } from "react-dom";
+
 // Bausteine der Aktionsspalte (docs/adr/0015-gestaltung-aktionsspalte.md): Jeder Screen hat links die Spalte
 // „Was jetzt?“ mit einem Satz, genau einem gefüllten Hauptknopf und den Nebenaktionen, rechts nur Inhalt. Am Handy
 // steht die Spalte oben.
@@ -32,6 +37,8 @@ export function Rahmen({
   kontext?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  // Platz für eine Spalte, die tief im Inhalt entsteht (der Tisch im Spiel, siehe ImSpalte).
+  const [ziel, setZiel] = useState<HTMLDivElement | null>(null);
   return (
     <div className="flex w-full flex-1 flex-col text-left">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linie px-5 py-3.5 md:px-10 md:py-4">
@@ -42,10 +49,24 @@ export function Rahmen({
       </header>
       {/* Ab md malt der Rahmen den Grund der Spalte über die volle Höhe: Darunter steht im Raum der RaumKopf. */}
       <div className="grid flex-1 content-start md:grid-cols-[360px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:content-stretch md:bg-[linear-gradient(to_right,var(--color-flaeche)_359px,var(--color-linie)_359px_360px,transparent_360px)]">
-        {children}
+        <div
+          ref={setZiel}
+          className="empty:hidden md:col-start-1 md:row-start-1"
+        />
+        <SpalteZiel value={ziel}>{children}</SpalteZiel>
       </div>
     </div>
   );
+}
+
+const SpalteZiel = createContext<HTMLDivElement | null>(null);
+
+// Eine Spalte aus einer Komponente, die selbst im Inhalt steht (der Tisch hat Zustand für Rad und Knöpfe). Im Rahmen
+// erscheint sie über ein Portal an der Stelle der Spalte, ohne Rahmen (Tests, Handy) gleich an Ort und Stelle.
+export function ImSpalte({ children }: { children: React.ReactNode }) {
+  const ziel = useContext(SpalteZiel);
+  const spalte = <Spalte>{children}</Spalte>;
+  return ziel ? createPortal(spalte, ziel) : spalte;
 }
 
 // Die Spalte „Was jetzt?“: am Laptop links oben, am Handy oben.

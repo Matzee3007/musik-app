@@ -35,12 +35,16 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
   });
 
   // Beide sehen dieselbe Lösung.
+  // Im Abschnitt „Runde“: Am Tisch des DJs ist „Was jetzt?“ ebenfalls eine Überschrift.
   const loesung = (await dj.seite
+    .getByRole("region", { name: "Runde" })
     .getByRole("heading", { level: 2 })
     .textContent())!;
-  await expect(anna.seite.getByRole("heading", { level: 2 })).toHaveText(
-    loesung,
-  );
+  await expect(
+    anna.seite
+      .getByRole("region", { name: "Runde" })
+      .getByRole("heading", { level: 2 }),
+  ).toHaveText(loesung);
 
   expect(await anna.abhaken(kategorie)).toBe(1);
   await dj.zeigt("Anna", 1);

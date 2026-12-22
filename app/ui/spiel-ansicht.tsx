@@ -39,6 +39,7 @@ import {
   stapelNeuMischen,
   type SpielModus,
   type Spiel,
+  gespieltMitAktueller,
 } from "@/lib/spiel";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
 import type { Zufall } from "@/lib/zufall";
@@ -565,6 +566,7 @@ export default function SpielAnsicht({
         }
         onGruppeEntscheidet={gruppeEntscheidetUeberAntwort}
         stapelLeer={spiel.stapel.length === 0}
+        gespielt={gespieltMitAktueller(spiel)}
         bingo={raum ? imRaumBingo : hatBingo(spiel.karte)}
         gewinner={raum ? alleBingo : undefined}
         onRadDrehen={radDrehen}

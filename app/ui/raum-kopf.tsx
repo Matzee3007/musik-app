@@ -292,18 +292,23 @@ export default function RaumKopf({
         <section
           id="raum"
           aria-label="Raum"
-          className="flex w-full max-w-xs flex-col items-center gap-4 rounded-xl border border-linie bg-grund px-4 py-5"
+          className="grid w-full gap-3 rounded-xl border border-linie bg-grund p-4"
         >
-          <p className="font-schild text-6xl tracking-wider">{code}</p>
-          {qrCode}
+          {/* Kompakt, damit Spalte und Raum zusammen im Spiel auf einen Laptop passen. */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-schild text-5xl tracking-wider">{code}</p>
+            <div className="w-20 flex-none [&>svg]:h-auto [&>svg]:w-full">
+              {qrCode}
+            </div>
+          </div>
           {fehler && <p className="text-sm text-signal">{fehler}</p>}
           {/* "Anna 3" bleibt ein Text, die Browser-Tests suchen die Zeile so. */}
-          <ul className="flex w-full flex-col">
+          <ul className="flex flex-wrap gap-1.5">
             {spieler.map((s) => (
               <li
                 key={s.name}
                 aria-disabled={s.verbunden ? undefined : true}
-                className="border-t border-linie py-2 text-left text-lg font-medium aria-disabled:text-gedaempft aria-disabled:line-through"
+                className="rounded-lg border border-linie px-2.5 py-1 font-medium aria-disabled:text-gedaempft aria-disabled:line-through"
               >
                 {s.abgehakt === null ? s.name : `${s.name} ${s.abgehakt}`}
               </li>

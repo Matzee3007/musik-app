@@ -259,15 +259,28 @@ Supabase und Spotify ruft der Plan nicht neu auf.
 - „Raum zeigen“: NebenKnopf in der Spalte (`aria-expanded`), klappt Code, QR und Spieler in der Spalte auf; ersetzt die
   schwebende Schublade. Die Testhilfe `schubladeOeffnen` klickt ihn.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** Zeitleiste: „zeigt Uhrzeit, Titel und Kategorie je Runde“, „leer: Noch
+- [x] **Schritt 1: Fehlschlagende Tests:** Zeitleiste: „zeigt Uhrzeit, Titel und Kategorie je Runde“, „leer: Noch
   kein Song gespielt.“; Tisch: „Hauptknopf heißt je Zustand Rad drehen, Lösung anzeigen, Nächste Runde“, „genau ein
   haupt-knopf je Zustand“, „der laufende Song steht nicht in der Zeitleiste, bis die Lösung gezeigt ist“; Raum: „Raum
   zeigen klappt Code und QR in der Spalte auf“.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umbau nach Mock (Screen „Spiel“, drei Zustände)**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3` (darin „Tisch passt im Spiel
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umbau nach Mock (Screen „Spiel“, drei Zustände)**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`; `npx playwright test --repeat-each=3` (darin „Tisch passt im Spiel
   ohne Scrollen auf den Laptop“)**
-- [ ] **Schritt 5: Committen** · „Move the table into the action column with a timeline“
+- [x] **Schritt 5: Committen** · „Move the table into the action column with a timeline“
+
+> Entscheidung des Entwicklers am 2026-12-22 (Option A, wie im Mock): Bei 1280 × 800 passten Rad (mindestens 480 px)
+> und der alte Abschnitt „Runde“ mit verdecktem Cover und vier verdeckten Angaben nicht neben die Spalte. Der Tisch
+> folgt jetzt dem Mock: Rad höchstens 420 px (Browser-Test mindestens 380 statt 480 px), daneben Runde (Kategorie,
+> Lösung, Buzzer) und Zeitleiste. Song mit Cover, Titel, Interpret, Jahr, Jahrzehnt sowie „Jahr korrigieren“ stehen
+> in der Spalte, die vier verdeckten Angaben entfallen. Technischer Weg: Der Tisch legt seine Spalte über `ImSpalte`
+> (Portal in einen Platz des `Rahmen`), ohne Rahmen (Tests, Zuschauer) steht sie an Ort und Stelle. „Raum zeigen“
+> bleibt der bisherige Umschalter (`aria-expanded`) unter der Spalte, aufgeklappt jetzt kompakt (Code neben QR,
+> Spieler als Kärtchen), damit Spalte und Raum im Spiel auf 800 px Höhe passen. Abweichung: Der Kontext der
+> Kopfzeile bleibt „Raum KWQZ · Klassisch · Am Tisch“ statt „Runde 7“, die Runde steht im Abschnitt „Runde“.
+> Prüfung: `checks.sh` grün (487 Tests). Browser-Tests dreifach: 65 grün, rot waren `online.spec.ts` (sucht die
+> Lösung jetzt im Abschnitt „Runde“, dort ist „Was jetzt?“ eine zweite Überschrift) und einmal „Name schon vergeben“
+> in `raum.spec.ts`. Danach beide Dateien dreifach 12/12 grün.
 
 ### Aufgabe 7: Handy-Karte und Beitritt
 

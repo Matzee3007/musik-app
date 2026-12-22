@@ -41,7 +41,8 @@ test("Tisch passt im Spiel ohne Scrollen auf den Laptop", async ({
     .getByRole("img", { name: "Rad" })
     .locator("..")
     .boundingBox();
-  expect(rad!.width).toBeGreaterThanOrEqual(480);
+  // Mit der Aktionsspalte etwa 400 px wie im Mock (Entscheidung vom 2026-12-22, Plan Aufgabe 6).
+  expect(rad!.width).toBeGreaterThanOrEqual(380);
   expect(
     await seite.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(1280);
