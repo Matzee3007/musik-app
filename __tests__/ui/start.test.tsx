@@ -429,7 +429,7 @@ test("ohne Raum steht die Bühne mit Anmelden, Demo und Beitreten", async () => 
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   await screen.findByRole("button", { name: "Mit Spotify anmelden" });
   expect(screen.getByRole("button", { name: "Demo starten" })).toBeDefined();
-  expect(screen.getByLabelText("Raum-Code vom DJ")).toBeDefined();
+  expect(screen.getByLabelText("Raum-Code")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Raum schließen" })).toBeNull();
 });
 
@@ -440,7 +440,7 @@ test("Beitreten öffnet den Raum mit dem gelesenen Code", async () => {
     name: "Beitreten",
   });
   expect(beitreten.disabled).toBe(true);
-  fireEvent.change(screen.getByLabelText("Raum-Code vom DJ"), {
+  fireEvent.change(screen.getByLabelText("Raum-Code"), {
     target: { value: "ab cd" },
   });
   expect(beitreten.disabled).toBe(false);

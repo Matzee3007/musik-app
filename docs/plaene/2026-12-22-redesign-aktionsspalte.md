@@ -136,14 +136,14 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   starten“), Trennlinie, „Du spielst mit“ (Feld „Raum-Code“, HauptKnopf „Beitreten“). Inhalt: „Hör hin. Rate. Hak ab.“,
   der Satz aus dem Mock, Legende der Kategorien. Ohne Supabase ist der Mitspieler-Teil aus und der Hinweis steht da.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** „Seite zeigt Was jetzt? links und den Inhalt“, „HauptKnopf trägt
+- [x] **Schritt 1: Fehlschlagende Tests:** „Seite zeigt Was jetzt? links und den Inhalt“, „HauptKnopf trägt
   haupt-knopf“, „Auswahl meldet gewählt über aria-pressed“; Startseite: „zeigt beide Wege: Du leitest das Spiel, Du
   spielst mit“, „Demo starten ist ein Link, kein gefüllter Knopf“, „ohne Supabase ist Beitreten aus und der Hinweis
   steht da“. Bestehende Tests der Startseite (Anmelden, Demo, Beitreten mit „ab cd“ → „ABCD“) bleiben.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Komponenten und Startseite nach Mock (Screen „Start“, 1280 und 390)**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`**
-- [ ] **Schritt 5: Committen** · „Add the action column and restyle the start page“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Komponenten und Startseite nach Mock (Screen „Start“, 1280 und 390)**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`**
+- [x] **Schritt 5: Committen** · „Add the action column and restyle the start page“
 
 > Die Startseite hat zwei gefüllte Knöpfe, einen je Weg. Das zeigt der Mock so, Prüf-Schwerpunkt 5 nimmt die
 > Startseite aus.
