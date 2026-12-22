@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { HauptKnopf, Inhalt, NebenKnopf, Rahmen } from "@/app/ui/aktionsspalte";
 import Buehne from "@/app/ui/buehne";
-import Fortschritt from "@/app/ui/fortschritt";
-import Knopf from "@/app/ui/knopf";
-import ModusWahl from "@/app/ui/modus-wahl";
+import ModusWahl, { MODUS_NAME } from "@/app/ui/modus-wahl";
 import OrtWahl from "@/app/ui/ort-wahl";
 import PlaylistAuswahl from "@/app/ui/playlist-auswahl";
 import RaumKopf from "@/app/ui/raum-kopf";
@@ -197,8 +196,13 @@ export default function Start({
           onModusAendern={() => setModus(null)}
         />
       );
+    if (!supabase) return <Rahmen>{inhalt}</Rahmen>;
     return (
-      <Huelle schritt={!supabase ? undefined : !modus ? 2 : 3}>{inhalt}</Huelle>
+      <Rahmen
+        kontext={modus ? `Neuer Raum · ${MODUS_NAME[modus]}` : "Neuer Raum"}
+      >
+        {inhalt}
+      </Rahmen>
     );
   }
 
@@ -212,81 +216,74 @@ export default function Start({
   let inhalt: React.ReactNode = null;
   if (!modus) {
     inhalt = (
-      <div className="w-full lg:pl-72">
-        <ModusWahl
-          zurueck="Zurück"
-          onWaehlen={modusAendern}
-          onZurueck={() => setModus(tischRaumModus(raumOffen))}
-        />
-      </div>
+      <ModusWahl
+        zurueck="Zurück"
+        onWaehlen={modusAendern}
+        onZurueck={() => setModus(tischRaumModus(raumOffen))}
+      />
     );
   } else if (!inLobby) {
     inhalt = ablauf();
   }
 
   const lobbyAktion = inLobby && (
-    <div className="flex w-full flex-col items-start gap-4">
+    <>
       {token ? (
-        <Knopf onClick={() => setWeiter(true)}>Playlist wählen</Knopf>
+        <HauptKnopf onClick={() => setWeiter(true)}>Playlist wählen</HauptKnopf>
       ) : demo ? (
-        <Knopf onClick={() => setWeiter(true)}>Spiel starten</Knopf>
+        <HauptKnopf onClick={() => setWeiter(true)}>Spiel starten</HauptKnopf>
       ) : (
         <>
-          <Knopf disabled={!id} onClick={anmelden}>
+          <HauptKnopf disabled={!id} onClick={anmelden}>
             Mit Spotify anmelden
-          </Knopf>
-          <Knopf
-            art="neben"
+          </HauptKnopf>
+          <NebenKnopf
             onClick={() => {
               setDemo(true);
               setWeiter(true);
             }}
           >
             Demo starten
-          </Knopf>
+          </NebenKnopf>
         </>
       )}
       {ohneClientIdHinweis}
       {unerreichbarHinweis}
-    </div>
+    </>
   );
 
-  // Im Raum wie im Studio: links oben die Schublade mit Code und Spielern, schmaler als lg steht sie über dem Inhalt.
-  // Sie bleibt beim Wechsel von der Lobby zur Playlist an derselben Stelle, damit der Kanal verbunden bleibt.
-  // Die Linie steht auf Modus, Lobby und Playlist, nicht im Spiel und nicht beim Vorbereiten.
-  const schritt = inLobby
-    ? 4
-    : !modus
-      ? 2
-      : !demo && token && !gewaehlt
-        ? 5
-        : undefined;
+  // Im Raum setzt der Rahmen die Kopfzeile, die Screens liefern Spalte und Inhalt. Der RaumKopf steht immer als
+  // zweites Kind an derselben Stelle, damit der Kanal beim Wechsel von Lobby, Playlist und Spiel verbunden bleibt.
+  const aktuellerModus = modus ?? tischRaumModus(raumOffen);
+  const ort = raumOffen.dj !== undefined ? "Online" : "Am Tisch";
   return (
-    <Huelle schritt={schritt}>
-      <div
-        className={`relative flex w-full flex-col items-center gap-8 ${inLobby ? "" : "pt-14 lg:pt-0"}`}
-      >
-        <RaumKopf
-          code={raumOffen.code}
-          kanal={kanal}
-          stand={stand}
-          dj={raumOffen.dj}
-          ansicht={inLobby ? "lobby" : "schublade"}
-          modus={modus ?? tischRaumModus(raumOffen)}
-          aktion={lobbyAktion}
-          onGeschlossen={() => {
-            setTischRaum(null);
-            setStand(null);
-            setModus(null);
-            setWeiter(false);
-            setGewaehlt(null);
-          }}
-        />
-        {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
-        {!inLobby && raumOffen.dj !== undefined && <TonTeilen kanal={kanal} />}
-        {inhalt && <div className="flex w-full justify-center">{inhalt}</div>}
-      </div>
-    </Huelle>
+    <Rahmen
+      kontext={`Raum ${raumOffen.code} · ${MODUS_NAME[aktuellerModus]} · ${ort}`}
+    >
+      {inhalt}
+      <RaumKopf
+        key="raum"
+        code={raumOffen.code}
+        kanal={kanal}
+        stand={stand}
+        dj={raumOffen.dj}
+        ansicht={inLobby ? "lobby" : "schublade"}
+        aktion={lobbyAktion}
+        onGeschlossen={() => {
+          setTischRaum(null);
+          setStand(null);
+          setModus(null);
+          setWeiter(false);
+          setGewaehlt(null);
+        }}
+      />
+      {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
+      {!inLobby && raumOffen.dj !== undefined && (
+        <div className="px-5 pb-6 md:col-start-1 md:px-7">
+          <TonTeilen kanal={kanal} />
+        </div>
+      )}
+    </Rahmen>
   );
 
   // Playlist, Vorbereiten und Demo, im Raum nach der Lobby, ohne Supabase gleich nach dem Anmelden.
@@ -298,7 +295,7 @@ export default function Start({
     if (demo) {
       // Im Raum startet die Demo gleich, ohne Raum mit „Spiel starten“.
       return (
-        <div className="flex w-full flex-col items-center gap-4">
+        <Inhalt>
           <button
             className={ZURUECK_LINK}
             onClick={() => window.confirm("Spiel beenden?") && demoBeenden()}
@@ -311,7 +308,7 @@ export default function Start({
             sofort={raum !== undefined}
             modus={modus ?? undefined}
           />
-        </div>
+        </Inhalt>
       );
     }
     if (token && gewaehlt) {
@@ -326,42 +323,14 @@ export default function Start({
       );
     }
     return (
-      // Im Raum liegt ab lg links oben die Schublade (w-64) über dem Inhalt, das Raster lässt ihr Platz.
-      <div className={raum ? "w-full lg:pl-72" : "w-full"}>
-        <PlaylistAuswahl
-          playlists={playlists}
-          hinweis={unerreichbarHinweis}
-          modus={raum ? (modus ?? undefined) : undefined}
-          onModusAendern={raum ? () => setModus(null) : undefined}
-          onWaehlen={setGewaehlt}
-          onDemo={() => setDemo(true)}
-          onAbmelden={abmeldenKlick}
-        />
-      </div>
+      <PlaylistAuswahl
+        playlists={playlists}
+        hinweis={unerreichbarHinweis}
+        onModusAendern={raum ? () => setModus(null) : undefined}
+        onWaehlen={setGewaehlt}
+        onDemo={() => setDemo(true)}
+        onAbmelden={abmeldenKlick}
+      />
     );
   }
-}
-
-// Hülle der Seiten nach der Startseite (mock-final.html): oben die Wortmarke über einer Haarlinie, darunter auf Modus,
-// Ort, Lobby und Playlist die Fortschrittslinie.
-function Huelle({
-  schritt,
-  children,
-}: {
-  schritt?: 1 | 2 | 3 | 4 | 5;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-1 flex-col gap-10 p-4 lg:px-16 lg:pt-10 lg:pb-16">
-      <header className="flex min-h-10 items-center border-b border-linie pb-3">
-        <h1 className="font-schild text-[23px] leading-none font-semibold tracking-[0.01em]">
-          Musik-Bingo
-        </h1>
-      </header>
-      {schritt && <Fortschritt schritt={schritt} />}
-      <div className="flex w-full flex-1 flex-col items-center gap-8 text-center">
-        {children}
-      </div>
-    </div>
-  );
 }

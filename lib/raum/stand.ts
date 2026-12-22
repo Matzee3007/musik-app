@@ -68,6 +68,8 @@ export function rundeAusStand(stand: TischStand): Runde | null {
     kategorie: KATEGORIEN.find((k) => k.id === runde.kategorie)!,
     song: { id: "", titel: "", interpret: "", jahr: 0, ...runde.song },
     aufgeloest: runde.aufgeloest,
+    // Die Handys zeigen keine Zeitleiste, der Beginn bleibt am Tisch.
+    beginn: 0,
     abgehaktesFeld: null,
   };
 }

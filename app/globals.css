@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
-/* Plattenseite: Schwarz mit Grünstich, Seladon als Akzent, nur ein dunkles Thema (docs/adr/0014-gestaltung-plattenseite.md). */
+/* Aktionsspalte: fast schwarz, weißer Hauptknopf, Farbe nur aus den Kategorien (docs/adr/0015-gestaltung-aktionsspalte.md). */
 @theme inline {
-  --color-grund: #0c110f;
-  --color-flaeche: #131b17;
-  --color-ebene: #1a251f;
-  --color-linie: #20352b;
-  --color-rand: #3a7a65;
-  --color-akzent: #a8d8c2;
-  --color-licht: #e3ece6;
-  --color-gedaempft: #9db3a8;
-  --color-signal: #d08a76;
-  --color-rost: #5c2a24;
-  --font-sans: var(--font-onest);
-  --font-schild: var(--font-jost);
-  --font-ziffer: var(--font-newsreader);
+  --color-grund: #131313;
+  --color-flaeche: #1b1b1b;
+  --color-ebene: #262626;
+  --color-linie: #2e2e2e;
+  --color-rand: #8a8a8a;
+  --color-akzent: #ffffff;
+  --color-licht: #ffffff;
+  --color-gedaempft: #a8a8a8;
+  --color-signal: #ff6b5a;
+  --color-rost: #3a1a16;
+  --color-fokus: #4cc3ff;
+  --color-verbunden: #3cffd0;
+  --font-sans: var(--font-dm-sans);
+  --font-schild: var(--font-anton);
+  --font-mono: var(--font-space-mono);
 }
 
 /* Auch Auswahllisten, Zahlenfelder und Scrollbalken des Browsers dunkel. */
@@ -44,22 +46,4 @@ body {
 
 .musikspur-steht .musikspur-fortschritt {
   animation-play-state: paused;
-}
-
-/* Stempel beim Abhaken, wie vom Bingo-Marker: kurz größer, dann aufgedrückt. */
-@keyframes stempel {
-  from {
-    transform: scale(1.4);
-    opacity: 0;
-  }
-}
-
-.stempel {
-  animation: stempel 0.2s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stempel {
-    animation: none;
-  }
 }

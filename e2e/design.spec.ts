@@ -12,13 +12,13 @@ function hoehe(seite: Page) {
   return seite.evaluate(() => document.documentElement.scrollHeight);
 }
 
-test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
+test("Grund, Text und Schriften der Aktionsspalte", async ({ page }) => {
   await page.goto("/");
   const body = page.locator("body");
-  await expect(body).toHaveCSS("background-color", "rgb(12, 17, 15)");
-  await expect(body).toHaveCSS("color", "rgb(227, 236, 230)");
+  await expect(body).toHaveCSS("background-color", "rgb(19, 19, 19)");
+  await expect(body).toHaveCSS("color", "rgb(255, 255, 255)");
   expect(await body.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(
-    /Onest/,
+    /DM Sans/,
   );
 });
 
@@ -41,7 +41,8 @@ test("Tisch passt im Spiel ohne Scrollen auf den Laptop", async ({
     .getByRole("img", { name: "Rad" })
     .locator("..")
     .boundingBox();
-  expect(rad!.width).toBeGreaterThanOrEqual(480);
+  // Mit der Aktionsspalte etwa 400 px wie im Mock (Entscheidung vom 2026-12-22, Plan Aufgabe 6).
+  expect(rad!.width).toBeGreaterThanOrEqual(380);
   expect(
     await seite.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(1280);
@@ -186,24 +187,33 @@ for (const [breite, hoch] of [
     );
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
+    // Jeder Screen hat genau eine Hauptaktion (Plan 2026-12-22-redesign-aktionsspalte).
+    const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
     await seite.goto("/");
     // Angemeldet kommt zuerst die Modus-Wahl, dann der Ort, die Lobby und die Playlists (ADR 0013).
     const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
     await klassisch.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
+    const weiter = seite.getByRole("button", { name: /^Weiter/ });
     await klassisch.click();
+    await weiter.click();
     await seite.getByRole("button", { name: /^Online/ }).click();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
+    await weiter.click();
     const playlistWaehlen = seite.getByRole("button", {
       name: "Playlist wählen",
     });
     await playlistWaehlen.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     await playlistWaehlen.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
+    expect(await hauptKnoepfe()).toBe(1);
     const zeilen = await lang.evaluate(
       (e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight),
     );
@@ -245,6 +255,16 @@ for (const [breite, hoch] of [
         }),
       ).toBe(true);
     }
+    // Am Tisch genau ein Hauptknopf, auch in der Lobby.
+    const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
+    expect(await hauptKnoepfe()).toBe(1);
+    await starten.click();
+    await seite.getByRole("button", { name: "Rad drehen" }).waitFor();
+    expect(await hauptKnoepfe()).toBe(1);
+    // Auch im Spiel nennt die Kopfzeile den Raum, Nachzügler finden den Code ohne Aufklappen.
+    await expect(seite.locator("header")).toContainText(
+      /Raum [A-Z]{4} · Klassisch · Am Tisch/,
+    );
     await kontext.close();
   });
 }

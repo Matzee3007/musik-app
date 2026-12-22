@@ -11,8 +11,8 @@ test("Startseite zeigt Schlagzeile und „Demo starten“", async () => {
   // Start zeichnet erst, nachdem ein Effekt den Speicher gelesen hat.
   expect(
     await screen.findByRole("heading", {
-      level: 1,
-      name: "Musik-Bingo aus deinen Playlists",
+      level: 2,
+      name: "Hör hin. Rate. Hak ab.",
     }),
   ).toBeDefined();
   expect(

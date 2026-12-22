@@ -11,8 +11,8 @@ test.describe("Startseite ohne Anmeldung", () => {
     await expect(page).toHaveTitle("Musik-Bingo");
     await expect(
       page.getByRole("heading", {
-        level: 1,
-        name: "Musik-Bingo aus deinen Playlists",
+        level: 2,
+        name: "Hör hin. Rate. Hak ab.",
       }),
     ).toBeVisible();
 

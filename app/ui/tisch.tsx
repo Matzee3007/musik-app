@@ -1,8 +1,10 @@
 import { useState } from "react";
 import Knopf from "@/app/ui/knopf";
+import { HauptKnopf, ImSpalte, NebenKnopf, Satz } from "@/app/ui/aktionsspalte";
 import BuzzerKnopf from "@/app/ui/buzzer-knopf";
 import Musikspur from "@/app/ui/musikspur";
 import RadAnsicht from "@/app/ui/rad-ansicht";
+import Zeitleiste from "@/app/ui/zeitleiste";
 import { gueltigesJahr } from "@/lib/erscheinungsjahr";
 import { KATEGORIEN } from "@/lib/kategorien";
 import type { Runde } from "@/lib/spiel";
@@ -30,6 +32,7 @@ export default function Tisch({
   onlineBuzzer = false,
   onBuzzer,
   onGruppeEntscheidet,
+  gespielt,
 }: {
   runde: Runde | null;
   stapelLeer: boolean;
@@ -67,6 +70,8 @@ export default function Tisch({
   onlineBuzzer?: boolean;
   onBuzzer?: () => void;
   onGruppeEntscheidet?: (richtig: boolean) => void;
+  // Aufgelöste Runden für die Zeitleiste, neueste zuerst (gespieltMitAktueller). Ohne Angabe keine Zeitleiste.
+  gespielt?: Runde[];
 }) {
   // Kategorie und Knöpfe erst zeigen, wenn das Rad steht.
   const [dreht, setDreht] = useState(false);
@@ -91,44 +96,155 @@ export default function Tisch({
   // Die Runde ist offen: Das Rad steht, die Lösung ist noch nicht da.
   const offen = runde !== null && !dreht && !runde.aufgeloest;
   const aufgeloest = runde?.aufgeloest ?? false;
-  // Bei "Jahr ±3" ist die Zeile Jahr gesucht.
-  const gesucht =
-    runde && !dreht
-      ? runde.kategorie.id === "jahrPlusMinus3"
-        ? "jahr"
-        : runde.kategorie.id
-      : null;
-  const angaben = [
-    { id: "titel", name: "Titel", wert: runde?.song.titel },
-    { id: "interpret", name: "Interpret", wert: runde?.song.interpret },
-    { id: "jahr", name: "Jahr", wert: runde && String(runde.song.jahr) },
-    {
-      id: "jahrzehnt",
-      name: "Jahrzehnt",
-      wert: runde && jahrzehnt.loesung(runde.song),
-    },
-  ];
   const loesung = runde ? runde.kategorie.loesung(runde.song) : "";
-  const leise = "font-schild text-[2.4rem] font-semibold text-licht/60";
+  const leise = "font-schild text-[2.4rem] text-licht/60";
+
+  // Der Satz der Spalte sagt, was jetzt zu tun ist (Plan 2026-12-22-redesign-aktionsspalte, Screen „Spiel“).
+  const satz = bingo
+    ? "Das Spiel ist vorbei. Startet ein neues, wenn alle bereit sind."
+    : !runde
+      ? "Dreh das Rad. Dann startet der Song."
+      : dreht
+        ? "Gleich steht das Rad."
+        : aufgeloest
+          ? `Wer richtig lag, hakt ein Feld ${runde.kategorie.name} ab.`
+          : `Alle raten: ${runde.kategorie.name}. Zeig die Lösung, wenn alle so weit sind.`;
+
+  // Der Song: verdeckt bis zur Auflösung, danach mit Cover, Titel, Interpret, Jahr und Jahrzehnt.
+  const song = runde && !dreht && (
+    <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 border-t border-linie pt-3.5">
+      <div className="grid aspect-square w-[72px] place-items-center overflow-hidden rounded-md border border-rand/60 bg-ebene font-schild text-[28px] text-licht/80">
+        {aufgeloest && runde.song.cover ? (
+          // Ein Bild von Spotify am Tisch: next/image bräuchte eine Freigabe der Adresse und spart hier nichts.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={runde.song.cover}
+            alt={`Cover von ${runde.song.titel}`}
+            className="size-full object-cover"
+          />
+        ) : (
+          <span aria-hidden>{aufgeloest ? "♪" : "?"}</span>
+        )}
+      </div>
+      {aufgeloest ? (
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 text-xl leading-tight font-bold break-words">
+            {runde.song.titel}
+          </h3>
+          <p className="text-[15px] text-licht/75">
+            <span>{runde.song.interpret}</span> ·{" "}
+            <span>{String(runde.song.jahr)}</span> ·{" "}
+            <span>{jahrzehnt.loesung(runde.song)}</span>
+          </p>
+        </div>
+      ) : (
+        <div className="min-w-0">
+          <h3 className="text-xl leading-tight font-bold">
+            Song {runde.nummer} läuft
+          </h3>
+          <p className="text-[15px] text-licht/75">
+            Titel und Interpret noch verdeckt
+          </p>
+        </div>
+      )}
+      {aufgeloest && runde.song.jahrUnsicher && (
+        <p className="col-span-2 font-semibold text-signal">Jahr unsicher</p>
+      )}
+      {aufgeloest &&
+        onJahrKorrigieren &&
+        (jahrFeld === null ? (
+          <button
+            className="col-span-2 inline-flex min-h-11 items-center justify-self-start underline underline-offset-4 outline-fokus focus-visible:outline-3 focus-visible:outline-offset-3"
+            onClick={() => setJahrFeld("")}
+          >
+            Jahr korrigieren
+          </button>
+        ) : (
+          <div className="col-span-2 flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">
+              Jahr
+              <input
+                type="number"
+                className="h-11 w-24 rounded-lg border-2 border-rand bg-grund px-2 text-licht outline-fokus focus-visible:outline-3"
+                value={jahrFeld}
+                onChange={(e) => setJahrFeld(e.target.value)}
+              />
+            </label>
+            <Knopf
+              art="neben"
+              onClick={() => {
+                // Nur ganze Jahre bis heute, sonst bleibt das Feld offen.
+                const jahr = gueltigesJahr(jahrFeld, new Date().getFullYear());
+                if (jahr === null) return;
+                onJahrKorrigieren(jahr);
+                setJahrFeld(null);
+              }}
+            >
+              Speichern
+            </Knopf>
+          </div>
+        ))}
+    </div>
+  );
 
   return (
-    <section
-      aria-label="Tisch"
-      className="@container flex w-full flex-col items-center gap-6"
-    >
+    <section aria-label="Tisch" className="@container grid w-full gap-6">
       {meldung && (
         <p role="alert" className="text-signal">
           {meldung}
         </p>
       )}
 
-      {/* Breit: Rad links, rechts der Abschnitt zur Runde. Das Rad bleibt immer eingehängt: Ein neu eingehängtes Rad
-          hat keinen alten Winkel, der Browser spielt dann keinen Übergang ab, und "Rad steht" (transitionend) käme nie.
-          --rad richtet sich nach der Höhe des Fensters (abzüglich Überschrift, Ausschnitt und Abständen) und der Breite
-          des Tischs (cqw) abzüglich Abschnitt und Abstand. Der Abschnitt ist so hoch wie das Rad und behält in jedem
-          Zustand seine Größe, weil alle vier Plätze immer da sind. */}
-      <div className="flex w-full flex-col items-center gap-8 [--rad:min(48rem,calc(100dvh-13rem),calc(100cqw-38.5rem))] @5xl:flex-row @5xl:justify-center @5xl:gap-10">
-        <div className="relative w-80 max-w-full shrink-0 rounded-full p-1.5 ring-2 ring-akzent/60 @5xl:w-[var(--rad)]">
+      {!zuschauer && (
+        <ImSpalte>
+          <Satz>{satz}</Satz>
+          {bingo ? (
+            <HauptKnopf onClick={onNeuesSpiel}>Neues Spiel</HauptKnopf>
+          ) : !runde ? (
+            <HauptKnopf onClick={drehen}>Rad drehen</HauptKnopf>
+          ) : offen ? (
+            <HauptKnopf onClick={onLoesungAnzeigen}>Lösung anzeigen</HauptKnopf>
+          ) : aufgeloest ? (
+            stapelLeer ? (
+              <HauptKnopf onClick={onVonVorn}>Von vorn</HauptKnopf>
+            ) : (
+              <HauptKnopf onClick={drehen}>Nächste Runde</HauptKnopf>
+            )
+          ) : null}
+          {!bingo && offen && (
+            <div className="grid gap-2.5">
+              {/* Mit Buzzer nur, solange er offen ist: nicht in eine Antwort hinein, nicht nach 30 Sekunden. */}
+              {musik?.vorbei && (!buzzer || buzzer.phase === "laeuft") && (
+                <>
+                  <NebenKnopf onClick={musik.onNochmal}>Nochmal</NebenKnopf>
+                  {!musik.fehler && (
+                    <NebenKnopf onClick={musik.onWeiterhoeren}>
+                      Weiterhören
+                    </NebenKnopf>
+                  )}
+                </>
+              )}
+              {musik?.laeuft && (
+                <NebenKnopf onClick={musik.onAnhalten}>Anhalten</NebenKnopf>
+              )}
+            </div>
+          )}
+          {!bingo && aufgeloest && musik && (
+            // Läuft der Song, "Anhalten", steht er, "Weiterhören".
+            <NebenKnopf
+              onClick={musik.laeuft ? musik.onAnhalten : musik.onWeiterhoeren}
+            >
+              {musik.laeuft ? "Anhalten" : "Weiterhören"}
+            </NebenKnopf>
+          )}
+          {song}
+        </ImSpalte>
+      )}
+
+      {/* Breit: Rad links, rechts Runde und Zeitleiste. Das Rad bleibt immer eingehängt: Ein neu eingehängtes Rad hat
+          keinen alten Winkel, der Browser spielt dann keinen Übergang ab, und "Rad steht" (transitionend) käme nie. */}
+      <div className="grid items-start justify-items-center gap-8 @3xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @3xl:justify-items-stretch @3xl:gap-10">
+        <div className="relative w-80 max-w-full shrink-0 rounded-full p-1.5 ring-2 ring-linie @3xl:w-full">
           <RadAnsicht
             runde={runde}
             onStillstand={() => {
@@ -138,279 +254,135 @@ export default function Tisch({
           />
         </div>
 
-        <section
-          aria-label="Runde"
-          className="relative grid min-h-[34rem] w-full max-w-xl grid-rows-[auto_auto_1fr_auto] gap-5 rounded-2xl bg-flaeche p-5 @5xl:h-[max(var(--rad),34rem)] @5xl:w-[36rem] @5xl:max-w-none @5xl:p-7"
-        >
-          {bingo && (
-            <div className="pointer-events-none absolute inset-0 rounded-2xl ring-[3px] ring-akzent ring-inset" />
-          )}
-
-          {/* Kopf: Runde und Kategorie. Ohne Kategorie ein leeres Schild gleicher Höhe. */}
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <p className={`text-sm tracking-wider uppercase ${etikett}`}>
-              {runde ? `Runde ${runde.nummer}` : "Noch keine Runde"}
-            </p>
-            {runde && !dreht ? (
-              <p
-                role="status"
-                style={{ backgroundColor: runde.kategorie.farbe }}
-                className="rounded-lg px-4 py-1.5 font-schild text-[1.9rem] leading-none font-semibold text-grund"
-              >
-                {runde.kategorie.name}
-              </p>
-            ) : (
-              <span className="rounded-lg bg-grund px-4 py-1.5 font-schild text-[1.9rem] leading-none text-licht/60">
-                –
-              </span>
+        <div className="grid w-full max-w-xl content-start gap-6 @3xl:max-w-none">
+          <section
+            aria-label="Runde"
+            className="relative grid gap-4 rounded-2xl border border-linie bg-flaeche p-5"
+          >
+            {bingo && (
+              <div className="pointer-events-none absolute inset-0 rounded-2xl ring-[3px] ring-akzent ring-inset" />
             )}
-          </div>
 
-          {/* Großer Platz: immer zwei Zeilen hoch. */}
-          <div className="flex h-[8.4rem] flex-col items-center justify-center rounded-xl bg-grund px-4 py-2 text-center">
-            {bingo ? (
-              <h2 className="line-clamp-2 font-schild text-[3.6rem] leading-none font-bold text-balance text-akzent">
-                {gewinner ? `Bingo! ${gewinner.join(", ")}` : "Bingo!"}
-              </h2>
-            ) : !runde ? (
-              <p className={leise}>Bereit?</p>
-            ) : dreht ? (
-              <p className={leise}>Das Rad dreht …</p>
-            ) : aufgeloest ? (
-              <>
-                <p className={`text-xs tracking-widest uppercase ${etikett}`}>
-                  Lösung · {runde.kategorie.name}
-                </p>
-                <h2
-                  className={`line-clamp-2 font-schild leading-none font-bold text-balance text-akzent ${loesung.length > 16 ? "text-[2.7rem]" : "text-[3.6rem]"}`}
+            {/* Kopf: Runde und Kategorie. Ohne Kategorie ein leeres Schild gleicher Höhe. */}
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <p className={`text-sm tracking-wider uppercase ${etikett}`}>
+                {runde ? `Runde ${runde.nummer}` : "Noch keine Runde"}
+              </p>
+              {runde && !dreht ? (
+                <p
+                  role="status"
+                  style={{ backgroundColor: runde.kategorie.farbe }}
+                  className="rounded-lg px-4 py-1.5 font-schild text-[1.9rem] leading-none tracking-[0.5px] text-grund uppercase"
                 >
-                  {loesung}
-                </h2>
-              </>
-            ) : musik ? (
-              <Musikspur
-                key={musik.start}
-                farbe={runde.kategorie.farbe}
-                laeuft={musik.laeuft}
-                dauerMs={musik.dauerMs}
-              />
-            ) : (
-              <p className="text-lg">Song läuft</p>
-            )}
-          </div>
-
-          {modus === "buzzer" && buzzer && (
-            <div className="grid gap-3 rounded-xl border border-licht/10 bg-grund p-4 text-center">
-              <p className="font-schild text-2xl text-akzent">
-                {String(Math.floor(buzzer.spielzeitMs / 60_000)).padStart(
-                  2,
-                  "0",
-                )}
-                :
-                {String(Math.floor(buzzer.spielzeitMs / 1000) % 60).padStart(
-                  2,
-                  "0",
-                )}
-                <span className="text-base text-licht/60"> / 00:30</span>
-              </p>
-              {buzzer.phase === "antwort" && (
-                <p role="status">{buzzer.antworter} buzzert und spricht.</p>
-              )}
-              {buzzer.phase === "strittig" && (
-                <div className="grid gap-2">
-                  <p role="status">
-                    Die Gruppe entscheidet: War die Antwort richtig?
-                  </p>
-                  {onGruppeEntscheidet && (
-                    <div className="flex flex-wrap justify-center gap-2">
-                      <Knopf onClick={() => onGruppeEntscheidet(true)}>
-                        Richtig
-                      </Knopf>
-                      <Knopf
-                        art="neben"
-                        onClick={() => onGruppeEntscheidet(false)}
-                      >
-                        Falsch
-                      </Knopf>
-                    </div>
-                  )}
-                </div>
-              )}
-              {buzzer.phase === "beendet" && (
-                <p role="status">
-                  30 Sekunden sind vorbei. Lösung manuell anzeigen.
+                  {runde.kategorie.name}
                 </p>
-              )}
-              {onlineBuzzer && buzzer.phase === "laeuft" && onBuzzer && (
-                <BuzzerKnopf onClick={onBuzzer} hinweis="oder Esc drücken" />
-              )}
-              {buzzer.phase === "aufgeloest" && buzzer.gewinner && (
-                <p role="status">{buzzer.gewinner} lag richtig.</p>
+              ) : (
+                <span className="rounded-lg bg-grund px-4 py-1.5 font-schild text-[1.9rem] leading-none text-licht/60">
+                  –
+                </span>
               )}
             </div>
-          )}
 
-          {/* Mitte: links Cover oder Platte, rechts die vier Angaben, verdeckt bis zur Auflösung. Breit höchstens so groß,
-              wie der Abschnitt nach Kopf, großem Platz, Fuß, Abständen und Polster (zusammen 24,5rem) Höhe übrig hat. */}
-          <div className="grid min-h-0 grid-cols-1 items-center justify-items-center gap-6 sm:grid-cols-[var(--cover)_minmax(0,1fr)] sm:justify-items-stretch [--cover:clamp(9rem,30vw,15rem)] @5xl:[--cover:min(22rem,calc(max(var(--rad),34rem)-24.5rem))]">
-            <div className="grid aspect-square w-[var(--cover)] max-w-full place-items-center overflow-hidden rounded-xl bg-grund shadow-[0_12px_32px_rgb(0_0_0/0.45)]">
-              {aufgeloest && runde?.song.cover ? (
-                // Ein Bild von Spotify am Tisch: next/image bräuchte eine Freigabe der Adresse und spart hier nichts.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={runde.song.cover}
-                  alt={`Cover von ${runde.song.titel}`}
-                  className="size-full object-cover"
+            {/* Großer Platz: immer zwei Zeilen hoch. */}
+            <div className="flex h-[8.4rem] flex-col items-center justify-center rounded-xl bg-grund px-4 py-2 text-center">
+              {bingo ? (
+                <h2 className="line-clamp-2 font-schild text-[3.6rem] leading-none text-balance uppercase">
+                  {gewinner ? `Bingo! ${gewinner.join(", ")}` : "Bingo!"}
+                </h2>
+              ) : !runde ? (
+                <p className={leise}>Bereit?</p>
+              ) : dreht ? (
+                <p className={leise}>Das Rad dreht …</p>
+              ) : aufgeloest ? (
+                <>
+                  <p className={`text-xs tracking-widest uppercase ${etikett}`}>
+                    Lösung · {runde.kategorie.name}
+                  </p>
+                  <h2
+                    style={{ color: runde.kategorie.farbe }}
+                    className={`line-clamp-2 font-schild leading-none text-balance ${loesung.length > 16 ? "text-[2.7rem]" : "text-[3.6rem]"}`}
+                  >
+                    {loesung}
+                  </h2>
+                </>
+              ) : musik ? (
+                <Musikspur
+                  key={musik.start}
+                  farbe={runde.kategorie.farbe}
+                  laeuft={musik.laeuft}
+                  dauerMs={musik.dauerMs}
                 />
               ) : (
-                // Platte, bis das Cover kommt. Sie dreht sich, solange der Song läuft.
-                <div
-                  className={`relative aspect-square w-[78%] rounded-full bg-[repeating-radial-gradient(circle,var(--color-grund)_0_2px,var(--color-flaeche)_2px_4px)] ${offen && (musik ? musik.laeuft : true) ? "animate-[spin_2.4s_linear_infinite] motion-reduce:animate-none" : ""}`}
-                >
-                  <span
-                    className="absolute inset-[36%] rounded-full bg-flaeche"
-                    style={
-                      runde && !dreht
-                        ? { backgroundColor: runde.kategorie.farbe }
-                        : undefined
-                    }
-                  />
-                </div>
+                <p className="text-lg">Song läuft</p>
               )}
             </div>
-            <dl className="grid w-full min-w-0 gap-3.5 text-left">
-              {angaben.map(({ id, name, wert }) => {
-                const markiert = id === gesucht;
-                const farbe =
-                  markiert && runde ? { color: runde.kategorie.farbe } : {};
-                return (
-                  <div
-                    key={id}
-                    data-gesucht={markiert || undefined}
-                    className="grid min-w-0 gap-0.5"
-                  >
-                    <dt
-                      style={farbe}
-                      className={`text-xs tracking-widest uppercase ${markiert ? "font-semibold" : etikett}`}
-                    >
-                      {name}
-                      {markiert && !aufgeloest && " · gesucht"}
-                    </dt>
-                    <dd
-                      style={aufgeloest ? farbe : {}}
-                      className={`line-clamp-2 text-[1.55rem] leading-tight font-semibold break-words ${aufgeloest ? "" : "tracking-[0.2em] text-licht/25"}`}
-                    >
-                      {aufgeloest ? wert : "· · ·"}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
 
-          {/* Fuß: Hinweis und Knöpfe, beide mit fester Mindesthöhe. */}
-          <div className="grid gap-3">
-            <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-licht/70">
+            {modus === "buzzer" && buzzer && (
+              <div className="grid gap-3 rounded-xl border border-linie bg-grund p-4 text-center">
+                <p className="font-mono text-2xl">
+                  {String(Math.floor(buzzer.spielzeitMs / 60_000)).padStart(
+                    2,
+                    "0",
+                  )}
+                  :
+                  {String(Math.floor(buzzer.spielzeitMs / 1000) % 60).padStart(
+                    2,
+                    "0",
+                  )}
+                  <span className="text-base text-licht/60"> / 00:30</span>
+                </p>
+                {buzzer.phase === "antwort" && (
+                  <p role="status">{buzzer.antworter} buzzert und spricht.</p>
+                )}
+                {buzzer.phase === "strittig" && (
+                  <div className="grid gap-2">
+                    <p role="status">
+                      Die Gruppe entscheidet: War die Antwort richtig?
+                    </p>
+                    {onGruppeEntscheidet && (
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Knopf onClick={() => onGruppeEntscheidet(true)}>
+                          Richtig
+                        </Knopf>
+                        <Knopf
+                          art="neben"
+                          onClick={() => onGruppeEntscheidet(false)}
+                        >
+                          Falsch
+                        </Knopf>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {buzzer.phase === "beendet" && (
+                  <p role="status">
+                    30 Sekunden sind vorbei. Lösung manuell anzeigen.
+                  </p>
+                )}
+                {onlineBuzzer && buzzer.phase === "laeuft" && onBuzzer && (
+                  <BuzzerKnopf onClick={onBuzzer} hinweis="oder Esc drücken" />
+                )}
+                {buzzer.phase === "aufgeloest" && buzzer.gewinner && (
+                  <p role="status">{buzzer.gewinner} lag richtig.</p>
+                )}
+              </div>
+            )}
+
+            {/* Fuß: feste Mindesthöhe, damit der Abschnitt in jedem Zustand gleich groß bleibt. */}
+            <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-licht/70">
               {aufgeloest && !bingo && (
                 <p>Richtig? Hake ein Feld {runde!.kategorie.name} ab.</p>
               )}
               {aufgeloest && stapelLeer && !bingo && (
                 <p className="font-semibold text-licht">Alle Songs gespielt</p>
               )}
-              {aufgeloest && runde!.song.jahrUnsicher && (
-                <p className="font-semibold text-signal">Jahr unsicher</p>
-              )}
-              {aufgeloest &&
-                onJahrKorrigieren &&
-                (jahrFeld === null ? (
-                  <button
-                    className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
-                    onClick={() => setJahrFeld("")}
-                  >
-                    Jahr korrigieren
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-2">
-                      Jahr
-                      <input
-                        type="number"
-                        className="w-24 rounded-lg bg-grund px-2 py-1 text-licht outline-akzent focus-visible:outline-2"
-                        value={jahrFeld}
-                        onChange={(e) => setJahrFeld(e.target.value)}
-                      />
-                    </label>
-                    <Knopf
-                      art="neben"
-                      onClick={() => {
-                        // Nur ganze Jahre bis heute, sonst bleibt das Feld offen.
-                        const jahr = gueltigesJahr(
-                          jahrFeld,
-                          new Date().getFullYear(),
-                        );
-                        if (jahr === null) return;
-                        onJahrKorrigieren(jahr);
-                        setJahrFeld(null);
-                      }}
-                    >
-                      Speichern
-                    </Knopf>
-                  </div>
-                ))}
             </div>
+          </section>
 
-            {!zuschauer && (
-              <div className="flex min-h-[3.4rem] flex-wrap items-center justify-end gap-2.5">
-                {bingo && <Knopf onClick={onNeuesSpiel}>Neues Spiel</Knopf>}
-                {!bingo && !runde && <Knopf onClick={drehen}>Rad drehen</Knopf>}
-                {!bingo && offen && (
-                  <>
-                    {/* Mit Buzzer nur, solange er offen ist: nicht in eine Antwort hinein, nicht nach 30 Sekunden. */}
-                    {musik?.vorbei &&
-                      (!buzzer || buzzer.phase === "laeuft") && (
-                        <>
-                          <Knopf art="neben" onClick={musik.onNochmal}>
-                            Nochmal
-                          </Knopf>
-                          {!musik.fehler && (
-                            <Knopf art="neben" onClick={musik.onWeiterhoeren}>
-                              Weiterhören
-                            </Knopf>
-                          )}
-                        </>
-                      )}
-                    {musik?.laeuft && (
-                      <Knopf art="neben" onClick={musik.onAnhalten}>
-                        Anhalten
-                      </Knopf>
-                    )}
-                    <Knopf onClick={onLoesungAnzeigen}>Lösung anzeigen</Knopf>
-                  </>
-                )}
-                {!bingo && aufgeloest && (
-                  // Läuft der Song, "Anhalten", steht er, "Weiterhören".
-                  <>
-                    {musik && (
-                      <Knopf
-                        art="neben"
-                        onClick={
-                          musik.laeuft ? musik.onAnhalten : musik.onWeiterhoeren
-                        }
-                      >
-                        {musik.laeuft ? "Anhalten" : "Weiterhören"}
-                      </Knopf>
-                    )}
-                    {stapelLeer ? (
-                      <Knopf onClick={onVonVorn}>Von vorn</Knopf>
-                    ) : (
-                      <Knopf onClick={drehen}>Nächste Runde</Knopf>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+          {/* Am Handy des Zuschauers steht der Song im Inhalt, am Tisch in der Spalte. */}
+          {zuschauer && song}
+          {gespielt && <Zeitleiste runden={gespielt} />}
+        </div>
       </div>
     </section>
   );

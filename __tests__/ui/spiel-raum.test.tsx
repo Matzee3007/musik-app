@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
@@ -198,7 +199,9 @@ test("online: Karte des DJs am Tisch, Stand mit online und nach der Auflösung m
   klick("Lösung anzeigen");
   // Zufall 0: Kategorie Titel, die Lösung ist der Titel des Songs.
   expect(stand().runde?.song?.titel).toBe(
-    screen.getByRole("heading", { level: 2 }).textContent,
+    within(screen.getByRole("region", { name: "Runde" })).getByRole("heading", {
+      level: 2,
+    }).textContent,
   );
 });
 

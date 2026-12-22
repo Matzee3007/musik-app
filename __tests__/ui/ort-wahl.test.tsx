@@ -17,41 +17,42 @@ function zeigen() {
 const knopf = (name: string | RegExp) =>
   screen.getByRole<HTMLButtonElement>("button", { name });
 
-test("fragt nach dem Ort und nennt den gewählten Modus", () => {
+test("fragt nach dem Ort", () => {
   zeigen();
   expect(screen.getByRole("heading", { name: "Wo spielt ihr?" })).toBeDefined();
-  expect(
-    screen.getByRole("button", { name: "Modus ändern" }).parentElement!
-      .textContent,
-  ).toContain("Seite B, Buzzer");
 });
 
-test("Am Tisch ruft onTisch", () => {
-  const { onTisch } = zeigen();
+test("Am Tisch und Weiter ruft onTisch", () => {
+  const { onTisch, onOnline } = zeigen();
+  expect(knopf(/^Weiter/).disabled).toBe(true);
   fireEvent.click(knopf(/^Am Tisch/));
+  expect(onTisch).not.toHaveBeenCalled();
+  fireEvent.click(knopf(/^Weiter/));
   expect(onTisch).toHaveBeenCalledOnce();
+  expect(onOnline).not.toHaveBeenCalled();
 });
 
-test("Online fragt nach dem Namen, Online-Raum eröffnen erst mit gültigem Namen", () => {
-  const { onOnline } = zeigen();
+test("Online ohne Namen lässt Weiter aus, mit Namen ruft Weiter onOnline", () => {
+  const { onOnline, onTisch } = zeigen();
   expect(screen.queryByLabelText("Dein Name")).toBeNull();
   fireEvent.click(knopf(/^Online/));
-  expect(knopf("Online-Raum eröffnen").disabled).toBe(true);
+  expect(knopf(/^Online/).getAttribute("aria-pressed")).toBe("true");
+  expect(knopf(/^Weiter/).disabled).toBe(true);
   fireEvent.change(screen.getByLabelText("Dein Name"), {
     target: { value: "  Sam " },
   });
-  fireEvent.click(knopf("Online-Raum eröffnen"));
+  fireEvent.click(knopf(/^Weiter/));
   expect(onOnline).toHaveBeenCalledWith("Sam");
+  expect(onTisch).not.toHaveBeenCalled();
 });
 
-test("ändern ruft onModusAendern", () => {
+test("← Zurück ruft onModusAendern", () => {
   const { onModusAendern } = zeigen();
-  fireEvent.click(knopf("Modus ändern"));
+  fireEvent.click(knopf("← Zurück"));
   expect(onModusAendern).toHaveBeenCalledOnce();
 });
 
-test("Ort-Wahl nummeriert 01 und 02", () => {
+test("genau ein Hauptknopf", () => {
   zeigen();
-  expect(knopf(/^Am Tisch/).closest("li")!.textContent).toMatch(/^01/);
-  expect(knopf(/^Online/).closest("li")!.textContent).toMatch(/^02/);
+  expect(document.querySelectorAll(".haupt-knopf")).toHaveLength(1);
 });

@@ -1,6 +1,12 @@
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { antwort } from "../hilfen/antwort";
 import VorbereitenAnsicht from "@/app/ui/vorbereiten-ansicht";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
@@ -205,6 +211,30 @@ test("zeigt beim Vorbereiten den Fortschritt", async () => {
   });
   expect(balken.getAttribute("value")).toBe("0");
   expect(balken.getAttribute("max")).toBe("1");
+  freigeben();
+  expect(
+    await screen.findByText("1 Song bereit, 0 übersprungen"),
+  ).toBeDefined();
+});
+
+test("die Spalte nennt den Fortschritt als Satz und hat genau einen Hauptknopf", async () => {
+  let freigeben = () => {};
+  netz(
+    () =>
+      new Promise<Response>((fertig) => {
+        freigeben = () => fertig(antwort({ jahre: { GBUM71029604: 1975 } }));
+      }),
+  );
+  ansicht();
+  const spalte = await screen.findByRole("complementary", {
+    name: "Was jetzt?",
+  });
+  await waitFor(() =>
+    expect(spalte.textContent).toContain("Jahre gesucht: 0 von 1."),
+  );
+  expect(
+    [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent),
+  ).toEqual(["Spiel starten→"]);
   freigeben();
   expect(
     await screen.findByText("1 Song bereit, 0 übersprungen"),

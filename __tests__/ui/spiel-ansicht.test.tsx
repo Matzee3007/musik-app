@@ -58,11 +58,41 @@ test("Rad drehen zeigt Runde und Kategorie, verrät den Song aber nicht", () => 
   expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
 });
 
-test("vor der Auflösung stehen alle vier Angaben verdeckt, die gesuchte ist markiert", () => {
+test("vor der Auflösung ist der Song verdeckt, die Spalte nennt die Kategorie", () => {
   starten([bohemian], () => 0);
   drehen("Rad drehen");
-  expect(tisch().getAllByText("· · ·")).toHaveLength(4);
-  expect(tisch().getByText("Titel · gesucht")).toBeDefined();
+  expect(tisch().getByText("Titel und Interpret noch verdeckt")).toBeDefined();
+  expect(
+    tisch().getByText(
+      "Alle raten: Titel. Zeig die Lösung, wenn alle so weit sind.",
+    ),
+  ).toBeDefined();
+});
+
+// Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 6.
+const hauptKnoepfe = () =>
+  [...document.querySelectorAll(".haupt-knopf")].map((k) =>
+    k.textContent!.replace("→", ""),
+  );
+
+test("Hauptknopf heißt je Zustand Rad drehen, Lösung anzeigen, Nächste Runde, genau einer", () => {
+  starten(FUENF_SONGS, () => 0);
+  expect(hauptKnoepfe()).toEqual(["Rad drehen"]);
+  drehen("Rad drehen");
+  expect(hauptKnoepfe()).toEqual(["Lösung anzeigen"]);
+  klick("Lösung anzeigen");
+  expect(hauptKnoepfe()).toEqual(["Nächste Runde"]);
+});
+
+test("der laufende Song steht nicht in der Zeitleiste, bis die Lösung gezeigt ist", () => {
+  starten([bohemian], () => 0);
+  const leiste = () =>
+    within(screen.getByRole("region", { name: "Gespielte Songs" }));
+  drehen("Rad drehen");
+  expect(leiste().queryByText("Bohemian Rhapsody")).toBeNull();
+  expect(leiste().getByText("Noch kein Song gespielt.")).toBeDefined();
+  klick("Lösung anzeigen");
+  expect(leiste().getByText("Bohemian Rhapsody")).toBeDefined();
 });
 
 test("Kategorie und „Lösung anzeigen“ erscheinen erst, wenn das Rad steht", () => {
@@ -172,7 +202,7 @@ test("der Buzzer-Modus hält die Lösung bis zur manuellen Auflösung verborgen"
   expect(tisch().getByRole("region", { name: "Runde" }).textContent).toContain(
     "00:00 / 00:30",
   );
-  expect(tisch().getAllByText("· · ·")).toHaveLength(4);
+  expect(tisch().getByText("Titel und Interpret noch verdeckt")).toBeDefined();
   expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
 
   klick("Lösung anzeigen");

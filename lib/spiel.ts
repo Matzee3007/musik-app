@@ -15,6 +15,8 @@ export type Runde = {
   kategorie: Kategorie;
   song: Song;
   aufgeloest: boolean;
+  // Zeitpunkt in ms, als die Runde begann, für die Zeitleiste am Tisch.
+  beginn: number;
   // Pro Runde hakt man höchstens ein Feld ab.
   abgehaktesFeld: number | null;
 };
@@ -26,6 +28,8 @@ export type Spiel = {
   // Die Songs, die in diesem Spiel noch nicht gelaufen sind.
   stapel: Song[];
   runde: Runde | null;
+  // Aufgelöste Runden vor der aktuellen, neueste zuerst. Nur am Tisch, nicht gespeichert und nicht gesendet.
+  gespielt: Runde[];
 };
 
 export type SpielModus = "normal" | "buzzer";
@@ -43,12 +47,14 @@ export function spielStarten(
     buzzer: null,
     stapel: mischen(songs, zufall),
     runde: null,
+    gespielt: [],
   };
 }
 
 export function rundeStarten(
   spiel: Spiel,
   zufall: Zufall = Math.random,
+  jetzt: number = Date.now(),
 ): Spiel {
   const { runde, stapel, karte } = spiel;
   if (runde && !runde.aufgeloest) return spiel;
@@ -58,15 +64,24 @@ export function rundeStarten(
   return {
     ...spiel,
     stapel: rest,
+    gespielt: runde ? [runde, ...spiel.gespielt] : spiel.gespielt,
     runde: {
       nummer: (runde?.nummer ?? 0) + 1,
       kategorie: radDrehen(KATEGORIEN, zufall),
       song,
       aufgeloest: false,
+      beginn: jetzt,
       abgehaktesFeld: null,
     },
     buzzer: spiel.modus === "buzzer" ? buzzerWarten() : null,
   };
+}
+
+// Für die Zeitleiste: die aktuelle Runde erst nach der Auflösung, sonst verriete sie den Song.
+export function gespieltMitAktueller(spiel: Spiel): Runde[] {
+  return spiel.runde?.aufgeloest
+    ? [spiel.runde, ...spiel.gespielt]
+    : spiel.gespielt;
 }
 
 export function loesungAnzeigen(spiel: Spiel): Spiel {

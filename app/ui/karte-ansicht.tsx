@@ -28,45 +28,41 @@ export default function KarteAnsicht({
       {karte.map((feld, index) => {
         const kategorie = KATEGORIEN.find((k) => k.id === feld.kategorie)!;
         const bingo = hervorgehoben?.includes(index);
+        const grau = ausgegraut?.(index) ?? false;
+        // Antippbar: frei und nicht grau. Nur diese Felder sind farbig (Plan 2026-12-22-redesign-aktionsspalte).
+        const jetzt = !feld.abgehakt && !grau;
         return (
           <button
             key={index}
             aria-label={`Feld ${kategorie.name}`}
             aria-pressed={feld.abgehakt}
-            aria-disabled={ausgegraut?.(index) || undefined}
+            aria-disabled={grau || undefined}
             data-bingo={bingo || undefined}
+            data-jetzt={jetzt || undefined}
             onClick={() => onFeldKlick(index)}
-            style={{ backgroundColor: kategorie.farbe }}
-            className={`relative flex ${form} items-center justify-center overflow-hidden rounded-md p-1 text-center text-[13px] leading-tight font-bold hyphens-auto text-grund outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:opacity-50 data-bingo:ring-4 data-bingo:ring-akzent data-bingo:ring-offset-2 data-bingo:ring-offset-grund sm:text-sm`}
+            style={
+              jetzt
+                ? { backgroundColor: kategorie.farbe }
+                : { color: feld.abgehakt ? undefined : kategorie.farbe }
+            }
+            className={`relative flex ${form} items-center justify-center overflow-hidden rounded-lg p-1 text-center text-[13px] leading-tight font-bold hyphens-auto outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2 data-bingo:ring-4 data-bingo:ring-akzent data-bingo:ring-offset-2 data-bingo:ring-offset-grund sm:text-sm ${
+              jetzt
+                ? "border-[3px] border-licht text-grund"
+                : feld.abgehakt
+                  ? "border border-linie bg-ebene text-licht/70 line-through"
+                  : "border border-linie bg-flaeche"
+            }`}
           >
-            {/* Das Wort zuerst: Der Browser-Test misst das erste Kind. Es liegt über dem Stempel. */}
+            {/* Das Wort zuerst: Der Browser-Test misst das erste Kind. */}
             <span className="relative z-10">{kategorie.name}</span>
             {feld.abgehakt && (
-              <svg
-                data-kreuz
+              <span
+                data-haken
                 aria-hidden
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="stempel absolute inset-0 h-full w-full"
+                className="absolute top-0.5 right-1.5 text-[15px] font-bold text-licht no-underline"
               >
-                {/* Unten ein dunkler Rand, oben das Kreuz in der Akzentfarbe: So hebt es sich von jeder Feldfarbe ab. */}
-                {(
-                  [
-                    ["stroke-grund/55", 15],
-                    ["stroke-akzent", 9],
-                  ] as const
-                ).map(([farbe, breite]) => (
-                  // non-scaling-stroke: Das SVG wird aufs Feld gestreckt, die Linien bleiben trotzdem gleich dick.
-                  <path
-                    key={farbe}
-                    d="M12 12L88 88M88 12L12 88"
-                    className={farbe}
-                    strokeWidth={breite}
-                    strokeLinecap="round"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                ))}
-              </svg>
+                ✓
+              </span>
             )}
           </button>
         );

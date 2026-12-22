@@ -3,6 +3,7 @@ import { feldSetzen } from "@/lib/karte";
 import {
   abhakenZuruecknehmen,
   feldAbhaken,
+  gespieltMitAktueller,
   jahrKorrigieren,
   loesungAnzeigen,
   rundeStarten,
@@ -155,5 +156,48 @@ describe("Jahr korrigieren", () => {
     const neu = jahrKorrigieren(spiel, song.id, 1950);
     expect(neu.stapel[1]).toEqual({ ...song, jahr: 1950 });
     expect(neu.stapel[0]).toBe(spiel.stapel[0]);
+  });
+});
+
+// Für die Zeitleiste am Tisch (Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 5).
+describe("Verlauf der Runden", () => {
+  test("neues Spiel hat keinen Verlauf", () => {
+    expect(spielStarten(SONGS, () => 0).gespielt).toEqual([]);
+  });
+
+  test("beginn ist der übergebene Zeitpunkt", () => {
+    const spiel = rundeStarten(
+      spielStarten(SONGS, () => 0),
+      () => 0,
+      1000,
+    );
+    expect(spiel.runde?.beginn).toBe(1000);
+  });
+
+  test("die nächste Runde legt die aufgelöste vorige vorne in gespielt", () => {
+    let spiel = spielStarten(SONGS, () => 0);
+    spiel = loesungAnzeigen(rundeStarten(spiel, () => 0, 1000));
+    const erste = spiel.runde!;
+    spiel = loesungAnzeigen(rundeStarten(spiel, () => 0, 2000));
+    const zweite = spiel.runde!;
+    spiel = rundeStarten(spiel, () => 0, 3000);
+    expect(spiel.gespielt).toEqual([zweite, erste]);
+  });
+
+  test("eine nicht aufgelöste Runde erscheint nicht in gespieltMitAktueller", () => {
+    const spiel = rundeStarten(
+      spielStarten(SONGS, () => 0),
+      () => 0,
+      1000,
+    );
+    expect(gespieltMitAktueller(spiel)).toEqual([]);
+  });
+
+  test("aufgelöst erscheint die aktuelle Runde vorne", () => {
+    let spiel = spielStarten(SONGS, () => 0);
+    spiel = loesungAnzeigen(rundeStarten(spiel, () => 0, 1000));
+    const erste = spiel.runde!;
+    spiel = loesungAnzeigen(rundeStarten(spiel, () => 0, 2000));
+    expect(gespieltMitAktueller(spiel)).toEqual([spiel.runde, erste]);
   });
 });

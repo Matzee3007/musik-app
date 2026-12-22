@@ -84,6 +84,23 @@ test("vor der Auflösung sind alle Felder grau", () => {
   expect(freieFelder()).toEqual([]);
 });
 
+test("Handy sagt, was dran ist: erst raten, nach der Auflösung abhaken", () => {
+  const { neu } = spielen(runde3);
+  const spalte = () =>
+    screen.getByRole("region", { name: "Was jetzt?" }).textContent;
+  expect(spalte()).toContain("Hör zu und rate: Titel");
+  neu(aufgeloest);
+  expect(spalte()).toContain("Titel ist dran");
+  expect(spalte()).toContain("Lagst du richtig? Tippe ein farbiges Feld.");
+});
+
+test("unter der Karte steht die Legende der Kategorien", () => {
+  spielen(runde3);
+  expect(screen.getByRole("list", { name: "Kategorien" }).textContent).toBe(
+    "TitelInterpretJahrzehntJahrJahr ±3",
+  );
+});
+
 test("nach der Auflösung sind nur die Felder der Kategorie frei", () => {
   spielen(aufgeloest);
   const frei = freieFelder();

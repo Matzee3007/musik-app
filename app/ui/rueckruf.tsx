@@ -27,7 +27,7 @@ export default function Rueckruf({ onFertig }: { onFertig: () => void }) {
     <div className="flex flex-col items-center gap-4">
       <p className="text-signal">{fehler}</p>
       <Link
-        className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
         href="/"
       >
         Zur Startseite

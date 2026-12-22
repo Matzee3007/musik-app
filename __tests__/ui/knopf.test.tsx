@@ -24,3 +24,13 @@ test("Knopf ist eckig und mindestens 48 px hoch (ADR 0014)", () => {
   expect(klassen).toContain("rounded-[4px]");
   expect(klassen).toContain("min-h-12");
 });
+
+// ADR 0015: Gefüllt weiß ist nur der HauptKnopf der Spalte. Knopf bleibt für Nebenaktionen mit Rahmen.
+test("Knopf ist nie gefüllt und hat den Fokusrahmen fokus mit 3 px", () => {
+  render(<Knopf onClick={() => {}}>Richtig</Knopf>);
+  const klassen = screen.getByRole("button").className.split(" ");
+  expect(klassen).not.toContain("bg-akzent");
+  expect(klassen).not.toContain("haupt-knopf");
+  expect(klassen).toContain("outline-fokus");
+  expect(klassen).toContain("focus-visible:outline-3");
+});

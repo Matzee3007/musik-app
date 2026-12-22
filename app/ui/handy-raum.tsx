@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import HandySpiel from "@/app/ui/handy-spiel";
-import Knopf from "@/app/ui/knopf";
+import { Frage, HauptKnopf, Satz, Seite } from "@/app/ui/aktionsspalte";
 import { raumCodeLesen } from "@/lib/raum/code";
 import { supabaseRaumKanal, type KanalOeffnen } from "@/lib/raum/kanal";
 import {
@@ -100,18 +100,23 @@ export default function HandyRaum({
 
   if (!raumCode) {
     return (
-      <div className="flex flex-col items-center gap-4">
+      <Mitte>
         <p>Ungültiger Raum-Code.</p>
         <Link
-          className="text-akzent underline outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
           href="/"
         >
           Zur Startseite
         </Link>
-      </div>
+      </Mitte>
     );
   }
-  if (!supabase) return <p>Supabase ist hier nicht eingerichtet.</p>;
+  if (!supabase)
+    return (
+      <Mitte>
+        <p>Supabase ist hier nicht eingerichtet.</p>
+      </Mitte>
+    );
 
   const name = nameLesen(eingabe);
 
@@ -132,9 +137,47 @@ export default function HandyRaum({
     setZustand({ art: "drin", name });
   }
 
+  // Beitritt in der Aktionsspalte (Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 7).
+  if (zustand.art === "name") {
+    return (
+      <Seite
+        kontext={`Raum ${raumCode}`}
+        spalte={
+          <>
+            <Satz>Gib deinen Namen ein. Die anderen sehen ihn am Tisch.</Satz>
+            <div className="grid gap-2">
+              <label htmlFor="name" className="font-bold">
+                Dein Name
+              </label>
+              <input
+                id="name"
+                className="h-[52px] w-full rounded-[10px] border-2 border-licht/80 bg-grund px-4 text-lg outline-fokus focus-visible:border-licht focus-visible:outline-3 focus-visible:outline-offset-3"
+                value={eingabe}
+                onChange={(e) => {
+                  setEingabe(e.target.value);
+                  setMeldung(null);
+                }}
+              />
+            </div>
+            <HauptKnopf disabled={!name} onClick={beitreten}>
+              Beitreten
+            </HauptKnopf>
+            {meldung && <p className="text-signal">{meldung}</p>}
+          </>
+        }
+      >
+        <Frage>Hör hin. Rate. Hak ab.</Frage>
+        <p className="max-w-[52ch] text-lg text-licht/80">
+          Am Tisch läuft ein Song, ein Rad wählt die Kategorie. Wer richtig
+          liegt, hakt auf diesem Handy ein Feld ab. Fünf in einer Reihe: Bingo.
+        </p>
+      </Seite>
+    );
+  }
+
   return (
-    <div className="flex w-full flex-col items-center gap-6">
-      <h1 className="font-schild text-4xl text-akzent">Raum {raumCode}</h1>
+    <Mitte>
+      <h1 className="font-schild text-4xl">Raum {raumCode}</h1>
       {zustand.art === "kein-tisch" && (
         <p className="text-signal">
           Kein Tisch mit dem Code {raumCode}. Code prüfen.
@@ -142,26 +185,6 @@ export default function HandyRaum({
       )}
       {zustand.art === "fehler" && (
         <p className="text-signal">{zustand.text}</p>
-      )}
-      {zustand.art === "name" && (
-        <div className="flex w-full max-w-xs flex-col items-stretch gap-3">
-          <label htmlFor="name" className="text-licht/70">
-            Dein Name
-          </label>
-          <input
-            id="name"
-            className="rounded-lg bg-flaeche px-4 py-3 text-xl outline-akzent focus-visible:outline-2"
-            value={eingabe}
-            onChange={(e) => {
-              setEingabe(e.target.value);
-              setMeldung(null);
-            }}
-          />
-          <Knopf disabled={!name} onClick={beitreten}>
-            Beitreten
-          </Knopf>
-          {meldung && <p className="text-signal">{meldung}</p>}
-        </div>
       )}
       {zustand.art === "drin" && kanal && (
         <HandySpiel
@@ -172,6 +195,15 @@ export default function HandyRaum({
         />
       )}
       {zustand.art === "geschlossen" && <p>Raum geschlossen</p>}
-    </div>
+    </Mitte>
+  );
+}
+
+// Rahmen der Handy-Zustände ohne Aktionsspalte, mittig. Der Beitritt bringt mit der Seite sein eigenes main mit.
+function Mitte({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-4 text-center sm:py-8">
+      {children}
+    </main>
   );
 }

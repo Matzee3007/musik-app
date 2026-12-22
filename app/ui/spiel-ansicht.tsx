@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
-import Knopf from "@/app/ui/knopf";
+import { HauptKnopf } from "@/app/ui/aktionsspalte";
 import Tisch from "@/app/ui/tisch";
 import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
 import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
@@ -39,6 +39,7 @@ import {
   stapelNeuMischen,
   type SpielModus,
   type Spiel,
+  gespieltMitAktueller,
 } from "@/lib/spiel";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
 import type { Zufall } from "@/lib/zufall";
@@ -543,9 +544,11 @@ export default function SpielAnsicht({
 
   if (!spiel) {
     return (
-      <Knopf onClick={() => setSpiel(spielStarten(spielSongs, zufall, modus))}>
+      <HauptKnopf
+        onClick={() => setSpiel(spielStarten(spielSongs, zufall, modus))}
+      >
         Spiel starten
-      </Knopf>
+      </HauptKnopf>
     );
   }
 
@@ -565,6 +568,7 @@ export default function SpielAnsicht({
         }
         onGruppeEntscheidet={gruppeEntscheidetUeberAntwort}
         stapelLeer={spiel.stapel.length === 0}
+        gespielt={gespieltMitAktueller(spiel)}
         bingo={raum ? imRaumBingo : hatBingo(spiel.karte)}
         gewinner={raum ? alleBingo : undefined}
         onRadDrehen={radDrehen}
@@ -653,7 +657,7 @@ export default function SpielAnsicht({
       <label className="flex items-center gap-2 text-licht/70">
         Ausschnitt
         <select
-          className="rounded-lg bg-flaeche px-2 py-1 outline-akzent focus-visible:outline-2"
+          className="rounded-lg bg-flaeche px-2 py-1 outline-fokus focus-visible:outline-3"
           value={String(ausschnitt)}
           onChange={(e) =>
             setAusschnitt(

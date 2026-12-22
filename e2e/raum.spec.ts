@@ -47,8 +47,8 @@ test("Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy wa
   await handy.getByLabel("Dein Name").fill("Anna");
   await handy.getByRole("button", { name: "Beitreten" }).click();
 
-  await expect(spieler.getByRole("listitem")).toHaveText(/^01Anna.*verbunden$/);
-  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible();
+  await expect(spieler.getByRole("listitem")).toHaveText(/^Anna.*verbunden$/);
+  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible();
   await expect(handy.getByText("Warte auf das Spiel …")).toBeVisible();
   await expect(
     tisch.getByRole("button", { name: "Spiel starten" }),
@@ -65,12 +65,14 @@ test("DJ lädt in der Lobby neu: gleicher Code und Modus, Anna bleibt im Raum", 
   await handy.goto(`/raum/${code}`);
   await handy.getByLabel("Dein Name").fill("Anna");
   await handy.getByRole("button", { name: "Beitreten" }).click();
-  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible();
+  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible();
 
   await tisch.reload();
   await expect(tisch.getByText(code, { exact: true })).toBeVisible();
-  await expect(tisch.getByText("Seite A, Klassisch")).toBeVisible();
-  await expect(tisch.getByText("1 von 1 verbunden")).toBeVisible({
+  await expect(
+    tisch.getByText(`Raum ${code} · Klassisch · Am Tisch`),
+  ).toBeVisible();
+  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible({
     timeout: 30_000,
   });
   await expect(

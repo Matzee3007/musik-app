@@ -1,5 +1,5 @@
-// Einheitlicher Knopf: "haupt" für den nächsten Schritt im Spiel, "neben" für alles andere.
-// Eckig mit 4 px Radius und mindestens 48 px hoch (docs/adr/0014-gestaltung-plattenseite.md).
+// Knopf für Nebenaktionen im Inhalt (Speichern, Richtig/Falsch, Ton). Nie gefüllt: Gefüllt weiß ist nur der
+// HauptKnopf der Spalte (docs/adr/0015-gestaltung-aktionsspalte.md). "haupt" hebt sich mit hellem Rahmen ab.
 export default function Knopf({
   onClick,
   children,
@@ -13,11 +13,11 @@ export default function Knopf({
 }) {
   const farbe =
     art === "haupt"
-      ? "border-akzent bg-akzent text-grund hover:enabled:border-licht hover:enabled:bg-licht"
+      ? "border-2 border-licht text-licht hover:enabled:bg-ebene"
       : "border-rand text-licht hover:enabled:bg-ebene";
   return (
     <button
-      className={`${farbe} inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] border px-6 font-semibold transition-colors outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2 active:enabled:translate-y-px disabled:opacity-40`}
+      className={`${farbe} inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] border px-6 font-semibold transition-colors outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2 active:enabled:translate-y-px disabled:opacity-40`}
       disabled={disabled}
       onClick={onClick}
     >
@@ -25,7 +25,3 @@ export default function Knopf({
     </button>
   );
 }
-
-// Unterstrichener Text-Knopf für Nebenwege (Abmelden, ändern), mindestens 44 px hoch.
-export const LINK =
-  "inline-flex min-h-11 items-center px-0.5 font-medium whitespace-nowrap underline decoration-rand underline-offset-4 outline-akzent hover:decoration-akzent focus-visible:outline-2 focus-visible:outline-offset-2";
