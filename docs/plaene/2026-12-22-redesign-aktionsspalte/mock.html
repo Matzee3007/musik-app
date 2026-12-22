@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock Runde 3: Musik-Bingo, klar erkennbare Hauptaktion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      ul,
+      ol {
+        list-style: none;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        background: #e7e6e2;
+        color: #1b1b1b;
+        line-height: 1.45;
+      }
+
+      /* ---------- Hülle des Mocks (neutral, gehört nicht zum Entwurf) ---------- */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: #fff;
+        border-bottom: 1px solid #c9c8c3;
+      }
+      .top-in {
+        max-width: 1264px;
+        margin: 0 auto;
+        padding: 4px max(16px, env(safe-area-inset-left, 0px));
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 20px;
+        align-items: center;
+      }
+      .top .grp {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 14px;
+      }
+      .top a {
+        color: #1b1b1b;
+        text-decoration: none;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 7px;
+        border-radius: 4px;
+      }
+      .top a:hover {
+        background: #eee;
+        text-decoration: underline;
+      }
+      .top a.v {
+        font-weight: 700;
+      }
+      .top a:focus-visible {
+        outline: 3px solid #1b1b1b;
+        outline-offset: -3px;
+      }
+      .intro {
+        max-width: 1264px;
+        margin: 0 auto;
+        padding: 28px max(16px, env(safe-area-inset-left, 0px)) 8px;
+      }
+      .intro h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin-bottom: 6px;
+      }
+      .intro p {
+        max-width: 780px;
+        font-size: 15px;
+        color: #333;
+        margin-top: 6px;
+      }
+      .var {
+        max-width: 1264px;
+        margin: 0 auto;
+        padding: 48px max(16px, env(safe-area-inset-left, 0px)) 16px;
+        scroll-margin-top: 56px;
+      }
+      .var > h2 {
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      .var > p.why {
+        font-size: 15px;
+        color: #333;
+        max-width: 820px;
+        margin-top: 4px;
+      }
+      .cap {
+        font-size: 15px;
+        font-weight: 700;
+        color: #2b2b2b;
+        margin: 30px 0 8px;
+        scroll-margin-top: 56px;
+      }
+      .cap span {
+        font-weight: 400;
+        color: #444;
+      }
+      .f {
+        container-type: inline-size;
+        border: 1px solid #9d9c97;
+        background: #131313;
+        overflow: hidden;
+      }
+      .phone {
+        width: 390px;
+        max-width: 100%;
+      }
+      .pair {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px 40px;
+        align-items: flex-start;
+      }
+      .pair > div {
+        min-width: 0;
+        max-width: 100%;
+      }
+      @media (max-width: 640px) {
+        .top {
+          position: static;
+        }
+        .var {
+          padding-top: 32px;
+        }
+      }
+
+      /* =================================================================
+   Gemeinsames Fundament (aus Variante A, Runde 1)
+   ================================================================= */
+      .scr {
+        --main: #ffffff;
+        --mainh: #e2e2e2;
+        background: #131313;
+        color: #fff;
+        font-family: "DM Sans", Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        min-height: 660px;
+      }
+      .phone .scr {
+        min-height: 780px;
+      }
+      .v1 .scr {
+        --main: #ffb020;
+        --mainh: #ffc75a;
+      }
+      .disp {
+        font-family: Anton, Impact, sans-serif;
+        font-weight: 400;
+        text-transform: uppercase;
+        line-height: 0.95;
+        letter-spacing: 0.5px;
+      }
+      .mono {
+        font-family: "Space Mono", ui-monospace, monospace;
+      }
+      .dim {
+        color: #a8a8a8;
+      }
+      .scr main,
+      .scr aside,
+      .scr section,
+      .scr .g > * {
+        min-width: 0;
+      }
+      .scr :focus-visible {
+        outline: 3px solid #4cc3ff;
+        outline-offset: 3px;
+      }
+
+      .hd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        border-bottom: 1px solid #2a2a2a;
+      }
+      .hd .wm {
+        font-family: Anton, Impact, sans-serif;
+        text-transform: uppercase;
+        font-size: 22px;
+        letter-spacing: 0.5px;
+        line-height: 1;
+      }
+      .hd .meta {
+        color: #a8a8a8;
+        font-size: 15px;
+      }
+      .hd .meta b {
+        color: #fff;
+        font-family: "Space Mono", monospace;
+        letter-spacing: 2px;
+      }
+      .bd {
+        padding: 24px 20px;
+        display: grid;
+        gap: 24px;
+        align-content: start;
+      }
+      .ask {
+        font-family: Anton, Impact, sans-serif;
+        text-transform: uppercase;
+        font-size: 40px;
+        line-height: 1;
+        letter-spacing: 0.5px;
+      }
+      .sub {
+        font-size: 18px;
+        color: #c9c9c9;
+        max-width: 52ch;
+        margin-top: 10px;
+      }
+
+      /* Knöpfe: genau ein gefüllter Hauptknopf je Screen */
+      .btn-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        min-height: 64px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--main);
+        color: #000;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: left;
+        transition: background 0.15s;
+      }
+      .btn-main:hover {
+        background: var(--mainh);
+      }
+      .btn-main .ar {
+        font-size: 26px;
+        line-height: 1;
+      }
+      .btn-out {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 52px;
+        padding: 0 20px;
+        border: 2px solid #8a8a8a;
+        border-radius: 12px;
+        background: transparent;
+        color: #fff;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .btn-out:hover {
+        border-color: #fff;
+        background: #1d1d1d;
+      }
+      .lnk {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .lnk:hover {
+        text-decoration-thickness: 3px;
+      }
+
+      /* Auswahlkarten: ganze Karte ist ein Knopf, mit sichtbarem "Auswählen" */
+      .picks {
+        display: grid;
+        gap: 14px;
+      }
+      .pick {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+        text-align: left;
+        padding: 22px;
+        border: 2px solid #5a5a5a;
+        border-radius: 16px;
+        background: #1a1a1a;
+        color: #fff;
+        min-height: 150px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .pick:hover {
+        border-color: #d0d0d0;
+        background: #202020;
+      }
+      .pick .pt {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .pick .pd {
+        font-size: 16px;
+        color: #c9c9c9;
+        max-width: 42ch;
+      }
+      .pick .pc {
+        justify-self: start;
+        margin-top: 8px;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 2px solid #8a8a8a;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .pick[aria-pressed="true"] {
+        border: 3px solid var(--main);
+        padding: 21px;
+        background: #1f1f1f;
+      }
+      .pick[aria-pressed="true"] .pc {
+        background: var(--main);
+        border-color: var(--main);
+        color: #000;
+      }
+
+      /* Eingabefeld Raum-Code */
+      .fld-code label {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .fld-code input {
+        width: 100%;
+        max-width: 280px;
+        height: 60px;
+        background: #0b0b0b;
+        border: 2px solid #cfcfcf;
+        border-radius: 10px;
+        padding: 0 16px;
+        font-family: "Space Mono", monospace;
+        font-size: 26px;
+        letter-spacing: 10px;
+        text-transform: uppercase;
+        color: #fff;
+      }
+      .fld-code input::placeholder {
+        color: #8f8f8f;
+      }
+      .fld-code input:focus-visible {
+        border-color: #fff;
+      }
+      .fld-code small {
+        display: block;
+        color: #a8a8a8;
+        font-size: 15px;
+        margin-top: 8px;
+      }
+
+      /* Legende der Kategorien: bewusst kein Knopf-Look */
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        font-size: 15px;
+        color: #d6d6d6;
+      }
+      .leg li {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .leg i {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        display: inline-block;
+      }
+
+      /* Raum-Code */
+      .code {
+        display: grid;
+        gap: 16px;
+        align-items: end;
+        grid-template-columns: 1fr;
+      }
+      .code .big {
+        font-size: 120px;
+        line-height: 0.85;
+        letter-spacing: 6px;
+      }
+      .code .qr {
+        width: 132px;
+        background: #fff;
+        padding: 7px;
+        border-radius: 4px;
+      }
+      .code .qr svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .code .how {
+        font-size: 17px;
+        color: #d6d6d6;
+        max-width: 36ch;
+      }
+      .code .how b {
+        color: #fff;
+        font-family: "Space Mono", monospace;
+        font-size: 15px;
+        font-weight: 400;
+      }
+
+      /* Spieler */
+      .h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .h3 span {
+        font-weight: 400;
+        color: #a8a8a8;
+        font-size: 16px;
+      }
+      .pl {
+        display: grid;
+        border-top: 1px solid #2e2e2e;
+      }
+      .pl li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #2e2e2e;
+      }
+      .pl .nm {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .on {
+        color: #3cffd0;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .off {
+        color: #bdbdbd;
+        font-size: 15px;
+      }
+      .note {
+        font-size: 15px;
+        color: #a8a8a8;
+        margin-top: 10px;
+      }
+
+      /* Zeitleiste der gespielten Songs (aus Runde 1) */
+      .tl h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #d6d6d6;
+        margin-bottom: 12px;
+      }
+      .tl ol {
+        border-left: 1px dashed #5a5a5a;
+        margin-left: 5px;
+        display: grid;
+        gap: 12px;
+      }
+      .tl li {
+        position: relative;
+        padding-left: 18px;
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        gap: 2px 12px;
+        align-items: baseline;
+      }
+      .tl li::before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: 7px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #131313;
+        border: 1px solid #cfcfcf;
+      }
+      .tl time {
+        font-family: "Space Mono", monospace;
+        font-size: 13px;
+        color: #a8a8a8;
+      }
+      .tl b {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .tl .art {
+        color: #bdbdbd;
+        font-size: 15px;
+      }
+      .tl .cat {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #bdbdbd;
+      }
+      .tl .cat i {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .tl .empty {
+        color: #a8a8a8;
+        font-size: 15px;
+        padding-left: 18px;
+      }
+
+      /* Rad, Kategorie, Song */
+      .wheel {
+        width: 100%;
+        max-width: 400px;
+      }
+      .wheel svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .res {
+        border-radius: 14px;
+        padding: 14px 18px;
+        color: #000;
+      }
+      .res p {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .res .disp {
+        font-size: 56px;
+        margin-top: 4px;
+      }
+      .song {
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        gap: 6px 14px;
+        align-items: center;
+      }
+      .cover {
+        width: 72px;
+        aspect-ratio: 1;
+        border-radius: 6px;
+        border: 1px solid #5a5a5a;
+        background: repeating-linear-gradient(
+          135deg,
+          #262626 0 8px,
+          #1c1c1c 8px 16px
+        );
+        display: grid;
+        place-items: center;
+        font-family: Anton, Impact, sans-serif;
+        font-size: 28px;
+        color: #d6d6d6;
+      }
+      .song h3 {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+      .song p {
+        color: #bdbdbd;
+        font-size: 15px;
+      }
+      .prog {
+        grid-column: 1/-1;
+        margin-top: 6px;
+      }
+      .track {
+        height: 6px;
+        border-radius: 3px;
+        background: #2e2e2e;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #fff;
+      }
+      .times {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-family: "Space Mono", monospace;
+        font-size: 14px;
+        color: #d6d6d6;
+      }
+      .idle {
+        border: 2px dashed #4a4a4a;
+        border-radius: 14px;
+        padding: 18px;
+        color: #bdbdbd;
+        font-size: 16px;
+      }
+
+      /* Handy-Karte */
+      .inst {
+        font-size: 18px;
+        line-height: 1.35;
+      }
+      .inst b {
+        font-family: Anton, Impact, sans-serif;
+        font-weight: 400;
+        text-transform: uppercase;
+        font-size: 30px;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .inst .sw {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        vertical-align: -1px;
+        margin-right: 4px;
+      }
+      .grid5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .cell {
+        aspect-ratio: 1;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2px;
+        text-align: center;
+        padding: 2px;
+        min-width: 0;
+        background: #1b1b1b;
+        border: 1px solid #333;
+        color: #9a9a9a;
+        position: relative;
+      }
+      .cell .w {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #d6d6d6;
+        overflow-wrap: normal;
+        word-break: keep-all;
+      }
+      .cell .k {
+        font-size: 10px;
+        line-height: 1.1;
+      }
+      .cell.now {
+        background: #ff8a3d;
+        border: 3px solid #fff;
+        color: #000;
+        box-shadow:
+          0 0 0 2px #131313,
+          0 4px 0 #8a3c0c;
+      }
+      .cell.now .w {
+        color: #000;
+        font-size: 13px;
+      }
+      .cell.now .k {
+        color: #000;
+        font-weight: 700;
+      }
+      .cell.now:hover {
+        background: #ffa266;
+      }
+      .cell.done {
+        background: #262626;
+        border: 1px solid #444;
+      }
+      .cell.done .w {
+        text-decoration: line-through;
+        color: #bdbdbd;
+      }
+      .cell.done::after {
+        content: "✓";
+        position: absolute;
+        top: 1px;
+        right: 5px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      /* Hauptaktionsleiste unten (B1) */
+      .act {
+        margin-top: auto;
+        border-top: 1px solid #2e2e2e;
+        background: #1b1b1b;
+        padding: 14px 20px 18px;
+        display: grid;
+        gap: 8px;
+      }
+      .act .st {
+        font-size: 15px;
+        color: #bdbdbd;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        align-items: center;
+      }
+      .act .st .mono {
+        color: #fff;
+        font-size: 15px;
+      }
+      .act .hint {
+        font-size: 17px;
+        color: #fff;
+      }
+
+      @container (min-width:760px) {
+        .hd {
+          padding: 16px 40px;
+        }
+        .bd {
+          padding: 36px 40px;
+        }
+        .ask {
+          font-size: 60px;
+        }
+        .picks {
+          grid-template-columns: 1fr 1fr;
+        }
+        .act {
+          grid-template-columns: 1fr 400px;
+          align-items: center;
+          padding: 16px 40px;
+          gap: 24px;
+        }
+        .act .btn-main {
+          grid-column: 2;
+        }
+        .act .st {
+          grid-column: 1;
+          grid-row: 1;
+        }
+        .code {
+          grid-template-columns: 1fr auto;
+        }
+        .code .big {
+          font-size: 180px;
+        }
+        .res .disp {
+          font-size: 72px;
+        }
+      }
+
+      /* ---------- B2: geführte Schritte ---------- */
+      .steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 0;
+        align-items: center;
+        font-size: 15px;
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #9a9a9a;
+      }
+      .steps li + li::before {
+        content: "";
+        width: 28px;
+        height: 1px;
+        background: #4a4a4a;
+        margin: 0 10px;
+      }
+      .steps .n {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid #6a6a6a;
+        color: #bdbdbd;
+      }
+      .steps .done {
+        color: #d6d6d6;
+      }
+      .steps .done .n {
+        border-color: #d6d6d6;
+        color: #d6d6d6;
+      }
+      .steps .cur {
+        color: #fff;
+        font-weight: 700;
+      }
+      .steps .cur .n {
+        background: #fff;
+        color: #000;
+        border-color: #fff;
+      }
+      .stepbar {
+        padding: 14px 20px;
+        border-bottom: 1px solid #2a2a2a;
+      }
+      .stepbar p {
+        font-size: 14px;
+        color: #a8a8a8;
+        margin-bottom: 6px;
+      }
+      .go {
+        display: grid;
+        gap: 6px;
+        max-width: 440px;
+      }
+      .go .lnk {
+        justify-self: start;
+      }
+      @container (min-width:760px) {
+        .stepbar {
+          padding: 14px 40px;
+        }
+      }
+
+      /* ---------- B3: Aktionsspalte ---------- */
+      .b3w {
+        display: grid;
+        flex: 1;
+        align-content: start;
+      }
+      .col {
+        background: #1b1b1b;
+        border-bottom: 1px solid #2e2e2e;
+        padding: 22px 20px;
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+      .col h2 {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .col .say {
+        font-size: 18px;
+        line-height: 1.4;
+        color: #e6e6e6;
+      }
+      .col .more {
+        display: grid;
+        gap: 10px;
+      }
+      .col .more .btn-out {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .col hr {
+        border: 0;
+        border-top: 1px solid #3a3a3a;
+      }
+      .col .role {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .col .stat {
+        font-size: 15px;
+        color: #bdbdbd;
+        border-top: 1px solid #2e2e2e;
+        padding-top: 14px;
+      }
+      .col .stat .mono {
+        color: #fff;
+      }
+      .col .stat h3 {
+        color: #fff;
+      }
+      .col .fld-code input {
+        max-width: none;
+      }
+      .b3w > main {
+        container-type: inline-size;
+      }
+      .b3w .res .disp {
+        font-size: 52px;
+      }
+      @container (min-width:640px) {
+        .b3w .g2w {
+          grid-template-columns: minmax(0, 340px) 1fr;
+          gap: 36px;
+        }
+      }
+      @container (min-width:760px) {
+        .b3w {
+          grid-template-columns: 360px 1fr;
+          align-content: stretch;
+        }
+        .col {
+          border-bottom: 0;
+          border-right: 1px solid #2e2e2e;
+          padding: 32px 28px;
+        }
+      }
+
+      /* Raster der Inhaltsbereiche */
+      .g {
+        display: grid;
+        gap: 28px;
+      }
+      @container (min-width:760px) {
+        .g2 {
+          grid-template-columns: 1.1fr 1fr;
+          gap: 48px;
+        }
+        .g2w {
+          grid-template-columns: minmax(0, 420px) 1fr;
+          gap: 48px;
+        }
+      }
+      .stack {
+        display: grid;
+        gap: 22px;
+        align-content: start;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="top" aria-label="Varianten und Screens">
+      <div class="top-in" id="nav"></div>
+    </nav>
+
+    <header class="intro">
+      <h1>Musik-Bingo, Runde 3: Wo muss ich klicken?</h1>
+      <p>
+        Drei Layouts auf dem Fundament von Variante A (dunkel, Anton für große
+        Anzeigen, DM Sans für Text, Space Mono für Zeiten). Jeder Screen hat
+        genau einen gefüllten Hauptknopf. Nebenaktionen sind Rahmenknöpfe oder
+        unterstrichene Links. Mint ist nur noch die Statusfarbe für „verbunden“.
+      </p>
+      <p>
+        Alle Namen, Songs, Zeiten und der Code KWQZ sind <b>Beispieldaten</b>.
+        Die Kategorien haben eigene Farben: Titel gelb, Interpret pink,
+        Jahrzehnt orange, Jahr blau, Jahr ±3 violett.
+      </p>
+    </header>
+
+    <div id="out"></div>
+
+    <script>
+      const KAT = ["Titel", "Interpret", "Jahrzehnt", "Jahr", "Jahr ±3"];
+      const KF = ["#ffe14d", "#ff7ac0", "#ff8a3d", "#4cc3ff", "#b49cff"];
+      const KARTE = [
+        [2, "90er"],
+        [1, "Oasis"],
+        [3, "1995"],
+        [0, "Zombie"],
+        [4, "1969"],
+        [1, "ABBA"],
+        [0, "Creep"],
+        [2, "80er"],
+        [4, "1988"],
+        [3, "1984"],
+        [3, "2003"],
+        [2, "70er"],
+        [4, "1999"],
+        [1, "Blur"],
+        [0, "Africa"],
+        [0, "Vogue"],
+        [4, "1975"],
+        [1, "Nena"],
+        [3, "1977"],
+        [2, "2000er"],
+        [4, "2006"],
+        [3, "1991"],
+        [0, "Hey Ya!"],
+        [2, "60er"],
+        [1, "Queen"],
+      ];
+      const AB = new Set([0, 6, 12, 13, 18, 21]);
+      const JETZT = 2;
+      const VERLAUF = [
+        ["21:48", "Wonderwall", "Oasis", "1995", 2],
+        ["21:45", "Take On Me", "a-ha", "1985", 3],
+        ["21:41", "Hey Ya!", "Outkast", "2003", 0],
+        ["21:37", "Vogue", "Madonna", "1990", 4],
+        ["21:33", "Africa", "Toto", "1982", 1],
+      ];
+      const SP = [
+        ["Anna", 1],
+        ["Ben", 1],
+        ["Cem", 0],
+      ];
+
+      /* ---------- Bausteine ---------- */
+      function rad(land) {
+        const rot = land == null ? -20 : -(land * 72 + 36);
+        const pt = (a, r) => {
+          const t = ((a - 90) * Math.PI) / 180;
+          return [Math.cos(t) * r, Math.sin(t) * r]
+            .map((n) => n.toFixed(2))
+            .join(" ");
+        };
+        let s = "";
+        for (let i = 0; i < 5; i++) {
+          const a0 = i * 72,
+            a1 = a0 + 72,
+            mid = a0 + 36;
+          s += `<path d="M0 0 L${pt(a0, 92)} A92 92 0 0 1 ${pt(a1, 92)} Z" fill="${KF[i]}" stroke="#131313" stroke-width="2"/>`;
+          const f = (((mid + rot) % 360) + 360) % 360,
+            dreh = f > 180 ? 90 : -90;
+          s += `<text transform="rotate(${mid}) translate(0 -54) rotate(${dreh})" text-anchor="middle" dominant-baseline="central" font-family="DM Sans, sans-serif" font-weight="700" font-size="12.5" fill="#000">${KAT[i]}</text>`;
+        }
+        const lab =
+          land == null
+            ? "Glücksrad mit fünf Kategorien, noch nicht gedreht"
+            : `Glücksrad, gestoppt auf ${KAT[land]}`;
+        return `<div class="wheel"><svg viewBox="-110 -112 220 220" role="img" aria-label="${lab}"><g transform="rotate(${rot})">${s}</g><circle r="93" fill="none" stroke="#fff" stroke-width="1.5"/><circle r="14" fill="#131313" stroke="#fff" stroke-width="1.5"/><polygon points="-10,-108 10,-108 0,-86" fill="#fff" stroke="#131313" stroke-width="2"/></svg></div>`;
+      }
+      function qr() {
+        let seed = 7,
+          s = "";
+        const rnd = () => {
+          seed = (seed * 9301 + 49297) % 233280;
+          return seed / 233280;
+        };
+        const fi = (x, y) =>
+          `<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#111"/>`;
+        const inF = (x, y) =>
+          (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+        for (let y = 0; y < 21; y++)
+          for (let x = 0; x < 21; x++)
+            if (!inF(x, y) && rnd() > 0.52)
+              s += `<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`;
+        return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR-Code (Platzhalter)"><rect width="21" height="21" fill="#fff"/>${s}${fi(0, 0)}${fi(14, 0)}${fi(0, 14)}</svg>`;
+      }
+      const leg = () =>
+        `<ul class="leg" aria-label="Kategorien">${KAT.map((n, i) => `<li><i style="background:${KF[i]}"></i>${n}</li>`).join("")}</ul>`;
+      const hd = (meta) =>
+        `<header class="hd"><span class="wm">Musik-Bingo</span><span class="meta">${meta}</span></header>`;
+      const main = (t, cls = "") =>
+        `<button class="btn-main ${cls}">${t}<span class="ar" aria-hidden="true">→</span></button>`;
+      const pick = (t, d, sel) =>
+        `<button class="pick" aria-pressed="${sel}"><span class="pt">${t}</span><span class="pd">${d}</span><span class="pc">${sel ? "✓ Ausgewählt" : "Auswählen"}</span></button>`;
+      const MODI = [
+        [
+          "Klassisch",
+          "Alle raten gleichzeitig. Wer richtig liegt, hakt auf dem Handy selbst ab.",
+        ],
+        [
+          "Buzzer",
+          "Wer zuerst auf dem Handy drückt, darf antworten. Schnell sein zählt.",
+        ],
+      ];
+      const ORTE = [
+        [
+          "Am Tisch",
+          "Ihr sitzt zusammen. Der Laptop spielt den Ton, jeder hat seine Karte auf dem Handy.",
+        ],
+        ["Online", "Jeder sitzt am eigenen PC. Du streamst den Ton an alle."],
+      ];
+      const picks = (L, sel = 0) =>
+        `<div class="picks">${L.map((p, i) => pick(p[0], p[1], i === sel)).join("")}</div>`;
+      const rollen = (dj) =>
+        `<div class="picks">${pick("Ich leite das Spiel", "Du bist DJ: Du meldest dich mit Spotify an, wählst die Playlist und drehst das Rad.", dj)}${pick("Ich spiele mit", "Du hast einen Raum-Code von der Person am Laptop bekommen.", !dj)}</div>`;
+      const codeFeld = (val = "KWQZ") =>
+        `<div class="fld-code"><label for="c${Math.random().toString(36).slice(2, 7)}">Raum-Code</label><input id="" value="${val}" placeholder="ABCD" maxlength="4" autocomplete="off"><small>4 Buchstaben, stehen groß auf dem Laptop.</small></div>`;
+      const codeBlock = () =>
+        `<div class="code"><div><p class="disp big" aria-label="Raum-Code K W Q Z">KWQZ</p><p class="how" style="margin-top:14px">Auf dem Handy <b>musik-bingo.vercel.app</b> öffnen und den Code eingeben oder den QR-Code scannen.</p></div><div class="qr">${qr()}</div></div>`;
+      const spieler = () =>
+        `<section><h3 class="h3">Spieler <span>2 von 3 verbunden</span></h3><ul class="pl">${SP.map(([n, on]) => `<li><span class="nm">${n}</span>${on ? '<span class="on">● verbunden</span>' : '<span class="off">○ getrennt</span>'}</li>`).join("")}</ul><p class="note">Cem kommt mit demselben Code zurück.</p></section>`;
+      function zeit(n = 4) {
+        const L = VERLAUF.slice(0, n);
+        return `<section class="tl"><h3>Gespielte Songs</h3><ol>${L.map(([t, s, a, j, k]) => `<li><time>${t}</time><div><b>${s}</b> <span class="art">${a} · ${j}</span></div><span class="cat"><i style="background:${KF[k]}"></i>${KAT[k]}</span></li>`).join("")}</ol></section>`;
+      }
+      function song(st) {
+        if (st === "idle")
+          return `<div class="idle">Noch kein Song. Der Song startet, sobald das Rad steht.</div>`;
+        const rev = st === "reveal";
+        return `<div class="song"><div class="cover" aria-hidden="true">${rev ? "" : "?"}</div><div><h3>${rev ? "Zombie" : "Song 7 läuft"}</h3><p>${rev ? "The Cranberries · 1994" : "Titel und Interpret noch verdeckt"}</p></div><div class="prog"><div class="track"><i style="width:${rev ? 100 : 40}%"></i></div><div class="times"><span>${rev ? "00:30" : "00:12"}</span><span>00:30</span></div></div></div>`;
+      }
+      function res(st) {
+        if (st === "idle") return "";
+        return `<div class="res" style="background:${KF[2]}"><p>${st === "reveal" ? "Lösung für Jahrzehnt" : "Das Rad sagt"}</p><p class="disp">${st === "reveal" ? "90er" : "Jahrzehnt"}</p></div>`;
+      }
+      const ZUSTAND = {
+        idle: {
+          btn: "Rad drehen",
+          say: "Dreh das Rad. Dann startet der Song.",
+        },
+        play: {
+          btn: "Lösung anzeigen",
+          say: "Alle raten das Jahrzehnt. Zeig die Lösung, wenn alle so weit sind.",
+        },
+        reveal: {
+          btn: "Nächste Runde",
+          say: "Wer richtig lag, hakt sein oranges Feld ab.",
+        },
+      };
+      function karte() {
+        return `<div class="grid5">${KARTE.map(([k, w], i) => {
+          const ab = AB.has(i),
+            now = k === JETZT && !ab;
+          const cls = ab ? " done" : now ? " now" : "";
+          const lab = `${w}, ${KAT[k]}${ab ? ", abgehakt" : now ? ", jetzt antippen" : ""}`;
+          if (now)
+            return `<button class="cell${cls}" aria-label="${lab}"><span class="w">${w}</span><span class="k">${KAT[k]}</span></button>`;
+          return `<div class="cell${cls}" aria-label="${lab}"><span class="w">${w}</span><span class="k" style="color:${KF[k]}">${KAT[k]}</span></div>`;
+        }).join("")}</div>`;
+      }
+      const kInst = () =>
+        `<p class="inst"><b>Jahrzehnt ist dran</b>Lagst du richtig? Tippe dein <span class="sw" style="background:${KF[2]}"></span>oranges Feld mit weißem Rand.</p>`;
+
+      /* ---------- B1: Ein Knopf unten ---------- */
+      const act = (st, btn) =>
+        `<div class="act"><div class="st">${st}</div>${btn}</div>`;
+      const B1 = {
+        start: (dj) =>
+          `${hd("")}<main class="bd"><div><h1 class="ask">Wie spielst du mit?</h1><p class="sub">Eine Person leitet das Spiel am Laptop. Alle anderen spielen mit dem Handy.</p></div>${rollen(dj)}${dj ? "" : codeFeld()}</main>${act(dj ? '<span>Ohne Spotify?</span><button class="lnk">Demo starten</button>' : "<span>Kein Code? Frag die Person am Laptop.</span>", main(dj ? "Mit Spotify anmelden" : "Beitreten"))}`,
+        modus: () =>
+          `${hd("Neuer Raum")}<main class="bd"><h1 class="ask">Wähle einen Modus</h1>${picks(MODI)}</main>${act('<button class="lnk">← Zurück</button>', main("Weiter"))}`,
+        ort: () =>
+          `${hd("Neuer Raum · Klassisch")}<main class="bd"><h1 class="ask">Wo spielt ihr?</h1>${picks(ORTE)}</main>${act('<button class="lnk">← Zurück</button>', main("Weiter"))}`,
+        lobby: () =>
+          `${hd("Raum <b>KWQZ</b> · Klassisch · Am Tisch")}<main class="bd"><h1 class="ask">Zeig den Code deinen Freunden</h1><div class="g g2">${codeBlock()}${spieler()}</div></main>${act('<button class="btn-out">Raum schließen</button><span>Weiter, sobald alle da sind.</span>', main("Playlist wählen"))}`,
+        tisch: (st) =>
+          `${hd("Raum <b>KWQZ</b> · Runde 7")}<main class="bd"><div class="g g2w"><div class="stack">${rad(st === "idle" ? null : 2)}</div><div class="stack"><p class="inst">${ZUSTAND[st].say}</p>${res(st)}${song(st)}${zeit(st === "idle" ? 3 : 4)}</div></div></main>${act(st === "play" ? '<span>Song <span class="mono">00:12 / 00:30</span></span><button class="lnk">Song überspringen</button>' : st === "reveal" ? "<span>4 von 6 Spielern haben abgehakt</span>" : '<span>Runde 7 · 24 Songs übrig</span><button class="lnk">Spiel beenden</button>', main(ZUSTAND[st].btn))}`,
+        karte: () =>
+          `${hd("Raum <b>KWQZ</b> · Anna")}<main class="bd" style="gap:16px">${karte()}${leg()}</main><div class="act"><p class="inst"><b>Jahrzehnt ist dran</b>Lagst du richtig? Tippe dein <span class="sw" style="background:${KF[2]}"></span>oranges Feld mit weißem Rand.</p></div>`,
+      };
+
+      /* ---------- B2: Geführte Schritte ---------- */
+      const SCHRITTE = ["Anmelden", "Modus", "Ort", "Lobby"];
+      const steps = (cur) =>
+        `<div class="stepbar"><p>Schritt ${cur} von 4</p><ol class="steps">${SCHRITTE.map(
+          (s, i) => {
+            const n = i + 1,
+              c = n < cur ? "done" : n === cur ? "cur" : "";
+            return `<li class="${c}"${n === cur ? ' aria-current="step"' : ""}><span class="n">${n < cur ? "✓" : n}</span>${s}</li>`;
+          },
+        ).join("")}</ol></div>`;
+      const RUNDE = ["Rad drehen", "Song hören", "Lösung", "Abhaken"];
+      const rsteps = (cur) =>
+        `<ol class="steps">${RUNDE.map((s, i) => {
+          const n = i + 1,
+            c = n < cur ? "done" : n === cur ? "cur" : "";
+          return `<li class="${c}"><span class="n">${n < cur ? "✓" : n}</span>${s}</li>`;
+        }).join("")}</ol>`;
+      const go = (btn, back) =>
+        `<div class="go">${main(btn)}${back ? `<button class="lnk">${back}</button>` : ""}</div>`;
+      const B2 = {
+        start: (dj) =>
+          `${hd("")}<main class="bd"><div><h1 class="ask">Wie spielst du mit?</h1><p class="sub">Wähle eine Karte. Danach geht es Schritt für Schritt weiter.</p></div>${rollen(dj)}${dj ? `<div><p class="dim" style="margin-bottom:10px">Als DJ kommen danach vier Schritte:</p><ol class="steps">${SCHRITTE.map((s, i) => `<li><span class="n">${i + 1}</span>${s}</li>`).join("")}</ol></div>${go("Mit Spotify anmelden", "Ohne Spotify: Demo starten")}` : `${codeFeld()}${go("Beitreten")}`}</main>`,
+        modus: () =>
+          `${hd("Neuer Raum")}${steps(2)}<main class="bd"><h1 class="ask">Wähle einen Modus</h1>${picks(MODI)}${go("Weiter zu Schritt 3", "← Zurück")}</main>`,
+        ort: () =>
+          `${hd("Neuer Raum")}${steps(3)}<main class="bd"><h1 class="ask">Wo spielt ihr?</h1>${picks(ORTE)}${go("Weiter zu Schritt 4", "← Zurück")}</main>`,
+        lobby: () =>
+          `${hd("Raum <b>KWQZ</b>")}${steps(4)}<main class="bd"><h1 class="ask">Zeig den Code deinen Freunden</h1><div class="g g2">${codeBlock()}<div class="stack">${spieler()}${go("Playlist wählen", "Raum schließen")}</div></div></main>`,
+        tisch: (st) => {
+          const c = { idle: 1, play: 2, reveal: 4 }[st];
+          return `${hd("Raum <b>KWQZ</b> · Runde 7")}<div class="stepbar"><p>Ablauf dieser Runde</p>${rsteps(c)}</div><main class="bd"><div class="g g2w"><div class="stack"><p class="inst">${ZUSTAND[st].say}</p>${rad(st === "idle" ? null : 2)}${go(ZUSTAND[st].btn, st === "play" ? "Song überspringen" : "")}</div><div class="stack">${res(st)}${song(st)}${zeit(st === "idle" ? 3 : 4)}</div></div></main>`;
+        },
+        karte: () =>
+          `${hd("Raum <b>KWQZ</b> · Anna")}<div class="stepbar"><p>Ablauf dieser Runde</p>${rsteps(2)}</div><main class="bd" style="gap:16px">${kInst()}${karte()}${leg()}</main>`,
+      };
+
+      /* ---------- B3: Aktionsspalte ---------- */
+      const b3 = (meta, col, content) =>
+        `${hd(meta)}<div class="b3w"><aside class="col" aria-label="Was jetzt?"><h2>Was jetzt?</h2>${col}</aside><main class="bd">${content}</main></div>`;
+      const B3 = {
+        start: () =>
+          b3(
+            "",
+            `<p class="role">Du leitest das Spiel</p>${main("Mit Spotify anmelden")}<button class="lnk" style="margin-top:-8px">Ohne Spotify: Demo starten</button><hr><p class="role">Du spielst mit</p>${codeFeld("")}${main("Beitreten")}`,
+            `<div><h1 class="ask">Hör hin. Rate. Hak ab.</h1><p class="sub">Ein Rad wählt die Kategorie, ein Song läuft. Wer richtig liegt, hakt auf dem Handy ein Feld ab. Fünf in einer Reihe: Bingo.</p></div>${leg()}${zeit(3)}`,
+          ),
+        modus: () =>
+          b3(
+            "Neuer Raum",
+            `<p class="say">Wähle rechts einen Modus. Dann geht es weiter.</p>${main("Weiter")}<div class="more"><button class="lnk">← Zurück</button></div>`,
+            `<h1 class="ask">Wähle einen Modus</h1>${picks(MODI)}`,
+          ),
+        ort: () =>
+          b3(
+            "Neuer Raum · Klassisch",
+            `<p class="say">Wähle rechts, wo ihr spielt.</p>${main("Weiter")}<div class="more"><button class="lnk">← Zurück</button></div>`,
+            `<h1 class="ask">Wo spielt ihr?</h1>${picks(ORTE)}`,
+          ),
+        lobby: () =>
+          b3(
+            "Raum <b>KWQZ</b> · Klassisch · Am Tisch",
+            `<p class="say">Zeig den Code deinen Freunden. Wenn alle da sind, wähle die Playlist.</p>${main("Playlist wählen")}<div class="more"><button class="btn-out">Raum schließen</button></div><p class="stat">2 von 3 Spielern verbunden</p>`,
+            `<div class="g g2">${codeBlock()}${spieler()}</div>`,
+          ),
+        tisch: (st) =>
+          b3(
+            "Raum <b>KWQZ</b> · Runde 7",
+            `<p class="say">${ZUSTAND[st].say}</p>${main(ZUSTAND[st].btn)}<div class="more">${st === "play" ? '<button class="btn-out">Song überspringen</button>' : ""}<button class="btn-out">Spiel beenden</button></div>${st === "idle" ? "" : `<div class="stat">${song(st)}</div>`}`,
+            `<div class="g g2w"><div class="stack">${rad(st === "idle" ? null : 2)}</div><div class="stack">${res(st)}${zeit(st === "idle" ? 3 : 5)}</div></div>`,
+          ),
+        karte: () =>
+          `${hd("Raum <b>KWQZ</b> · Anna")}<div class="b3w"><aside class="col" aria-label="Was jetzt?"><h2>Was jetzt?</h2>${kInst()}</aside><main class="bd" style="gap:16px">${karte()}${leg()}</main></div>`,
+      };
+
+      /* ---------- Seite zusammensetzen ---------- */
+      const VAR = [
+        {
+          id: "b1",
+          cls: "v1",
+          name: "B1 Ein Knopf unten",
+          V: B1,
+          why: "Inhalt oben, die Hauptaktion immer als bernsteinfarbene Leiste unten: am Handy über die ganze Breite, am Laptop unten rechts. Wer nicht weiterweiß, schaut nach unten.",
+        },
+        {
+          id: "b2",
+          cls: "v2",
+          name: "B2 Geführte Schritte",
+          V: B2,
+          why: "Ein Assistent mit Schritt 1 bis 4 zeigt, wo man steht. Der weiße Hauptknopf sitzt direkt unter der Auswahl, auch im Spiel führt eine Schrittleiste durch die Runde.",
+        },
+        {
+          id: "b3",
+          cls: "v3",
+          name: "B3 Aktionsspalte",
+          V: B3,
+          why: "Am Laptop steht links immer die Spalte „Was jetzt?“ mit dem weißen Hauptknopf und den Nebenaktionen, rechts nur Inhalt. Am Handy rutscht die Spalte nach oben.",
+        },
+      ];
+      const SCREENS = [
+        ["start", "Start"],
+        ["modus", "Modus"],
+        ["ort", "Ort"],
+        ["lobby", "Lobby"],
+        ["tisch", "Spiel"],
+        ["karte", "Karte"],
+      ];
+      const q = new URLSearchParams(location.search).get("v");
+      let html = "",
+        nav = "";
+      VAR.forEach((v) => {
+        nav += `<div class="grp"><a class="v" href="#${v.id}">${v.name.split(" ")[0]}</a>${SCREENS.map(([s, n]) => `<a href="#${v.id}-${s}">${n}</a>`).join("")}</div>`;
+        if (q && q !== v.id) return;
+        const V = v.V,
+          D = (x) => `<div class="f"><div class="scr">${x}</div></div>`,
+          P = (x) => `<div class="f phone"><div class="scr">${x}</div></div>`;
+        html += `<section class="var ${v.cls}" id="${v.id}"><h2>${v.name}</h2><p class="why">${v.why}</p>
+  <h3 class="cap" id="${v.id}-start">Startseite, Laptop <span>(DJ-Weg${v.id === "b3" ? " und Mitspieler-Weg nebeneinander" : " ausgewählt"})</span></h3>${D(v.id === "b3" ? V.start() : V.start(true))}
+  <h3 class="cap">Startseite, Handy 390 <span>(${v.id === "b3" ? "Spalte steht oben" : "Mitspieler-Weg ausgewählt, Code eingetippt"})</span></h3>${P(v.id === "b3" ? V.start() : V.start(false))}
+  <h3 class="cap" id="${v.id}-modus">Modus wählen <span>(Klassisch ausgewählt)</span></h3>${D(V.modus())}
+  <h3 class="cap" id="${v.id}-ort">Ort wählen <span>(Am Tisch ausgewählt)</span></h3>${D(V.ort())}
+  <h3 class="cap" id="${v.id}-lobby">Lobby am Laptop</h3>${D(V.lobby())}
+  <h3 class="cap" id="${v.id}-tisch">Spiel am Tisch, Zustand 1 <span>(Hauptaktion „Rad drehen“)</span></h3>${D(V.tisch("idle"))}
+  <h3 class="cap">Spiel am Tisch, Zustand 2 <span>(Hauptaktion „Lösung anzeigen“, Song 00:12 / 00:30)</span></h3>${D(V.tisch("play"))}
+  <h3 class="cap">Spiel am Tisch, Zustand 3 <span>(Hauptaktion „Nächste Runde“)</span></h3>${D(V.tisch("reveal"))}
+  <h3 class="cap" id="${v.id}-karte">Karte am Handy 390 <span>(nur die orangen Felder mit weißem Rand sind antippbar)</span></h3>${P(V.karte())}
+  </section>`;
+      });
+      document.getElementById("nav").innerHTML = nav;
+      document.getElementById("out").innerHTML = html;
+      document.querySelectorAll(".fld-code").forEach((f, i) => {
+        const id = "code" + i;
+        f.querySelector("label").htmlFor = id;
+        f.querySelector("input").id = id;
+      });
+    </script>
+  </body>
+</html>
