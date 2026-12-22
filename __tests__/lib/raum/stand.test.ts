@@ -14,6 +14,7 @@ test("tischStand nimmt die Kategorie-Id und lässt den Song weg", () => {
     kategorie: KATEGORIEN[1],
     song: SONGLISTE[0],
     aufgeloest: true,
+    beginn: 0,
     abgehaktesFeld: null,
   };
   expect(tischStand("s1", runde, [])).toEqual({
@@ -66,6 +67,7 @@ const runde = {
   kategorie: KATEGORIEN[0],
   song: SONGLISTE[0],
   aufgeloest: false,
+  beginn: 0,
   abgehaktesFeld: null,
 };
 const aufgeloest = { ...runde, aufgeloest: true };

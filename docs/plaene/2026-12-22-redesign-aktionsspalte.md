@@ -218,13 +218,16 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   vorige Runde vorne in `gespielt`, wenn sie aufgelöst war. `spielStarten` beginnt mit `gespielt: []`.
   `gespieltMitAktueller(spiel: Spiel): Runde[]`: `gespielt`, davor die aktuelle Runde nur, wenn sie aufgelöst ist.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** „neues Spiel hat keinen Verlauf“, „die nächste Runde legt die aufgelöste
+- [x] **Schritt 1: Fehlschlagende Tests:** „neues Spiel hat keinen Verlauf“, „die nächste Runde legt die aufgelöste
   vorige vorne in gespielt“, „beginn ist der übergebene Zeitpunkt“, „eine nicht aufgelöste Runde erscheint nicht in
   gespieltMitAktueller“ (unsichtbare Anforderung), „aufgelöst erscheint sie vorne“.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Umsetzung in `lib/spiel.ts`**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`**
-- [ ] **Schritt 5: Committen** · „Keep a history of played rounds“
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Umsetzung in `lib/spiel.ts`**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`**
+- [x] **Schritt 5: Committen** · „Keep a history of played rounds“
+
+> Vor Aufgabe 4 umgesetzt (unabhängig, Tests lagen bereit). `rundeAusStand` (Handy) setzt `beginn: 0`, die Handys
+> zeigen keine Zeitleiste.
 
 ### Aufgabe 6: Tisch in der Aktionsspalte mit Zeitleiste
 
