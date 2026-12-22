@@ -51,7 +51,7 @@ export default function PlaylistAuswahl({
                 className="group grid min-h-16 w-full grid-cols-[2.2em_48px_minmax(0,1fr)_auto] items-center gap-3 border-t border-linie py-2 text-left outline-akzent focus-visible:outline-2 focus-visible:outline-offset-2"
                 onClick={() => onWaehlen(p)}
               >
-                <span className="font-ziffer text-[23.04px] font-medium text-gedaempft tabular-nums">
+                <span className="font-mono text-[23.04px] font-medium text-gedaempft tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {p.cover ? (

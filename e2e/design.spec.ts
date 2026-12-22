@@ -12,13 +12,13 @@ function hoehe(seite: Page) {
   return seite.evaluate(() => document.documentElement.scrollHeight);
 }
 
-test("Grund, Text und Schriften der Plattenseite", async ({ page }) => {
+test("Grund, Text und Schriften der Aktionsspalte", async ({ page }) => {
   await page.goto("/");
   const body = page.locator("body");
-  await expect(body).toHaveCSS("background-color", "rgb(12, 17, 15)");
-  await expect(body).toHaveCSS("color", "rgb(227, 236, 230)");
+  await expect(body).toHaveCSS("background-color", "rgb(19, 19, 19)");
+  await expect(body).toHaveCSS("color", "rgb(255, 255, 255)");
   expect(await body.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(
-    /Onest/,
+    /DM Sans/,
   );
 });
 

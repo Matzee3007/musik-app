@@ -104,17 +104,17 @@ Supabase und Spotify ruft der Plan nicht neu auf.
   `text-licht`, `text-gedaempft`, `text-signal`, `bg-rost`, `outline-fokus`, `text-verbunden`, `font-schild`,
   `font-sans`, `font-mono`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests:** Browser-Test „Grund, Text und Schriften der Plattenseite“ umbenennen in
+- [x] **Schritt 1: Fehlschlagende Tests:** Browser-Test „Grund, Text und Schriften der Plattenseite“ umbenennen in
   „Grund, Text und Schriften der Aktionsspalte“ mit `background-color` `rgb(19, 19, 19)`, `color`
   `rgb(255, 255, 255)`, Schrift passt auf `/DM Sans/`. Unit-Test „Kategoriefarben ohne Mint“: die fünf Werte aus
   „Feste Vorgaben“ in der Reihenfolge von `KATEGORIEN`.
-- [ ] **Schritt 2: Tests müssen fehlschlagen**
-- [ ] **Schritt 3: Tokens und Schriften nach „Feste Vorgaben“, Kategoriefarben, QR-Farben, Dev-Server neu starten**
-- [ ] **Schritt 4: Tests bestehen; `bash checks.sh`**
-- [ ] **Schritt 5: ADR 0015** (Kontext: „Plattenseite“ abgelehnt, „wo muss ich klicken?“; Entscheidung: B3 mit Tokens,
+- [x] **Schritt 2: Tests müssen fehlschlagen**
+- [x] **Schritt 3: Tokens und Schriften nach „Feste Vorgaben“, Kategoriefarben, QR-Farben, Dev-Server neu starten**
+- [x] **Schritt 4: Tests bestehen; `bash checks.sh`**
+- [x] **Schritt 5: ADR 0015** (Kontext: „Plattenseite“ abgelehnt, „wo muss ich klicken?“; Entscheidung: B3 mit Tokens,
   Schriften und Regeln wie oben; Alternativen: Runde 1 A/B/C, Runde 2 A1–A3, Runde 3 B1/B2; Konsequenzen: alle
   Screens ziehen in die Aktionsspalte, `Fortschritt` und das Plattenlabel entfallen)
-- [ ] **Schritt 6: Committen** · „Switch colors and fonts to the action column style“
+- [x] **Schritt 6: Committen** · „Switch colors and fonts to the action column style“
 
 ### Aufgabe 2: Aktionsspalte und Startseite
 

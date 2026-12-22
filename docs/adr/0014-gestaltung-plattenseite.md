@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0014: Gestaltung „Plattenseite“"
-status: akzeptiert
+status: abgelöst durch ADR 0015
 erstellt: 2026-12-21
 tags: [adr, design, oberflaeche]
 ---

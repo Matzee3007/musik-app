@@ -145,7 +145,7 @@ export default function ModusWahl({
               >
                 <span
                   aria-hidden
-                  className={`flex-none font-ziffer text-[118.9px] leading-[0.78] font-medium tabular-nums ${i > 0 ? "" : "lg:text-[171.2px]"}`}
+                  className={`flex-none font-mono text-[118.9px] leading-[0.78] font-medium tabular-nums ${i > 0 ? "" : "lg:text-[171.2px]"}`}
                 >
                   {m.seite}
                 </span>
@@ -170,7 +170,7 @@ export default function ModusWahl({
                     key={text}
                     className="grid min-h-11 grid-cols-[2.6em_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-linie py-2"
                   >
-                    <span className="font-ziffer text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
+                    <span className="font-mono text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
                       {m.seite}
                       {t + 1}
                     </span>

@@ -18,8 +18,8 @@ import type { SpielModus } from "@/lib/spiel";
 
 // Farben des QR-Codes aus den Tokens licht und grund (app/globals.css): dunkel auf hell bleibt er lesbar.
 // QRCodeSVG braucht Farbwerte, keine Klassen.
-const QR_HELL = "#e3ece6";
-const QR_DUNKEL = "#0c110f";
+const QR_HELL = "#ffffff";
+const QR_DUNKEL = "#131313";
 
 // Rillen der Platte von innen nach außen, zwischen Label (r 150) und Rand (r 218).
 const RILLEN = Array.from({ length: 9 }, (_, i) => 156 + i * 7);
@@ -79,7 +79,7 @@ function Platte({
           y="312"
           fontSize="29"
           fontWeight="500"
-          className="font-ziffer"
+          className="font-mono"
         >
           {SEITE[modus]}
         </text>
@@ -295,7 +295,7 @@ export default function RaumKopf({
                   aria-disabled={s.verbunden ? undefined : true}
                   className="group flex items-baseline gap-6 border-b border-licht/10 py-3"
                 >
-                  <span className="w-8 font-ziffer text-xl text-licht/70">
+                  <span className="w-8 font-mono text-xl text-licht/70">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="flex-1 text-lg font-semibold group-aria-disabled:text-licht/70 group-aria-disabled:line-through">

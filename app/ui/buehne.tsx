@@ -36,7 +36,7 @@ function Track({
       >
         <span
           aria-hidden
-          className="font-ziffer text-[68.8px] leading-[0.8] font-medium tabular-nums"
+          className="font-mono text-[68.8px] leading-[0.8] font-medium tabular-nums"
         >
           {nummer}
         </span>
@@ -158,7 +158,7 @@ export default function Buehne({
                 key={kategorie.id}
                 className="grid min-h-11 grid-cols-[2.6em_minmax(0,1fr)_auto] items-baseline gap-3 border-t border-linie py-2"
               >
-                <span className="font-ziffer text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
+                <span className="font-mono text-[19.2px] leading-[1.2] font-medium text-gedaempft tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span>{kategorie.name}</span>

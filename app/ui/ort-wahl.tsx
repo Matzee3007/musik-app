@@ -38,7 +38,7 @@ function Ort({
       >
         <span
           aria-hidden
-          className={`font-ziffer text-[82.56px] leading-[0.8] lg:text-[118.9px] font-medium tabular-nums ${gewaehlt ? "text-akzent" : ""}`}
+          className={`font-mono text-[82.56px] leading-[0.8] lg:text-[118.9px] font-medium tabular-nums ${gewaehlt ? "text-akzent" : ""}`}
         >
           {nummer}
         </span>
