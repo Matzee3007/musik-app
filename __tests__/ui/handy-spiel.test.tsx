@@ -352,3 +352,55 @@ test("online bleibt der Ton vom DJ, auch wenn gerade kein Spiel läuft", () => {
   act(() => raum.nachrichtSchicken({ art: "tisch", stand: null }));
   expect(screen.getByText("Ton vom DJ: noch nicht geteilt")).toBeDefined();
 });
+
+// Der zuletzt gesendete Stand von Anna.
+function letzterStand(raum: ReturnType<typeof nachgebauterRaum>) {
+  return raum.gesendet
+    .flatMap((n) => (n.art === "spieler" ? [n.stand] : []))
+    .at(-1);
+}
+
+function notieren(text: string) {
+  fireEvent.change(screen.getByLabelText("Notizen"), {
+    target: { value: text },
+  });
+}
+
+test("meldet notiert erst bei Text", () => {
+  const { raum } = spielen(online);
+  notieren("  ");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+  notieren("Queen");
+  expect(letzterStand(raum)?.notiert).toBe(3);
+  expect(JSON.stringify(raum.gesendet)).not.toContain("Queen");
+});
+
+test("sperrt die Notizfläche in der Auflösung", () => {
+  const { neu } = spielen(online);
+  notieren("Queen");
+  neu(onlineAufgeloest);
+  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  expect(feld.readOnly).toBe(true);
+  expect(feld.value).toBe("Queen");
+});
+
+test("leert und öffnet die Notizfläche in der neuen Runde", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  neu(onlineAufgeloest);
+  neu({ ...online, runde: { ...online.runde!, nummer: 4 } });
+  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  expect(feld.readOnly).toBe(false);
+  expect(feld.value).toBe("");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+});
+
+test("bleibt lokal offen", () => {
+  const { raum, neu } = spielen(runde3);
+  notieren("Queen");
+  neu(aufgeloest);
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").readOnly).toBe(
+    false,
+  );
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+});

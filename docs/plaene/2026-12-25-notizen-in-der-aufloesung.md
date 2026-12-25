@@ -263,7 +263,7 @@ Der Text liegt in `HandySpiel` als State mit der Runde als Schlüssel (`{ runde:
 `runde = \`${stand.spiel}-${stand.runde?.nummer}\``), anderer Schlüssel heißt leerer Text, wie heute der `key`. `meinStand` bekommt
 `notiert: stand.runde.nummer`, wenn online, Modus `normal`, Runde offen und `text.trim() !== ""`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 - `meldet notiert erst bei Text`: online, Runde 3 offen; tippen „  “ → letzter gesendeter `spieler`-Stand ohne `notiert`;
   tippen „Queen“ → `notiert: 3`.
@@ -272,20 +272,20 @@ Der Text liegt in `HandySpiel` als State mit der Runde als Schlüssel (`{ runde:
 - `leert und öffnet die Notizfläche in der neuen Runde`: danach Stand mit Runde 4 offen → Feld leer, ohne `readonly`.
 - `bleibt lokal offen`: Stand ohne `online`, `aufgeloest: true` → kein `readonly`, kein `notiert`.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/ui/handy-spiel.test.tsx`
 Erwartet: FAIL bei den vier neuen Tests.
 
-- [ ] **Schritt 3: `Notizflaeche` anlegen, `HandySpiel` umstellen, Hook mit `an = stand.online === true && stand.buzzer === undefined` aufrufen**
+- [x] **Schritt 3: `Notizflaeche` anlegen, `HandySpiel` umstellen, Hook mit `an = stand.online === true && stand.buzzer === undefined` aufrufen**
 
 Der Modus steht im `TischStand` nur als `buzzer` (gesetzt im Buzzer-Modus, `tischStand()`), daher diese Bedingung.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run __tests__/ui/` Erwartet: PASS, auch die bisherigen Handy-Tests.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
