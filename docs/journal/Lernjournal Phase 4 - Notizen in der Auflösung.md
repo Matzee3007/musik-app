@@ -38,10 +38,10 @@ Fortsetzung von [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]]. Gehört z
 | Produkt | Notizen in der Auflösung nur im Modus normal, nicht im Buzzer-Modus | dort antwortet nur einer per Mikrofon | Entwickler |
 | Design | Liste unter der Lösung im Abschnitt „Runde“ (Mock A1/B1), der Abschnitt wächst online | Lösung und Antworten auf einen Blick | Entwickler |
 | Produkt | Höchstens 200 Zeichen, getrimmt, nur Leerzeichen zählen nicht | im Plan unter „Aufgetaucht“ genannt, mit „passt“ bestätigt | Entwickler |
-| Produkt | Wer „Notizen aus“ hat, schickt nichts, sieht aber die Liste der anderen | die Liste soll alle erreichen | ungefragt |
+| Produkt | Wer „Notizen aus“ hat, schickt nichts, sieht aber die Liste der anderen | die Liste soll alle erreichen | Entwickler |
 | Prüfen | Sendefehler der Notiz als eigene rote Zeile unter der Notizfläche, gelöscht beim nächsten Erfolg | erst geteilte Meldung, das Review zeigte Querwirkungen | Entwickler |
-| Bauen | Eigene Notiz steht in der Liste an ihrer Ankunftsstelle (bei der Auflösung) | Fund des `plan-pruefer`, so verlangte es der Plan | ungefragt |
-| Prüfen | Buzzer-Plan bleibt `aktiv`, die Funde stehen als Liste im Plan | zwei echte Fehler brauchen eine eigene Session | ungefragt |
+| Bauen | Eigene Notiz steht in der Liste an ihrer Ankunftsstelle (bei der Auflösung) | Fund des `plan-pruefer`, so verlangte es der Plan | Entwickler |
+| Prüfen | Buzzer-Plan bleibt `aktiv`, die Funde stehen als Liste im Plan | zwei echte Fehler brauchen eine eigene Session | Entwickler |
 
 ## Befehle: Dependabot-PRs prüfen
 
