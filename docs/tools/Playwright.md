@@ -75,6 +75,7 @@ finden. Ein Test spielt Tisch und zwei Handys gleichzeitig.
 npm install -D -E @playwright/test@1.63.0   # Testbibliothek, genaue Version
 npx playwright install chromium             # eigener Chromium (~95 MB) in ~/Library/Caches/ms-playwright
 npx playwright install webkit               # WebKit (~80 MB) für das Projekt iphone
+npx playwright install chromium webkit       # nach jedem Playwright-Update beide Browser neu laden
 npx playwright init-agents --loop=claude    # Test-Agents und .mcp.json anlegen (nach Updates neu ausführen)
 npx playwright test --repeat-each=3         # jeden Test dreimal, deckt wackelige Tests auf
 npx playwright test --project=iphone        # nur ein Projekt
@@ -92,3 +93,8 @@ npx playwright show-report                  # Bericht des letzten Laufs im Brows
   nur an. Eine kurze Unterbrechung prüft deshalb nichts: Chromium liefert die Nachrichten danach verspätet aus.
   Lösung: die Verbindung zu Supabase mit `page.routeWebSocket` abfangen und gezielt schließen (`Spieler.trennen()`),
   in beiden Engines gleich und ohne 90 Sekunden Warten.
+- **Spieleabend unter `iphone` rot nach einem Playwright-Update** (2026-12-25): `browserType.launch: Executable
+  doesn't exist at …/ms-playwright/webkit-2413/pw_run.sh`. Ursache: Jede Playwright-Version erwartet ihre eigenen
+  Browser-Versionen. Nach dem Update auf 1.66.1 war nur Chromium neu geladen, WebKit fehlte. An der App lag es nicht.
+  Lösung: nach jedem Update von `@playwright/test` (auch bei Dependabot-PRs) `npx playwright install chromium webkit`,
+  dann `npm run e2e`.
