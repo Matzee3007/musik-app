@@ -246,3 +246,33 @@ test("online: nach dem Bingo des DJs lässt sich nichts zurücknehmen", () => {
   expect(feld.getAttribute("aria-pressed")).toBe("true");
   expect(stand().bingo).toEqual(["Matthias"]);
 });
+
+test("DJ notiert online und sieht die Liste", () => {
+  const { raum } = spielen(undefined, undefined, "Matthias");
+  drehen("Rad drehen");
+  fireEvent.change(screen.getByLabelText("Notizen"), {
+    target: { value: "Bohemian" },
+  });
+  expect(JSON.stringify(raum.gesendet)).not.toContain("Bohemian");
+  klick("Lösung anzeigen");
+  expect(raum.gesendet).toContainEqual({
+    art: "notiz",
+    notiz: {
+      name: "Matthias",
+      spiel: expect.any(String),
+      runde: 1,
+      text: "Bohemian",
+    },
+  });
+  const liste = screen.getByRole("region", { name: "Notizen der Runde" });
+  expect(within(liste).getByText("Bohemian")).toBeDefined();
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").readOnly).toBe(
+    true,
+  );
+});
+
+test("DJ hat lokal keine Notizfläche", () => {
+  spielen();
+  drehen("Rad drehen");
+  expect(screen.queryByLabelText("Notizen")).toBeNull();
+});

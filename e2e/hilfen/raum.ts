@@ -113,6 +113,14 @@ export class Tisch {
     ).toBeVisible();
   }
 
+  // Online vor der Auflösung: Stift im Kärtchen (Plan 2026-12-25-notizen-in-der-aufloesung).
+  async zeigtNotiert(name: string, notiert: boolean) {
+    await this.schubladeOeffnen();
+    const stift = this.seite.getByRole("img", { name: `${name} hat notiert` });
+    if (notiert) await expect(stift).toBeVisible();
+    else await expect(stift).toHaveCount(0);
+  }
+
   bingo() {
     return this.seite.getByRole("heading", { name: /^Bingo!/ });
   }
@@ -128,6 +136,8 @@ export class Spieler {
     server: WebSocketRoute;
   }>();
   private getrennt = false;
+  // Alles, was Supabase diesem Gerät schickt, als Text: So liest ein Mitspieler mit, der in die Entwicklertools schaut.
+  private empfangen: string[] = [];
   private constructor(readonly name: string) {}
 
   static async beitreten(
@@ -144,10 +154,13 @@ export class Spieler {
         void socket.close();
         return;
       }
-      spieler.sockets.add({
-        browser: socket,
-        server: socket.connectToServer(),
+      const server = socket.connectToServer();
+      // Mit eigenem onMessage leitet Playwright nicht mehr selbst weiter: mitschreiben und weitergeben.
+      server.onMessage((rahmen) => {
+        spieler.empfangen.push(String(rahmen));
+        socket.send(rahmen);
       });
+      spieler.sockets.add({ browser: socket, server });
     });
     await seite.goto(`/raum/${code}`);
     await seite.getByLabel("Dein Name").fill(name);
@@ -160,6 +173,18 @@ export class Spieler {
 
   felder() {
     return this.seite.getByRole("button", { name: /^Feld / });
+  }
+
+  mitlesen(): string {
+    return this.empfangen.join("\n");
+  }
+
+  async notieren(text: string) {
+    await this.seite.getByRole("textbox", { name: "Notizen" }).fill(text);
+  }
+
+  notizen() {
+    return this.seite.getByRole("region", { name: "Notizen der Runde" });
   }
 
   // Frei sind Felder, die weder grau noch abgehakt sind.

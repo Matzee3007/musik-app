@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
+import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
+import Notizflaeche from "@/app/ui/notizflaeche";
 import { HauptKnopf } from "@/app/ui/aktionsspalte";
 import Tisch from "@/app/ui/tisch";
 import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
@@ -495,6 +497,20 @@ export default function SpielAnsicht({
     return () => window.removeEventListener("keydown", tastatur);
   }, [online, spiel?.modus, spiel?.buzzer?.phase, spiel?.runde?.nummer, dj]);
   const djBingo = online && spiel !== null && hatBingo(spiel.karte);
+
+  // Online notiert der DJ wie alle (ADR 0008), seine Notiz geht bei der Auflösung raus wie die der Spieler.
+  const notizRunde = `${spielId}-${spiel?.runde?.nummer}`;
+  const [notiz, setNotiz] = useState({ runde: notizRunde, text: "" });
+  const notizText = notiz.runde === notizRunde ? notiz.text : "";
+  const notizenTeilen = online && spiel?.modus === "normal";
+  const { notizen: notizenDerRunde, fehler: notizFehler } = useNotizenDerRunde({
+    kanal,
+    name: dj ?? "",
+    spiel: spielId,
+    runde: spiel?.runde ?? null,
+    text: notizText,
+    an: notizenTeilen,
+  });
   const alleBingo = useMemo(
     () => (djBingo && !bingo.includes(dj!) ? [...bingo, dj!] : bingo),
     [djBingo, bingo, dj],
@@ -569,6 +585,7 @@ export default function SpielAnsicht({
         onGruppeEntscheidet={gruppeEntscheidetUeberAntwort}
         stapelLeer={spiel.stapel.length === 0}
         gespielt={gespieltMitAktueller(spiel)}
+        notizen={notizenTeilen ? notizenDerRunde : undefined}
         bingo={raum ? imRaumBingo : hatBingo(spiel.karte)}
         gewinner={raum ? alleBingo : undefined}
         onRadDrehen={radDrehen}
@@ -590,22 +607,33 @@ export default function SpielAnsicht({
         }
       />
       {mitKarte && (
-        <KarteAnsicht
-          karte={spiel.karte}
-          onFeldKlick={(index) => {
-            if (!spiel.karte[index].abgehakt) {
-              const neu = feldAbhaken(spiel, index, dj);
-              setSpiel(neu);
-              if (hatBingo(neu.karte)) musikAnhalten();
-            } else if (
-              // Online bleibt ein Bingo wie bei den Spielern bestehen (darfZuruecknehmen).
-              !(online && imRaumBingo) &&
-              window.confirm("Abhaken zurücknehmen?")
-            ) {
-              setSpiel(abhakenZuruecknehmen(spiel, index));
-            }
-          }}
-        />
+        <div className="grid content-start gap-4">
+          <KarteAnsicht
+            karte={spiel.karte}
+            onFeldKlick={(index) => {
+              if (!spiel.karte[index].abgehakt) {
+                const neu = feldAbhaken(spiel, index, dj);
+                setSpiel(neu);
+                if (hatBingo(neu.karte)) musikAnhalten();
+              } else if (
+                // Online bleibt ein Bingo wie bei den Spielern bestehen (darfZuruecknehmen).
+                !(online && imRaumBingo) &&
+                window.confirm("Abhaken zurücknehmen?")
+              ) {
+                setSpiel(abhakenZuruecknehmen(spiel, index));
+              }
+            }}
+          />
+          {notizenTeilen && (
+            // Ohne An/Aus: Der DJ notiert am PC, nicht auf Papier (Mock B1).
+            <Notizflaeche
+              text={notizText}
+              onText={(text) => setNotiz({ runde: notizRunde, text })}
+              gesperrt={spiel.runde?.aufgeloest === true}
+              fehler={notizFehler}
+            />
+          )}
+        </div>
       )}
       {kanal &&
         eigenerTab &&

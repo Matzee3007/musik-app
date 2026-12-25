@@ -32,13 +32,20 @@ export function tischDa(anwesende: readonly Anwesend[]): boolean {
 }
 
 // Alle bekannten Spieler in ihrer Reihenfolge, dahinter neue verbundene. Der Tisch ist kein Eintrag.
-// abgehakt nur bei verbundenen Spielern, die einen Stand für das laufende Spiel gemeldet haben.
+// abgehakt nur bei verbundenen Spielern, die einen Stand für das laufende Spiel gemeldet haben, notiert ebenso und nur
+// für die laufende Runde.
 export function spielerleiste(
   bekannt: readonly string[],
   anwesende: readonly Anwesend[],
   staende: SpielerStaende,
   spiel: string | null,
-): { name: string; verbunden: boolean; abgehakt: number | null }[] {
+  runde: number | null,
+): {
+  name: string;
+  verbunden: boolean;
+  abgehakt: number | null;
+  notiert: boolean;
+}[] {
   const verbunden = anwesende.flatMap((a) =>
     a.rolle === "spieler" ? [a.name] : [],
   );
@@ -52,12 +59,25 @@ export function spielerleiste(
       ? stand.abgehakt
       : null;
   }
+  function notiert(name: string): boolean {
+    return (
+      abgehakt(name) !== null &&
+      runde !== null &&
+      staende[name].notiert === runde
+    );
+  }
   return [
     ...bekannt.map((name) => ({
       name,
       verbunden: verbunden.includes(name),
       abgehakt: abgehakt(name),
+      notiert: notiert(name),
     })),
-    ...neu.map((name) => ({ name, verbunden: true, abgehakt: abgehakt(name) })),
+    ...neu.map((name) => ({
+      name,
+      verbunden: true,
+      abgehakt: abgehakt(name),
+      notiert: notiert(name),
+    })),
   ];
 }

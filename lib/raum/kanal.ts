@@ -4,6 +4,7 @@ import {
   istAntwortTonSignal,
   type AntwortTonSignal,
 } from "@/lib/raum/antwort-ton";
+import { istNotiz, type Notiz } from "@/lib/raum/notizen";
 import {
   istSpielerStand,
   istTischStand,
@@ -22,6 +23,7 @@ export type RaumNachricht =
   | { art: "spieler"; name: string; stand: SpielerStand }
   | { art: "buzzer"; spieler: string; runde: number }
   | { art: "buzzer-ton"; signal: AntwortTonSignal }
+  | { art: "notiz"; notiz: Notiz }
   | { art: "ton"; signal: TonSignal };
 
 // Nachrichten kommen von anderen Geräten, etwa einer älteren Fassung der App: Form prüfen.
@@ -51,6 +53,8 @@ export function raumNachrichtLesen(wert: unknown): RaumNachricht | null {
       return istAntwortTonSignal(n.signal)
         ? { art: "buzzer-ton", signal: n.signal }
         : null;
+    case "notiz":
+      return istNotiz(n.notiz) ? { art: "notiz", notiz: n.notiz } : null;
     default:
       return null;
   }

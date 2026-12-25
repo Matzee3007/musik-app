@@ -10,7 +10,8 @@ tags: [plan, online-modus, raum, phase-4]
 **Ziel:** Auf der Startseite gibt es neben „Lokal spielen“ den Weg „Online spielen“. Der DJ spielt dann mit eigener Karte
 im Browser mit, und jeder Spieler sieht Rad, Kategorie und Auflösung neben seiner Karte am PC.
 
-**Vorgehen:** Teil 1 von 3 des Online-Modus (Teil 2 Notizen in der Auflösung, Teil 3 Ton vom DJ, je ein eigener Plan).
+**Vorgehen:** Teil 1 von 3 des Online-Modus (Teil 2 Notizen in der Auflösung, Teil 3 Ton vom DJ, je ein eigener Plan; Teil 2:
+[[2026-12-25-notizen-in-der-aufloesung]]).
 Online ist ein Raum, in dem der DJ einen Namen trägt (`TischRaum.dj`). Der Stand des Tischs meldet dann `online: true`
 und nach der Auflösung die Angaben zum Song. Der Spieler baut daraus eine Runde und zeigt den bestehenden `Tisch` ohne
 Knöpfe. Der DJ hat wie in der Demo ohne Raum die Karte aus `spiel.karte` neben dem Tisch. Spielbar und testbar mit der

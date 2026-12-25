@@ -59,3 +59,45 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
   expect(dj.fehler).toEqual([]);
   expect(anna.fehler).toEqual([]);
 });
+
+// Notizen in der Auflösung (Plan 2026-12-25-notizen-in-der-aufloesung): Vor „Lösung anzeigen“ geht kein Text durch den
+// Raum, danach sehen alle die Notizen aller.
+test("Online-Raum: Notizen erst in der Auflösung", async ({ browser }) => {
+  const dj = await Tisch.eroeffnen(browser, "Matthias");
+  await dj.demoStarten();
+  const anna = await Spieler.beitreten(browser, dj.code, "Anna");
+  const ben = await Spieler.beitreten(browser, dj.code, "Ben");
+
+  await dj.seite.getByRole("button", { name: "Rad drehen" }).click();
+  const loesungZeigen = dj.seite.getByRole("button", {
+    name: "Lösung anzeigen",
+  });
+  await expect(loesungZeigen).toBeVisible({ timeout: 15_000 });
+  await expect(
+    anna.seite.getByRole("textbox", { name: "Notizen" }),
+  ).toBeVisible();
+  await anna.notieren("Queen-Notiz");
+  await dj.seite
+    .getByRole("textbox", { name: "Notizen" })
+    .fill("Bohemian-Notiz");
+
+  await dj.zeigtNotiert("Anna", true);
+  await dj.zeigtNotiert("Ben", false);
+  expect(ben.mitlesen()).not.toContain("Queen-Notiz");
+  expect(ben.mitlesen()).not.toContain("Bohemian-Notiz");
+
+  await loesungZeigen.click();
+  for (const seite of [anna.seite, ben.seite, dj.seite]) {
+    const liste = seite.getByRole("region", { name: "Notizen der Runde" });
+    await expect(liste.getByText("Queen-Notiz")).toBeVisible();
+    await expect(liste.getByText("Bohemian-Notiz")).toBeVisible();
+  }
+  expect(ben.mitlesen()).toContain("Queen-Notiz");
+  await expect(
+    anna.seite.getByRole("textbox", { name: "Notizen" }),
+  ).toHaveAttribute("readonly");
+
+  expect(dj.fehler).toEqual([]);
+  expect(anna.fehler).toEqual([]);
+  expect(ben.fehler).toEqual([]);
+});

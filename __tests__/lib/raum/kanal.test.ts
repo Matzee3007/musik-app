@@ -423,3 +423,15 @@ test("raumNachrichtLesen nimmt Ton-Nachrichten, keine kaputten", () => {
     raumNachrichtLesen({ art: "ton", signal: { art: "hallo", von: "s1" } }),
   ).toBeNull();
 });
+
+test("raumNachrichtLesen liest eine Notiz und verwirft eine kaputte", () => {
+  const notiz = {
+    art: "notiz",
+    notiz: { name: "Anna", spiel: "s1", runde: 3, text: "Queen" },
+  };
+  expect(raumNachrichtLesen(notiz)).toEqual(notiz);
+  expect(
+    raumNachrichtLesen({ art: "notiz", notiz: { ...notiz.notiz, text: "" } }),
+  ).toBeNull();
+  expect(raumNachrichtLesen({ art: "notiz" })).toBeNull();
+});

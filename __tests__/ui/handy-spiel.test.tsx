@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import HandySpiel from "@/app/ui/handy-spiel";
@@ -351,4 +352,131 @@ test("online bleibt der Ton vom DJ, auch wenn gerade kein Spiel läuft", () => {
   const { raum } = spielen(online);
   act(() => raum.nachrichtSchicken({ art: "tisch", stand: null }));
   expect(screen.getByText("Ton vom DJ: noch nicht geteilt")).toBeDefined();
+});
+
+// Der zuletzt gesendete Stand von Anna.
+function letzterStand(raum: ReturnType<typeof nachgebauterRaum>) {
+  return raum.gesendet
+    .flatMap((n) => (n.art === "spieler" ? [n.stand] : []))
+    .at(-1);
+}
+
+function notieren(text: string) {
+  fireEvent.change(screen.getByLabelText("Notizen"), {
+    target: { value: text },
+  });
+}
+
+test("meldet notiert erst bei Text", () => {
+  const { raum } = spielen(online);
+  notieren("  ");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+  notieren("Queen");
+  expect(letzterStand(raum)?.notiert).toBe(3);
+  expect(JSON.stringify(raum.gesendet)).not.toContain("Queen");
+});
+
+test("sperrt die Notizfläche in der Auflösung", () => {
+  const { neu } = spielen(online);
+  notieren("Queen");
+  neu(onlineAufgeloest);
+  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  expect(feld.readOnly).toBe(true);
+  expect(feld.value).toBe("Queen");
+});
+
+test("leert und öffnet die Notizfläche in der neuen Runde", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  neu(onlineAufgeloest);
+  neu({ ...online, runde: { ...online.runde!, nummer: 4 } });
+  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  expect(feld.readOnly).toBe(false);
+  expect(feld.value).toBe("");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+});
+
+test("bleibt lokal offen", () => {
+  const { raum, neu } = spielen(runde3);
+  notieren("Queen");
+  neu(aufgeloest);
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").readOnly).toBe(
+    false,
+  );
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+});
+
+test("zeigt in der Auflösung die Notizen aller", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen, 1975?");
+  neu(onlineAufgeloest);
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "notiz",
+      notiz: { name: "Matthias", spiel: "s1", runde: 3, text: "Bohemian" },
+    }),
+  );
+  const liste = screen.getByRole("region", { name: "Notizen der Runde" });
+  expect(within(liste).getByText("Matthias")).toBeDefined();
+  expect(within(liste).getByText("Bohemian")).toBeDefined();
+  expect(within(liste).getByText("Anna")).toBeDefined();
+  expect(within(liste).getByText("Queen, 1975?")).toBeDefined();
+});
+
+test("zeigt vor der Auflösung keine Liste", () => {
+  spielen(online);
+  notieren("Queen");
+  expect(
+    screen.queryByRole("region", { name: "Notizen der Runde" }),
+  ).toBeNull();
+});
+
+test("mit Notizen aus sieht man die Notizen der anderen", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  fireEvent.click(screen.getByRole("button", { name: "Notizen aus" }));
+  neu(onlineAufgeloest);
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "notiz",
+      notiz: { name: "Ben", spiel: "s1", runde: 3, text: "Freddie" },
+    }),
+  );
+  const liste = screen.getByRole("region", { name: "Notizen der Runde" });
+  expect(within(liste).getByText("Freddie")).toBeDefined();
+  expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
+});
+
+test("im Buzzer-Modus online keine Notizen in der Auflösung", () => {
+  const buzzer = {
+    phase: "laeuft",
+    spielzeitMs: 4_000,
+    antworter: null,
+    gewinner: null,
+  } as const;
+  const { raum, neu } = spielen({ ...online, buzzer });
+  notieren("Queen");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+  neu({
+    ...onlineAufgeloest,
+    buzzer: { ...buzzer, phase: "aufgeloest", gewinner: "Ben" },
+  });
+  expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
+  expect(
+    screen.queryByRole("region", { name: "Notizen der Runde" }),
+  ).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Notizen" })).toHaveProperty(
+    "readOnly",
+    false,
+  );
+});
+
+test("zeigt unter der Notizfläche, wenn die Notiz nicht ankam", async () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  raum.stoerung = "Keine Verbindung zum Raum.";
+  neu(onlineAufgeloest);
+  expect(
+    await screen.findByText("Notiz nicht gesendet: Keine Verbindung zum Raum."),
+  ).toBeDefined();
 });

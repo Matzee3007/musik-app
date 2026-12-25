@@ -22,8 +22,14 @@ export type TischStand = {
   bingo: string[];
 };
 
-// Was ein Handy per Nachricht schickt.
-export type SpielerStand = { spiel: string; abgehakt: number; bingo: boolean };
+// Was ein Handy per Nachricht schickt. notiert ist die Nummer der Runde, in der online etwas in der Notizfläche steht,
+// ohne den Text: Den schickt das Handy erst bei der Auflösung (ADR 0016).
+export type SpielerStand = {
+  spiel: string;
+  abgehakt: number;
+  bingo: boolean;
+  notiert?: number;
+};
 
 // Je Spielername der zuletzt gemeldete Stand.
 export type SpielerStaende = Record<string, SpielerStand>;
@@ -123,6 +129,7 @@ export function istSpielerStand(wert: unknown): wert is SpielerStand {
   return (
     typeof s?.spiel === "string" &&
     typeof s.abgehakt === "number" &&
-    typeof s.bingo === "boolean"
+    typeof s.bingo === "boolean" &&
+    (s.notiert === undefined || (Number.isInteger(s.notiert) && s.notiert > 0))
   );
 }

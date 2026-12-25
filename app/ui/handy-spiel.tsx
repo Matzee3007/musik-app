@@ -5,6 +5,8 @@ import BuzzerKnopf from "@/app/ui/buzzer-knopf";
 import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
 import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
+import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
+import Notizflaeche from "@/app/ui/notizflaeche";
 import Tisch from "@/app/ui/tisch";
 import TonEmpfang from "@/app/ui/ton-empfang";
 import { bingoLinie } from "@/lib/bingo";
@@ -75,6 +77,30 @@ export default function HandySpiel({
     setHandy(karteFuer(handy, stand.spiel, zufall));
   }
   const karte = stand && handy?.spiel === stand.spiel ? handy : null;
+
+  // Der Text der Notizfläche gehört zur Runde: Eine neue Runde oder ein neues Spiel beginnt leer.
+  const notizRunde = `${stand?.spiel}-${stand?.runde?.nummer}`;
+  const [notiz, setNotiz] = useState({ runde: notizRunde, text: "" });
+  const notizText = notiz.runde === notizRunde ? notiz.text : "";
+  // Notizen in der Auflösung nur online und nicht im Buzzer-Modus (Plan 2026-12-25-notizen-in-der-aufloesung). Wer
+  // „Notizen aus“ gewählt hat, schickt nichts, sieht aber die Notizen der anderen.
+  const notizenTeilen = stand?.online === true && stand.buzzer === undefined;
+  const { notizen: notizenDerRunde, fehler: notizFehler } = useNotizenDerRunde({
+    kanal,
+    name,
+    spiel: stand?.spiel ?? "",
+    runde: stand?.runde ?? null,
+    text: notizen ? notizText : "",
+    an: notizenTeilen,
+  });
+  const notiertIn =
+    notizenTeilen &&
+    notizen &&
+    stand.runde &&
+    !stand.runde.aufgeloest &&
+    notizText.trim() !== ""
+      ? stand.runde.nummer
+      : undefined;
 
   function buzzerKlick() {
     if (!stand?.runde || stand.buzzer?.phase !== "laeuft" || buzzerAusstehend)
@@ -180,6 +206,7 @@ export default function HandySpiel({
       spiel: meldeSpiel,
       abgehakt: meldeZahl,
       bingo: meldeBingo,
+      ...(notiertIn !== undefined && { notiert: notiertIn }),
     };
     function melden() {
       kanal
@@ -191,7 +218,7 @@ export default function HandySpiel({
     return kanal.beiNachricht((nachricht) => {
       if (nachricht.art === "anfrage") melden();
     });
-  }, [kanal, name, meldeSpiel, meldeZahl, meldeBingo]);
+  }, [kanal, name, meldeSpiel, meldeZahl, meldeBingo, notiertIn]);
 
   const linie = karte && bingoLinie(karte.karte);
   const online = stand?.online === true;
@@ -373,6 +400,7 @@ export default function HandySpiel({
               onLoesungAnzeigen={() => {}}
               onVonVorn={() => {}}
               onNeuesSpiel={() => {}}
+              notizen={notizenTeilen ? notizenDerRunde : undefined}
             />
             <div className="flex flex-col items-center gap-4">
               {kartenteil(stand, karte)}
@@ -415,16 +443,14 @@ export default function HandySpiel({
           </ul>
         </div>
         {notizen && (
-          <label className="flex w-full max-w-sm flex-col gap-1 text-left text-licht/70">
-            Notizen
-            {/* Neuer key bei jeder Runde und jedem Spiel: Die Notizfläche beginnt leer. */}
-            <textarea
-              key={`${stand.spiel}-${stand.runde?.nummer}`}
-              rows={3}
-              // Auf niedrigen Handys nur 2 Zeilen, damit Karte und Notizen auch mit „Bingo!“ ohne Scrollen passen.
-              className="rounded-lg bg-flaeche px-3 py-2 text-licht outline-fokus focus-visible:outline-3 [@media(max-height:800px)]:h-[calc(2lh+1rem)]"
+          <div className="w-full max-w-sm">
+            <Notizflaeche
+              text={notizText}
+              onText={(text) => setNotiz({ runde: notizRunde, text })}
+              gesperrt={notizenTeilen && stand.runde?.aufgeloest === true}
+              fehler={notizFehler}
             />
-          </label>
+          </div>
         )}
         <button
           className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
