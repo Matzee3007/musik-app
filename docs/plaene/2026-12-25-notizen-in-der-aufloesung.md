@@ -355,25 +355,25 @@ git commit -m "Show everyone's notes when the round is revealed"
   (um Zeile 150) `stand?.runde?.nummer ?? null`, der Aufruf für die bekannten Namen (um Zeile 66) `null`. Die bisherigen
   Tests in `spieler.test.ts` bekommen das fünfte Argument `null`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 - `notiert gilt nur für die laufende Runde`: Stand mit `notiert: 3`, `runde` 3 → `true`, `runde` 4 → `false`, Spieler
   nicht verbunden → `false`.
 - `raum-kopf.test.tsx`: `zeigt, wer notiert hat`: Stand von Anna mit `notiert` der laufenden Runde →
   `getByRole("img", { name: "Anna hat notiert" })`; der Text der Zeile bleibt „Anna 2“.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/lib/raum/spieler.test.ts __tests__/ui/raum-kopf.test.tsx`
 Erwartet: FAIL bei den zwei neuen Tests.
 
-- [ ] **Schritt 3: `spielerleiste` erweitern, im `<li>` ein Stift-Zeichen als `<svg role="img" aria-label="… hat notiert">` ohne Text**
+- [x] **Schritt 3: `spielerleiste` erweitern, im `<li>` ein Stift-Zeichen als `<svg role="img" aria-label="… hat notiert">` ohne Text**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 Gleicher Befehl, erwartet: PASS.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh

@@ -38,10 +38,12 @@ test("tischDa erkennt den Tisch unter den Anwesenden", () => {
 
 test("spielerleiste graut bekannte Spieler aus, die nicht verbunden sind, und hängt neue an", () => {
   const ben = { schluessel: "s3", rolle: "spieler", name: "Ben" } as const;
-  expect(spielerleiste(["Anna", "Cem"], [tisch, ben, anna], {}, null)).toEqual([
-    { name: "Anna", verbunden: true, abgehakt: null },
-    { name: "Cem", verbunden: false, abgehakt: null },
-    { name: "Ben", verbunden: true, abgehakt: null },
+  expect(
+    spielerleiste(["Anna", "Cem"], [tisch, ben, anna], {}, null, null),
+  ).toEqual([
+    { name: "Anna", verbunden: true, abgehakt: null, notiert: false },
+    { name: "Cem", verbunden: false, abgehakt: null, notiert: false },
+    { name: "Ben", verbunden: true, abgehakt: null, notiert: false },
   ]);
 });
 
@@ -52,9 +54,25 @@ test("spielerleiste zeigt die Zahl abgehakter Felder nur für das laufende Spiel
     Ben: { spiel: "alt", abgehakt: 9, bingo: false },
     Cem: { spiel: "s1", abgehakt: 4, bingo: false },
   };
-  expect(spielerleiste(["Cem"], [tisch, anna, ben], staende, "s1")).toEqual([
-    { name: "Cem", verbunden: false, abgehakt: null },
-    { name: "Anna", verbunden: true, abgehakt: 3 },
-    { name: "Ben", verbunden: true, abgehakt: null },
+  expect(
+    spielerleiste(["Cem"], [tisch, anna, ben], staende, "s1", null),
+  ).toEqual([
+    { name: "Cem", verbunden: false, abgehakt: null, notiert: false },
+    { name: "Anna", verbunden: true, abgehakt: 3, notiert: false },
+    { name: "Ben", verbunden: true, abgehakt: null, notiert: false },
   ]);
+});
+
+test("notiert gilt nur für die laufende Runde", () => {
+  const staende = {
+    Anna: { spiel: "s1", abgehakt: 2, bingo: false, notiert: 3 },
+    Cem: { spiel: "s1", abgehakt: 1, bingo: false, notiert: 3 },
+  };
+  const notiert = (runde: number | null) =>
+    spielerleiste(["Cem"], [tisch, anna], staende, "s1", runde).map(
+      (s) => `${s.name} ${s.notiert}`,
+    );
+  expect(notiert(3)).toEqual(["Cem false", "Anna true"]);
+  expect(notiert(4)).toEqual(["Cem false", "Anna false"]);
+  expect(notiert(null)).toEqual(["Cem false", "Anna false"]);
 });

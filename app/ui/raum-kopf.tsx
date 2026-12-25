@@ -63,9 +63,13 @@ export default function RaumKopf({
       // Nach "Raum schließen" ist nichts mehr gespeichert, ein später Abgleich legt den Raum nicht neu an.
       const raum = tischRaumLaden();
       if (!raum) return;
-      const bekannt = spielerleiste(raum.bekannt, anwesende, {}, null).map(
-        (s) => s.name,
-      );
+      const bekannt = spielerleiste(
+        raum.bekannt,
+        anwesende,
+        {},
+        null,
+        null,
+      ).map((s) => s.name);
       tischRaumSpeichern({ ...raum, bekannt });
       setListe({ bekannt, anwesende });
     }
@@ -152,6 +156,7 @@ export default function RaumKopf({
     liste.anwesende,
     staende,
     stand?.spiel ?? null,
+    stand?.runde?.nummer ?? null,
   );
   const adresse = `${window.location.origin}/raum/${code}`;
   const qrCode = (
@@ -308,9 +313,26 @@ export default function RaumKopf({
               <li
                 key={s.name}
                 aria-disabled={s.verbunden ? undefined : true}
-                className="rounded-lg border border-linie px-2.5 py-1 font-medium aria-disabled:text-gedaempft aria-disabled:line-through"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-linie px-2.5 py-1 font-medium aria-disabled:text-gedaempft aria-disabled:line-through"
               >
                 {s.abgehakt === null ? s.name : `${s.name} ${s.abgehakt}`}
+                {/* Online vor der Auflösung: hat etwas notiert, ohne den Text (Mock C). */}
+                {s.notiert && (
+                  <svg
+                    role="img"
+                    aria-label={`${s.name} hat notiert`}
+                    viewBox="0 0 24 24"
+                    className="size-[15px] flex-none"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19z" />
+                    <path d="M14 6l4 4" />
+                  </svg>
+                )}
               </li>
             ))}
           </ul>

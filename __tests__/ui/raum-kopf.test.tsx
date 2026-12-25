@@ -416,3 +416,31 @@ test("ohne gespeicherte Wahl beginnt die Schublade unter lg zugeklappt", () => {
   ).toBeDefined();
   vi.unstubAllGlobals();
 });
+
+test("zeigt, wer notiert hat", () => {
+  const raum = kopf(nachgebauterRaum(), () => {}, runde(3), "Matthias");
+  act(() =>
+    raum.anwesendeSetzen([
+      { schluessel: "s1", rolle: "spieler", name: "Anna" },
+      { schluessel: "s2", rolle: "spieler", name: "Ben" },
+    ]),
+  );
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "spieler",
+      name: "Anna",
+      stand: { spiel: "s1", abgehakt: 2, bingo: false, notiert: 3 },
+    }),
+  );
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "spieler",
+      name: "Ben",
+      stand: { spiel: "s1", abgehakt: 1, bingo: false },
+    }),
+  );
+  expect(screen.getByRole("img", { name: "Anna hat notiert" })).toBeDefined();
+  expect(screen.queryByRole("img", { name: "Ben hat notiert" })).toBeNull();
+  // Die Zeile bleibt „Anna 2“, die Browser-Tests suchen sie so.
+  expect(screen.getByText("Anna 2", { exact: true })).toBeDefined();
+});
