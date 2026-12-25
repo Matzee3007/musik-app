@@ -53,10 +53,10 @@ Fortsetzung von [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]]. Gehört z
 | Prüfen | Buzzer-Plan bleibt `aktiv`, die Funde stehen als Liste im Plan | zwei echte Fehler brauchen eine eigene Session | Entwickler |
 | Betrieb | `chrome-devtools-mcp` nur in diesem Projekt, Version und Schalter wie bei Codex | misst Ladezeit und Barrierefreiheit, ohne Anmeldungen und ohne Nutzungsdaten an Google | Entwickler |
 | Produkt | Hat die KI nach 60 Sekunden kein Urteil, entscheidet die Gruppe | [[0011-buzzer-modus-mit-lokaler-ki\|ADR 0011]] | Entwickler |
-| Produkt | Kommt 10 Sekunden nach dem Buzzern kein Ton an, entscheidet die Gruppe | wie beim fehlenden Mikrofon des DJs, [[0011-buzzer-modus-mit-lokaler-ki\|ADR 0011]] | ungefragt |
+| Produkt | Kommt 10 Sekunden nach dem Buzzern kein Ton an, entscheidet die Gruppe | wie beim fehlenden Mikrofon des DJs, [[0011-buzzer-modus-mit-lokaler-ki\|ADR 0011]] | Entwickler |
 | Design | „BUZZERN“ bleibt golden gefüllt | Ausnahme in [[0015-gestaltung-aktionsspalte\|ADR 0015]] | Entwickler |
 | Prüfen | Browser-Test für den Buzzer, zusätzlich zur Testlücke | prüft den Weg des Tons vom Spieler zum DJ | Entwickler |
-| Prüfen | Der Browser-Test sperrt das Sprachmodell aus | 150 MB Download, der Test hinge an der Spracherkennung | ungefragt |
+| Prüfen | Der Browser-Test sperrt das Sprachmodell aus | 150 MB Download, der Test hinge an der Spracherkennung | Entwickler |
 
 ## Befehle: Dependabot-PRs prüfen
 

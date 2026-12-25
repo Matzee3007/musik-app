@@ -40,10 +40,6 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 ausprobiert (Plan [[2026-12-17-buzzer-modus]] abgeschlossen, PR #133 und #134). Als Nächstes die anstehenden
 Entscheidungen in kurzen Runden durchgehen, danach wählt der Entwickler die nächste eigene Idee.
 
-**Aus dieser Session**, von Claude ungefragt getroffen ([[Lernjournal Phase 4 - Notizen in der Auflösung]]), bitte
-bestätigen oder umdrehen: Kommt 10 Sekunden nach dem Buzzern kein Ton an, entscheidet die Gruppe; der Browser-Test für
-den Buzzer sperrt das Sprachmodell aus.
-
 **Offene Frage:** Vercel baut jeden PR in zwei Projekten, `musik-bingo` und `musik-app-buzzer-mode`. Wird das zweite noch
 gebraucht? Vor dem Löschen ansehen, was darin eingestellt ist.
 
