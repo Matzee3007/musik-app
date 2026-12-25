@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Notizen in der Auflösung"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-25
 tags: [plan, online, notizen, raum]
 ---
