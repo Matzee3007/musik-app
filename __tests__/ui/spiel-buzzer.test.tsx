@@ -16,8 +16,17 @@ import type { Abspieler } from "@/lib/spotify/player";
 vi.mock("@/lib/ki/antwort-pruefen", () => ({ antwortPruefen: vi.fn() }));
 // Statt WebRTC und Aufnahme: Der Knopf liefert die fertige Aufnahme des Antworters.
 vi.mock("@/app/ui/buzzer-ton-empfang", () => ({
-  default: ({ onAudio }: { onAudio?: (audio: Blob) => void }) => (
-    <button onClick={() => onAudio?.(new Blob(["ton"]))}>Aufnahme da</button>
+  default: ({
+    onAudio,
+    onKeinTon,
+  }: {
+    onAudio?: (audio: Blob) => void;
+    onKeinTon?: () => void;
+  }) => (
+    <>
+      <button onClick={() => onAudio?.(new Blob(["ton"]))}>Aufnahme da</button>
+      <button onClick={onKeinTon}>Kein Ton</button>
+    </>
   ),
 }));
 
@@ -159,4 +168,80 @@ test("Nochmal nach dem Anhalten spielt nur die restliche Zeit", async () => {
   await vergehen(1_000);
   expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
+});
+
+test("fünf Buzzer nach je 2,9 Sekunden: Der Song läuft zusammen genau 30 Sekunden", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  for (let i = 0; i < 5; i++) {
+    await vergehen(2_900);
+    await buzzern("Mia");
+    klick("Aufnahme da");
+    await act(async () =>
+      pruefungen[i].resolve({ urteil: "falsch", transkript: "nein" }),
+    );
+  }
+  expect(stand()).toMatchObject({ phase: "laeuft", spielzeitMs: 14_500 });
+  await vergehen(15_400);
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await vergehen(100);
+  expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
+});
+
+test("Anhalten und Nochmal zählen die angebrochene Sekunde mit", async () => {
+  const { stand } = spielen();
+  radSteht();
+  await vergehen(2_900);
+  klick("Anhalten");
+  expect(stand()).toMatchObject({ spielzeitMs: 2_900 });
+  klick("Nochmal");
+  await vergehen(2_900);
+  klick("Anhalten");
+  klick("Nochmal");
+  await vergehen(24_100);
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await vergehen(100);
+  expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
+});
+
+test("kommt kein Ton an, sagt der Tisch es und die Gruppe entscheidet", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  klick("Kein Ton");
+  expect(stand()).toMatchObject({ phase: "strittig", antworter: "Mia" });
+  expect(
+    screen.getByText("Von Mia kommt kein Ton an. Die Gruppe entscheidet."),
+  ).toBeDefined();
+  klick("Falsch");
+  expect(stand()).toMatchObject({ phase: "laeuft", antworter: null });
+});
+
+test("lädt das Sprachmodell nicht, sagt der Tisch es und die Gruppe entscheidet", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  klick("Aufnahme da");
+  await act(async () => pruefungen[0].reject(new Error("Modell fehlt")));
+  expect(stand()).toMatchObject({ phase: "strittig", antworter: "Mia" });
+  expect(
+    screen.getByText(/Die KI konnte die Antwort nicht prüfen/),
+  ).toBeDefined();
+});
+
+test("nach der Auflösung hakt nur der Gewinner ab, ohne Gewinner niemand", async () => {
+  const { buzzern } = spielen();
+  radSteht();
+  klick("Lösung anzeigen");
+  expect(screen.getByText("Niemand lag richtig.")).toBeDefined();
+  expect(screen.queryByText(/Wer richtig lag|Richtig\? Hake/)).toBeNull();
+  klick("Nächste Runde");
+  radSteht();
+  await buzzern("Mia", 2);
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "richtig", transkript: "ja" }),
+  );
+  expect(screen.getByText(/^Mia hakt ein Feld .+ ab\.$/)).toBeDefined();
+  expect(screen.queryByText(/Wer richtig lag|Richtig\? Hake/)).toBeNull();
 });

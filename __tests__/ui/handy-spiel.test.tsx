@@ -141,6 +141,42 @@ test("im Buzzer-Modus darf nur der richtige Spieler ein Feld abhaken", () => {
   expect(freieFelder()).toHaveLength(0);
 });
 
+test.each([
+  ["Anna", "Du lagst richtig! Tippe ein farbiges Feld."],
+  ["Ben", "Ben lag richtig und hakt ein Feld ab."],
+  [null, "Niemand lag richtig."],
+])("Buzzer-Runde mit Gewinner %s: Anna liest „%s“", (gewinner, text) => {
+  spielen({
+    ...onlineAufgeloest,
+    buzzer: {
+      phase: "aufgeloest",
+      spielzeitMs: 4_000,
+      antworter: null,
+      gewinner,
+    },
+  });
+  expect(
+    screen.getByRole("region", { name: "Was jetzt?" }).textContent,
+  ).toContain(text);
+  expect(screen.queryByText(/Richtig\? Hake|Lagst du richtig/)).toBeNull();
+});
+
+test("der Buzzer-Kasten nennt die Kategorie beim Namen", () => {
+  spielen({
+    ...runde3,
+    runde: { ...runde3.runde!, kategorie: "jahrPlusMinus3" },
+    buzzer: {
+      phase: "laeuft",
+      spielzeitMs: 0,
+      antworter: null,
+      gewinner: null,
+    },
+  });
+  const kasten = screen.getByRole("region", { name: "Buzzer" }).textContent;
+  expect(kasten).toContain("Jahr ±3");
+  expect(kasten).not.toContain("jahrPlusMinus3");
+});
+
 test("abhaken schickt den Stand per Broadcast, nicht per Presence", () => {
   const { raum } = spielen(aufgeloest);
   expect(raum.gesendet.at(-1)).toEqual({

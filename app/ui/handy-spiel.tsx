@@ -10,6 +10,7 @@ import Notizflaeche from "@/app/ui/notizflaeche";
 import Tisch from "@/app/ui/tisch";
 import TonEmpfang from "@/app/ui/ton-empfang";
 import { bingoLinie } from "@/lib/bingo";
+import type { BuzzerStand } from "@/lib/buzzer";
 import { KATEGORIEN } from "@/lib/kategorien";
 import {
   abhaken,
@@ -35,6 +36,15 @@ import {
   type TischStand,
 } from "@/lib/raum/stand";
 import type { Zufall } from "@/lib/zufall";
+
+// Wer nach der Auflösung abhaken darf. Mit Buzzer nur der Gewinner (ADR 0011).
+function abhakSatz(buzzer: BuzzerStand | undefined, name: string): string {
+  if (!buzzer) return "Lagst du richtig? Tippe ein farbiges Feld.";
+  if (buzzer.gewinner === null) return "Niemand lag richtig.";
+  return buzzer.gewinner === name
+    ? "Du lagst richtig! Tippe ein farbiges Feld."
+    : `${buzzer.gewinner} lag richtig und hakt ein Feld ab.`;
+}
 
 // Das Spiel am Handy: Karte zum Spiel des Tischs, abhaken nach der Auflösung, den eigenen Stand melden. Im
 // Online-Modus (ADR 0008) steht daneben der Tisch des DJs ohne Knöpfe.
@@ -267,7 +277,7 @@ export default function HandySpiel({
                   {zeichen}
                   {kategorie.name} ist dran
                 </p>
-                <p>Lagst du richtig? Tippe ein farbiges Feld.</p>
+                <p>{abhakSatz(stand.buzzer, name)}</p>
               </>
             ) : (
               <p className="text-lg">
@@ -298,7 +308,7 @@ export default function HandySpiel({
           className="grid w-full max-w-sm justify-items-center gap-3 rounded-2xl bg-flaeche p-4"
         >
           <p className="font-schild text-2xl text-akzent">
-            {stand.runde?.kategorie}
+            {KATEGORIEN.find((k) => k.id === stand.runde?.kategorie)?.name}
           </p>
           <p className="font-schild text-3xl text-akzent">
             {String(Math.floor(stand.buzzer.spielzeitMs / 60_000)).padStart(
@@ -393,6 +403,7 @@ export default function HandySpiel({
             <Tisch
               zuschauer
               runde={rundeAusStand(stand)}
+              buzzer={stand.buzzer}
               stapelLeer={false}
               bingo={stand.bingo.length > 0}
               gewinner={stand.bingo}

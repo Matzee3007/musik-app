@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { nachgebauterRaum } from "../../hilfen/raum-kanal";
+import { verbindungsFabrik } from "../../hilfen/verbindung";
 import { raumNachrichtLesen, type RaumNachricht } from "@/lib/raum/kanal";
 import {
   antwortTonEmpfangen,
@@ -173,4 +174,28 @@ test("Antwort-Ton-Empfänger verbindet sich nur mit dem aktuellen Antworter", as
   beenden();
   expect(verbindung.geschlossen).toBe(true);
   expect(beiStrom).toHaveBeenLastCalledWith("Mia", null);
+});
+
+test("Antwort-Ton-Empfänger meldet, ob die Verbindung steht oder scheitert", async () => {
+  const raum = nachgebauterRaum();
+  const { neu, alle } = verbindungsFabrik();
+  const beiZustand = vi.fn<(zustand: RTCPeerConnectionState) => void>();
+  const beenden = antwortTonEmpfangen(
+    raum.oeffnen("ABCD", "tisch-1"),
+    "tisch-1",
+    () => "Mia",
+    vi.fn(),
+    neu,
+    vi.fn(),
+    beiZustand,
+  );
+  raum.nachrichtSchicken({ art: "buzzer-ton", signal: angebot });
+  await ruhe();
+  // Das Angebot allein heißt noch nicht, dass Ton ankommt.
+  expect(beiZustand).not.toHaveBeenCalled();
+  alle[0].zustand("connected");
+  expect(beiZustand).toHaveBeenLastCalledWith("connected");
+  alle[0].zustand("failed");
+  expect(beiZustand).toHaveBeenLastCalledWith("failed");
+  beenden();
 });
