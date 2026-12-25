@@ -49,10 +49,9 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 **Phase 4 – Eigene Ideen** läuft weiter. Der Online-Modus ist mit Teil 2 (Notizen in der Auflösung, PR #129,
 [[0016-notiztext-erst-bei-der-aufloesung|ADR 0016]]) komplett.
 
-- [ ] **Buzzer-Plan fertig machen** ([[2026-12-17-buzzer-modus]], Abschnitt „Offen nach der Planprüfung vom
-  2026-12-25“): zuerst die 30-Sekunden-Grenze (Song läuft bis 34,5 s) und die Meldung beim DJ, wenn keine Antwort
-  ankommt, je mit Test. Dann die Texte nach ADR 0011 und „Jahr ±3“ statt „jahrPlusMinus3“ am Handy. Über die übrigen
-  Punkte der Liste entscheidest du (nachholen oder als bewusste Abweichung festhalten), danach den Plan abschließen.
+- [x] **Buzzer-Plan** ([[2026-12-17-buzzer-modus]]) abgeschlossen am 2026-12-25.
+- [ ] **Buzzer mit zwei echten Geräten prüfen:** einmal das Mikrofon verweigern (nach 10 Sekunden meldet es der Tisch),
+  einmal normal antworten.
 
 **Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code

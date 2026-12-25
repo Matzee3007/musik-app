@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Buzzer-Modus"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-17
 tags: [plan, phase-4, buzzer, ki, webrtc]
 ---
@@ -173,7 +173,7 @@ Realtime trägt nur das Signaling. Ungültige oder fremde Raum-Nachrichten werde
 ## Offen nach der Planprüfung vom 2026-12-25
 
 Der Agent `plan-pruefer` hat `main` (912ccd7) gegen diesen Plan geprüft: Der Buzzer-Modus läuft, für den Abschluss fehlt
-noch Folgendes. Der Plan bleibt deshalb `aktiv`.
+noch Folgendes. Alles erledigt am 2026-12-25, der Plan ist abgeschlossen.
 
 **Vor dem Abschluss beheben (je mit Test), behoben am 2026-12-25:**
 
@@ -189,11 +189,14 @@ noch Folgendes. Der Plan bleibt deshalb `aktiv`.
 Fehlender Ton: Steht 10 Sekunden nach dem Buzzern keine Verbindung oder scheitert sie, sagt der Tisch es und die Gruppe
 entscheidet, wie schon beim fehlenden Mikrofon des DJs.
 
-**Nachholen oder als bewusste Abweichung festhalten (Entscheidung des Entwicklers):**
+**Nachholen oder als bewusste Abweichung festhalten, entschieden vom Entwickler am 2026-12-25:**
 
-- [ ] `e2e/buzzer.spec.ts` gab es nie.
-- [ ] Schnittstelle der KI ist `antwortPruefen(audio, loesung, kategorie, beiFortschritt?)` mit `{ urteil, transkript }`
-  statt `AntwortPruefer.pruefen(…)`; `app/ui/buzzer-antwort.tsx` ist auf drei Komponenten verteilt.
-- [ ] Keine Zeitgrenze für das Modell.
-- [ ] „BUZZERN“ ist golden gefüllt (`#caa253`), ADR 0015 erlaubt nur den weißen Hauptknopf gefüllt.
-- [ ] Testlücke: Lösung bleibt nach falscher Antwort verborgen, ein anderer Spieler darf buzzern.
+- [x] Browser-Test: `e2e/buzzer.spec.ts` prüft online den Weg vom Buzzer über den Ton bis zum Abhaken, mit künstlichem
+  Mikrofon und ohne Sprachmodell.
+- [x] Abweichung: Schnittstelle der KI ist `antwortPruefen(audio, loesung, kategorie, beiFortschritt?)` mit
+  `{ urteil, transkript }` statt `AntwortPruefer.pruefen(…)`; `app/ui/buzzer-antwort.tsx` ist auf drei Komponenten
+  verteilt. Bleibt so, am Verhalten ändert es nichts.
+- [x] Zeitgrenze für das Modell: Nach 60 Sekunden entscheidet die Gruppe
+  ([[0011-buzzer-modus-mit-lokaler-ki|ADR 0011]]).
+- [x] Abweichung: „BUZZERN“ bleibt golden gefüllt, Ausnahme in [[0015-gestaltung-aktionsspalte|ADR 0015]].
+- [x] Testlücke geschlossen: Lösung bleibt nach falscher Antwort verborgen, ein anderer Spieler darf buzzern.

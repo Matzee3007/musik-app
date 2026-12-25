@@ -28,13 +28,17 @@ export async function alleSchliessen() {
   await Promise.all(kontexte.splice(0).map((k) => k.close()));
 }
 
-// Der Raum entsteht erst nach Modus und Ort (ADR 0013): Startseite, Demo, Klassisch, Am Tisch oder Online mit Namen.
+// Der Raum entsteht erst nach Modus und Ort (ADR 0013): Startseite, Demo, Modus, Am Tisch oder Online mit Namen.
 // Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert den Code aus der Lobby.
-export async function raumEroeffnen(seite: Page, dj?: string): Promise<string> {
+export async function raumEroeffnen(
+  seite: Page,
+  dj?: string,
+  modus = "Klassisch",
+): Promise<string> {
   await seite.goto("/");
   await seite.getByRole("button", { name: "Demo starten" }).click();
   const weiter = seite.getByRole("button", { name: /^Weiter/ });
-  await seite.getByRole("button", { name: /^Klassisch/ }).click();
+  await seite.getByRole("button", { name: new RegExp(`^${modus}`) }).click();
   await weiter.click();
   if (dj === undefined) {
     await seite.getByRole("button", { name: /^Am Tisch/ }).click();
@@ -54,10 +58,14 @@ export class Tisch {
   code = "";
 
   // Ohne dj ein lokaler Raum, mit dj ein Online-Raum, in dem der DJ unter diesem Namen mitspielt.
-  static async eroeffnen(browser: Browser, dj?: string): Promise<Tisch> {
+  static async eroeffnen(
+    browser: Browser,
+    dj?: string,
+    modus?: string,
+  ): Promise<Tisch> {
     const tisch = new Tisch();
     tisch.seite = await geraet(browser, tisch.fehler);
-    tisch.code = await raumEroeffnen(tisch.seite, dj);
+    tisch.code = await raumEroeffnen(tisch.seite, dj, modus);
     return tisch;
   }
 

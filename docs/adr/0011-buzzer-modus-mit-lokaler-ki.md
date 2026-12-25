@@ -36,6 +36,9 @@ laufende Tokenkosten bewertet werden.
   - Jahr und Jahrzehnt werden im ganzen Satz gesucht und genau verglichen. Erkennt die KI keine oder mehrere Zahlen, ist
     die Antwort strittig. Bei Titel und Interpret zählen Einleitungen wie „Das ist“ nicht mit; steht die Lösung mit
     anderen Wörtern zusammen, ist die Antwort strittig.
+- Ergänzt am 2026-12-25 nach der Planprüfung: Die Gruppe entscheidet auch, wenn 10 Sekunden nach dem Buzzern kein Ton
+  beim DJ ankommt oder die KI nach 60 Sekunden kein Urteil hat. Die 60 Sekunden schließen den ersten Download des
+  Modells ein (rund 150 MB), bei langsamem Netz entscheidet beim ersten Mal also die Gruppe.
 
 ## Alternativen
 

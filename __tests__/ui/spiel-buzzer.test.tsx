@@ -245,3 +245,38 @@ test("nach der Auflösung hakt nur der Gewinner ab, ohne Gewinner niemand", asyn
   expect(screen.getByText(/^Mia hakt ein Feld .+ ab\.$/)).toBeDefined();
   expect(screen.queryByText(/Wer richtig lag|Richtig\? Hake/)).toBeNull();
 });
+
+test("hängt die KI, entscheidet nach 60 Sekunden die Gruppe", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  klick("Aufnahme da");
+  await vergehen(59_900);
+  expect(stand()).toMatchObject({ phase: "antwort", antworter: "Mia" });
+  await vergehen(100);
+  expect(stand()).toMatchObject({ phase: "strittig", antworter: "Mia" });
+  const meldung = /Die KI konnte die Antwort nicht prüfen/;
+  expect(screen.getByText(meldung)).toBeDefined();
+  // Wird die KI doch noch fertig, ändert das nichts mehr.
+  const fortschritt = vi.mocked(antwortPruefen).mock.lastCall![3]!;
+  await act(async () => {
+    fortschritt("antwort");
+    pruefungen[0].resolve({ urteil: "richtig", transkript: "spät" });
+  });
+  expect(stand()).toMatchObject({ phase: "strittig", antworter: "Mia" });
+  expect(screen.getByText(meldung)).toBeDefined();
+});
+
+test("nach einer falschen Antwort bleibt die Lösung verborgen, ein anderer darf buzzern", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "falsch", transkript: "nein" }),
+  );
+  expect(screen.getByText("Titel und Interpret noch verdeckt")).toBeDefined();
+  expect(screen.queryByText(/^Lösung ·/)).toBeNull();
+  await buzzern("Ben");
+  expect(stand()).toMatchObject({ phase: "antwort", antworter: "Ben" });
+});

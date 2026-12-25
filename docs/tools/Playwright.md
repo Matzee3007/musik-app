@@ -89,6 +89,10 @@ npx playwright show-report                  # Bericht des letzten Laufs im Brows
 
 ## Fehler, die uns passiert sind
 
+- **`waiting for getByRole('button', { name: 'Demo starten' })`, im Seitenabbild steht „Sign in to learn-it“**
+  (2026-12-25): Ursache: Auf Port 3000 lief ein anderes Projekt, `reuseExistingServer` in `playwright.config.ts` nimmt
+  jeden Server, der dort antwortet. Lösung: den anderen Server beenden, oder die Tests mit einer vorübergehenden
+  Konfiguration auf einem anderen Port laufen lassen (`npx playwright test -c <datei>`).
 - **`npm run e2e` mal grün, mal rot** (2026-10-22): `getByLabel("Dein Name")` lief in den Timeout. Ursache: Das Handy
   öffnete den Raum, bevor sich der Tisch per Presence angemeldet hatte, und blieb bei „Kein Tisch“. Lösung in der App:
   Das Handy geht weiter, sobald der Tisch auftaucht. Lehre: e2e-Tests mehrmals hintereinander laufen lassen.
