@@ -190,10 +190,10 @@ export function useNotizenDerRunde(args: {
   runde: { nummer: number; aufgeloest: boolean } | null;
   text: string;
   an: boolean; // online und Modus normal
-}): Notiz[];
+}): { notizen: Notiz[]; fehler: string | null };
 ```
 
-Rückgabe: vor der Auflösung `[]`, danach alle Notizen dieser Runde (eigene eingeschlossen) in Ankunftsreihenfolge.
+Rückgabe `notizen`: vor der Auflösung `[]`, danach alle Notizen dieser Runde (eigene eingeschlossen) in Ankunftsreihenfolge.
 Den eigenen Text beim Wechsel auf `aufgeloest` in einer Ref festhalten; nur dieser festgehaltene Text geht raus, auch
 bei `anfrage` und `beiVerbunden`. Mit `an === false` sendet der Hook nichts und liefert `[]` (fremde Notizen sammelt er
 trotzdem, das ist nicht zu beobachten). Die eigene Notiz steht an der Stelle, an der sie bei der Auflösung „ankam“:
@@ -225,9 +225,10 @@ Erwartet: FAIL, `app/ui/notizen-der-runde.ts` fehlt.
 - [x] **Schritt 3: `useNotizenDerRunde` in `app/ui/notizen-der-runde.ts`**
 
 Fremde Notizen kommen schon vor der eigenen Auflösung an, wenn ein anderes Gerät den Stand früher bekommt: sammeln
-und erst ab `aufgeloest` zurückgeben. Sendefehler gehen an `onFehler: (meldung: string) => void` (Handy `setFehler`, DJ
-`setMeldung`), Anfrage und Wiederbeitritt wiederholen (Entscheidung im Gespräch vom 2026-12-25 nach der Planprüfung,
-Test `meldet, wenn das Senden der Notiz scheitert`).
+und erst ab `aufgeloest` zurückgeben. Sendefehler setzen den eigenen Zustand `fehler`, jedes erfolgreiche Senden löscht ihn, eine neue Runde
+ebenso; `Notizflaeche` zeigt ihn als `role="alert"` „Notiz nicht gesendet: …“. Anfrage und Wiederbeitritt wiederholen
+(Entscheidungen im Gespräch vom 2026-12-25 nach Planprüfung und Review von PR #129, Tests `zeigt einen eigenen Fehler,
+bis die Wiederholung klappt`, `vergisst den Fehler in der neuen Runde`).
 
 - [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 

@@ -470,3 +470,13 @@ test("im Buzzer-Modus online keine Notizen in der Auflösung", () => {
     false,
   );
 });
+
+test("zeigt unter der Notizfläche, wenn die Notiz nicht ankam", async () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  raum.stoerung = "Keine Verbindung zum Raum.";
+  neu(onlineAufgeloest);
+  expect(
+    await screen.findByText("Notiz nicht gesendet: Keine Verbindung zum Raum."),
+  ).toBeDefined();
+});

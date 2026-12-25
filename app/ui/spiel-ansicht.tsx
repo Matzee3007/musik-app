@@ -503,14 +503,13 @@ export default function SpielAnsicht({
   const [notiz, setNotiz] = useState({ runde: notizRunde, text: "" });
   const notizText = notiz.runde === notizRunde ? notiz.text : "";
   const notizenTeilen = online && spiel?.modus === "normal";
-  const notizenDerRunde = useNotizenDerRunde({
+  const { notizen: notizenDerRunde, fehler: notizFehler } = useNotizenDerRunde({
     kanal,
     name: dj ?? "",
     spiel: spielId,
     runde: spiel?.runde ?? null,
     text: notizText,
     an: notizenTeilen,
-    onFehler: setMeldung,
   });
   const alleBingo = useMemo(
     () => (djBingo && !bingo.includes(dj!) ? [...bingo, dj!] : bingo),
@@ -631,6 +630,7 @@ export default function SpielAnsicht({
               text={notizText}
               onText={(text) => setNotiz({ runde: notizRunde, text })}
               gesperrt={spiel.runde?.aufgeloest === true}
+              fehler={notizFehler}
             />
           )}
         </div>

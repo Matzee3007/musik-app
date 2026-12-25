@@ -28,7 +28,6 @@ function notieren(eingaben: Partial<Omit<Eingaben, "kanal">> = {}) {
     runde: offen,
     text: "Queen",
     an: true,
-    onFehler: () => {},
     ...eingaben,
   };
   const hook = renderHook((e: Eingaben) => useNotizenDerRunde(e), {
@@ -46,21 +45,21 @@ test("schickt vor der Auflösung keinen Text", () => {
   act(() => raum.nachrichtSchicken({ art: "anfrage" }));
   act(() => raum.verbundenMelden());
   expect(JSON.stringify(raum.gesendet)).not.toContain("Queen");
-  expect(hook.result.current).toEqual([]);
+  expect(hook.result.current.notizen).toEqual([]);
 });
 
 test("schickt die Notiz bei der Auflösung", () => {
   const { hook, neu, notizen } = notieren({ text: "  Queen " });
   neu({ runde: aufgeloest, text: "  Queen " });
   expect(notizen()).toEqual([annasNotiz]);
-  expect(hook.result.current).toEqual([annasNotiz]);
+  expect(hook.result.current.notizen).toEqual([annasNotiz]);
 });
 
 test("schickt keine leere Notiz", () => {
   const { hook, neu, notizen } = notieren({ text: "  " });
   neu({ runde: aufgeloest, text: "  " });
   expect(notizen()).toEqual([]);
-  expect(hook.result.current).toEqual([]);
+  expect(hook.result.current.notizen).toEqual([]);
 });
 
 test("schickt nach der Auflösung keinen geänderten Text", () => {
@@ -69,7 +68,7 @@ test("schickt nach der Auflösung keinen geänderten Text", () => {
   neu({ runde: aufgeloest, text: "Freddie" });
   act(() => raum.nachrichtSchicken({ art: "anfrage" }));
   expect(notizen().map((n) => n.text)).toEqual(["Queen", "Queen"]);
-  expect(hook.result.current).toEqual([annasNotiz]);
+  expect(hook.result.current.notizen).toEqual([annasNotiz]);
 });
 
 test("schickt die Notiz auf Anfrage noch einmal", () => {
@@ -97,16 +96,16 @@ test("sammelt fremde Notizen der Runde", () => {
       notiz: { ...annasNotiz, name: "Cem", runde: 2 },
     }),
   );
-  expect(hook.result.current).toEqual([]);
+  expect(hook.result.current.notizen).toEqual([]);
   neu({ runde: aufgeloest });
-  expect(hook.result.current).toEqual([ben, annasNotiz]);
+  expect(hook.result.current.notizen).toEqual([ben, annasNotiz]);
 });
 
 test("vergisst die Notizen bei einer neuen Runde", () => {
   const { hook, neu } = notieren();
   neu({ runde: aufgeloest });
   neu({ runde: { nummer: 4, aufgeloest: false }, text: "" });
-  expect(hook.result.current).toEqual([]);
+  expect(hook.result.current.notizen).toEqual([]);
 });
 
 test("bleibt im Buzzer-Modus still", () => {
@@ -119,7 +118,7 @@ test("bleibt im Buzzer-Modus still", () => {
   );
   neu({ runde: aufgeloest, an: false });
   expect(notizen()).toEqual([]);
-  expect(hook.result.current).toEqual([]);
+  expect(hook.result.current.notizen).toEqual([]);
 });
 
 test("hält die Ankunftsreihenfolge, die eigene Notiz kommt bei der Auflösung", () => {
@@ -129,19 +128,32 @@ test("hält die Ankunftsreihenfolge, die eigene Notiz kommt bei der Auflösung",
   act(() => raum.nachrichtSchicken({ art: "notiz", notiz: ben }));
   neu({ runde: aufgeloest });
   act(() => raum.nachrichtSchicken({ art: "notiz", notiz: cem }));
-  expect(hook.result.current.map((n) => n.name)).toEqual([
+  expect(hook.result.current.notizen.map((n) => n.name)).toEqual([
     "Ben",
     "Anna",
     "Cem",
   ]);
 });
 
-test("meldet, wenn das Senden der Notiz scheitert", async () => {
-  const onFehler = vi.fn();
-  const { raum, neu } = notieren({ onFehler });
+test("zeigt einen eigenen Fehler, bis die Wiederholung klappt", async () => {
+  const { raum, hook, neu } = notieren();
   raum.stoerung = "Keine Verbindung zum Raum.";
-  neu({ runde: aufgeloest, onFehler });
+  neu({ runde: aufgeloest });
   await vi.waitFor(() =>
-    expect(onFehler).toHaveBeenCalledWith("Keine Verbindung zum Raum."),
+    expect(hook.result.current.fehler).toBe("Keine Verbindung zum Raum."),
   );
+  raum.stoerung = null;
+  act(() => raum.verbundenMelden());
+  await vi.waitFor(() => expect(hook.result.current.fehler).toBeNull());
+});
+
+test("vergisst den Fehler in der neuen Runde", async () => {
+  const { raum, hook, neu } = notieren();
+  raum.stoerung = "Keine Verbindung zum Raum.";
+  neu({ runde: aufgeloest });
+  await vi.waitFor(() =>
+    expect(hook.result.current.fehler).toBe("Keine Verbindung zum Raum."),
+  );
+  neu({ runde: { nummer: 4, aufgeloest: false }, text: "" });
+  expect(hook.result.current.fehler).toBeNull();
 });

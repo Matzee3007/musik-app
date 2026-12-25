@@ -85,14 +85,13 @@ export default function HandySpiel({
   // Notizen in der Auflösung nur online und nicht im Buzzer-Modus (Plan 2026-12-25-notizen-in-der-aufloesung). Wer
   // „Notizen aus“ gewählt hat, schickt nichts, sieht aber die Notizen der anderen.
   const notizenTeilen = stand?.online === true && stand.buzzer === undefined;
-  const notizenDerRunde = useNotizenDerRunde({
+  const { notizen: notizenDerRunde, fehler: notizFehler } = useNotizenDerRunde({
     kanal,
     name,
     spiel: stand?.spiel ?? "",
     runde: stand?.runde ?? null,
     text: notizen ? notizText : "",
     an: notizenTeilen,
-    onFehler: setFehler,
   });
   const notiertIn =
     notizenTeilen &&
@@ -449,6 +448,7 @@ export default function HandySpiel({
               text={notizText}
               onText={(text) => setNotiz({ runde: notizRunde, text })}
               gesperrt={notizenTeilen && stand.runde?.aufgeloest === true}
+              fehler={notizFehler}
             />
           </div>
         )}

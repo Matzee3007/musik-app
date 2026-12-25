@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import {
   NOTIZ_LAENGE,
@@ -17,7 +17,6 @@ export function useNotizenDerRunde({
   runde,
   text,
   an,
-  onFehler,
 }: {
   kanal: RaumKanal | undefined;
   name: string;
@@ -26,10 +25,9 @@ export function useNotizenDerRunde({
   text: string;
   // Online und im Modus normal.
   an: boolean;
-  // Scheitert das Senden, sagt die Ansicht es wie bei ihren anderen Nachrichten.
-  onFehler: (meldung: string) => void;
-}): Notiz[] {
-  const fehlerMelden = useEffectEvent((e: Error) => onFehler(e.message));
+}): { notizen: Notiz[]; fehler: string | null } {
+  // Eigener Fehler der Notiz, getrennt von anderen Meldungen: Er bleibt, bis das Senden der Notiz klappt.
+  const [fehler, setFehler] = useState<string | null>(null);
   const [empfangen, setEmpfangen] = useState<readonly Notiz[]>([]);
 
   // Beim Wechsel auf die Auflösung gleich beim Rendern festhalten, ohne Effekt: Spätere Änderungen am Text zählen nicht.
@@ -41,6 +39,7 @@ export function useNotizenDerRunde({
     davor: number;
   }>({ stelle: null, notiz: null, davor: 0 });
   if (fest.stelle !== stelle) {
+    setFehler(null);
     const getrimmt = text.trim().slice(0, NOTIZ_LAENGE);
     setFest({
       stelle,
@@ -58,7 +57,10 @@ export function useNotizenDerRunde({
     if (!kanal || !eigene) return;
     function senden() {
       // Scheitert das, wiederholen Anfrage und Wiederbeitritt; bis dahin steht der Fehler da.
-      kanal!.senden({ art: "notiz", notiz: eigene! }).catch(fehlerMelden);
+      kanal!
+        .senden({ art: "notiz", notiz: eigene! })
+        .then(() => setFehler(null))
+        .catch((e: Error) => setFehler(e.message));
     }
     senden();
     const nachrichtAb = kanal.beiNachricht((nachricht) => {
@@ -79,10 +81,11 @@ export function useNotizenDerRunde({
     });
   }, [kanal]);
 
-  return useMemo(() => {
+  const notizen = useMemo(() => {
     if (!stelle || !runde) return [];
     const andere = notizenDerRunde(empfangen, spiel, runde.nummer);
     if (!eigene) return andere;
     return andere.toSpliced(davor, 0, eigene);
   }, [stelle, runde, eigene, davor, empfangen, spiel]);
+  return { notizen, fehler };
 }

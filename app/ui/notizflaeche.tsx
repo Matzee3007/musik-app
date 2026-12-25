@@ -6,10 +6,13 @@ export default function Notizflaeche({
   text,
   onText,
   gesperrt,
+  fehler = null,
 }: {
   text: string;
   onText: (text: string) => void;
   gesperrt: boolean;
+  // Die Notiz kam nicht bei den anderen an (Plan 2026-12-25-notizen-in-der-aufloesung).
+  fehler?: string | null;
 }) {
   const id = useId();
   return (
@@ -46,6 +49,11 @@ export default function Notizflaeche({
         // Auf niedrigen Handys nur 2 Zeilen, damit Karte und Notizen auch mit „Bingo!“ ohne Scrollen passen.
         className="rounded-lg border border-transparent bg-flaeche px-3 py-2 text-licht outline-fokus read-only:cursor-default read-only:border-rand/60 read-only:bg-transparent read-only:text-licht/75 focus-visible:outline-3 [@media(max-height:800px)]:h-[calc(2lh+1rem)]"
       />
+      {fehler && (
+        <p role="alert" className="text-sm text-signal">
+          Notiz nicht gesendet: {fehler}
+        </p>
+      )}
     </div>
   );
 }
