@@ -12,7 +12,7 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #131, Journal und Übergabe)
+- **Branch:** `main` (nach dem Merge von PR #135, Journal und Übergabe)
 - **Offene PRs:** keine
 - **Nicht committet:** nichts
 
@@ -23,35 +23,29 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
    ```bash
    cd ~/claude-ecosystem/projects/musik-app
    git pull
-   npm ci
    claude
    ```
 
-   `git pull` holt den Stand von GitHub, `npm ci` installiert die Pakete passend zu den Updates von Next.js und
-   Playwright, `claude` startet die Session.
+   `git pull` holt den Stand von GitHub, `claude` startet die Session und lädt dabei den neuen MCP-Server.
 
 ## Wartet auf dich
 
-- [ ] Aktionsspalte und Notizen in der Auflösung einmal selbst ansehen (blockiert: nichts)
-  - Ort im Browser: `https://musik-bingo.vercel.app`, mit Spotify anmelden, Klassisch, Online, Lobby. Mit einem
-    zweiten Gerät oder Browserfenster beitreten, beide notieren etwas, dann „Lösung anzeigen“.
-  - Erwartet: Jeder Screen hat links „Was jetzt?“ mit genau einem weißen Knopf. Vor der Auflösung steht ein Stift
-    neben dem Namen in deiner Spielerleiste, danach zeigen beide unter der Lösung „Notizen der Runde“ mit beiden
-    Notizen, die Notizfläche ist gesperrt. Was nicht gefällt, als Punkt mitbringen.
-
-## KI-Radar
-
-- [x] 2026-12-06 chrome-devtools-mcp: eingerichtet am 2026-12-25, siehe
-  [[projects/musik-app/docs/tools/chrome-devtools-mcp - Einrichtung|Einrichtung]]
+- [ ] Server `chrome-devtools` beim Start von Claude Code erlauben (blockiert: nichts)
+  - Ort: die Frage beim Start im Projektordner, sonst `/mcp` in Claude Code.
+  - Erwartet: `/mcp` zeigt `chrome-devtools` als verbunden.
 
 ## Womit es weitergeht
 
-**Phase 4 – Eigene Ideen** läuft weiter. Der Online-Modus ist mit Teil 2 (Notizen in der Auflösung, PR #129,
-[[0016-notiztext-erst-bei-der-aufloesung|ADR 0016]]) komplett.
+**Phase 4 – Eigene Ideen** läuft weiter. Online-Modus und Buzzer-Modus sind fertig und vom Entwickler mit zwei Geräten
+ausprobiert (Plan [[2026-12-17-buzzer-modus]] abgeschlossen, PR #133 und #134). Als Nächstes die anstehenden
+Entscheidungen in kurzen Runden durchgehen, danach wählt der Entwickler die nächste eigene Idee.
 
-- [x] **Buzzer-Plan** ([[2026-12-17-buzzer-modus]]) abgeschlossen am 2026-12-25.
-- [ ] **Buzzer mit zwei echten Geräten prüfen:** einmal das Mikrofon verweigern (nach 10 Sekunden meldet es der Tisch),
-  einmal normal antworten.
+**Aus dieser Session**, von Claude ungefragt getroffen ([[Lernjournal Phase 4 - Notizen in der Auflösung]]), bitte
+bestätigen oder umdrehen: Kommt 10 Sekunden nach dem Buzzern kein Ton an, entscheidet die Gruppe; der Browser-Test für
+den Buzzer sperrt das Sprachmodell aus.
+
+**Offene Frage:** Vercel baut jeden PR in zwei Projekten, `musik-bingo` und `musik-app-buzzer-mode`. Wird das zweite noch
+gebraucht? Vor dem Löschen ansehen, was darin eingestellt ist.
 
 **Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
@@ -110,5 +104,5 @@ prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Id
 
 ## Passende Skills
 
-- `fehler-diagnose`: die 30-Sekunden-Grenze im Buzzer-Modus eingrenzen
-- `tdd`: die Buzzer-Fehler mit Test zuerst beheben
+- `grill-with-docs`: die nächste eigene Idee klären, bevor ein Plan entsteht
+- `plan-schreiben`: daraus einen Umsetzungsplan machen
