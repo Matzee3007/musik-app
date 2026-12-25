@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { KATEGORIEN } from "@/lib/kategorien";
 import {
   bingoNamen,
+  istSpielerStand,
   istTischStand,
   rundeAusStand,
   tischStand,
@@ -126,4 +127,12 @@ test("rundeAusStand baut die Runde, vor der Auflösung mit leerem Song", () => {
   expect(offen.song.titel).toBe("");
   const fertig = rundeAusStand(tischStand("s1", aufgeloest, [], true))!;
   expect(fertig.song).toMatchObject({ titel, interpret, jahr });
+});
+
+test("SpielerStand mit und ohne notiert", () => {
+  const stand = { spiel: "s1", abgehakt: 2, bingo: false };
+  expect(istSpielerStand(stand)).toBe(true);
+  expect(istSpielerStand({ ...stand, notiert: 3 })).toBe(true);
+  expect(istSpielerStand({ ...stand, notiert: "ja" })).toBe(false);
+  expect(istSpielerStand({ ...stand, notiert: 0 })).toBe(false);
 });
