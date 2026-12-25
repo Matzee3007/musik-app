@@ -31,6 +31,7 @@ alle benutzten Befehle, Fehler.
 | [[Playwright]] | 2026-10-22 | Tests im echten Browser: Tisch und Handys über das echte Supabase |
 | [[projects/musik-app/docs/tools/Dependabot - Einrichtung\|Dependabot]] | 2026-10-26 | öffnet PRs für neue Paketversionen und Sicherheitslücken |
 | [[WebRTC]] | 2026-10-26 | schickt im Online-Modus den Ton vom DJ direkt an jeden Spieler |
+| [[Transformers.js und Whisper]] | 2026-12-17 | erkennt im Buzzer-Modus die gesprochene Antwort lokal im Browser des DJs |
 
 ## Geplant
 

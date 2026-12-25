@@ -169,3 +169,28 @@ Realtime trägt nur das Signaling. Ungültige oder fremde Raum-Nachrichten werde
 - [x] Nach den Korrekturen aus dem Code-Review: Antwort vom zweiten PC mit echter Spotify-Wiedergabe prüfen, am
   2026-12-19 vom Entwickler bestätigt.
 - [x] `npm run check` und `npm run build` ausführen; alle automatisierten Prüfläufe sind grün.
+
+## Offen nach der Planprüfung vom 2026-12-25
+
+Der Agent `plan-pruefer` hat `main` (912ccd7) gegen diesen Plan geprüft: Der Buzzer-Modus läuft, für den Abschluss fehlt
+noch Folgendes. Der Plan bleibt deshalb `aktiv`.
+
+**Vor dem Abschluss beheben (je mit Test):**
+
+- [ ] **30 Sekunden halten nicht:** `app/ui/spiel-ansicht.tsx` zählt die Spielzeit nur im Sekundentakt, beim Anhalten
+  geht die angebrochene Sekunde verloren. Gemessen: 5-mal nach je 2,9 s gebuzzert → 34,5 s Musik, der Stand meldet 30 s.
+- [ ] **Kein Audio, keine Meldung beim DJ:** Verweigert ein Handy das Mikrofon oder scheitert die WebRTC-Verbindung,
+  steht am Tisch weiter „… buzzert und spricht.“ (`app/ui/handy-spiel.tsx`, `lib/raum/antwort-ton.ts`,
+  `app/ui/buzzer-ton-empfang.tsx` ohne Frist). Für den Fehler beim Laden des Modells fehlt ein Test.
+- [ ] **Text widerspricht ADR 0011:** Nach der Auflösung lesen auch Spieler ohne Gewinn „Lagst du richtig? Tippe ein
+  farbiges Feld.“, der Tisch sagt „Wer richtig lag, hakt … ab“, auch wenn niemand gewonnen hat.
+- [ ] **Interne Kennung sichtbar:** Der Buzzer-Kasten am Handy zeigt „jahrPlusMinus3“ statt „Jahr ±3“.
+
+**Nachholen oder als bewusste Abweichung festhalten (Entscheidung des Entwicklers):**
+
+- [ ] `e2e/buzzer.spec.ts` gab es nie.
+- [ ] Schnittstelle der KI ist `antwortPruefen(audio, loesung, kategorie, beiFortschritt?)` mit `{ urteil, transkript }`
+  statt `AntwortPruefer.pruefen(…)`; `app/ui/buzzer-antwort.tsx` ist auf drei Komponenten verteilt.
+- [ ] Keine Zeitgrenze für das Modell.
+- [ ] „BUZZERN“ ist golden gefüllt (`#caa253`), ADR 0015 erlaubt nur den weißen Hauptknopf gefüllt.
+- [ ] Testlücke: Lösung bleibt nach falscher Antwort verborgen, ein anderer Spieler darf buzzern.

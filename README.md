@@ -17,7 +17,12 @@ und Notizfläche auf dem eigenen Handy.
 3. Die Auflösung zeigt die Lösung, wer richtig lag, hakt ein Feld in der Farbe der Kategorie ab.
 4. Wer eine Zeile, Spalte oder Diagonale voll hat, hat Bingo.
 
-Im Online-Modus spielt jeder am eigenen PC, und der DJ überträgt den Ton per WebRTC direkt an alle Mitspieler.
+Im Online-Modus spielt jeder am eigenen PC, und der DJ überträgt den Ton per WebRTC direkt an alle Mitspieler. In der
+Auflösung sehen alle die Notizen aller, der Text geht erst dann durch den Raum.
+
+Im **Buzzer-Modus** prüfen die Spieler nicht selbst: Wer zuerst buzzert, spricht seine Antwort ins Mikrofon, und eine
+lokale KI im Browser des DJs vergleicht sie mit der verborgenen Lösung. Ist die Antwort falsch, bleibt die Lösung
+verdeckt und alle dürfen erneut buzzern, ist sie strittig, entscheidet die Gruppe.
 
 ## Technik
 
@@ -27,6 +32,7 @@ Im Online-Modus spielt jeder am eigenen PC, und der DJ überträgt den Ton per W
 | Echtzeit | Supabase Realtime: Broadcast für den Spielstand, Presence für die Anwesenheit, keine Tabellen |
 | Musik | Spotify Web API und Web Playback SDK, Erscheinungsjahr aus MusicBrainz |
 | Ton im Online-Modus | WebRTC, das Signaling läuft über den Raum-Kanal |
+| Buzzer-Modus | Whisper über Transformers.js im Browser, ohne KI-Dienst und ohne Tokenkosten |
 | Hosting | Vercel, mit einer Vorschau je Pull Request |
 | Tests | Vitest für Spiellogik und Ansichten, Playwright mit Bots als Tisch und Spieler im Browser |
 | Qualität | ESLint, Prettier, Typprüfung, CI mit GitHub Actions bei jedem Pull Request |
@@ -55,7 +61,7 @@ npm run check                # Linter, Formatprüfung, Typprüfung und Tests
 
 ## Stand
 
-Spielbar am Tisch mit Handys und online mit Ton vom DJ. Geplant sind ein Scoreboard über einen ganzen Spieleabend,
+Spielbar am Tisch mit Handys und online mit Ton vom DJ, jeweils im normalen und im Buzzer-Modus. Geplant sind ein Scoreboard über einen ganzen Spieleabend,
 weitere Kategorien und der Tisch ganz am Handy. Die Roadmap steht in [`docs/Projektvision.md`](docs/Projektvision.md).
 
 ## Wie es entsteht
