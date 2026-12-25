@@ -139,6 +139,8 @@ export default function SpielAnsicht({
   // Der DJ hat angehalten, oder die Musik hört auf. Kommt ein Befehl zum Abspielen erst danach bei Spotify an,
   // hat die Pause ihn überholt: dann noch einmal pausieren.
   const angehalten = useRef(false);
+  // Bis wann die Spielzeit im Buzzer-Modus gezählt ist. null: Die Musik steht.
+  const gezaehltBis = useRef<number | null>(null);
   // Nummer des letzten Antwortversuchs. Ein spätes KI-Urteil zu einem älteren Versuch zählt nicht mehr.
   const versuchNr = useRef(0);
 
@@ -198,6 +200,22 @@ export default function SpielAnsicht({
     abspieler?.pausieren().catch(spotifyFehler(nr, false));
   }
 
+  // Zählt die Zeit seit dem letzten Mal dazu. Auch beim Buzzern und Anhalten, sonst fehlt die angebrochene Sekunde.
+  function spielzeitZaehlen() {
+    if (gezaehltBis.current === null) return;
+    const jetzt = Date.now();
+    const vergangen = jetzt - gezaehltBis.current;
+    gezaehltBis.current = jetzt;
+    if (buzzerRef.current)
+      buzzerRef.current = spielzeitFortschreiben(buzzerRef.current, vergangen);
+    setSpiel((aktuell) => {
+      if (!aktuell?.buzzer) return aktuell;
+      const buzzer = spielzeitFortschreiben(aktuell.buzzer, vergangen);
+      return buzzer === aktuell.buzzer ? aktuell : { ...aktuell, buzzer };
+    });
+  }
+
+  const sekundeVorbei = useEffectEvent(spielzeitZaehlen);
   useEffect(() => {
     if (
       !musik?.laeuft ||
@@ -205,19 +223,12 @@ export default function SpielAnsicht({
       spiel?.runde?.nummer === undefined
     )
       return;
-    let vorher = Date.now();
-    const timer = setInterval(() => {
-      const jetzt = Date.now();
-      const vergangen = jetzt - vorher;
-      vorher = jetzt;
-      setSpiel((aktuell) => {
-        if (aktuell?.modus !== "buzzer" || !aktuell.buzzer) return aktuell;
-        const buzzer = spielzeitFortschreiben(aktuell.buzzer, vergangen);
-        buzzerRef.current = buzzer;
-        return buzzer === aktuell.buzzer ? aktuell : { ...aktuell, buzzer };
-      });
-    }, 1_000);
-    return () => clearInterval(timer);
+    gezaehltBis.current = Date.now();
+    const timer = setInterval(() => sekundeVorbei(), 1_000);
+    return () => {
+      clearInterval(timer);
+      gezaehltBis.current = null;
+    };
   }, [musik?.laeuft, spiel?.modus, spiel?.runde?.nummer]);
 
   // Das Ende des Ausschnitts entfällt, der Song pausiert.
@@ -295,6 +306,7 @@ export default function SpielAnsicht({
   // Der Song steht, "Weiterhören" spielt ihn weiter. Das Ende des Ausschnitts entfällt.
   function anhalten() {
     if (!musik?.laeuft) return;
+    spielzeitZaehlen();
     stoppen();
     setMusik({ ...musik, laeuft: false, vorbei: true });
   }
@@ -316,6 +328,7 @@ export default function SpielAnsicht({
   }
 
   function buzzerVersuch(spieler: string, nummer: number) {
+    spielzeitZaehlen();
     const vorher = buzzerRef.current;
     if (!spiel?.runde || spiel.runde.nummer !== nummer || !vorher) return;
     const buzzer = buzzerDruecken(vorher, spieler);

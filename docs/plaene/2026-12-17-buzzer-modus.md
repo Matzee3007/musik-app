@@ -177,7 +177,7 @@ noch Folgendes. Der Plan bleibt deshalb `aktiv`.
 
 **Vor dem Abschluss beheben (je mit Test):**
 
-- [ ] **30 Sekunden halten nicht:** `app/ui/spiel-ansicht.tsx` zählt die Spielzeit nur im Sekundentakt, beim Anhalten
+- [x] **30 Sekunden halten nicht** (behoben am 2026-12-25)**:** `app/ui/spiel-ansicht.tsx` zählt die Spielzeit nur im Sekundentakt, beim Anhalten
   geht die angebrochene Sekunde verloren. Gemessen: 5-mal nach je 2,9 s gebuzzert → 34,5 s Musik, der Stand meldet 30 s.
 - [ ] **Kein Audio, keine Meldung beim DJ:** Verweigert ein Handy das Mikrofon oder scheitert die WebRTC-Verbindung,
   steht am Tisch weiter „… buzzert und spricht.“ (`app/ui/handy-spiel.tsx`, `lib/raum/antwort-ton.ts`,

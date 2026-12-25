@@ -160,3 +160,37 @@ test("Nochmal nach dem Anhalten spielt nur die restliche Zeit", async () => {
   expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
 });
+
+test("fünf Buzzer nach je 2,9 Sekunden: Der Song läuft zusammen genau 30 Sekunden", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  for (let i = 0; i < 5; i++) {
+    await vergehen(2_900);
+    await buzzern("Mia");
+    klick("Aufnahme da");
+    await act(async () =>
+      pruefungen[i].resolve({ urteil: "falsch", transkript: "nein" }),
+    );
+  }
+  expect(stand()).toMatchObject({ phase: "laeuft", spielzeitMs: 14_500 });
+  await vergehen(15_400);
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await vergehen(100);
+  expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
+});
+
+test("Anhalten und Nochmal zählen die angebrochene Sekunde mit", async () => {
+  const { stand } = spielen();
+  radSteht();
+  await vergehen(2_900);
+  klick("Anhalten");
+  expect(stand()).toMatchObject({ spielzeitMs: 2_900 });
+  klick("Nochmal");
+  await vergehen(2_900);
+  klick("Anhalten");
+  klick("Nochmal");
+  await vergehen(24_100);
+  expect(stand()).toMatchObject({ phase: "laeuft" });
+  await vergehen(100);
+  expect(stand()).toMatchObject({ phase: "beendet", spielzeitMs: 30_000 });
+});
