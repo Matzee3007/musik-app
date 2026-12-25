@@ -82,19 +82,20 @@ export default function HandySpiel({
   const notizRunde = `${stand?.spiel}-${stand?.runde?.nummer}`;
   const [notiz, setNotiz] = useState({ runde: notizRunde, text: "" });
   const notizText = notiz.runde === notizRunde ? notiz.text : "";
-  // Notizen in der Auflösung nur online und nicht im Buzzer-Modus (Plan 2026-12-25-notizen-in-der-aufloesung).
-  const notizenOnline =
-    stand?.online === true && stand.buzzer === undefined && notizen;
+  // Notizen in der Auflösung nur online und nicht im Buzzer-Modus (Plan 2026-12-25-notizen-in-der-aufloesung). Wer
+  // „Notizen aus“ gewählt hat, schickt nichts, sieht aber die Notizen der anderen.
+  const notizenTeilen = stand?.online === true && stand.buzzer === undefined;
   const notizenDerRunde = useNotizenDerRunde({
     kanal,
     name,
     spiel: stand?.spiel ?? "",
     runde: stand?.runde ?? null,
-    text: notizText,
-    an: notizenOnline,
+    text: notizen ? notizText : "",
+    an: notizenTeilen,
   });
   const notiertIn =
-    notizenOnline &&
+    notizenTeilen &&
+    notizen &&
     stand.runde &&
     !stand.runde.aufgeloest &&
     notizText.trim() !== ""
@@ -399,6 +400,7 @@ export default function HandySpiel({
               onLoesungAnzeigen={() => {}}
               onVonVorn={() => {}}
               onNeuesSpiel={() => {}}
+              notizen={notizenTeilen ? notizenDerRunde : undefined}
             />
             <div className="flex flex-col items-center gap-4">
               {kartenteil(stand, karte)}
@@ -441,11 +443,13 @@ export default function HandySpiel({
           </ul>
         </div>
         {notizen && (
-          <Notizflaeche
-            text={notizText}
-            onText={(text) => setNotiz({ runde: notizRunde, text })}
-            gesperrt={notizenOnline && stand.runde?.aufgeloest === true}
-          />
+          <div className="w-full max-w-sm">
+            <Notizflaeche
+              text={notizText}
+              onText={(text) => setNotiz({ runde: notizRunde, text })}
+              gesperrt={notizenTeilen && stand.runde?.aufgeloest === true}
+            />
+          </div>
         )}
         <button
           className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"

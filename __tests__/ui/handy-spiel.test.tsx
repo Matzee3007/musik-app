@@ -5,6 +5,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import HandySpiel from "@/app/ui/handy-spiel";
@@ -403,4 +404,45 @@ test("bleibt lokal offen", () => {
     false,
   );
   expect(letzterStand(raum)?.notiert).toBeUndefined();
+});
+
+test("zeigt in der Auflösung die Notizen aller", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen, 1975?");
+  neu(onlineAufgeloest);
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "notiz",
+      notiz: { name: "Matthias", spiel: "s1", runde: 3, text: "Bohemian" },
+    }),
+  );
+  const liste = screen.getByRole("region", { name: "Notizen der Runde" });
+  expect(within(liste).getByText("Matthias")).toBeDefined();
+  expect(within(liste).getByText("Bohemian")).toBeDefined();
+  expect(within(liste).getByText("Anna")).toBeDefined();
+  expect(within(liste).getByText("Queen, 1975?")).toBeDefined();
+});
+
+test("zeigt vor der Auflösung keine Liste", () => {
+  spielen(online);
+  notieren("Queen");
+  expect(
+    screen.queryByRole("region", { name: "Notizen der Runde" }),
+  ).toBeNull();
+});
+
+test("mit Notizen aus sieht man die Notizen der anderen", () => {
+  const { raum, neu } = spielen(online);
+  notieren("Queen");
+  fireEvent.click(screen.getByRole("button", { name: "Notizen aus" }));
+  neu(onlineAufgeloest);
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "notiz",
+      notiz: { name: "Ben", spiel: "s1", runde: 3, text: "Freddie" },
+    }),
+  );
+  const liste = screen.getByRole("region", { name: "Notizen der Runde" });
+  expect(within(liste).getByText("Freddie")).toBeDefined();
+  expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
 });

@@ -3,6 +3,7 @@ import Knopf from "@/app/ui/knopf";
 import { HauptKnopf, ImSpalte, NebenKnopf, Satz } from "@/app/ui/aktionsspalte";
 import BuzzerKnopf from "@/app/ui/buzzer-knopf";
 import Musikspur from "@/app/ui/musikspur";
+import NotizenListe from "@/app/ui/notizen-liste";
 import RadAnsicht from "@/app/ui/rad-ansicht";
 import Zeitleiste from "@/app/ui/zeitleiste";
 import { gueltigesJahr } from "@/lib/erscheinungsjahr";
@@ -10,6 +11,7 @@ import { KATEGORIEN } from "@/lib/kategorien";
 import type { Runde } from "@/lib/spiel";
 import type { BuzzerStand } from "@/lib/buzzer";
 import type { SpielModus } from "@/lib/spiel";
+import type { Notiz } from "@/lib/raum/notizen";
 
 const jahrzehnt = KATEGORIEN.find((k) => k.id === "jahrzehnt")!;
 
@@ -33,6 +35,7 @@ export default function Tisch({
   onBuzzer,
   onGruppeEntscheidet,
   gespielt,
+  notizen,
 }: {
   runde: Runde | null;
   stapelLeer: boolean;
@@ -72,6 +75,8 @@ export default function Tisch({
   onGruppeEntscheidet?: (richtig: boolean) => void;
   // Aufgelöste Runden für die Zeitleiste, neueste zuerst (gespieltMitAktueller). Ohne Angabe keine Zeitleiste.
   gespielt?: Runde[];
+  // Online im Modus normal: die Notizen aller, sichtbar ab der Auflösung (Plan 2026-12-25-notizen-in-der-aufloesung).
+  notizen?: readonly Notiz[];
 }) {
   // Kategorie und Knöpfe erst zeigen, wenn das Rad steht.
   const [dreht, setDreht] = useState(false);
@@ -316,6 +321,9 @@ export default function Tisch({
                 <p className="text-lg">Song läuft</p>
               )}
             </div>
+
+            {/* Online wächst der Abschnitt hier in der Auflösung (Mock A1). */}
+            {aufgeloest && notizen && <NotizenListe notizen={notizen} />}
 
             {modus === "buzzer" && buzzer && (
               <div className="grid gap-3 rounded-xl border border-linie bg-grund p-4 text-center">

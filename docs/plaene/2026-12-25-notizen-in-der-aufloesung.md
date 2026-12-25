@@ -22,6 +22,9 @@ Vitest mit Testing Library (`renderHook`), Playwright.
 anderen“, „Die Auflösung startet der DJ … und sieht vorher, wer schon etwas notiert hat“, „Der DJ … hat Karte und
 Notizfläche wie alle“). Entscheidungen im Gespräch vom 2026-12-25: Text erst bei der Auflösung, der DJ bekommt online
 eine Notizfläche, „notiert“ als Zeichen in der Spielerleiste, nur im Modus `normal`, nicht im Buzzer-Modus.
+Mock-Wahl vom 2026-12-25 (`docs/plaene/2026-12-25-notizen-in-der-aufloesung/mock.html`): **A1/B1** (Liste im Abschnitt
+„Runde“ direkt unter der Lösung, der Abschnitt wächst online in der Auflösung) und **C** (Stift im Kärtchen, gesperrte
+Notizfläche mit Schloss und „Gesperrt bis zur nächsten Runde“).
 
 ## Feste Vorgaben
 
@@ -239,12 +242,12 @@ git commit -m "Send notes once the round is revealed"
 
 Kein Code der App. Neue Oberfläche, deshalb zuerst ein Mock (globale `CLAUDE.md`).
 
-- [ ] **Schritt 1:** Agent `mock-bauer` baut `docs/plaene/2026-12-25-notizen-in-der-aufloesung/mock.html` im Stil von
+- [x] **Schritt 1:** Agent `mock-bauer` baut `docs/plaene/2026-12-25-notizen-in-der-aufloesung/mock.html` im Stil von
   ADR 0015 mit drei Ausschnitten: (a) Spieler-Ansicht am PC in der Auflösung mit Liste „Notizen der Runde“ und
   gesperrter eigener Notizfläche, (b) DJ-Ansicht mit Notizfläche unter der Karte, (c) Spielerleiste des DJs mit Zeichen
   „notiert“ bei zwei von drei Spielern. Je Ausschnitt zwei Varianten für den Platz der Liste (im Abschnitt „Runde“ unter
   der Lösung oder als eigener Block unter dem Tisch).
-- [ ] **Schritt 2:** Der Entwickler wählt eine Variante je Ausschnitt. Die Wahl kommt als Zeile unter „Anforderung“ in
+- [x] **Schritt 2:** Der Entwickler wählt eine Variante je Ausschnitt. Die Wahl kommt als Zeile unter „Anforderung“ in
   diesen Plan.
 
 ### Aufgabe 4: Notizfläche als Komponente, am Handy gesteuert und gesperrt
@@ -310,7 +313,7 @@ git commit -m "Lock the note area once the round is revealed"
 Der DJ ruft den Hook mit `name = dj`, `spiel = spielId`, `an = online && spiel.modus === "normal"` auf. Sein Text wird bei
 der Auflösung gesperrt wie am Handy.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 - Handy: `zeigt in der Auflösung die Notizen aller`: online, Auflösung, `nachrichtSchicken` mit Notiz von „Matthias“ →
   in „Notizen der Runde“ stehen „Matthias“ und „Queen“ sowie die eigene.
@@ -320,18 +323,18 @@ der Auflösung gesperrt wie am Handy.
   „Lösung anzeigen“ → `gesendet` enthält die Notiz des DJs, Liste zeigt sie, Feld `readonly`.
 - DJ: `DJ hat lokal keine Notizfläche`: Raum ohne `dj` → kein Feld „Notizen“.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/ui/handy-spiel.test.tsx __tests__/ui/spiel-raum.test.tsx`
 Erwartet: FAIL bei den vier neuen Tests.
 
-- [ ] **Schritt 3: `NotizenListe`, Prop in `Tisch`, Einbau in `HandySpiel` und `SpielAnsicht` nach dem Mock**
+- [x] **Schritt 3: `NotizenListe`, Prop in `Tisch`, Einbau in `HandySpiel` und `SpielAnsicht` nach dem Mock**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 `npx vitest run __tests__/ui/` Erwartet: PASS.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
