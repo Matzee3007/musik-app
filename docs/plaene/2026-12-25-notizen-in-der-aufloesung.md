@@ -118,7 +118,7 @@ Tests: `__tests__/lib/raum/notizen.test.ts` (neu), `__tests__/lib/raum/kanal.tes
   - `RaumNachricht` um `{ art: "notiz"; notiz: Notiz }`
   - `SpielerStand` um `notiert?: number`; `istSpielerStand` nimmt `undefined` oder eine ganze Zahl > 0
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 const anna: Notiz = { name: "Anna", spiel: "s1", runde: 3, text: "Queen" };
@@ -148,18 +148,18 @@ In `kanal.test.ts`: `liest eine Notiz und verwirft eine kaputte` (`{ art: "notiz
 `{ art: "notiz", notiz: { ...anna, text: "" } }` → `null`). In `stand.test.ts`: `SpielerStand mit und ohne notiert`
 (`{ spiel: "s1", abgehakt: 2, bingo: false }` und mit `notiert: 3` gültig, mit `notiert: "ja"` ungültig).
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/lib/raum/notizen.test.ts __tests__/lib/raum/kanal.test.ts __tests__/lib/raum/stand.test.ts`
 Erwartet: FAIL, `lib/raum/notizen.ts` fehlt.
 
-- [ ] **Schritt 3: `lib/raum/notizen.ts`, `raumNachrichtLesen` (Fall `"notiz"` mit `istNotiz`), `istSpielerStand`**
+- [x] **Schritt 3: `lib/raum/notizen.ts`, `raumNachrichtLesen` (Fall `"notiz"` mit `istNotiz`), `istSpielerStand`**
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 Gleicher Befehl, erwartet: PASS.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
@@ -194,7 +194,7 @@ Rückgabe: vor der Auflösung `[]`, danach alle Notizen dieser Runde (eigene ein
 Den eigenen Text beim Wechsel auf `aufgeloest` in einer Ref festhalten; nur dieser festgehaltene Text geht raus, auch
 bei `anfrage` und `beiVerbunden`. Mit `an === false` sendet und sammelt der Hook nichts.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 Je Test `renderHook` mit `rerender` für den Wechsel der Runde:
 
@@ -212,22 +212,22 @@ Je Test `renderHook` mit `rerender` für den Wechsel der Runde:
 - `vergisst die Notizen bei einer neuen Runde`: `runde: { nummer: 4, aufgeloest: false }` → Rückgabe `[]`.
 - `bleibt im Buzzer-Modus still`: `an: false` → nach der Auflösung keine Nachricht, Rückgabe `[]`.
 
-- [ ] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
+- [x] **Schritt 2: Tests laufen lassen, sie müssen fehlschlagen**
 
 `npx vitest run __tests__/ui/notizen-der-runde.test.tsx`
 Erwartet: FAIL, `app/ui/notizen-der-runde.ts` fehlt.
 
-- [ ] **Schritt 3: `useNotizenDerRunde` in `app/ui/notizen-der-runde.ts`**
+- [x] **Schritt 3: `useNotizenDerRunde` in `app/ui/notizen-der-runde.ts`**
 
 Fremde Notizen kommen schon vor der eigenen Auflösung an, wenn ein anderes Gerät den Stand früher bekommt: sammeln
 und erst ab `aufgeloest` zurückgeben. Sendefehler wie in `handy-spiel.tsx` schlucken (`.catch(() => {})`), der nächste
 Wiederbeitritt wiederholt.
 
-- [ ] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
+- [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 
 Gleicher Befehl, erwartet: PASS.
 
-- [ ] **Schritt 5: Prüfen und committen**
+- [x] **Schritt 5: Prüfen und committen**
 
 ```bash
 bash checks.sh
