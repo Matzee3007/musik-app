@@ -80,6 +80,7 @@ npx playwright install chromium             # eigener Chromium (~95 MB) in ~/Lib
 npx playwright install webkit               # WebKit (~80 MB) für das Projekt iphone
 npx playwright install chromium webkit       # nach jedem Playwright-Update beide Browser neu laden
 npx playwright init-agents --loop=claude    # Test-Agents und .mcp.json anlegen (nach Updates neu ausführen)
+git restore .mcp.json                       # direkt danach: init-agents löscht sonst den Eintrag chrome-devtools
 npx playwright test --repeat-each=3         # jeden Test dreimal, deckt wackelige Tests auf
 npx playwright test --project=iphone        # nur ein Projekt
 npm run e2e                                  # alle Browser-Tests (playwright test)

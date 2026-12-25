@@ -63,8 +63,10 @@ Die Versions-Updates regelt die Datei. Die Warnungen und Sicherheits-Updates sin
   `package-lock.json`, jeder Dependabot-PR hob nur eines davon an. Lösung: ein Sammel-PR mit `npm audit fix`, danach
   0 Funde.
 - **`.mcp.json` nach `npx playwright init-agents` geändert** (2026-11-09): Der Generator schreibt das Array mehrzeilig
-  und ohne Zeilenumbruch am Ende, Prettier hatte die Datei glattgezogen. Am Inhalt ändert sich nichts:
-  `git restore .mcp.json`.
+  und ohne Zeilenumbruch am Ende, Prettier hatte die Datei glattgezogen. Lösung:
+  `git restore .mcp.json`. Seit 2026-12-25 ist das Pflicht: Der Generator schreibt die Datei ganz neu und löscht dabei
+  den Eintrag `chrome-devtools`. Hat sich der Eintrag `playwright-test` geändert (`git diff .mcp.json`), ihn vorher
+  von Hand übernehmen.
 
 ## Befehle
 
