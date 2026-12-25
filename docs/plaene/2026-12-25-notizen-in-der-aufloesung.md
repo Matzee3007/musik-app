@@ -395,22 +395,22 @@ git commit -m "Show who has noted something in the player bar"
 - Liefert: `Spieler.notieren(text: string)` und `Spieler.mitlesen(): string[]` in `e2e/hilfen/raum.ts`. `mitlesen` sammelt
   ab dem Beitritt alle empfangenen WebSocket-Rahmen (`page.on("websocket")`, `framereceived`) als Text.
 
-- [ ] **Schritt 1: Browser-Test schreiben**
+- [x] **Schritt 1: Browser-Test schreiben**
 
 Neuer Test in `e2e/online.spec.ts`, `Online-Raum: Notizen erst in der Auflösung`: DJ „Matthias“, Spieler Anna und Ben.
 Rad drehen, Anna notiert „Queen“, der DJ notiert „Bohemian“. Der DJ sieht `Anna hat notiert`, nicht `Ben hat notiert`.
 Vor „Lösung anzeigen“ enthält `ben.mitlesen()` weder „Queen“ noch „Bohemian“. Danach zeigen Anna, Ben und der DJ in
 „Notizen der Runde“ beide Notizen, Annas Feld ist `readonly`. Keine Fehler im Browser.
 
-- [ ] **Schritt 2: Test laufen lassen**
+- [x] **Schritt 2: Test laufen lassen**
 
 `npx playwright test e2e/online.spec.ts --repeat-each=3` Erwartet: alle bestanden. Scheitert er, mit dem Skill
 `fehler-diagnose` eingrenzen.
 
-- [ ] **Schritt 3: ADR 0016 nach `ADR-FORMAT.md` (Kontext, Entscheidung, Alternativen „laufend beim Tippen“ und „nur
+- [x] **Schritt 3: ADR 0016 nach `ADR-FORMAT.md` (Kontext, Entscheidung, Alternativen „laufend beim Tippen“ und „nur
   an den DJ“, Konsequenzen) und die übrige Doku**
 
-- [ ] **Schritt 4: Alles prüfen und committen**
+- [x] **Schritt 4: Alles prüfen und committen**
 
 ```bash
 bash checks.sh && npm run e2e

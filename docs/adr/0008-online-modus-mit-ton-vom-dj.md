@@ -40,7 +40,8 @@ seines Spotify-Tabs an andere Browser schicken kann:
   eigenes Gerät gibt es online nicht.
 - **Jeder Spieler sieht Rad, Kategorie und Auflösung in der eigenen Ansicht**, neben seiner Karte.
 - **Spieler prüfen weiter selbst** ([[0002-spieler-pruefen-selbst|ADR 0002]]). Online sehen in der Auflösung alle die
-  Notizflächen der anderen, damit niemand seine Antwort nachträglich ändert.
+  Notizflächen der anderen, damit niemand seine Antwort nachträglich ändert. Der Text geht erst bei der Auflösung raus
+  ([[0016-notiztext-erst-bei-der-aufloesung|ADR 0016]]).
 - **Die Auflösung startet der DJ** mit „Lösung anzeigen“ und sieht vorher, wer schon etwas notiert hat. Eine
   automatische Auflösung, sobald alle geantwortet haben, ist als spätere Erweiterung vorgemerkt.
 

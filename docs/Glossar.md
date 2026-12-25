@@ -112,5 +112,6 @@ Kategorie nach eigener Wahl ab.
 
 **Notizfläche**:
 Ein Textfeld auf dem Handy des Spielers, in das er seine Antwort tippt; es leert sich bei jeder neuen Runde und lässt
-sich abschalten, wenn auf Papier geschrieben wird.
+sich abschalten, wenn auf Papier geschrieben wird. Online hat auch der DJ eine; dort ist sie in der Auflösung gesperrt,
+und alle sehen die Notizen aller (ADR 0016).
 _Nicht verwenden_: Antwortfeld, Eingabe

@@ -54,7 +54,10 @@ finden. Ein Test spielt Tisch und zwei Handys gleichzeitig.
 - `e2e/seed.spec.ts`: Ausgangspunkt der Test-Agents (frische Startseite), testet selbst nichts.
 - `e2e/raum.spec.ts`: Raum eröffnen („Am Tisch spielen“), beitreten, „Name schon vergeben“, Neuladen, Raum schließen.
 - `e2e/online.spec.ts`: Online-Raum (ADR 0008), `Tisch.eroeffnen(browser, "Matthias")` eröffnet ihn mit dem Namen
-  des DJs. Der Spieler sieht Rad, Kategorie (erst nach dem Stillstand) und Lösung, DJ und Spieler haken ab.
+  des DJs. Der Spieler sieht Rad, Kategorie (erst nach dem Stillstand) und Lösung, DJ und Spieler haken ab. Zweiter
+  Test: Notizen erst in der Auflösung (ADR 0016). `Spieler.mitlesen()` liefert alle WebSocket-Rahmen, die Supabase dem
+  Bot geschickt hat (mitgeschrieben in `routeWebSocket` über `server.onMessage`, das dann selbst weiterleiten muss).
+  So prüft der Test wie ein Fremder, dass kein Notiztext vor der Auflösung durch den Raum geht.
 - `e2e/wiederkommen.spec.ts`: Handy geht offline (`context.setOffline(true)`, wie gesperrter Bildschirm) und kommt
   zurück, der Name am Tisch wird grau und wieder normal. Dauert gut eine Minute, so lange braucht Supabase, bis es
   das Handy als weg erkennt.
@@ -98,3 +101,6 @@ npx playwright show-report                  # Bericht des letzten Laufs im Brows
   Browser-Versionen. Nach dem Update auf 1.66.1 war nur Chromium neu geladen, WebKit fehlte. An der App lag es nicht.
   Lösung: nach jedem Update von `@playwright/test` (auch bei Dependabot-PRs) `npx playwright install chromium webkit`,
   dann `npm run e2e`.
+- **`getByLabel("Notizen")` findet zwei Elemente** (2026-12-25): `strict mode violation`, gefunden wurden das Textfeld
+  und `<section aria-label="Notizen der Runde">`. Ursache: `getByLabel` vergleicht ohne `exact` nur Teile des Textes und
+  zählt auch `aria-label` mit. Lösung: `getByRole("textbox", { name: "Notizen" })`.
