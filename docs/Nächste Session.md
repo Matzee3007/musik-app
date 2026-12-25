@@ -41,7 +41,8 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## KI-Radar
 
-- [ ] 2026-12-06 chrome-devtools-mcp einrichten: Claude sieht in der laufenden Web-App Konsole, Netzwerk, Performance-Traces und Barrierefreiheit; nur hier in `.mcp.json` mit fester Version statt `@latest` und `--isolated --no-usage-statistics --no-performance-crux` (Nutzungsdaten gehen sonst an Google), vorher im Repo von chrome-devtools-mcp `docs/configuration.md` lesen, ob `--isolated` wirklich ohne deine Anmeldungen läuft, und gegen Claude in Chrome und Playwright abgrenzen (https://github.com/ChromeDevTools/chrome-devtools-mcp)
+- [x] 2026-12-06 chrome-devtools-mcp: eingerichtet am 2026-12-25, siehe
+  [[projects/musik-app/docs/tools/chrome-devtools-mcp - Einrichtung|Einrichtung]]
 
 ## Womit es weitergeht
 

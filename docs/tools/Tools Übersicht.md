@@ -32,6 +32,7 @@ alle benutzten Befehle, Fehler.
 | [[projects/musik-app/docs/tools/Dependabot - Einrichtung\|Dependabot]] | 2026-10-26 | öffnet PRs für neue Paketversionen und Sicherheitslücken |
 | [[WebRTC]] | 2026-10-26 | schickt im Online-Modus den Ton vom DJ direkt an jeden Spieler |
 | [[Transformers.js und Whisper]] | 2026-12-17 | erkennt im Buzzer-Modus die gesprochene Antwort lokal im Browser des DJs |
+| [[chrome-devtools-mcp]] ([[projects/musik-app/docs/tools/chrome-devtools-mcp - Einrichtung\|Einrichtung]]) | 2026-12-25 | Claude misst Ladezeit und Barrierefreiheit der laufenden App |
 
 ## Geplant
 
