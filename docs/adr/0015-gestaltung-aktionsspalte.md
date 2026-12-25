@@ -24,7 +24,8 @@ Variante **B3 Aktionsspalte** aus
 `docs/plaene/2026-12-22-redesign-aktionsspalte/mock.html?v=b3`.
 
 - Jeder Screen hat genau einen gefüllten Hauptknopf (weiß, mindestens 64 px). Alle anderen Knöpfe haben einen Rahmen. Ausnahme ist die Startseite mit einem
-  Knopf je Weg (DJ und Mitspieler).
+  Knopf je Weg (DJ und Mitspieler). Ergänzt am 2026-12-25: Auch „BUZZERN“ bleibt gefüllt (golden, `#caa253`). Er ist das
+  Spielgerät und soll sofort auffallen (Entscheidung des Entwicklers).
 - Am Laptop steht links die feste Spalte „Was jetzt?“ mit einem Satz Anleitung, Hauptknopf und Nebenaktionen, rechts
   nur Inhalt. Am Handy steht die Spalte oben (Start, Modus, Ort, Lobby, Beitritt). Im Spiel zeigt das Handy statt der
   Spalte einen kompakten Kasten „Was jetzt?“ über der Karte, damit Karte und Notizen bei 360 × 780 px ohne Scrollen

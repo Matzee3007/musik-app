@@ -46,6 +46,9 @@ import {
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
 import type { Zufall } from "@/lib/zufall";
 
+// Länger wartet das Spiel nicht auf die KI, auch nicht auf den ersten Download des Modells (rund 150 MB).
+const KI_FRIST_MS = 60_000;
+
 export default function SpielAnsicht({
   songs,
   zufall = Math.random,
@@ -380,12 +383,24 @@ export default function SpielAnsicht({
     urteilUebernehmen("strittig");
   }
 
+  // Modell lädt nicht, Prüfung scheitert oder dauert zu lange. Was danach noch von ihr kommt, zählt nicht mehr.
+  function kiGescheitert(nr: number) {
+    if (nr !== versuchNr.current) return;
+    versuchNr.current += 1;
+    setKiLaedt(false);
+    setKiMeldung(
+      "Die KI konnte die Antwort nicht prüfen. Die Gruppe entscheidet oder der DJ zeigt die Lösung.",
+    );
+    urteilUebernehmen("strittig");
+  }
+
   function antwortAudioEmpfangen(audio: Blob) {
     if (!spiel?.runde || buzzerRef.current?.phase !== "antwort") return;
     const loesung = spiel.runde.kategorie.loesung(spiel.runde.song);
     const nr = versuchNr.current;
     setKiLaedt(true);
     setKiMeldung("Lokale KI lädt oder prüft die Antwort …");
+    const frist = setTimeout(() => kiGescheitert(nr), KI_FRIST_MS);
     antwortPruefen(audio, loesung, spiel.runde.kategorie.id, (fortschritt) => {
       if (nr !== versuchNr.current) return;
       setKiMeldung(
@@ -399,14 +414,9 @@ export default function SpielAnsicht({
         setKiMeldung(`Erkannt: „${transkript}“`);
         urteilUebernehmen(urteil);
       })
-      .catch(() => {
-        if (nr !== versuchNr.current) return;
-        setKiMeldung(
-          "Die KI konnte die Antwort nicht prüfen. Die Gruppe entscheidet oder der DJ zeigt die Lösung.",
-        );
-        urteilUebernehmen("strittig");
-      })
+      .catch(() => kiGescheitert(nr))
       .finally(() => {
+        clearTimeout(frist);
         if (nr === versuchNr.current) setKiLaedt(false);
       });
   }
