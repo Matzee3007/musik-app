@@ -4,32 +4,51 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import { antwortTonEmpfangen } from "@/lib/raum/antwort-ton";
 
+// So lange darf es dauern, bis der Ton des Antworters ankommt, samt Frage nach dem Mikrofon.
+const TON_FRIST_MS = 10_000;
+
 export default function BuzzerTonEmpfang({
   kanal,
   ich,
   antworter,
   aufnehmen = false,
   onAudio,
+  onKeinTon,
 }: {
   kanal: RaumKanal;
   ich: string;
   antworter: string;
   aufnehmen?: boolean;
   onAudio?: (audio: Blob) => void;
+  // Es kommt kein Ton an: Mikrofon verweigert oder keine Verbindung.
+  onKeinTon?: () => void;
 }) {
   const [strom, setStrom] = useState<MediaStream | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const audioEmpfangen = useEffectEvent((audio: Blob) => onAudio?.(audio));
+  const keinTon = useEffectEvent(() => onKeinTon?.());
 
   useEffect(() => {
-    return antwortTonEmpfangen(
+    const frist = setTimeout(() => keinTon(), TON_FRIST_MS);
+    const ende = antwortTonEmpfangen(
       kanal,
       ich,
       () => antworter,
       (_name, neu) => {
         setStrom(neu);
       },
+      undefined,
+      undefined,
+      (zustand) => {
+        if (zustand !== "connected" && zustand !== "failed") return;
+        clearTimeout(frist);
+        if (zustand === "failed") keinTon();
+      },
     );
+    return () => {
+      clearTimeout(frist);
+      ende();
+    };
   }, [kanal, ich, antworter]);
 
   useEffect(() => {

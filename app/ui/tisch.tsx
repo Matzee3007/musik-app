@@ -111,9 +111,13 @@ export default function Tisch({
       ? "Dreh das Rad. Dann startet der Song."
       : dreht
         ? "Gleich steht das Rad."
-        : aufgeloest
-          ? `Wer richtig lag, hakt ein Feld ${runde.kategorie.name} ab.`
-          : `Alle raten: ${runde.kategorie.name}. Zeig die Lösung, wenn alle so weit sind.`;
+        : aufgeloest && buzzer
+          ? buzzer.gewinner
+            ? `${buzzer.gewinner} hakt ein Feld ${runde.kategorie.name} ab.`
+            : "Niemand lag richtig."
+          : aufgeloest
+            ? `Wer richtig lag, hakt ein Feld ${runde.kategorie.name} ab.`
+            : `Alle raten: ${runde.kategorie.name}. Zeig die Lösung, wenn alle so weit sind.`;
 
   // Der Song: verdeckt bis zur Auflösung, danach mit Cover, Titel, Interpret, Jahr und Jahrzehnt.
   const song = runde && !dreht && (
@@ -378,7 +382,8 @@ export default function Tisch({
 
             {/* Fuß: feste Mindesthöhe, damit der Abschnitt in jedem Zustand gleich groß bleibt. */}
             <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-sm text-licht/70">
-              {aufgeloest && !bingo && (
+              {/* Mit Buzzer hakt nur der Gewinner ab (ADR 0011), das steht im Satz. */}
+              {aufgeloest && !bingo && !buzzer && (
                 <p>Richtig? Hake ein Feld {runde!.kategorie.name} ab.</p>
               )}
               {aufgeloest && stapelLeer && !bingo && (

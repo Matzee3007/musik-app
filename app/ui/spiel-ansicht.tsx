@@ -370,6 +370,16 @@ export default function SpielAnsicht({
     else weiterhoeren();
   }
 
+  // Mikrofon verweigert oder keine Verbindung: Ohne Aufnahme kann die KI nichts prüfen.
+  function keinTonEmpfangen() {
+    const stand = buzzerRef.current;
+    if (stand?.phase !== "antwort" || kiLaedt) return;
+    setKiMeldung(
+      `Von ${stand.antworter} kommt kein Ton an. Die Gruppe entscheidet.`,
+    );
+    urteilUebernehmen("strittig");
+  }
+
   function antwortAudioEmpfangen(audio: Blob) {
     if (!spiel?.runde || buzzerRef.current?.phase !== "antwort") return;
     const loesung = spiel.runde.kategorie.loesung(spiel.runde.song);
@@ -661,6 +671,7 @@ export default function SpielAnsicht({
             antworter={spiel.buzzer.antworter}
             aufnehmen
             onAudio={antwortAudioEmpfangen}
+            onKeinTon={keinTonEmpfangen}
           />
         )}
       {kanal &&

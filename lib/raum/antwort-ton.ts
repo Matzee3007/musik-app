@@ -58,6 +58,8 @@ export function antwortTonEmpfangen(
   beiStrom: (spieler: string, strom: MediaStream | null) => void,
   neu: VerbindungNeu = () => new RTCPeerConnection(ICE),
   beiFehler: (fehler: unknown) => void = console.error,
+  // ontrack kommt schon mit dem Angebot. Ob wirklich Ton ankommt, zeigt erst der Zustand der Verbindung.
+  beiZustand: (zustand: RTCPeerConnectionState) => void = () => {},
 ): () => void {
   const verbindungen = new Map<
     string,
@@ -93,6 +95,8 @@ export function antwortTonEmpfangen(
           });
           verbindung.ontrack = (event) =>
             beiStrom(signal.spieler, event.streams[0]);
+          verbindung.onconnectionstatechange = () =>
+            beiZustand(verbindung.connectionState);
           verbindung.onicecandidate = (event) => {
             if (!event.candidate) return;
             senden(kanal, {
