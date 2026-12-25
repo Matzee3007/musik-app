@@ -44,6 +44,8 @@ denselben festgehaltenen Text noch einmal, damit Nachzügler alle Notizen sehen.
 - Zwischen „Lösung anzeigen“ und dem Senden liegt die Laufzeit einer Nachricht. Wer genau dann tippt, ändert seine
   Notiz noch, sieht die Lösung aber selbst erst danach.
 - Wer in der Auflösung neu lädt, verliert seine eigene Notiz (wie vorher), sieht aber die der anderen.
+- Wer am Handy „Notizen aus“ gewählt hat, schickt weder `notiert` noch Text, auch wenn vorher etwas getippt war, sieht in
+  der Auflösung aber die Notizen der anderen.
 - Ältere Fassungen der App ignorieren `notiz` und `notiert`, beide Seiten bleiben verträglich.
 - Ein Browser-Test liest als dritter Spieler die WebSocket-Rahmen mit (`Spieler.mitlesen()` in `e2e/hilfen/raum.ts`)
   und wird rot, sobald ein Notiztext vor der Auflösung durch den Raum geht.

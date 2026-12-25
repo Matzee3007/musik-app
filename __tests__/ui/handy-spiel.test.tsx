@@ -446,3 +446,27 @@ test("mit Notizen aus sieht man die Notizen der anderen", () => {
   expect(within(liste).getByText("Freddie")).toBeDefined();
   expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
 });
+
+test("im Buzzer-Modus online keine Notizen in der Auflösung", () => {
+  const buzzer = {
+    phase: "laeuft",
+    spielzeitMs: 4_000,
+    antworter: null,
+    gewinner: null,
+  } as const;
+  const { raum, neu } = spielen({ ...online, buzzer });
+  notieren("Queen");
+  expect(letzterStand(raum)?.notiert).toBeUndefined();
+  neu({
+    ...onlineAufgeloest,
+    buzzer: { ...buzzer, phase: "aufgeloest", gewinner: "Ben" },
+  });
+  expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
+  expect(
+    screen.queryByRole("region", { name: "Notizen der Runde" }),
+  ).toBeNull();
+  expect(screen.getByRole("textbox", { name: "Notizen" })).toHaveProperty(
+    "readOnly",
+    false,
+  );
+});

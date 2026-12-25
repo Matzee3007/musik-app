@@ -120,3 +120,17 @@ test("bleibt im Buzzer-Modus still", () => {
   expect(notizen()).toEqual([]);
   expect(hook.result.current).toEqual([]);
 });
+
+test("hält die Ankunftsreihenfolge, die eigene Notiz kommt bei der Auflösung", () => {
+  const { raum, hook, neu } = notieren();
+  const ben = { ...annasNotiz, name: "Ben", text: "Bohemian" };
+  const cem = { ...annasNotiz, name: "Cem", text: "Mercury" };
+  act(() => raum.nachrichtSchicken({ art: "notiz", notiz: ben }));
+  neu({ runde: aufgeloest });
+  act(() => raum.nachrichtSchicken({ art: "notiz", notiz: cem }));
+  expect(hook.result.current.map((n) => n.name)).toEqual([
+    "Ben",
+    "Anna",
+    "Cem",
+  ]);
+});

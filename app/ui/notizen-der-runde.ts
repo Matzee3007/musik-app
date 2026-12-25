@@ -33,7 +33,9 @@ export function useNotizenDerRunde({
   const [fest, setFest] = useState<{
     stelle: string | null;
     notiz: Notiz | null;
-  }>({ stelle: null, notiz: null });
+    // Wie viele fremde Notizen dieser Runde schon da waren: Dort steht die eigene in der Liste.
+    davor: number;
+  }>({ stelle: null, notiz: null, davor: 0 });
   if (fest.stelle !== stelle) {
     const getrimmt = text.trim().slice(0, NOTIZ_LAENGE);
     setFest({
@@ -42,9 +44,11 @@ export function useNotizenDerRunde({
         stelle && runde && getrimmt
           ? { name, spiel, runde: runde.nummer, text: getrimmt }
           : null,
+      davor: runde ? notizenDerRunde(empfangen, spiel, runde.nummer).length : 0,
     });
   }
   const eigene = fest.stelle === stelle ? fest.notiz : null;
+  const davor = fest.davor;
 
   useEffect(() => {
     if (!kanal || !eigene) return;
@@ -73,7 +77,8 @@ export function useNotizenDerRunde({
 
   return useMemo(() => {
     if (!stelle || !runde) return [];
-    const alle = eigene ? notizMerken(empfangen, eigene) : empfangen;
-    return notizenDerRunde(alle, spiel, runde.nummer);
-  }, [stelle, runde, eigene, empfangen, spiel]);
+    const andere = notizenDerRunde(empfangen, spiel, runde.nummer);
+    if (!eigene) return andere;
+    return andere.toSpliced(davor, 0, eigene);
+  }, [stelle, runde, eigene, davor, empfangen, spiel]);
 }

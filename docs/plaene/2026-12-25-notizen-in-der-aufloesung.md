@@ -195,7 +195,9 @@ export function useNotizenDerRunde(args: {
 
 Rückgabe: vor der Auflösung `[]`, danach alle Notizen dieser Runde (eigene eingeschlossen) in Ankunftsreihenfolge.
 Den eigenen Text beim Wechsel auf `aufgeloest` in einer Ref festhalten; nur dieser festgehaltene Text geht raus, auch
-bei `anfrage` und `beiVerbunden`. Mit `an === false` sendet und sammelt der Hook nichts.
+bei `anfrage` und `beiVerbunden`. Mit `an === false` sendet der Hook nichts und liefert `[]` (fremde Notizen sammelt er
+trotzdem, das ist nicht zu beobachten). Die eigene Notiz steht an der Stelle, an der sie bei der Auflösung „ankam“:
+hinter den fremden, die vorher da waren (Test `hält die Ankunftsreihenfolge, die eigene Notiz kommt bei der Auflösung`).
 
 - [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
@@ -392,8 +394,9 @@ git commit -m "Show who has noted something in the player bar"
 
 **Schnittstellen:**
 - Nutzt: alles aus Aufgabe 1 bis 6
-- Liefert: `Spieler.notieren(text: string)` und `Spieler.mitlesen(): string[]` in `e2e/hilfen/raum.ts`. `mitlesen` sammelt
-  ab dem Beitritt alle empfangenen WebSocket-Rahmen (`page.on("websocket")`, `framereceived`) als Text.
+- Liefert: `Spieler.notieren(text: string)` und `Spieler.mitlesen(): string` in `e2e/hilfen/raum.ts`. `mitlesen` liefert
+  alle WebSocket-Rahmen, die Supabase dem Bot seit dem Beitritt geschickt hat, als einen Text. Mitgeschrieben in der
+  vorhandenen `routeWebSocket`-Umleitung über `server.onMessage` (dann leitet Playwright nicht mehr selbst weiter).
 
 - [x] **Schritt 1: Browser-Test schreiben**
 
