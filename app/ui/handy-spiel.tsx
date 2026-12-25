@@ -92,6 +92,7 @@ export default function HandySpiel({
     runde: stand?.runde ?? null,
     text: notizen ? notizText : "",
     an: notizenTeilen,
+    onFehler: setFehler,
   });
   const notiertIn =
     notizenTeilen &&

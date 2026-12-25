@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import {
   NOTIZ_LAENGE,
@@ -17,6 +17,7 @@ export function useNotizenDerRunde({
   runde,
   text,
   an,
+  onFehler,
 }: {
   kanal: RaumKanal | undefined;
   name: string;
@@ -25,7 +26,10 @@ export function useNotizenDerRunde({
   text: string;
   // Online und im Modus normal.
   an: boolean;
+  // Scheitert das Senden, sagt die Ansicht es wie bei ihren anderen Nachrichten.
+  onFehler: (meldung: string) => void;
 }): Notiz[] {
+  const fehlerMelden = useEffectEvent((e: Error) => onFehler(e.message));
   const [empfangen, setEmpfangen] = useState<readonly Notiz[]>([]);
 
   // Beim Wechsel auf die Auflösung gleich beim Rendern festhalten, ohne Effekt: Spätere Änderungen am Text zählen nicht.
@@ -53,8 +57,8 @@ export function useNotizenDerRunde({
   useEffect(() => {
     if (!kanal || !eigene) return;
     function senden() {
-      // Scheitert das, wiederholt der nächste Wiederbeitritt.
-      kanal!.senden({ art: "notiz", notiz: eigene! }).catch(() => {});
+      // Scheitert das, wiederholen Anfrage und Wiederbeitritt; bis dahin steht der Fehler da.
+      kanal!.senden({ art: "notiz", notiz: eigene! }).catch(fehlerMelden);
     }
     senden();
     const nachrichtAb = kanal.beiNachricht((nachricht) => {

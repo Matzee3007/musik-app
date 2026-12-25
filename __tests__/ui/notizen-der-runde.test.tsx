@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
@@ -28,6 +28,7 @@ function notieren(eingaben: Partial<Omit<Eingaben, "kanal">> = {}) {
     runde: offen,
     text: "Queen",
     an: true,
+    onFehler: () => {},
     ...eingaben,
   };
   const hook = renderHook((e: Eingaben) => useNotizenDerRunde(e), {
@@ -133,4 +134,14 @@ test("hält die Ankunftsreihenfolge, die eigene Notiz kommt bei der Auflösung",
     "Anna",
     "Cem",
   ]);
+});
+
+test("meldet, wenn das Senden der Notiz scheitert", async () => {
+  const onFehler = vi.fn();
+  const { raum, neu } = notieren({ onFehler });
+  raum.stoerung = "Keine Verbindung zum Raum.";
+  neu({ runde: aufgeloest, onFehler });
+  await vi.waitFor(() =>
+    expect(onFehler).toHaveBeenCalledWith("Keine Verbindung zum Raum."),
+  );
 });

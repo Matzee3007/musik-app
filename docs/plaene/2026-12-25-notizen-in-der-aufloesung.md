@@ -225,8 +225,9 @@ Erwartet: FAIL, `app/ui/notizen-der-runde.ts` fehlt.
 - [x] **Schritt 3: `useNotizenDerRunde` in `app/ui/notizen-der-runde.ts`**
 
 Fremde Notizen kommen schon vor der eigenen Auflösung an, wenn ein anderes Gerät den Stand früher bekommt: sammeln
-und erst ab `aufgeloest` zurückgeben. Sendefehler wie in `handy-spiel.tsx` schlucken (`.catch(() => {})`), der nächste
-Wiederbeitritt wiederholt.
+und erst ab `aufgeloest` zurückgeben. Sendefehler gehen an `onFehler: (meldung: string) => void` (Handy `setFehler`, DJ
+`setMeldung`), Anfrage und Wiederbeitritt wiederholen (Entscheidung im Gespräch vom 2026-12-25 nach der Planprüfung,
+Test `meldet, wenn das Senden der Notiz scheitert`).
 
 - [x] **Schritt 4: Tests laufen lassen, sie müssen bestehen**
 

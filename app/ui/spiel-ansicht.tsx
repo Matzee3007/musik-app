@@ -510,6 +510,7 @@ export default function SpielAnsicht({
     runde: spiel?.runde ?? null,
     text: notizText,
     an: notizenTeilen,
+    onFehler: setMeldung,
   });
   const alleBingo = useMemo(
     () => (djBingo && !bingo.includes(dj!) ? [...bingo, dj!] : bingo),
