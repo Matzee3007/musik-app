@@ -3,6 +3,18 @@
     "playwright-test": {
       "command": "npx",
       "args": ["playwright", "run-test-mcp-server"]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.17.0",
+        "--isolated",
+        "--no-usage-statistics",
+        "--no-performance-crux",
+        "--screenshotFormat=jpeg",
+        "--screenshotMaxWidth=1024"
+      ]
     }
   }
 }
