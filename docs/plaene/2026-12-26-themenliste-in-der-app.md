@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Themenliste B, „Themenliste erstellen“ in der App"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-26
 tags: [plan, phase-4, themenliste, spotify, oberflaeche]
 ---
@@ -340,9 +340,13 @@ Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („
 - [x] **Schritt 3:** Ollama beenden und neu laden → kein Eintrag. Ollama während der Suche beenden → Meldung
 - [x] **Schritt 4:** gemessene Dauer und Zahl der gefundenen Songs in ADR 0017, neues Recht, Kontingent und
   `QUOTA_EXCEEDED` in die Tool-Notiz
-- [ ] **Schritt 5:** `bash checks.sh` und `npm run e2e` grün, Agent `plan-pruefer`, PR mit `/code-review medium` (neues Recht
+- [x] **Schritt 5:** `bash checks.sh` und `npm run e2e` grün, Agent `plan-pruefer`, PR mit `/code-review medium` (neues Recht
   bei der Anmeldung)
 
 **Abnahme (2026-12-26):** Der Entwickler hat den Ablauf mit seinem Spotify-Konto durchgespielt und meldet „hat alles
 wunderbar geklappt“. Songzahl und Dauer hat er nicht genannt, die Zeiten in ADR 0017 stammen aus einem Probelauf mit
 nachgebautem Spotify.
+
+**Review (2026-12-26):** `/code-review medium` fand sechs Fehler, alle in `a6934bb` mit Tests behoben: abgelehnte Anmeldung
+(401), doppelte Rückmeldung nach einem Ollama-Fehler, Abbrechen ohne Wirkung auf das Modell, zu kurzes Zeitlimit für den
+Songkatalog, Verwechslung bei Klammerzusätzen, fehlende Playlist nach dem Schließen des Raums.
