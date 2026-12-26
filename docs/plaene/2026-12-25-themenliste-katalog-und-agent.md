@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Themenliste A, Songkatalog und Agent"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-25
 tags: [plan, phase-4, themenliste, ki, agent]
 ---
@@ -315,7 +315,7 @@ zugeklappt war und schlief. Abbruch mit SIGINT (wie Strg+C): Katalog unveränder
 - [x] **Schritt 2: Abnahme messen** mit „Rock der 80er“, „Songs über Regen“, „Deutschpop der 90er“ (Rückmeldung „nur aus
   Deutschland“) und zwei Themen des Entwicklers. Erwartet: jeder Vorschlag in unter 15 Sekunden, mindestens 30 Songs,
   und bei vier von fünf Themen passen mindestens 45 der ersten 50 Songs.
-- [ ] **Schritt 3: Fehlerfälle von Hand:** Ollama beenden und den Befehl starten, erwartet: `Ollama läuft nicht. Starte die
+- [x] **Schritt 3: Fehlerfälle von Hand:** Ollama beenden und den Befehl starten, erwartet: `Ollama läuft nicht. Starte die
   Ollama-App.`
 - [x] **Schritt 4: Doku ergänzen** (Dateien oben), Messwerte aus Schritt 2 in diesen Plan eintragen
 - [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list command"`
@@ -333,8 +333,8 @@ zugeklappt war und schlief. Abbruch mit SIGINT (wie Strg+C): Katalog unveränder
 | All Time Klassiker | 4,0 s | 100 | fast alle |
 
 **Das Ziel „vier von fünf Themen mit 45 passenden Songs“ und „unter 15 Sekunden“ ist nicht erreicht.** Ein Aufruf lief
-außerdem ins Zeitlimit von 120 s, weil dem Mac Speicher fehlte. Schritt 3 (Ollama beenden) ist nur gegen einen
-geschlossenen Port geprüft, nicht mit beendeter App.
+außerdem ins Zeitlimit von 120 s, weil dem Mac Speicher fehlte. Schritt 3 mit beendeter Ollama-App bestanden:
+erwartete Meldung, Exit-Code 1.
 
 **Zweite Messung (2026-12-26)** nach der Entscheidung des Entwicklers, das Genre der Interpreten zu berücksichtigen
 (ADR 0017). Der Katalog hat dafür das Feld `interpretenGenres`, neu geladen in 14:23 Minuten, 34.083 Songs, 6,3 MB. Je
@@ -365,3 +365,4 @@ Der Agent `plan-pruefer` fand keinen Funktionsfehler. Behoben und nachgetragen:
 - Dass ein Abbruch den alten Katalog stehen lässt, ist nur von Hand geprüft.
 - SPARQL und CC0 standen schon in den Abkürzungen des Ecosystems, dort war nichts zu ändern.
 - Die Songs nach „passt“ zeigt nur das Terminal, zum Beurteilen. In die App (Plan B) darf diese Ausgabe nicht.
+- `/code-review low`: Ein Titelwort ohne Buchstaben oder Ziffer (z. B. „-“) hätte alle Songs getroffen. Behoben mit Test.
