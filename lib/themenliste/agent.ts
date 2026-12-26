@@ -30,6 +30,7 @@ const ANWEISUNG =
   "Geht es um einen Gegenstand oder ein Gefühl, suche nur über Titelwörter und fülle dabei beide Sprachen. " +
   "Titelwörter sind Wörter, die wirklich in Songtiteln stehen, nie die Beschreibung des Themas: " +
   "Herkunft gehört in laender, Musikrichtung in genres, Zeit in von und bis. " +
+  "Ein Jahrzehnt endet auf 9: 90er heißt von: 1990 und bis: 1999. " +
   "Verlangt das Thema nur Klassiker oder bekannte Songs, nutze nur von: 1950 und bis: 2000, die bekanntesten kommen " +
   "ohnehin zuerst. " +
   "Gibt der DJ eine Rückmeldung, ändere die letzte Suche entsprechend und lass den Rest gleich.";
@@ -111,18 +112,38 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
     : "Gib mindestens einen Filter an.";
 }
 
-// Sagt dem Modell, welcher Filter wie viele Treffer kostet, z. B. "ohne laender: 40".
-function ohneEinenFilter(
-  katalog: readonly KatalogSong[],
-  filter: Suchfilter,
-): string {
-  const namen = Object.keys(filter) as (keyof Suchfilter)[];
-  if (namen.length < 2) return "";
-  const zahlen = namen.map((name) => {
-    const treffer = songsSuchen(katalog, { ...filter, [name]: undefined });
-    return `ohne ${name}: ${treffer.length}`;
-  });
-  return ` Treffer ohne einen Filter: ${zahlen.join(", ")}.`;
+const HERKUNFT = ["laender", "sprachen"] as const;
+const TITELWOERTER = ["titelwoerter_deutsch", "titelwoerter_englisch"] as const;
+type Namen = typeof HERKUNFT | typeof TITELWOERTER;
+
+const hat = (filter: Suchfilter, namen: Namen) =>
+  namen.some((name) => filter[name]);
+
+// Beim Nachbessern gilt weiter, was die erste Suche verlangt. Sonst würde aus „Deutschpop“ beliebige Musik.
+// Nur Herkunft und Titelwörter dürfen sich ändern, wenn die erste Suche sie hatte. Neue Filter fänden nur weniger.
+function nachbessern(erste: Suchfilter, neu: Suchfilter): Suchfilter {
+  const quelle = (namen: Namen) =>
+    hat(erste, namen) && hat(neu, namen) ? neu : erste;
+  const { laender, sprachen } = quelle(HERKUNFT);
+  const { titelwoerter_deutsch, titelwoerter_englisch } = quelle(TITELWOERTER);
+  return {
+    ...erste,
+    laender,
+    sprachen,
+    titelwoerter_deutsch,
+    titelwoerter_englisch,
+  };
+}
+
+// Sagt dem Modell, was es noch ändern darf.
+function hinweis(erste: Suchfilter): string {
+  const herkunft = hat(erste, HERKUNFT)
+    ? " Suche die Herkunft über laender statt sprachen oder umgekehrt."
+    : "";
+  const titelwoerter = hat(erste, TITELWOERTER)
+    ? " Nimm mehr oder andere Titelwörter, die zum Thema passen."
+    : "";
+  return `${herkunft}${titelwoerter} Alle anderen Filter bleiben gleich.`;
 }
 
 export function themengespraech(p: {
@@ -151,40 +172,47 @@ export function themengespraech(p: {
         treffer: 0,
         songs: [],
       };
+      let erste: Suchfilter | undefined;
+      const gesucht = new Set<string>();
       for (let versuch = 1; versuch <= VERSUCHE_HOECHSTENS; versuch++) {
         const antwort = await chat(nachrichten, WERKZEUGE);
         nachrichten.push(antwort);
-        const filter = filterPruefen(antwort);
-        if (typeof filter === "string") {
+        const geprueft = filterPruefen(antwort);
+        if (typeof geprueft === "string") {
           onVersuch(antwort.tool_calls?.[0]?.function.arguments, 0);
           nachrichten.push({
             role: "tool",
             tool_name: WERKZEUG,
-            content: filter,
+            content: geprueft,
           });
           continue;
         }
+        erste ??= geprueft;
+        const filter = nachbessern(erste, geprueft);
+        const suche = JSON.stringify(filter);
+        const wiederholt = gesucht.has(suche);
+        gesucht.add(suche);
         const treffer = songsSuchen(katalog, filter);
         const songs = listeAus(treffer);
         const genug = songs.length >= MINDESTENS;
         onVersuch(filter, songs.length);
-        vorschlag = {
-          art: genug ? "liste" : "zu-wenige",
-          filter,
-          treffer: treffer.length,
-          songs,
-        };
+        if (songs.length >= vorschlag.songs.length) {
+          vorschlag = {
+            art: genug ? "liste" : "zu-wenige",
+            filter,
+            treffer: treffer.length,
+            songs,
+          };
+        }
         nachrichten.push({
           role: "tool",
           tool_name: WERKZEUG,
           content: genug
             ? `${treffer.length} Treffer. Warte auf den DJ.`
             : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
-              ohneEinenFilter(katalog, filter) +
-              " Schlage eine Suche mit weniger oder anderen Filtern vor, die noch zum Thema passt. " +
-              "Behalte den Zeitraum und was der DJ verlangt hat, lass eher genres weg.",
+              hinweis(erste),
         });
-        if (genug) break;
+        if (genug || wiederholt) break;
       }
       return vorschlag;
     },
