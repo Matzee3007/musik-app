@@ -353,3 +353,15 @@ der ersten Messung brauchte Deutschpop bis zu 29 s, das kann wieder vorkommen.
 
 **Abnahme (2026-12-26):** Der Entwickler findet die Listen gut genug für Plan B. Deutschpop der 90er bleibt eine bekannte
 Lücke.
+
+## Prüfung gegen den Plan (2026-12-26)
+
+Der Agent `plan-pruefer` fand keinen Funktionsfehler. Behoben und nachgetragen:
+- Neuer Test: Antwortet das Modell viermal ohne gültige Suche, bleibt der Filter leer, eine Rückmeldung hilft weiter.
+  Der DJ sieht dann `keine brauchbare Suche gefunden` ohne Anzahl.
+- `songkatalog` startet mit `caffeinate -i` (nur macOS), beide Befehle unterdrücken eine Warnung von Node.
+- Je Paket laufen sechs statt fünf Abfragen, dazu kamen die Genres der Interpreten.
+- „Die bekanntesten zuerst“ gilt bei einer Genre-Suche erst nach dem Rang aus ADR 0017.
+- Dass ein Abbruch den alten Katalog stehen lässt, ist nur von Hand geprüft.
+- SPARQL und CC0 standen schon in den Abkürzungen des Ecosystems, dort war nichts zu ändern.
+- Die Songs nach „passt“ zeigt nur das Terminal, zum Beurteilen. In die App (Plan B) darf diese Ausgabe nicht.

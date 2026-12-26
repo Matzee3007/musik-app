@@ -204,3 +204,27 @@ test("alle Genres zusammen sind kein Filter", async () => {
   }).vorschlagen();
   expect(vorschlag.filter).toEqual({ von: 1980 });
 });
+
+test("ohne gültige Suche bleibt der Filter leer, eine Rückmeldung hilft weiter", async () => {
+  const text: Nachricht = { role: "assistant", content: "Gern!" };
+  const { chat, anfragen } = modell(
+    text,
+    ruf({ von: "neunzig" }),
+    text,
+    text,
+    ruf({ von: 1980 }),
+  );
+  const gespraech = themengespraech({
+    thema: "Musik",
+    katalog: songs(40, { jahr: 1985 }),
+    chat,
+  });
+  expect(await gespraech.vorschlagen()).toEqual({
+    art: "zu-wenige",
+    filter: {},
+    treffer: 0,
+    songs: [],
+  });
+  expect(anfragen).toHaveLength(4);
+  expect((await gespraech.vorschlagen("ab 1980")).art).toBe("liste");
+});
