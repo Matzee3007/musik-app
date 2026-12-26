@@ -1,17 +1,6 @@
 import { expect, test } from "vitest";
-import { songsSuchen, type KatalogSong } from "@/lib/themenliste/katalog";
-
-const song = (teil: Partial<KatalogSong>): KatalogSong => ({
-  id: "x",
-  titel: "Titel",
-  interpreten: ["Interpret"],
-  jahr: 1990,
-  genres: [],
-  laender: [],
-  sprachen: [],
-  bekanntheit: 5,
-  ...teil,
-});
+import { song } from "../../hilfen/katalog-song";
+import { songsSuchen } from "@/lib/themenliste/katalog";
 
 test("verschiedene Filter gelten gemeinsam, Werte in einem Filter als ODER", () => {
   const a = song({ id: "a", laender: ["DE"], jahr: 1994 });

@@ -141,7 +141,7 @@ export const MINDESTENS = 30, HOECHSTENS = 100, JE_INTERPRET = 5;
 export function listeAus(treffer: readonly KatalogSong[]): KatalogSong[];
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben**
+- [x] **Schritt 1: Fehlschlagende Tests schreiben**
 
 ```ts
 test("höchstens fünf Songs je Interpret, auch bei gemeinsamen Songs", () => {
@@ -155,10 +155,10 @@ test("höchstens 100 Songs, die ersten Treffer zuerst", () => {
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/liste.test.ts`
-- [ ] **Schritt 3: `listeAus` schreiben**
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 2 passed
-- [ ] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list with limits"`
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/liste.test.ts`
+- [x] **Schritt 3: `listeAus` schreiben**
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 2 passed
+- [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list with limits"`
 
 ### Aufgabe 3: Ollama ansprechen
 
