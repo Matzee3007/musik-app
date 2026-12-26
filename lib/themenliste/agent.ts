@@ -21,7 +21,8 @@ export type Vorschlag = {
 
 export type Themengespraech = {
   // Ohne Rückmeldung der erste Vorschlag, danach ändert der DJ damit die letzte Suche.
-  vorschlagen(rueckmeldung?: string): Promise<Vorschlag>;
+  // Scheitert der Aufruf, bleibt das Gespräch auf dem Stand davor. signal bricht ab.
+  vorschlagen(rueckmeldung?: string, signal?: AbortSignal): Promise<Vorschlag>;
 };
 
 const ANWEISUNG =
@@ -164,70 +165,78 @@ export function themengespraech(p: {
   ];
   let gesehen: Suchfilter = {};
   return {
-    async vorschlagen(rueckmeldung) {
-      if (rueckmeldung) {
-        // Der Code hat die Suche des Modells vielleicht ergänzt, das Modell kennt sonst nur seine eigene.
-        const suche =
-          Object.keys(gesehen).length > 0
-            ? `Der DJ sah diese Suche: ${JSON.stringify(gesehen)}. `
-            : "";
-        nachrichten.push({
-          role: "user",
-          content: `${suche}Rückmeldung des DJs: ${rueckmeldung}`,
-        });
-      }
-      let vorschlag: Vorschlag = {
-        art: "zu-wenige",
-        filter: {},
-        treffer: 0,
-        songs: [],
-      };
-      let erste: Suchfilter | undefined;
-      const gesucht = new Set<string>();
-      for (let versuch = 1; versuch <= VERSUCHE_HOECHSTENS; versuch++) {
-        const antwort = await chat(nachrichten, WERKZEUGE);
-        nachrichten.push(antwort);
-        const geprueft = filterPruefen(antwort);
-        if (typeof geprueft === "string") {
-          onVersuch(antwort.tool_calls?.[0]?.function.arguments, 0);
+    async vorschlagen(rueckmeldung, signal) {
+      const davor = nachrichten.length;
+      try {
+        if (rueckmeldung) {
+          // Der Code hat die Suche des Modells vielleicht ergänzt, das Modell kennt sonst nur seine eigene.
+          const suche =
+            Object.keys(gesehen).length > 0
+              ? `Der DJ sah diese Suche: ${JSON.stringify(gesehen)}. `
+              : "";
+          nachrichten.push({
+            role: "user",
+            content: `${suche}Rückmeldung des DJs: ${rueckmeldung}`,
+          });
+        }
+        let vorschlag: Vorschlag = {
+          art: "zu-wenige",
+          filter: {},
+          treffer: 0,
+          songs: [],
+        };
+        let erste: Suchfilter | undefined;
+        const gesucht = new Set<string>();
+        for (let versuch = 1; versuch <= VERSUCHE_HOECHSTENS; versuch++) {
+          signal?.throwIfAborted();
+          const antwort = await chat(nachrichten, WERKZEUGE, signal);
+          nachrichten.push(antwort);
+          const geprueft = filterPruefen(antwort);
+          if (typeof geprueft === "string") {
+            onVersuch(antwort.tool_calls?.[0]?.function.arguments, 0);
+            nachrichten.push({
+              role: "tool",
+              tool_name: WERKZEUG,
+              content: geprueft,
+            });
+            continue;
+          }
+          erste ??= geprueft;
+          const filter = nachbessern(erste, geprueft);
+          // Verglichen wird, was das Modell selbst schickt: Eine vom Code ergänzte Suche ist noch keine Wiederholung.
+          const suche = JSON.stringify(Object.entries(geprueft).sort());
+          const wiederholt = gesucht.has(suche);
+          gesucht.add(suche);
+          const treffer = songsSuchen(katalog, filter);
+          const songs = listeAus(treffer);
+          const genug = songs.length >= MINDESTENS;
+          onVersuch(filter, songs.length);
+          if (songs.length >= vorschlag.songs.length) {
+            vorschlag = {
+              art: genug ? "liste" : "zu-wenige",
+              filter,
+              treffer: treffer.length,
+              songs,
+            };
+          }
           nachrichten.push({
             role: "tool",
             tool_name: WERKZEUG,
-            content: geprueft,
+            content: genug
+              ? `${treffer.length} Treffer. Warte auf den DJ.`
+              : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
+                hinweis(erste),
           });
-          continue;
+          const aenderbar = hat(erste, HERKUNFT) || hat(erste, TITELWOERTER);
+          if (genug || wiederholt || !aenderbar) break;
         }
-        erste ??= geprueft;
-        const filter = nachbessern(erste, geprueft);
-        // Verglichen wird, was das Modell selbst schickt: Eine vom Code ergänzte Suche ist noch keine Wiederholung.
-        const suche = JSON.stringify(Object.entries(geprueft).sort());
-        const wiederholt = gesucht.has(suche);
-        gesucht.add(suche);
-        const treffer = songsSuchen(katalog, filter);
-        const songs = listeAus(treffer);
-        const genug = songs.length >= MINDESTENS;
-        onVersuch(filter, songs.length);
-        if (songs.length >= vorschlag.songs.length) {
-          vorschlag = {
-            art: genug ? "liste" : "zu-wenige",
-            filter,
-            treffer: treffer.length,
-            songs,
-          };
-        }
-        nachrichten.push({
-          role: "tool",
-          tool_name: WERKZEUG,
-          content: genug
-            ? `${treffer.length} Treffer. Warte auf den DJ.`
-            : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
-              hinweis(erste),
-        });
-        const aenderbar = hat(erste, HERKUNFT) || hat(erste, TITELWOERTER);
-        if (genug || wiederholt || !aenderbar) break;
+        gesehen = vorschlag.filter;
+        return vorschlag;
+      } catch (fehler) {
+        // Sonst sähe das Modell beim neuen Versuch dieselbe Rückmeldung doppelt.
+        nachrichten.length = davor;
+        throw fehler;
       }
-      gesehen = vorschlag.filter;
-      return vorschlag;
     },
   };
 }
@@ -255,35 +264,36 @@ function zeitraum({ von, bis }: Suchfilter): string {
   return bis ? `bis ${bis}` : "";
 }
 
-// Was der DJ vor der Freigabe sieht: Filter und Zahlen, nie Titel oder Interpreten (ADR 0007).
-export function vorschlagText(vorschlag: Vorschlag): string {
-  const { art, filter, treffer, songs } = vorschlag;
+// Die Suche in Worten, z. B. „Rock, 1980 bis 1989“. Ohne Filter leer.
+export function suchText(filter: Suchfilter): string {
   const oder = (werte: readonly string[] | undefined, davor = "") =>
     werte?.length ? davor + werte.join(" oder ") : "";
   const titelwoerter = [
     ...(filter.titelwoerter_deutsch ?? []),
     ...(filter.titelwoerter_englisch ?? []),
   ];
-  const suche = [
+  return [
     oder(filter.genres?.map((g) => GENRE_NAMEN[g])),
-    oder(
-      filter.laender?.map((l) => land.of(l) ?? l),
-      "aus ",
-    ),
-    oder(
-      filter.sprachen?.map((s) => sprache.of(s) ?? s),
-      "Sprache ",
-    ),
+    oder(filter.laender?.map((l) => land.of(l) ?? l)),
+    oder(filter.sprachen?.map((s) => (sprache.of(s) ?? s).toLowerCase())),
     zeitraum(filter),
     oder(
       titelwoerter.map((w) => `„${w}“`),
       "im Titel ",
     ),
-  ].filter((teil) => teil !== "");
-  if (suche.length === 0) return "keine brauchbare Suche gefunden";
+  ]
+    .filter((teil) => teil !== "")
+    .join(", ");
+}
+
+// Was der DJ vor der Freigabe sieht: Filter und Zahlen, nie Titel oder Interpreten (ADR 0007).
+export function vorschlagText(vorschlag: Vorschlag): string {
+  const { art, filter, treffer, songs } = vorschlag;
+  const suche = suchText(filter);
+  if (suche === "") return "keine brauchbare Suche gefunden";
   const zahlen =
     art === "liste"
       ? `${songs.length} Songs auf der Liste`
       : `nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig`;
-  return `${suche.join(", ")}: ${treffer.toLocaleString("de-DE")} Treffer, ${zahlen}`;
+  return `${suche}: ${treffer.toLocaleString("de-DE")} Treffer, ${zahlen}`;
 }

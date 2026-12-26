@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
 import { createPortal } from "react-dom";
 
 // Bausteine der Aktionsspalte (docs/adr/0015-gestaltung-aktionsspalte.md): Jeder Screen hat links die Spalte
@@ -177,6 +177,40 @@ export function TextKnopf({
 // Ein Satz Anleitung in der Spalte.
 export function Satz({ children }: { children: React.ReactNode }) {
   return <p className="text-lg leading-snug text-licht/90">{children}</p>;
+}
+
+// Textfeld in der Spalte. Enter wirkt wie der Knopf darunter.
+export function Eingabe({
+  label,
+  wert,
+  platzhalter,
+  onAendern,
+  onEnter,
+}: {
+  label: string;
+  wert: string;
+  platzhalter?: string;
+  onAendern: (wert: string) => void;
+  onEnter: () => void;
+}) {
+  const id = useId();
+  return (
+    <div className="grid gap-2">
+      <label htmlFor={id} className="font-bold">
+        {label}
+      </label>
+      <input
+        id={id}
+        value={wert}
+        placeholder={platzhalter}
+        maxLength={80}
+        autoComplete="off"
+        className="h-[60px] w-full rounded-[10px] border-2 border-licht/80 bg-grund px-4 text-lg outline-fokus placeholder:text-gedaempft focus-visible:border-licht focus-visible:outline-3 focus-visible:outline-offset-3"
+        onChange={(e) => onAendern(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onEnter()}
+      />
+    </div>
+  );
 }
 
 // Auswahlkarte: Die ganze Karte ist ein Knopf mit sichtbarem „Auswählen“, gewählt mit dickem weißem Rand.

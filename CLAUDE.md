@@ -52,10 +52,11 @@ Begründung und Alternativen: `docs/adr/0001-stack.md`.
 
 ```
 app/              Next.js App Router: layout.tsx, page.tsx, globals.css, raum/[code]/ (Handy), ui/ (Ansichten),
-                  callback/ (Rückkehr von der Spotify-Anmeldung), api/erscheinungsjahr/ (MusicBrainz über den Server)
+                  callback/ (Rückkehr von der Spotify-Anmeldung), api/erscheinungsjahr/ (MusicBrainz über den Server),
+                  api/songkatalog/ (Songkatalog für die Themenliste, nur lokal)
 lib/              Spiellogik als reine Funktionen: Rad, Karte, Bingo, Songliste, Spielzüge (spiel.ts);
                   raum/ für Räume (Code, Spieler, Speicher, Kanal über Supabase Realtime),
-                  spotify/ für Anmeldung (PKCE), Playlists und Abspielen,
+                  spotify/ für Anmeldung (PKCE), Playlists (lesen, anlegen), Songsuche und Abspielen,
                   themenliste/ für Songkatalog, Suche und Agent mit Ollama (ADR 0017)
 __tests__/        Vitest-Tests, lib/ für die Spiellogik, hilfen/ für Testhilfen und Nachbauten
 e2e/              Playwright-Tests im Browser gegen das echte Supabase, hilfen/ mit den Bots Tisch und Spieler

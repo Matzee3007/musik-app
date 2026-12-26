@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   Auswahl,
+  Eingabe,
   HauptKnopf,
   NebenKnopf,
   Satz,
@@ -81,4 +82,27 @@ test("Auswahl meldet gewählt über aria-pressed und zeigt Ausgewählt", () => {
   );
   expect(karte.getAttribute("aria-pressed")).toBe("true");
   expect(karte.textContent).toContain("✓ Ausgewählt");
+});
+
+test("Eingabe ist über ihr Label erreichbar, meldet Text und Enter und ist auf 80 Zeichen begrenzt", () => {
+  const onAendern = vi.fn();
+  const onEnter = vi.fn();
+  render(
+    <Eingabe
+      label="Dein Thema"
+      wert="Rock"
+      platzhalter="z. B. Rock der 80er"
+      onAendern={onAendern}
+      onEnter={onEnter}
+    />,
+  );
+  const feld = screen.getByLabelText<HTMLInputElement>("Dein Thema");
+  expect(feld.value).toBe("Rock");
+  expect(feld.maxLength).toBe(80);
+  fireEvent.change(feld, { target: { value: "Rock der 80er" } });
+  expect(onAendern).toHaveBeenCalledWith("Rock der 80er");
+  fireEvent.keyDown(feld, { key: "a" });
+  expect(onEnter).not.toHaveBeenCalled();
+  fireEvent.keyDown(feld, { key: "Enter" });
+  expect(onEnter).toHaveBeenCalledTimes(1);
 });

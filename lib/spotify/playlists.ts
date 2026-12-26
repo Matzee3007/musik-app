@@ -7,6 +7,9 @@ export type Playlist = {
   cover: string | null;
 };
 
+// Daran erkennt die App eine Themenliste (siehe Glossar), auch auf einem anderen Rechner.
+export const THEMENLISTE_BESCHREIBUNG = "Themenliste aus Musik-Bingo";
+
 // Seit Februar 2026 gibt Spotify die Songs nur bei Playlists heraus, die dem DJ gehören oder mit ihm geteilt sind.
 // Bei anderen fehlt "items" meist, bei gefolgten steht es aber da, deshalb zählen Besitzer und "collaborative".
 type PlaylistSeite = {
@@ -15,6 +18,7 @@ type PlaylistSeite = {
     name: string;
     owner: { id: string };
     collaborative?: boolean;
+    description?: string | null;
     items?: { total: number };
     // Spotify schickt bei Playlists ohne Bild null statt einer leeren Liste.
     images?: { url: string }[] | null;
@@ -42,7 +46,11 @@ export async function eigenePlaylists(
           id: p.id,
           name: p.name,
           anzahlSongs: p.items.total,
-          cover: p.images?.[0]?.url ?? null,
+          // Das Cover zeigt Alben aus der Playlist, bei einer Themenliste verriete es dem DJ Songs (ADR 0007).
+          cover:
+            p.description === THEMENLISTE_BESCHREIBUNG
+              ? null
+              : (p.images?.[0]?.url ?? null),
         });
       }
     }

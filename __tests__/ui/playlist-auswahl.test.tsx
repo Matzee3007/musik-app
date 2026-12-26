@@ -18,12 +18,17 @@ const rock: Playlist = {
   cover: null,
 };
 
-function zeigen(playlists: Playlist[] | null, onModusAendern?: () => void) {
+function zeigen(
+  playlists: Playlist[] | null,
+  onModusAendern?: () => void,
+  onThemenliste?: () => void,
+) {
   const handler = { onWaehlen: vi.fn(), onDemo: vi.fn(), onAbmelden: vi.fn() };
   const { container } = render(
     <PlaylistAuswahl
       playlists={playlists}
       onModusAendern={onModusAendern}
+      onThemenliste={onThemenliste}
       {...handler}
     />,
   );
@@ -98,4 +103,37 @@ test("Modus ändern steht nur da, wenn es geht", () => {
 test("Platzhalter zeigt ein Emoji am Namensanfang ganz", () => {
   zeigen([{ ...rock, name: "🎸 Rock" }]);
   expect(screen.getByText("🎸")).toBeDefined();
+});
+
+test("„Themenliste erstellen“ gibt es nur, wenn Themenlisten hier gehen", () => {
+  zeigen([partyhits]);
+  expect(screen.queryByRole("button", { name: /Themenliste/ })).toBeNull();
+});
+
+test("„Themenliste erstellen“ steht vorn, auch ohne eigene Playlist", () => {
+  zeigen([partyhits, rock], undefined, vi.fn());
+  expect(screen.getAllByRole("listitem")[0].textContent).toContain(
+    "Themenliste erstellen",
+  );
+  cleanup();
+  zeigen([], undefined, vi.fn());
+  expect(knopf(/Themenliste erstellen/)).toBeDefined();
+});
+
+test("Themenliste gewählt und Weiter öffnet den Ablauf, eine Playlist hebt die Wahl auf", () => {
+  const onThemenliste = vi.fn();
+  const { onWaehlen } = zeigen([partyhits], undefined, onThemenliste);
+  fireEvent.click(knopf(/Themenliste erstellen/));
+  expect(onThemenliste).not.toHaveBeenCalled();
+  fireEvent.click(knopf(/Weiter/));
+  expect(onThemenliste).toHaveBeenCalledTimes(1);
+  expect(onWaehlen).not.toHaveBeenCalled();
+
+  fireEvent.click(knopf(/Partyhits/));
+  expect(knopf(/Themenliste erstellen/).getAttribute("aria-pressed")).toBe(
+    "false",
+  );
+  fireEvent.click(knopf(/Weiter/));
+  expect(onWaehlen).toHaveBeenCalledWith(partyhits);
+  expect(onThemenliste).toHaveBeenCalledTimes(1);
 });

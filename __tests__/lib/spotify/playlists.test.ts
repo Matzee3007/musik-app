@@ -123,3 +123,24 @@ test("eigenePlaylists liefert das erste Bild als Cover, ohne Bild null", async (
     null,
   ]);
 });
+
+test("eine Themenliste zeigt kein Cover, es verriete Songs", async () => {
+  const images = [{ url: "https://i.scdn.co/a" }];
+  const abruf = spotify(
+    seite(
+      [
+        {
+          ...eigene("p1", 100),
+          description: "Themenliste aus Musik-Bingo",
+          images,
+        },
+        { ...eigene("p2", 30), description: "Für den Sommer", images },
+      ],
+      null,
+    ),
+  );
+  expect((await eigenePlaylists("a1", abruf)).map((p) => p.cover)).toEqual([
+    null,
+    "https://i.scdn.co/a",
+  ]);
+});

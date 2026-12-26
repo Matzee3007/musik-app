@@ -18,13 +18,15 @@ export type Nachricht = {
 export type Chat = (
   nachrichten: readonly Nachricht[],
   werkzeuge: readonly object[],
+  signal?: AbortSignal,
 ) => Promise<Nachricht>;
 
 // Die Meldung ist für den DJ gedacht und sagt, was hilft.
 export class OllamaFehler extends Error {}
 
 export function ollamaChat(abruf: Abruf = fetch): Chat {
-  return async (nachrichten, werkzeuge) => {
+  return async (nachrichten, werkzeuge, signal) => {
+    const zeitlimit = AbortSignal.timeout(TIMEOUT_S * 1000);
     let antwort: Response;
     try {
       antwort = await abruf(ADRESSE, {
@@ -37,7 +39,7 @@ export function ollamaChat(abruf: Abruf = fetch): Chat {
           think: false,
           options: { num_ctx: 8192, temperature: 0.2 },
         }),
-        signal: AbortSignal.timeout(TIMEOUT_S * 1000),
+        signal: signal ? AbortSignal.any([zeitlimit, signal]) : zeitlimit,
       });
     } catch (fehler) {
       if (fehler instanceof DOMException && fehler.name === "TimeoutError") {

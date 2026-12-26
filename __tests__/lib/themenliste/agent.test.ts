@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 import { song } from "../../hilfen/katalog-song";
-import { themengespraech, vorschlagText } from "@/lib/themenliste/agent";
+import {
+  suchText,
+  themengespraech,
+  vorschlagText,
+} from "@/lib/themenliste/agent";
 import { GENRES, type KatalogSong } from "@/lib/themenliste/katalog";
 import type { Chat, Nachricht } from "@/lib/themenliste/ollama";
 
@@ -307,7 +311,7 @@ test("der Vorschlag verrät dem DJ Filter und Zahlen, aber keine Lösung", () =>
     songs: songs(100, { jahr: 1985 }),
   });
   expect(text).toBe(
-    "Rock oder Hip-Hop, aus Deutschland, Sprache Deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
+    "Rock oder Hip-Hop, Deutschland, deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
       "1.623 Treffer, 100 Songs auf der Liste",
   );
 });
@@ -369,4 +373,51 @@ test("ohne gültige Suche bleibt der Filter leer, eine Rückmeldung hilft weiter
   });
   expect(anfragen).toHaveLength(4);
   expect((await gespraech.vorschlagen("ab 1980")).art).toBe("liste");
+});
+
+test("suchText beschreibt die Suche für den DJ, ohne Filter ist er leer", () => {
+  expect(
+    suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 }),
+  ).toBe("Pop, deutsch, 1990 bis 1999");
+  expect(
+    suchText({ genres: ["rock"], laender: ["GB"], von: 1980, bis: 1989 }),
+  ).toBe("Rock, Vereinigtes Königreich, 1980 bis 1989");
+  expect(suchText({})).toBe("");
+});
+
+test("nach einem Fehler sieht das Modell die Rückmeldung beim neuen Versuch nur einmal", async () => {
+  const { chat, anfragen } = modell(ruf({ von: 1990, bis: 1999 }));
+  let aus = false;
+  const gespraech = themengespraech({
+    thema: "Rock",
+    katalog: songs(40, { jahr: 1995 }),
+    chat: async (...p) => {
+      if (aus) throw new Error("Ollama läuft nicht.");
+      return chat(...p);
+    },
+  });
+  await gespraech.vorschlagen();
+  aus = true;
+  await expect(gespraech.vorschlagen("zehn Jahre früher")).rejects.toThrow();
+  aus = false;
+  await gespraech.vorschlagen("zehn Jahre früher");
+  expect(anfragen.at(-1)!.split("zehn Jahre früher")).toHaveLength(2);
+});
+
+test("nach dem Abbrechen fragt der Agent das Modell nicht weiter", async () => {
+  const abbruch = new AbortController();
+  let fragen = 0;
+  const gespraech = themengespraech({
+    thema: "Deutschpop",
+    katalog: [],
+    chat: async () => {
+      fragen++;
+      abbruch.abort();
+      return ruf({ laender: ["DE"] });
+    },
+  });
+  await expect(
+    gespraech.vorschlagen(undefined, abbruch.signal),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(fragen).toBe(1);
 });

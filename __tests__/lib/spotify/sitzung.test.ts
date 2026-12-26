@@ -145,3 +145,24 @@ test("ohne gespeichertes Token gibt es keins, abmelden löscht es", async () => 
   abmelden();
   expect(localStorage.getItem("musik-app:spotify-token")).toBeNull();
 });
+
+test("beim Erneuern bleiben die Rechte erhalten, wenn Spotify sie nicht mitschickt", async () => {
+  localStorage.setItem(
+    "musik-app:spotify-token",
+    JSON.stringify({
+      accessToken: "alt",
+      refreshToken: "r1",
+      ablauf: 0,
+      rechte: "playlist-modify-private",
+    }),
+  );
+  const abruf = vi.fn<Abruf>(async () =>
+    antwort({ access_token: "neu", expires_in: 3600 }),
+  );
+  expect((await gueltigesToken("abc", abruf, 1_000))?.rechte).toBe(
+    "playlist-modify-private",
+  );
+  expect(
+    JSON.parse(localStorage.getItem("musik-app:spotify-token")!).rechte,
+  ).toBe("playlist-modify-private");
+});

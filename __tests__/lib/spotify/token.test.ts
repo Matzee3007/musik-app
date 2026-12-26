@@ -3,6 +3,7 @@ import { antwort } from "../../hilfen/antwort";
 import type { Abruf } from "@/lib/spotify/abruf";
 import {
   codeTauschen,
+  darfPlaylistAnlegen,
   istAbgelaufen,
   tokenErneuern,
   type Token,
@@ -70,4 +71,32 @@ test("istAbgelaufen gilt schon 60 Sekunden vor dem Ablauf", () => {
   const token: Token = { accessToken: "a", refreshToken: "r", ablauf: 100_000 };
   expect(istAbgelaufen(token, 39_999)).toBe(false);
   expect(istAbgelaufen(token, 40_000)).toBe(true);
+});
+
+test("codeTauschen merkt sich, welche Rechte der DJ erlaubt hat", async () => {
+  const abruf = vi.fn<Abruf>(async () =>
+    antwort({
+      access_token: "a1",
+      refresh_token: "r1",
+      expires_in: 3600,
+      scope: "streaming playlist-modify-private",
+    }),
+  );
+  const token = await codeTauschen(
+    { code: "c1", verifier: "v1", clientId: "abc", redirectUri: "x" },
+    abruf,
+  );
+  expect(token.rechte).toBe("streaming playlist-modify-private");
+});
+
+test("Playlists anlegen darf nur ein Token mit dem Recht dazu, ein altes ohne Angabe nicht", () => {
+  const token: Token = { accessToken: "a", refreshToken: "r", ablauf: 0 };
+  expect(
+    darfPlaylistAnlegen({
+      ...token,
+      rechte: "streaming playlist-modify-private",
+    }),
+  ).toBe(true);
+  expect(darfPlaylistAnlegen({ ...token, rechte: "streaming" })).toBe(false);
+  expect(darfPlaylistAnlegen(token)).toBe(false);
 });

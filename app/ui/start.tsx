@@ -2,13 +2,23 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { HauptKnopf, Inhalt, NebenKnopf, Rahmen } from "@/app/ui/aktionsspalte";
+import {
+  Frage,
+  HauptKnopf,
+  Inhalt,
+  NebenKnopf,
+  Rahmen,
+  Satz,
+  Spalte,
+  TextKnopf,
+} from "@/app/ui/aktionsspalte";
 import Buehne from "@/app/ui/buehne";
 import ModusWahl, { MODUS_NAME } from "@/app/ui/modus-wahl";
 import OrtWahl from "@/app/ui/ort-wahl";
 import PlaylistAuswahl from "@/app/ui/playlist-auswahl";
 import RaumKopf from "@/app/ui/raum-kopf";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
+import ThemenlisteAnsicht from "@/app/ui/themenliste-ansicht";
 import TonTeilen from "@/app/ui/ton-teilen";
 import VorbereitenAnsicht, { ZURUECK_LINK } from "@/app/ui/vorbereiten-ansicht";
 import { neuerRaumCode } from "@/lib/raum/code";
@@ -29,10 +39,11 @@ import {
   anmeldungStarten,
   gueltigesToken,
 } from "@/lib/spotify/sitzung";
-import type { Token } from "@/lib/spotify/token";
+import { darfPlaylistAnlegen, type Token } from "@/lib/spotify/token";
 import type { SpielModus } from "@/lib/spiel";
 import { SONGLISTE } from "@/lib/songliste";
 import { supabaseKonfiguriert } from "@/lib/supabase";
+import { themenlisteVerfuegbar } from "@/lib/themenliste/verfuegbar";
 
 export default function Start({
   kanalOeffnen = supabaseRaumKanal,
@@ -49,6 +60,11 @@ export default function Start({
   // null: Spotify hat die Playlists noch nicht geliefert.
   const [playlists, setPlaylists] = useState<Playlist[] | null>(null);
   const [gewaehlt, setGewaehlt] = useState<Playlist | null>(null);
+  // Themenlisten gehen nur auf dem Rechner mit Songkatalog und Ollama (ADR 0017).
+  const [themenlisteGeht, setThemenlisteGeht] = useState(false);
+  const [themenlisteOffen, setThemenlisteOffen] = useState(false);
+  // Eben erstellte Themenlisten: Bei Spotify stehen sie verzögert in der Liste, hier sofort und vorn.
+  const [erstellt, setErstellt] = useState<Playlist[]>([]);
   // Erst der Modus, dann der Ort, dann entsteht der Raum (ADR 0013). null: noch nicht gewählt oder im offenen Raum
   // gerade beim Ändern.
   const [modus, setModus] = useState<SpielModus | null>(null);
@@ -78,6 +94,11 @@ export default function Start({
         return null;
       })
       .then(setToken);
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+    themenlisteVerfuegbar(window.location.hostname).then(setThemenlisteGeht);
   }, [id]);
 
   // Ein Kanal je Raum, sonst bräche bei jedem Neuzeichnen die Verbindung ab.
@@ -131,10 +152,24 @@ export default function Start({
     window.location.assign(await anmeldungStarten(id!));
   }
 
+  // Eine Themenliste dauert länger, deshalb holt sie das Token vor jeder Anfrage frisch.
+  async function tokenHolen(): Promise<string> {
+    const neu = await gueltigesToken(id!);
+    if (!neu) {
+      setToken(null);
+      throw new Error("Die Anmeldung bei Spotify gilt nicht mehr.");
+    }
+    // Nur ein erneuertes Token übernehmen, sonst lüde jede Anfrage die Playlists neu.
+    setToken((alt) => (alt?.accessToken === neu.accessToken ? alt : neu));
+    return neu.accessToken;
+  }
+
   function abmeldenKlick() {
     abmelden();
     setToken(null);
     setPlaylists(null);
+    setErstellt([]);
+    setThemenlisteOffen(false);
     setWeiter(false);
     if (!tischRaum) setModus(null);
   }
@@ -275,6 +310,7 @@ export default function Start({
           setModus(null);
           setWeiter(false);
           setGewaehlt(null);
+          setThemenlisteOffen(false);
         }}
       />
       {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
@@ -322,11 +358,57 @@ export default function Start({
         />
       );
     }
+    const themenlisteZu = () => setThemenlisteOffen(false);
+    if (token && themenlisteOffen) {
+      // Wer sich vor den Themenlisten angemeldet hat, hat das Recht dazu noch nicht gegeben.
+      if (!darfPlaylistAnlegen(token)) {
+        return (
+          <>
+            <Spalte>
+              <Satz>
+                Die App braucht einmalig dein Okay, Playlists anzulegen.
+              </Satz>
+              <HauptKnopf onClick={anmelden}>Neu anmelden</HauptKnopf>
+              <TextKnopf onClick={themenlisteZu}>
+                ← Zurück zu den Playlists
+              </TextKnopf>
+            </Spalte>
+            <Inhalt>
+              <Frage>Themenliste erstellen</Frage>
+              <p className="max-w-md text-gedaempft">
+                Nach dem Anmelden wählst du „Themenliste erstellen“ noch einmal.
+              </p>
+            </Inhalt>
+          </>
+        );
+      }
+      return (
+        <ThemenlisteAnsicht
+          tokenHolen={tokenHolen}
+          onGespeichert={(neue) => setErstellt((alte) => [neue, ...alte])}
+          onFertig={(neue) => {
+            setGewaehlt(neue);
+            themenlisteZu();
+          }}
+          onAbgelehnt={abmeldenKlick}
+          onZurueck={themenlisteZu}
+        />
+      );
+    }
+    const erstellteIds = new Set(erstellt.map((p) => p.id));
     return (
       <PlaylistAuswahl
-        playlists={playlists}
+        playlists={
+          playlists && [
+            ...erstellt,
+            ...playlists.filter((p) => !erstellteIds.has(p.id)),
+          ]
+        }
         hinweis={unerreichbarHinweis}
         onModusAendern={raum ? () => setModus(null) : undefined}
+        onThemenliste={
+          themenlisteGeht ? () => setThemenlisteOffen(true) : undefined
+        }
         onWaehlen={setGewaehlt}
         onDemo={() => setDemo(true)}
         onAbmelden={abmeldenKlick}
