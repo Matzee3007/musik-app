@@ -107,6 +107,8 @@ test("falsche Eingaben des Modells brechen nicht ab, das Modell erfährt den Feh
     [ruf({ genres: ["deutschpop"] }), "genres"],
     [ruf({ von: "neunzig" }), "von"],
     [ruf({ laender: ["Deutschland"] }), "laender"],
+    [ruf({ titelwoerter_deutsch: ["-"] }), "titelwoerter_deutsch"],
+    [ruf({ titelwoerter_englisch: [" "] }), "titelwoerter_englisch"],
     [ruf({}), "Filter"],
     [ruf("Regen"), "Filter"],
     [ruf({ von: 1980 }, "songs_loeschen"), "suche_vorschlagen"],

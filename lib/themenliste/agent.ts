@@ -75,8 +75,9 @@ const LISTEN: Partial<Record<string, RegExp>> = {
   genres: new RegExp(`^(${GENRES.join("|")})$`),
   laender: /^[A-Z]{2}$/,
   sprachen: /^[a-z]{2}$/,
-  titelwoerter_deutsch: /./,
-  titelwoerter_englisch: /./,
+  // Ohne Buchstaben oder Ziffer bliebe vom Titelwort nichts übrig, und die Suche träfe alle Songs.
+  titelwoerter_deutsch: /[\p{L}\p{N}]/u,
+  titelwoerter_englisch: /[\p{L}\p{N}]/u,
 };
 
 // Das Modell kann alles Mögliche schicken. Liefert den geprüften Filter oder als Text, was falsch ist.
