@@ -180,7 +180,8 @@ export function themengespraech(p: {
             ? `${treffer.length} Treffer. Warte auf den DJ.`
             : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
               ohneEinenFilter(katalog, filter) +
-              " Schlage eine Suche mit weniger oder anderen Filtern vor, die noch zum Thema passt.",
+              " Schlage eine Suche mit weniger oder anderen Filtern vor, die noch zum Thema passt. " +
+              "Behalte den Zeitraum und was der DJ verlangt hat, lass eher genres weg.",
         });
         if (genug) break;
       }

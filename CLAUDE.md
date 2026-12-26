@@ -55,11 +55,14 @@ app/              Next.js App Router: layout.tsx, page.tsx, globals.css, raum/[c
                   callback/ (Rückkehr von der Spotify-Anmeldung), api/erscheinungsjahr/ (MusicBrainz über den Server)
 lib/              Spiellogik als reine Funktionen: Rad, Karte, Bingo, Songliste, Spielzüge (spiel.ts);
                   raum/ für Räume (Code, Spieler, Speicher, Kanal über Supabase Realtime),
-                  spotify/ für Anmeldung (PKCE), Playlists und Abspielen
+                  spotify/ für Anmeldung (PKCE), Playlists und Abspielen,
+                  themenliste/ für Songkatalog, Suche und Agent mit Ollama (ADR 0017)
 __tests__/        Vitest-Tests, lib/ für die Spiellogik, hilfen/ für Testhilfen und Nachbauten
 e2e/              Playwright-Tests im Browser gegen das echte Supabase, hilfen/ mit den Bots Tisch und Spieler
 specs/            Testpläne der Playwright-Agents (.claude/agents/playwright-test-*.md)
-scripts/          Assistenten für Einrichtungen von Hand (supabase-einrichten.sh)
+scripts/          Assistenten für Einrichtungen von Hand (supabase-einrichten.sh), Befehle für die Themenliste
+                  (songkatalog.ts, themenliste.ts)
+daten/            Songkatalog aus Wikidata, nicht im Repo (npm run songkatalog)
 portraet/         Projekt-Porträt als Artifact (index.html, data.json), erzeugt vom Skill portraet-bauen (Ecosystem)
 docs/             Obsidian-Vault: adr/, journal/, plaene/, tools/
 .github/          workflows/ci.yml: CI mit GitHub Actions, dependabot.yml: PRs für neue Paketversionen
@@ -87,6 +90,8 @@ npm run build              # Produktionsfassung bauen
 npm run check              # die Prüfungen ohne Build: lint, format:check, typecheck, test
 npm run e2e                # Playwright, nur lokal: braucht Supabase in .env.local, nicht in der CI
 npx playwright test --repeat-each=3   # jeden Browser-Test dreimal, nach Änderungen am Raum
+npm run songkatalog        # Songkatalog aus Wikidata laden, 10 bis 16 Minuten, einmalig je Rechner
+npm run themenliste -- 'Rock der 80er'   # Themenliste im Terminal, braucht Ollama und den Songkatalog
 gh pr checks <nr>          # CI-Ergebnis eines PRs (GitHub Actions)
 ```
 

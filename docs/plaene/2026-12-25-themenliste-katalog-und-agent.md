@@ -275,7 +275,7 @@ Interpreten von dort kommt (Coverversionen). Genres über ihre Untergenres (`P27
 abbilden. Titel: englisch, sonst `mul`, sonst deutsch. Jahr: das früheste. Ohne Titel, Interpret oder Jahr fällt der
 Song weg.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben** (`abruf` antwortet je nach Abfragetext, `warten` tut nichts)
+- [x] **Schritt 1: Fehlschlagende Tests schreiben** (`abruf` antwortet je nach Abfragetext, `warten` tut nichts)
 
 | Test | Prüfung |
 |---|---|
@@ -285,14 +285,19 @@ Song weg.
 | „versucht es bei 429 und 500 erneut“ | zwei Fehler, dann Erfolg: Ergebnis stimmt, `warten` bekam 10000 und 20000 |
 | „gibt nach vier Versuchen auf“ | Fehler `Wikidata antwortet nicht (500). Versuche es später erneut.` |
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/wikidata.test.ts`
-- [ ] **Schritt 3: `katalogLaden` schreiben**
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 5 passed
-- [ ] **Schritt 5: `scripts/songkatalog.ts` schreiben:** zeigt den Fortschritt, schreibt erst nach dem vollständigen Lauf
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/wikidata.test.ts`
+- [x] **Schritt 3: `katalogLaden` schreiben**
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 5 passed
+- [x] **Schritt 5: `scripts/songkatalog.ts` schreiben:** zeigt den Fortschritt, schreibt erst nach dem vollständigen Lauf
   nach `daten/songkatalog.json.neu` und benennt dann um. So bleibt der alte Katalog bei einem Abbruch erhalten.
-- [ ] **Schritt 6: Echter Lauf:** `npm run songkatalog`, erwartet: rund 34.000 Songs und 5 MB in etwa 16 Minuten.
+- [x] **Schritt 6: Echter Lauf:** `npm run songkatalog`, erwartet: rund 34.000 Songs und 5 MB in etwa 16 Minuten.
   Danach einen zweiten Lauf nach einigen Sekunden mit Strg+C abbrechen: `daten/songkatalog.json` ist unverändert (`shasum` vorher und nachher gleich).
-- [ ] **Schritt 7: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add song catalog from Wikidata"`
+- [x] **Schritt 7: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add song catalog from Wikidata"`
+
+**Ergebnis (2026-12-26):** 34.083 Songs, 5,3 MB, 9:28 Minuten. Ein erster Lauf brach nach 81 Minuten ab, weil der Mac
+zugeklappt war und schlief. Abbruch mit SIGINT (wie Strg+C): Katalog unverändert.
+**Abweichung:** ein sechster Test (Zeitlimit und abgeschnittene Antwort). Die Länderregel hilft nicht bei jedem Song:
+„My Heart Will Go On“ steht weiter unter SE.
 
 ### Aufgabe 6: Thema im Terminal und Abnahme
 
@@ -302,17 +307,31 @@ Song weg.
 
 **Schnittstellen, nutzt:** `themengespraech`, `vorschlagText`, `ollamaChat`, `KatalogSong`
 
-- [ ] **Schritt 1: `scripts/themenliste.ts` schreiben.** `npm run themenliste -- 'Rock der 80er'` zeigt jeden Versuch des
+- [x] **Schritt 1: `scripts/themenliste.ts` schreiben.** `npm run themenliste -- 'Rock der 80er'` zeigt jeden Versuch des
   Agenten und den Vorschlag, dann wartet es auf eine Eingabe: leer heißt „passt“ (nur ab 30 Songs), Text geht als
   Rückmeldung an den Agenten. Nach „passt“ zeigt es die Songs. Das ist nur hier im Terminal so, zum Beurteilen; die App
   in Plan B zeigt sie nicht. Fehlt der Katalog: `Der Songkatalog fehlt. Lade ihn mit: npm run songkatalog`. Fehlt das
   Thema: ein Beispielaufruf. Beides endet mit Exit-Code 1.
-- [ ] **Schritt 2: Abnahme messen** mit „Rock der 80er“, „Songs über Regen“, „Deutschpop der 90er“ (Rückmeldung „nur aus
+- [x] **Schritt 2: Abnahme messen** mit „Rock der 80er“, „Songs über Regen“, „Deutschpop der 90er“ (Rückmeldung „nur aus
   Deutschland“) und zwei Themen des Entwicklers. Erwartet: jeder Vorschlag in unter 15 Sekunden, mindestens 30 Songs,
   und bei vier von fünf Themen passen mindestens 45 der ersten 50 Songs.
 - [ ] **Schritt 3: Fehlerfälle von Hand:** Ollama beenden und den Befehl starten, erwartet: `Ollama läuft nicht. Starte die
   Ollama-App.`
-- [ ] **Schritt 4: Doku ergänzen** (Dateien oben), Messwerte aus Schritt 2 in diesen Plan eintragen
-- [ ] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list command"`
+- [x] **Schritt 4: Doku ergänzen** (Dateien oben), Messwerte aus Schritt 2 in diesen Plan eintragen
+- [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list command"`
 - [ ] **Schritt 6: Der Entwickler probiert es im eigenen Terminal aus, liest die fünf Listen** und
   entscheidet, ob sie gut genug für Plan B sind.
+
+**Messung (2026-12-26), neuer Katalog, erste 50 Songs von Claude grob eingeschätzt:**
+
+| Thema | Zeit je Vorschlag | Songs | Passend |
+|---|---|---|---|
+| Rock der 80er | 7,0 s mit Kaltstart | 100 | überwiegend, einzelne Pop-Songs, Grenzfall |
+| Songs über Regen | 10,1 s | 100 | alle mit Regen im Titel |
+| Deutschpop der 90er | 6,8 bis 29,1 s | 29 bis 100 | nein: nur 37 deutschsprachige Songs der 90er im Katalog |
+| Hip Hop/Rap von 1990 bis 2026 | 3,0 s | 100 | rund 35 bis 40 von 50, dazu Pop mit Rap-Anteil |
+| All Time Klassiker | 4,0 s | 100 | fast alle |
+
+**Das Ziel „vier von fünf Themen mit 45 passenden Songs“ und „unter 15 Sekunden“ ist nicht erreicht.** Ein Aufruf lief
+außerdem ins Zeitlimit von 120 s, weil dem Mac Speicher fehlte. Schritt 3 (Ollama beenden) ist nur gegen einen
+geschlossenen Port geprüft, nicht mit beendeter App.
