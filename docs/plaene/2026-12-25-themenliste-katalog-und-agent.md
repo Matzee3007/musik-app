@@ -179,7 +179,7 @@ export function ollamaChat(abruf?: Abruf): Chat;
 Anfrage: `POST http://127.0.0.1:11434/api/chat` mit `model`, `messages`, `tools`, `stream: false`, `think: false`,
 `options: { num_ctx: 8192, temperature: 0.2 }` und 120 s Timeout.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben** (nachgebaute Antworten mit `antwort` aus `__tests__/hilfen/antwort.ts`)
+- [x] **Schritt 1: Fehlschlagende Tests schreiben** (nachgebaute Antworten mit `antwort` aus `__tests__/hilfen/antwort.ts`)
 
 | Test | Prüfung |
 |---|---|
@@ -188,10 +188,10 @@ Anfrage: `POST http://127.0.0.1:11434/api/chat` mit `model`, `messages`, `tools`
 | „Modell fehlt“ (Status 404) | `OllamaFehler` mit `Das Modell fehlt. Lade es mit: ollama pull qwen3.5:9b` |
 | „Ollama antwortet nicht“ (`abruf` wirft `DOMException` mit Name `TimeoutError`) | `OllamaFehler` mit `Ollama hat nach 120 Sekunden nicht geantwortet.` |
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/ollama.test.ts`
-- [ ] **Schritt 3: `ollamaChat` schreiben**
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 4 passed
-- [ ] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add Ollama chat client"`
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/ollama.test.ts`
+- [x] **Schritt 3: `ollamaChat` schreiben**
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 4 passed
+- [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add Ollama chat client"`
 
 ### Aufgabe 4: Agentenschleife mit dem DJ
 
