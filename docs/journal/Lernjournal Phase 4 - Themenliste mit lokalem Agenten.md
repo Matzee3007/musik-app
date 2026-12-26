@@ -24,7 +24,15 @@ Fortsetzung von [[Lernjournal Phase 4 - Notizen in der Auflösung]]. Gehört zu 
 - [x] `plan-pruefer`: kein Funktionsfehler, eine Testlücke geschlossen, Abweichungen im Plan nachgetragen.
 - [x] `/code-review low 136`: 1 Fund (Titelwort „-“ hätte alle Songs getroffen), behoben mit Test.
 - [x] PR #136 gemergt, 570 Tests, `checks.sh` und CI grün.
-- [ ] Plan B: Themenliste als private Spotify-Playlist und Eintrag „Themenliste erstellen“ in der App.
+- [x] Agent behält beim Nachbessern, was die erste Suche verlangt (PR #139).
+- [x] Klassiker: Playlists und Hörerzahlen gemessen, Reihenfolge nach Wikipedia-Sprachen behalten,
+  [[0018-klassiker-nach-wikipedia-sprachen|ADR 0018]] (PR #140).
+- [x] Spotify-Quote gemessen: 184 von 192 Songs aus fünf Themen gefunden, 183 mit der ersten Suche.
+- [x] Plan B [[2026-12-26-themenliste-in-der-app]]: Mock, Versuch mit Testplaylist, zehn Aufgaben testgetrieben.
+  „Themenliste erstellen“ legt jetzt aus der App eine Spotify-Playlist an (PR #141).
+- [x] Abnahme mit dem echten Spotify-Konto: „hat alles wunderbar geklappt“.
+- [x] `plan-pruefer`: zwei Testlücken, geschlossen. `/code-review medium 141`: 6 Funde, alle mit Tests behoben.
+- [x] Endstand: 653 Tests, 25 Browser-Tests und CI grün.
 
 ## Entscheidungen
 
@@ -42,6 +50,14 @@ Fortsetzung von [[Lernjournal Phase 4 - Notizen in der Auflösung]]. Gehört zu 
 | Technik | Zählt das Modell alle Genres auf, gilt das als kein Filter | sonst fehlen Songs ohne Genre-Angabe | Entwickler |
 | Technik | Ein Land zählt nur, wenn mindestens die Hälfte der Interpreten von dort kommt | Coverversionen verfälschen das Land, im Plan unter „Aufgetaucht“ genannt | Entwickler |
 | Betrieb | `songkatalog` läuft mit `caffeinate -i`, also nur auf macOS | ein Lauf brach im Ruhezustand ab | Entwickler |
+| Produkt | Klassiker bleiben nach Wikipedia-Sprachen sortiert. Ersetzt „viel gespielt und oft in Playlists“ oben | [[0018-klassiker-nach-wikipedia-sprachen\|ADR 0018]] | Entwickler |
+| Design | Themenliste auf eigenen Seiten, Eingabefeld links in der Aktionsspalte | [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
+| Produkt | Fehlt ein Song bei Spotify, rückt der nächste nach, unter 30 entsteht keine Playlist | [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
+| Produkt | Die Playlist ist öffentlich, die App sagt es vor „Passt“ | Spotify ignoriert `public: false`, [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
+| Produkt | Themenlisten zeigen in der Auswahl einen Buchstaben statt des Covers | Das Cover verrät Songs, [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
+| Design | Länder ohne „aus“: „Rock, Vereinigtes Königreich, 1980 bis 1989“ | „aus Vereinigtes Königreich“ ist falsches Deutsch und stand im Namen der Playlist | Entwickler |
+| Technik | Songs mit `PUT` in die Playlist setzen statt mit `POST` anhängen | ein neuer Versuch verdoppelt dann nichts | Entwickler |
+
 
 ## Befehle: Themenliste
 
@@ -69,6 +85,17 @@ gh pr merge 136 --merge --delete-branch --match-head-commit <sha>
 - `pmset -g log`: Protokoll des Macs über Ruhezustand und Aufwachen. Zeigte, warum das Laden abbrach.
 - `caffeinate -i`: hält den Mac wach, solange der Befehl läuft. Hilft nicht bei zugeklapptem Deckel.
 - `--match-head-commit`: merged nur, wenn der Branch noch genau auf dem geprüften Commit steht.
+## Befehle: Testen und Mergen
+
+```bash
+npx vitest run __tests__/ui/themenliste-ansicht.test.tsx
+gh pr checks 141 --watch
+gh pr merge 141 --merge --delete-branch
+```
+
+- `npx vitest run <datei>`: nur eine Testdatei ausführen, schneller als alle Tests in der Rot-Grün-Schleife.
+- `gh pr checks <nr> --watch`: wartet, bis die CI fertig ist. Erst danach mergen.
+
 
 ## Neu gelernt
 
@@ -97,6 +124,26 @@ hat nicht ein besserer Prompt, sondern eine weitere Angabe: das Genre der Interp
 
 Eine Codezeile absichtlich kaputt machen, dann muss ein Test rot werden. So fiel auf, dass kein Test die Grenze von
 30 Songs prüfte.
+### OAuth-Scope nachträglich erweitern
+
+Ein Scope ist ein Recht, das die App bei der Anmeldung erbittet. Kommt eins dazu, haben alte Anmeldungen es nicht. Die App
+merkt sich deshalb die erlaubten Rechte beim Token und bittet nur dann um eine neue Anmeldung, wenn sie das Recht braucht.
+
+### Status 429 und `Retry-After`
+
+429 heißt „zu viele Anfragen“. Im Header `Retry-After` sagt Spotify, wie viele Sekunden man warten soll. Meldet es
+`QUOTA_EXCEEDED`, hilft kurzes Warten nicht, dann bricht die App mit einer Meldung ab.
+
+### `AbortSignal`
+
+Ein Signal, mit dem man eine laufende Anfrage abbricht. Vorher ignorierte die App nach „Abbrechen“ nur die späte Antwort,
+die Anfrage an Ollama lief weiter.
+
+### Abnahme und Review finden Verschiedenes
+
+Bei der Abnahme klappte alles. Das Review fand danach noch sechs Fehler, alle abseits des normalen Wegs: abgelehnte
+Anmeldung, Abbruch, neuer Versuch, geschlossener Raum.
+
 
 ## Fehler und Lösungen
 
@@ -127,6 +174,20 @@ Eine Codezeile absichtlich kaputt machen, dann muss ein Test rot werden. So fiel
 - **Ursache:** Die Suche nach vorhandenen Einträgen war auf 20 Zeilen gekürzt, die beiden standen weiter unten.
 - **Lösung:** Branch gelöscht, er war nie gepusht.
 - **Prüfen:** `grep -nE 'SPARQL|CC0' ~/claude-ecosystem/docs/Abkürzungen.md`, ungekürzt.
+### Spotify legt die Playlist trotz `public: false` öffentlich an
+
+- **Wo:** Versuch mit einer Testplaylist vor Plan B.
+- **Ursache:** bekanntes Problem bei Spotify, auch `PUT` mit `public: false` antwortet mit 200 und ändert nichts.
+- **Lösung:** öffentlich akzeptiert, die App weist vor dem Anlegen darauf hin.
+- **Prüfen:** Hinweistext beim Vorschlag, geprüft in `__tests__/ui/themenliste-ansicht.test.tsx`.
+
+### `Code style issues found in the above file` bei `mock.html`
+
+- **Wo:** `bash checks.sh` vor dem ersten Commit zu Plan B.
+- **Ursache:** Prettier prüft auch HTML in `docs/`, nur Markdown ist ausgenommen.
+- **Lösung:** `npx prettier --write docs/plaene/2026-12-26-themenliste-erstellen/mock.html`.
+- **Prüfen:** `bash checks.sh` → `alles grün`.
+
 
 ## Aus dem Chat
 
@@ -134,13 +195,14 @@ Eine Codezeile absichtlich kaputt machen, dann muss ein Test rot werden. So fiel
 
 ## Offene Fragen
 
-- Woher weiß die App, welche Songs viel gespielt werden oder oft in Playlists stehen? Der Songkatalog kennt nur die Zahl
-  der Wikipedia-Sprachen.
-- Wie findet Plan B den richtigen Song bei Spotify, wenn als erster Interpret eine Coverversion steht („Land of
-  Confusion“: Disturbed vor Genesis)?
-- Wie viele der Songs einer Themenliste findet Spotify überhaupt? Noch nicht gemessen.
+- Wie hoch ist das Kontingent von Spotify für die Suche? Spotify veröffentlicht es nicht. Eine Themenliste braucht rund 100
+  Suchen, höchstens 150.
+- Steht die öffentliche Playlist im Spotify-Profil des DJs, wo Mitspieler sie finden könnten? Nicht geprüft.
+
+Beantwortet: Den richtigen Song findet die App über Titel und einen beliebigen der Interpreten aus dem Katalog, die Quote
+steht oben.
 
 ## Nächste Schritte
 
-1. Die zwei noch nicht gebauten Entscheidungen oben umsetzen (Klassiker, Genre beim Nachbessern).
-2. Plan B: zuerst ein Mock für „Themenliste erstellen“, dann der Plan.
+1. Die Themenliste an einem Spieleabend benutzen.
+2. Die nächste eigene Idee aus der Roadmap wählen.

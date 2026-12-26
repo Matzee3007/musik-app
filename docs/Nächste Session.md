@@ -12,7 +12,7 @@ Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #138, Entscheidungen zur Themenliste)
+- **Branch:** `main` (nach dem Merge von PR #142, Journal und Übergabe)
 - **Offene PRs:** keine
 - **Nicht committet:** nichts. Der Songkatalog `daten/songkatalog.json` liegt nur auf diesem Mac (per `.gitignore`
   ausgeschlossen, neu laden mit `npm run songkatalog`)
@@ -29,32 +29,26 @@ Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
    `git pull` holt den Stand von GitHub, `claude` startet die Session.
 
-2. Nur für die Themenliste: die Ollama-App öffnen. Ohne sie meldet der Agent `Ollama läuft nicht.`
+2. Nur für die Themenliste: die Ollama-App öffnen, erst dann die App laden. Ohne Ollama fehlt der Eintrag „Themenliste
+   erstellen“.
+
+## Wartet auf dich
+
+- [ ] Testplaylist löschen (blockiert: nichts)
+  - Ort: Spotify, Playlist „Musik-Bingo Test“
+  - Erwartet: Sie fehlt danach in der Playlist-Auswahl der App.
+- [ ] Unbenutzten Schlüssel entfernen (blockiert: nichts)
+  - Ort: `.env.local` im Projektordner, die Zeile mit `LISTENBRAINZ_TOKEN`. Claude darf die Datei nicht öffnen.
+  - Erwartet: Die App läuft unverändert, kein Code nutzt ListenBrainz.
 
 ## Womit es weitergeht
 
-**Phase 4 – Eigene Ideen** läuft weiter. Die **Themenliste** funktioniert im Terminal (Plan A
-[[2026-12-25-themenliste-katalog-und-agent]] abgeschlossen, PR #136, [[0017-themenliste-mit-lokalem-agenten|ADR 0017]]).
+**Phase 4 – Eigene Ideen** läuft weiter. Die **Themenliste** ist fertig: Plan B [[2026-12-26-themenliste-in-der-app]]
+abgeschlossen (PR #141), vom Entwickler mit seinem Spotify-Konto abgenommen. Danach behob Claude sechs Review-Funde,
+geprüft mit nachgebautem Spotify.
 
-**Zuerst zwei Entscheidungen des Entwicklers vom 2026-12-26 umsetzen**, der Code macht es noch anders
-(`lib/themenliste/agent.ts`):
-
-- **Genre beim Nachbessern:** Findet der Agent zu wenig, darf er das Genre nur weglassen, wenn das Thema kein Genre
-  verlangt. Bei „Deutschpop“ oder „Rock“ bleibt es. Reicht es dann nicht für 30 Songs, meldet er „zu wenige“, und der DJ
-  entscheidet. Danach die fünf Abnahmethemen neu messen.
-- **Klassiker** sind viel gespielte Songs, die oft in Playlists vorkommen, vor allem in solchen, die „Klassiker“ heißen.
-  Bisher heißt es: 1950 bis 2000, die mit den meisten Wikipedia-Sprachen zuerst. Der Katalog kennt keine Abspielzahlen.
-  Erst eine Quelle dafür suchen und ihre Bedingungen lesen, dann entscheiden. Idee, ungeprüft: offene Hördaten von
-  ListenBrainz. Die KI darf keine Spotify-Daten sehen (ADR 0017).
-
-Danach **Plan B**: die Liste als private Spotify-Playlist anlegen und „Themenliste erstellen“ in der App.
-
-1. Mock für „Themenliste erstellen“ in der Playlist-Auswahl (`mock-bauer`), Freigabe abwarten.
-2. Riskantestes zuerst messen: Wie viele Songs einer Themenliste findet Spotify? Der erste Interpret im Katalog kann eine
-   Coverversion sein („Land of Confusion“: Disturbed vor Genesis).
-3. Plan mit `plan-schreiben`. Schon bekannt: neues Recht `playlist-modify-private`, höchstens 100 Songs je Anfrage, der
-   Eintrag erscheint nur auf dem Mac mit erreichbarem Ollama, die App zeigt vor dem Spiel keine Titel
-   ([[0007-keine-songliste-vor-dem-spiel|ADR 0007]]).
+**Zuerst fragen, was als Nächstes kommt.** Offen aus der Roadmap: Scoreboard über einen Spieleabend, weitere Kategorien,
+Tisch ganz am Handy, dazu die aus Phase 3 verschobenen Punkte.
 
 **Ältere anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
@@ -95,8 +89,8 @@ Danach die weiteren Punkte:
 5. **`.github/dependabot.yml` nachziehen** (ein PR mit `/code-review`): `npm-klein` mit `exclude-patterns` für `next`
    und `react`, `cooldown` mit `default-days: 7`.
 6. **Aus [[Engineering for Vibe Coders - Auswertung]], ungeprüft:** Lädt ein Client nach einer Unterbrechung von
-   Supabase Realtime den ganzen Stand neu (Artikel 84, 132)? Wird bei HTTP 429 von Spotify `Retry-After` beachtet
-   (Artikel 38)?
+   Supabase Realtime den ganzen Stand neu (Artikel 84, 132)? Bei HTTP 429 beachtet die App `Retry-After` nur
+   beim Erstellen von Themenlisten (`geduldigAbrufen`), nicht bei den übrigen Anfragen an Spotify (Artikel 38).
 7. **Restpunkte**, wenn Zeit ist: `app/ui/vorbereiten-ansicht.tsx` (`tokenHolen`) ohne Netz, Karte im Querformat oder
    auf dem Tablet, `e2e/raum.spec.ts` beobachten, Funde aus PR #24 und PR #20, `noUncheckedIndexedAccess`.
    `portraet/data.json` nennt noch den gelöschten Hook. Nach dem Merge von PR #110 evtl. überflüssig, erst fragen: die
@@ -106,6 +100,5 @@ Danach die weiteren Punkte:
 
 ## Passende Skills
 
-- `plan-schreiben`: Plan B in kleine, prüfbare Aufgaben schneiden
-- `tdd`: Plan B umsetzen
-- `grill-with-docs`: falls beim Mock offene Fragen zur Oberfläche auftauchen
+- `grill-with-docs`: die nächste Idee aus der Roadmap klären
+- `plan-schreiben`: danach in kleine, prüfbare Aufgaben schneiden
