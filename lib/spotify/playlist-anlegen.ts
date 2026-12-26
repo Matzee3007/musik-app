@@ -8,6 +8,7 @@ import { THEMENLISTE_BESCHREIBUNG } from "@/lib/spotify/playlists";
 const NAME_HOECHSTENS = 100;
 
 async function senden<T>(
+  method: "POST" | "PUT",
   pfad: string,
   body: object,
   accessToken: string,
@@ -16,7 +17,7 @@ async function senden<T>(
   const antwort = await geduldigAbrufen(
     `https://api.spotify.com/v1${pfad}`,
     {
-      method: "POST",
+      method,
       headers: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
@@ -36,6 +37,7 @@ export async function playlistErstellen(
   umgebung?: Umgebung,
 ): Promise<string> {
   const { id } = await senden<{ id: string }>(
+    "POST",
     "/me/playlists",
     {
       name: name.slice(0, NAME_HOECHSTENS),
@@ -48,14 +50,16 @@ export async function playlistErstellen(
   return id;
 }
 
-// Spotify nimmt höchstens 100 Songs je Anfrage, mehr hat eine Themenliste nie.
-export async function songsHinzufuegen(
+// Ersetzt den Inhalt der Playlist: Geht nur die Antwort verloren, verdoppelt ein neuer Versuch keine Songs. Spotify nimmt
+// höchstens 100 Songs je Anfrage, mehr hat eine Themenliste nie.
+export async function songsSetzen(
   playlistId: string,
   trackIds: string[],
   accessToken: string,
   umgebung?: Umgebung,
 ): Promise<void> {
   await senden(
+    "PUT",
     `/playlists/${playlistId}/items`,
     { uris: trackIds.map((id) => `spotify:track:${id}`) },
     accessToken,

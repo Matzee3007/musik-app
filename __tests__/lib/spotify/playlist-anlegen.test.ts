@@ -1,10 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { antwort } from "../../hilfen/antwort";
 import type { Abruf } from "@/lib/spotify/abruf";
-import {
-  playlistErstellen,
-  songsHinzufuegen,
-} from "@/lib/spotify/playlist-anlegen";
+import { playlistErstellen, songsSetzen } from "@/lib/spotify/playlist-anlegen";
 
 const spotify = (body: object, status = 201) =>
   vi.fn<Abruf>(async () => antwort(body, status));
@@ -36,14 +33,14 @@ test("ein langer Name wird auf 100 Zeichen gekürzt", async () => {
   expect(gesendet(abruf).body.name).toHaveLength(100);
 });
 
-test("fügt alle Songs in einer Anfrage hinzu", async () => {
+test("setzt alle Songs in einer Anfrage, eine Wiederholung verdoppelt nichts", async () => {
   const abruf = spotify({ snapshot_id: "s" });
   const ids = Array.from({ length: 100 }, (_, i) => `t${i}`);
-  await songsHinzufuegen("p1", ids, "a1", { abruf });
+  await songsSetzen("p1", ids, "a1", { abruf });
   expect(abruf).toHaveBeenCalledTimes(1);
   expect(gesendet(abruf)).toEqual({
     url: "https://api.spotify.com/v1/playlists/p1/items",
-    method: "POST",
+    method: "PUT",
     body: { uris: ids.map((id) => `spotify:track:${id}`) },
   });
 });
@@ -55,6 +52,6 @@ test("ohne das Recht kommt SpotifyFehler 403", async () => {
     fehler,
   );
   await expect(
-    songsHinzufuegen("p1", ["t1"], "a1", { abruf }),
+    songsSetzen("p1", ["t1"], "a1", { abruf }),
   ).rejects.toMatchObject(fehler);
 });

@@ -74,7 +74,7 @@ Hintergrund-Tab, den Chrome vermutlich bremst. Die Beschreibung der Playlist lie
 | Dienst | Timeout | Bei Ausfall | Grenze des Tarifs | Wiederholung | Bedingungen |
 |---|---|---|---|---|---|
 | Spotify Suche | 15 s | Meldung, „Nochmal versuchen“ | Rate Limit und ein Kontingent je Entwicklerkonto, beide Zahlen unveröffentlicht. Bei `QUOTA_EXCEEDED` kann die Sperre lang dauern | sicher (nur Lesen), bei 429 bis zu 3-mal nach `Retry-After` | Spiele sind laut Developer Policy verboten, bewusst in Kauf genommen ([[0009-spotify-regeln-bewusst-privat\|ADR 0009]]) |
-| Spotify Playlist anlegen | 15 s | Meldung, „Nochmal versuchen“ | höchstens 100 Songs je Anfrage | bei 429 sicher. Geht die Antwort verloren, kann eine leere Playlist übrig bleiben | wie oben |
+| Spotify Playlist anlegen | 15 s | Meldung, „Nochmal versuchen“ | höchstens 100 Songs je Anfrage | bei 429 sicher, das Setzen der Songs immer. Geht beim Erstellen die Antwort verloren, kann eine leere Playlist übrig bleiben | wie oben |
 | Ollama (lokal) | 120 s je Antwort | Meldung mit Hilfe | Arbeitsspeicher | keine | läuft auf dem eigenen Mac |
 
 ## Dateien
@@ -195,13 +195,13 @@ export function auffuellen(p: {
 export const THEMENLISTE_BESCHREIBUNG = "Themenliste aus Musik-Bingo";
 // lib/spotify/playlist-anlegen.ts
 export function playlistErstellen(name: string, accessToken: string, u?: Umgebung): Promise<string>; // Playlist-ID
-export function songsHinzufuegen(playlistId: string, trackIds: string[], accessToken: string, u?: Umgebung): Promise<void>;
+export function songsSetzen(playlistId: string, trackIds: string[], accessToken: string, u?: Umgebung): Promise<void>;
 ```
 
 - [ ] **Schritt 1: Fehlschlagende Tests**
   - `POST /v1/me/playlists` mit `name`, `public: false` und `description: "Themenliste aus Musik-Bingo"`
   - ein Name mit 120 Zeichen wird auf 100 gekürzt
-  - `POST /v1/playlists/p1/items` mit `uris: ["spotify:track:t1", …]`, 100 Songs in einer Anfrage
+  - `PUT /v1/playlists/p1/items` (ersetzt den Inhalt, eine Wiederholung verdoppelt nichts) mit `uris: ["spotify:track:t1", …]`, 100 Songs in einer Anfrage
   - 403 ergibt `SpotifyFehler` mit `status` 403
   - `eigenePlaylists`: eine Playlist mit dieser Beschreibung bekommt `cover: null`, jede andere behält ihr Cover
 - [ ] **Schritt 2:** Tests schlagen fehl
@@ -268,7 +268,7 @@ export function Eingabe(p: { label: string; wert: string; platzhalter?: string;
 **Dateien:** Neu: `app/ui/themenliste-ansicht.tsx` · Test: `__tests__/ui/themenliste-ansicht.test.tsx`
 
 **Nutzt:** `themengespraech`, `suchText`, `songsSuchen`, `auffuellen`, `songSuchen`, `playlistErstellen`,
-`songsHinzufuegen`, `katalogLaden`, `Eingabe`
+`songsSetzen`, `katalogLaden`, `Eingabe`
 
 **Liefert:**
 
@@ -300,7 +300,7 @@ Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („
   - Spotify findet nur 29: „Nur 29 Songs bei Spotify, mindestens 30 sind nötig“, keine Anfrage an `/me/playlists`
   - „Abbrechen“ während der Suche und während des Auffüllens: zurück zur Eingabe, späte Antworten ändern nichts, keine
     Anfrage an `/me/playlists`
-  - `songsHinzufuegen` scheitert einmal: „Nochmal versuchen“ füllt dieselbe Playlist-ID, `/me/playlists` wird nur einmal
+  - `songsSetzen` scheitert einmal: „Nochmal versuchen“ füllt dieselbe Playlist-ID, `/me/playlists` wird nur einmal
     aufgerufen
   - `OllamaFehler` und `SpotifyBremst` zeigen ihre Meldung, `TypeError` und `TimeoutError` „Keine Verbindung. Prüfe das
     Internet und versuch es nochmal.“ Das Thema bleibt erhalten
