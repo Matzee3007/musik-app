@@ -97,7 +97,7 @@ export type Suchfilter = { genres?: Genre[]; laender?: string[]; sprachen?: stri
 export function songsSuchen(katalog: readonly KatalogSong[], filter: Suchfilter): KatalogSong[];
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben** (Hilfe `song(teil: Partial<KatalogSong>)` in der Testdatei)
+- [x] **Schritt 1: Fehlschlagende Tests schreiben** (Hilfe `song(teil: Partial<KatalogSong>)` in der Testdatei)
 
 ```ts
 test("verschiedene Filter gelten gemeinsam, Werte in einem Filter als ODER", () => {
@@ -119,12 +119,14 @@ test("die bekanntesten Songs kommen zuerst", () => {
 });
 ```
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/katalog.test.ts`,
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/katalog.test.ts`,
   erwartet: FAIL, Modul nicht gefunden
-- [ ] **Schritt 3: `songsSuchen` schreiben.** Ein leerer Filterwert (`[]`) zählt wie kein Filter. Beide
+- [x] **Schritt 3: `songsSuchen` schreiben.** Ein leerer Filterwert (`[]`) zählt wie kein Filter. Beide
   Titelwort-Felder bilden zusammen ein ODER.
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen:** gleicher Befehl, erwartet: 3 passed
-- [ ] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add search in the song catalog"`
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen:** gleicher Befehl, erwartet: 3 passed
+- [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add search in the song catalog"`
+
+**Abweichung:** ein vierter Test. Mehrere Wörter in einem Eintrag („the rain“) gelten als Folge, sonst träfe „the“ fast alles.
 
 ### Aufgabe 2: Liste mit Grenzen
 
