@@ -1,6 +1,10 @@
 import { expect, test } from "vitest";
 import { song } from "../../hilfen/katalog-song";
-import { themengespraech, vorschlagText } from "@/lib/themenliste/agent";
+import {
+  suchText,
+  themengespraech,
+  vorschlagText,
+} from "@/lib/themenliste/agent";
 import { GENRES, type KatalogSong } from "@/lib/themenliste/katalog";
 import type { Chat, Nachricht } from "@/lib/themenliste/ollama";
 
@@ -307,7 +311,7 @@ test("der Vorschlag verrät dem DJ Filter und Zahlen, aber keine Lösung", () =>
     songs: songs(100, { jahr: 1985 }),
   });
   expect(text).toBe(
-    "Rock oder Hip-Hop, aus Deutschland, Sprache Deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
+    "Rock oder Hip-Hop, aus Deutschland, deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
       "1.623 Treffer, 100 Songs auf der Liste",
   );
 });
@@ -369,4 +373,11 @@ test("ohne gültige Suche bleibt der Filter leer, eine Rückmeldung hilft weiter
   });
   expect(anfragen).toHaveLength(4);
   expect((await gespraech.vorschlagen("ab 1980")).art).toBe("liste");
+});
+
+test("suchText beschreibt die Suche für den DJ, ohne Filter ist er leer", () => {
+  expect(
+    suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 }),
+  ).toBe("Pop, deutsch, 1990 bis 1999");
+  expect(suchText({})).toBe("");
 });

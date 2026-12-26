@@ -255,35 +255,39 @@ function zeitraum({ von, bis }: Suchfilter): string {
   return bis ? `bis ${bis}` : "";
 }
 
-// Was der DJ vor der Freigabe sieht: Filter und Zahlen, nie Titel oder Interpreten (ADR 0007).
-export function vorschlagText(vorschlag: Vorschlag): string {
-  const { art, filter, treffer, songs } = vorschlag;
+// Die Suche in Worten, z. B. „Rock, 1980 bis 1989“. Ohne Filter leer.
+export function suchText(filter: Suchfilter): string {
   const oder = (werte: readonly string[] | undefined, davor = "") =>
     werte?.length ? davor + werte.join(" oder ") : "";
   const titelwoerter = [
     ...(filter.titelwoerter_deutsch ?? []),
     ...(filter.titelwoerter_englisch ?? []),
   ];
-  const suche = [
+  return [
     oder(filter.genres?.map((g) => GENRE_NAMEN[g])),
     oder(
       filter.laender?.map((l) => land.of(l) ?? l),
       "aus ",
     ),
-    oder(
-      filter.sprachen?.map((s) => sprache.of(s) ?? s),
-      "Sprache ",
-    ),
+    oder(filter.sprachen?.map((s) => (sprache.of(s) ?? s).toLowerCase())),
     zeitraum(filter),
     oder(
       titelwoerter.map((w) => `„${w}“`),
       "im Titel ",
     ),
-  ].filter((teil) => teil !== "");
-  if (suche.length === 0) return "keine brauchbare Suche gefunden";
+  ]
+    .filter((teil) => teil !== "")
+    .join(", ");
+}
+
+// Was der DJ vor der Freigabe sieht: Filter und Zahlen, nie Titel oder Interpreten (ADR 0007).
+export function vorschlagText(vorschlag: Vorschlag): string {
+  const { art, filter, treffer, songs } = vorschlag;
+  const suche = suchText(filter);
+  if (suche === "") return "keine brauchbare Suche gefunden";
   const zahlen =
     art === "liste"
       ? `${songs.length} Songs auf der Liste`
       : `nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig`;
-  return `${suche.join(", ")}: ${treffer.toLocaleString("de-DE")} Treffer, ${zahlen}`;
+  return `${suche}: ${treffer.toLocaleString("de-DE")} Treffer, ${zahlen}`;
 }
