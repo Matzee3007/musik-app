@@ -30,3 +30,6 @@ next-env.d.ts
 /playwright-report/
 # Mitschnitte des Playwright-MCP (Seiten und Konsole)
 /.playwright-mcp/
+
+# Songkatalog aus Wikidata, erzeugt mit npm run songkatalog
+/daten/
