@@ -85,6 +85,24 @@ test("online nach der Auflösung: Stand mit online und den Angaben zum Song", ()
   });
 });
 
+test("online sehen die Spieler nach der Auflösung, dass das Jahr unsicher ist", () => {
+  const unsicher = {
+    ...aufgeloest,
+    song: { ...SONGLISTE[0], jahrUnsicher: true as const },
+  };
+  const stand = tischStand("s1", unsicher, [], true);
+  expect(istTischStand(stand)).toBe(true);
+  expect(rundeAusStand(stand)!.song.jahrUnsicher).toBe(true);
+});
+
+test("istTischStand lehnt ein kaputtes jahrUnsicher ab", () => {
+  const stand = tischStand("s1", aufgeloest, [], true);
+  const song = { ...stand.runde!.song, jahrUnsicher: "ja" };
+  expect(istTischStand({ ...stand, runde: { ...stand.runde, song } })).toBe(
+    false,
+  );
+});
+
 test("online vor der Auflösung: kein Song im Stand", () => {
   const stand = tischStand("s1", runde, [], true);
   expect(stand.online).toBe(true);

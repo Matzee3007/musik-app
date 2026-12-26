@@ -4,7 +4,10 @@ import type { Song } from "@/lib/song";
 import type { Runde } from "@/lib/spiel";
 
 // Was ein Spieler im Online-Modus nach der Auflösung vom Song sieht.
-export type SongAngaben = Pick<Song, "titel" | "interpret" | "jahr" | "cover">;
+export type SongAngaben = Pick<
+  Song,
+  "titel" | "interpret" | "jahr" | "cover" | "jahrUnsicher"
+>;
 
 // Was der Tisch per Nachricht schickt (ADR 0006). spiel ist die Kennung des Spiels, neu bei jedem
 // neuen Spiel. bingo nennt alle Spieler mit Bingo in diesem Spiel. Im Online-Modus (ADR 0008) sehen die Spieler
@@ -57,6 +60,7 @@ export function tischStand(
             interpret: runde.song.interpret,
             jahr: runde.song.jahr,
             cover: runde.song.cover,
+            jahrUnsicher: runde.song.jahrUnsicher,
           },
         }),
     },
@@ -120,7 +124,8 @@ function istSongAngaben(wert: unknown): wert is SongAngaben {
     typeof s?.titel === "string" &&
     typeof s.interpret === "string" &&
     typeof s.jahr === "number" &&
-    (s.cover === undefined || typeof s.cover === "string")
+    (s.cover === undefined || typeof s.cover === "string") &&
+    (s.jahrUnsicher === undefined || s.jahrUnsicher === true)
   );
 }
 
