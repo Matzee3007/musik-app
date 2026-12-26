@@ -21,6 +21,11 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Die **Agentenschleife schreiben wir selbst**, ohne Baukasten und ohne Dienst, der den Agenten betreibt.
 - Der Agent **sucht** Songs in einem **Songkatalog**, statt sie aus eigenem Wissen vorzuschlagen. Findet eine Suche zu
   wenig, bessert er sie selbst nach. Code prüft danach, ob Spotify den Song abspielen kann.
+- **Beim Nachbessern bleibt das Thema erhalten** (Entscheidung des Entwicklers vom 2026-12-26): „Deutschpop der 90er“
+  heißt Pop, deutsch und 1990 bis 1999, alles zugleich. Genre und Zeitraum der ersten Suche bleiben, die Herkunft darf
+  der Agent anders suchen (Land statt Sprache, weitere Länder), aber nicht weglassen, ebenso Titelwörter. Das erzwingt
+  der Code, die Anweisung allein befolgte das Modell nicht. Reicht es nicht für 30 Songs, meldet der Agent „zu wenige“,
+  und der DJ entscheidet.
 - Der **DJ entscheidet über die Suche mit:** Er sieht nur Filter und Trefferzahl („Rock, 1980 bis 1989: 1.623 Songs“) und
   sagt „passt“ oder was sich ändern soll. Titel sieht er nicht.
 - Ein Skript lädt den Songkatalog einmalig aus Wikidata in eine Datei: Songs, die dort in mindestens drei Sprachen
