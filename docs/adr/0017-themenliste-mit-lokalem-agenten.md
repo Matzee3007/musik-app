@@ -92,5 +92,9 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Ob ein echter Song zum Thema passt, lässt sich nicht sicher prüfen. Ein unpassender fällt erst im Spiel auf.
 - Themenlisten entstehen nur auf einem Rechner mit Ollama. Ollama 0.40.19 lehnt in der Grundeinstellung Anfragen von
   `https://musik-bingo.vercel.app` ab (403) und erlaubt sie von `http://127.0.0.1:3000` (geprüft am 2026-12-25).
+- Eine Themenliste entsteht in unter einer Minute. Im Probelauf am 2026-12-26 (Ollama und Songkatalog echt, Spotify
+  nachgebaut) dauerten der Vorschlag zu „Rock der 80er“ 13 Sekunden, die Änderung „nur aus Großbritannien“ 3 Sekunden
+  und das Füllen mit 100 Songs rund 11 Sekunden. Mit dem echten Konto hat der Entwickler den Ablauf am selben Tag
+  abgenommen, ohne gemessene Zeiten.
 - Die App braucht ein zusätzliches Spotify-Recht zum Anlegen privater Playlists, der DJ meldet sich einmal neu an. In
   Spotify könnte er die Songs vorab sehen, die App zeigt sie ihm nicht.

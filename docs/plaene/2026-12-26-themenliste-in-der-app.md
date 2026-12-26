@@ -333,11 +333,15 @@ Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („
 **Dateien:** Ändern: `docs/tools/Spotify Web API.md`, `docs/tools/Ollama.md`, `CLAUDE.md` (Repo-Struktur),
 `docs/adr/0017-themenliste-mit-lokalem-agenten.md` · Committen: `mock.html` aus dem Mock-Ordner, die Screenshots nicht
 
-- [ ] **Schritt 1:** `npm run dev`, dann mit dem Entwickler unter `http://127.0.0.1:3000`: neu anmelden, „Rock der 80er“ mit
+- [x] **Schritt 1:** `npm run dev`, dann mit dem Entwickler unter `http://127.0.0.1:3000`: neu anmelden, „Rock der 80er“ mit
   der Änderung „nur aus Großbritannien“ bis zum laufenden ersten Song. Erwartet: Playlist mit 30 bis 100 Songs, in der Auswahl mit Buchstabe statt Cover
-- [ ] **Schritt 2:** „Deutschpop der 90er“. Erwartet: Playlist mit mindestens 30 Songs oder eine klare Meldung
-- [ ] **Schritt 3:** Ollama beenden und neu laden → kein Eintrag. Ollama während der Suche beenden → Meldung
-- [ ] **Schritt 4:** gemessene Dauer und Zahl der gefundenen Songs in ADR 0017, neues Recht, Kontingent und
+- [x] **Schritt 2:** „Deutschpop der 90er“. Erwartet: Playlist mit mindestens 30 Songs oder eine klare Meldung
+- [x] **Schritt 3:** Ollama beenden und neu laden → kein Eintrag. Ollama während der Suche beenden → Meldung
+- [x] **Schritt 4:** gemessene Dauer und Zahl der gefundenen Songs in ADR 0017, neues Recht, Kontingent und
   `QUOTA_EXCEEDED` in die Tool-Notiz
 - [ ] **Schritt 5:** `bash checks.sh` und `npm run e2e` grün, Agent `plan-pruefer`, PR mit `/code-review medium` (neues Recht
   bei der Anmeldung)
+
+**Abnahme (2026-12-26):** Der Entwickler hat den Ablauf mit seinem Spotify-Konto durchgespielt und meldet „hat alles
+wunderbar geklappt“. Songzahl und Dauer hat er nicht genannt, die Zeiten in ADR 0017 stammen aus einem Probelauf mit
+nachgebautem Spotify.
