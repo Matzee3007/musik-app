@@ -26,6 +26,9 @@ von selbst PRs öffnet, wenn ein Paket eine neue Version hat (**Versions-Updates
      #59 mit `gh pr close 59` geschlossen (ein neuer `ignore`-Eintrag schließt offene PRs nicht sicher von selbst).
      Wieder entfernen, sobald `npm view @typescript-eslint/parser peerDependencies` TypeScript 7 einschließt
      (2026-11-08: `>=4.8.4 <6.1.0`).
+   - **2026-12-26:** Die Gruppe `npm-klein` schließt die Pakete von `next` und `react` aus (`exclude-patterns`). In #62
+     kamen `react` und `react-dom` sonst trotz eigener Gruppe dort mit. Neue npm-Versionen schlägt Dependabot erst nach
+     7 Tagen vor (`cooldown`), Sicherheits-Updates sofort.
    - `github-actions`: einmal pro Woche, alle Actions in einem PR (Gruppe `actions`), z. B. `actions/checkout@v7` →
      `@v8`.
 

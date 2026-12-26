@@ -6,6 +6,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Neue Versionen erst nach 7 Tagen: Fehlerhafte oder schädliche fallen meist vorher auf.
+    # Sicherheits-Updates warten nicht.
+    cooldown:
+      default-days: 7
     # Ein Paket landet in der ersten Gruppe, die passt. Familien, die nur zusammen gehen, kommen
     # auch bei großen Updates (major) in einem PR. Sonst: kleine Updates (minor, patch) gesammelt, große einzeln.
     groups:
@@ -14,6 +18,16 @@ updates:
       react:
         patterns: [react, react-dom, "@types/react", "@types/react-dom"]
       npm-klein:
+        # Ohne exclude-patterns landeten react und react-dom trotz eigener Gruppe hier (#62).
+        exclude-patterns:
+          [
+            next,
+            eslint-config-next,
+            react,
+            react-dom,
+            "@types/react",
+            "@types/react-dom",
+          ]
         update-types: [minor, patch]
     ignore:
       # Die Typen folgen der Laufzeit Node 24 (engines in package.json), nicht der neuesten Node-Version
