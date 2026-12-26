@@ -12,7 +12,7 @@ Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #137, Journal und Übergabe)
+- **Branch:** `main` (nach dem Merge von PR #138, Entscheidungen zur Themenliste)
 - **Offene PRs:** keine
 - **Nicht committet:** nichts. Der Songkatalog `daten/songkatalog.json` liegt nur auf diesem Mac (per `.gitignore`
   ausgeschlossen, neu laden mit `npm run songkatalog`)
@@ -31,18 +31,23 @@ Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 2. Nur für die Themenliste: die Ollama-App öffnen. Ohne sie meldet der Agent `Ollama läuft nicht.`
 
-## Wartet auf dich
-
-- [ ] Server `chrome-devtools` beim Start von Claude Code erlauben (blockiert: nichts)
-  - Ort: die Frage beim Start im Projektordner, sonst `/mcp` in Claude Code.
-  - Erwartet: `/mcp` zeigt `chrome-devtools` als verbunden. Am 2026-12-26 waren seine Werkzeuge schon verfügbar,
-    vermutlich ist das erledigt. Bitte kurz bestätigen.
-
 ## Womit es weitergeht
 
 **Phase 4 – Eigene Ideen** läuft weiter. Die **Themenliste** funktioniert im Terminal (Plan A
 [[2026-12-25-themenliste-katalog-und-agent]] abgeschlossen, PR #136, [[0017-themenliste-mit-lokalem-agenten|ADR 0017]]).
-Als Nächstes **Plan B**: die Liste als private Spotify-Playlist anlegen und „Themenliste erstellen“ in der App.
+
+**Zuerst zwei Entscheidungen des Entwicklers vom 2026-12-26 umsetzen**, der Code macht es noch anders
+(`lib/themenliste/agent.ts`):
+
+- **Genre beim Nachbessern:** Findet der Agent zu wenig, darf er das Genre nur weglassen, wenn das Thema kein Genre
+  verlangt. Bei „Deutschpop“ oder „Rock“ bleibt es. Reicht es dann nicht für 30 Songs, meldet er „zu wenige“, und der DJ
+  entscheidet. Danach die fünf Abnahmethemen neu messen.
+- **Klassiker** sind viel gespielte Songs, die oft in Playlists vorkommen, vor allem in solchen, die „Klassiker“ heißen.
+  Bisher heißt es: 1950 bis 2000, die mit den meisten Wikipedia-Sprachen zuerst. Der Katalog kennt keine Abspielzahlen.
+  Erst eine Quelle dafür suchen und ihre Bedingungen lesen, dann entscheiden. Idee, ungeprüft: offene Hördaten von
+  ListenBrainz. Die KI darf keine Spotify-Daten sehen (ADR 0017).
+
+Danach **Plan B**: die Liste als private Spotify-Playlist anlegen und „Themenliste erstellen“ in der App.
 
 1. Mock für „Themenliste erstellen“ in der Playlist-Auswahl (`mock-bauer`), Freigabe abwarten.
 2. Riskantestes zuerst messen: Wie viele Songs einer Themenliste findet Spotify? Der erste Interpret im Katalog kann eine
@@ -50,11 +55,6 @@ Als Nächstes **Plan B**: die Liste als private Spotify-Playlist anlegen und „
 3. Plan mit `plan-schreiben`. Schon bekannt: neues Recht `playlist-modify-private`, höchstens 100 Songs je Anfrage, der
    Eintrag erscheint nur auf dem Mac mit erreichbarem Ollama, die App zeigt vor dem Spiel keine Titel
    ([[0007-keine-songliste-vor-dem-spiel|ADR 0007]]).
-
-**Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Themenliste mit lokalem Agenten]], von Claude ungefragt
-getroffen, bitte bestätigen oder umdrehen: „Klassiker“ heißt 1950 bis 2000; nach einem Fehlschlag behält der Agent den
-Zeitraum und lässt eher das Genre weg; alle Genres zusammen gelten als kein Filter; `songkatalog` läuft mit
-`caffeinate`, also nur auf macOS.
 
 **Ältere anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
