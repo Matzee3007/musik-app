@@ -37,11 +37,11 @@ Fortsetzung von [[Lernjournal Phase 4 - Notizen in der Auflösung]]. Gehört zu 
 | Produkt | Bei Genres zuerst Songs, deren Interpret für das Genre steht | „Black or White“ stand in der Hip-Hop-Liste, [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
 | Prüfen | Die Listen sind gut genug für Plan B, „Deutschpop der 90er“ bleibt eine Lücke | nur 37 deutschsprachige Songs der 90er im Katalog | Entwickler |
 | Bauen | Zwei Pläne: A Katalog und Agent im Terminal, B Spotify und Oberfläche | jeder Teil läuft für sich | Entwickler |
-| Produkt | „Klassiker“ und „bekannte Songs“ heißt für den Agenten: 1950 bis 2000 | ohne Regel suchte er das Wort „Klassiker“ in Titeln | ungefragt |
-| Technik | Nach einem Fehlschlag behält der Agent den Zeitraum und lässt eher das Genre weg | sonst wurde aus „90er“ die Zeit von 1961 bis 2026 | ungefragt |
-| Technik | Zählt das Modell alle Genres auf, gilt das als kein Filter | sonst fehlen Songs ohne Genre-Angabe | ungefragt |
+| Produkt | Klassiker sind viel gespielte Songs, die oft in Playlists vorkommen, vor allem in solchen, die „Klassiker“ heißen. Ersetzt „1950 bis 2000“, noch nicht gebaut | das Jahr allein macht keinen Klassiker | Entwickler |
+| Produkt | Nach einem Fehlschlag behält der Agent den Zeitraum. Das Genre lässt er nur weg, wenn das Thema kein Genre verlangt, noch nicht gebaut | sonst wurde aus „90er“ die Zeit von 1961 bis 2026 | Entwickler |
+| Technik | Zählt das Modell alle Genres auf, gilt das als kein Filter | sonst fehlen Songs ohne Genre-Angabe | Entwickler |
 | Technik | Ein Land zählt nur, wenn mindestens die Hälfte der Interpreten von dort kommt | Coverversionen verfälschen das Land, im Plan unter „Aufgetaucht“ genannt | Entwickler |
-| Betrieb | `songkatalog` läuft mit `caffeinate -i`, also nur auf macOS | ein Lauf brach im Ruhezustand ab | ungefragt |
+| Betrieb | `songkatalog` läuft mit `caffeinate -i`, also nur auf macOS | ein Lauf brach im Ruhezustand ab | Entwickler |
 
 ## Befehle: Themenliste
 
@@ -134,11 +134,13 @@ Eine Codezeile absichtlich kaputt machen, dann muss ein Test rot werden. So fiel
 
 ## Offene Fragen
 
+- Woher weiß die App, welche Songs viel gespielt werden oder oft in Playlists stehen? Der Songkatalog kennt nur die Zahl
+  der Wikipedia-Sprachen.
 - Wie findet Plan B den richtigen Song bei Spotify, wenn als erster Interpret eine Coverversion steht („Land of
   Confusion“: Disturbed vor Genesis)?
 - Wie viele der Songs einer Themenliste findet Spotify überhaupt? Noch nicht gemessen.
 
 ## Nächste Schritte
 
-1. Die ungefragten Entscheidungen oben bestätigen oder umdrehen.
+1. Die zwei noch nicht gebauten Entscheidungen oben umsetzen (Klassiker, Genre beim Nachbessern).
 2. Plan B: zuerst ein Mock für „Themenliste erstellen“, dann der Plan.
