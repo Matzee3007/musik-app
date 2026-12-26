@@ -97,7 +97,8 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
     const gueltig = muster
       ? Array.isArray(wert) &&
         wert.every((w) => typeof w === "string" && muster.test(w))
-      : (name === "von" || name === "bis") && Number.isInteger(wert);
+      : (name === "von" || name === "bis") &&
+        /^\d{4}$/.test(JSON.stringify(wert));
     if (!gueltig) {
       return `Der Filter ${name} ist ungültig: ${JSON.stringify(wert)}.`;
     }
@@ -107,6 +108,9 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
     }
     filter[name] = wert;
   }
+  const { von, bis } = filter as Suchfilter;
+  if (von && bis && von > bis)
+    return "Der Zeitraum ist ungültig: von liegt nach bis.";
   return Object.keys(filter).length > 0
     ? filter
     : "Gib mindestens einen Filter an.";
@@ -138,7 +142,7 @@ function nachbessern(erste: Suchfilter, neu: Suchfilter): Suchfilter {
 // Sagt dem Modell, was es noch ändern darf.
 function hinweis(erste: Suchfilter): string {
   const herkunft = hat(erste, HERKUNFT)
-    ? " Suche die Herkunft über laender statt sprachen oder umgekehrt."
+    ? " Suche die Herkunft über laender statt sprachen oder umgekehrt. Die Herkunft darf nicht wegfallen."
     : "";
   const titelwoerter = hat(erste, TITELWOERTER)
     ? " Nimm mehr oder andere Titelwörter, die zum Thema passen."
@@ -158,12 +162,18 @@ export function themengespraech(p: {
     { role: "system", content: ANWEISUNG },
     { role: "user", content: `Thema: ${thema}` },
   ];
+  let gesehen: Suchfilter = {};
   return {
     async vorschlagen(rueckmeldung) {
       if (rueckmeldung) {
+        // Der Code hat die Suche des Modells vielleicht ergänzt, das Modell kennt sonst nur seine eigene.
+        const suche =
+          Object.keys(gesehen).length > 0
+            ? `Der DJ sah diese Suche: ${JSON.stringify(gesehen)}. `
+            : "";
         nachrichten.push({
           role: "user",
-          content: `Rückmeldung des DJs: ${rueckmeldung}`,
+          content: `${suche}Rückmeldung des DJs: ${rueckmeldung}`,
         });
       }
       let vorschlag: Vorschlag = {
@@ -189,7 +199,8 @@ export function themengespraech(p: {
         }
         erste ??= geprueft;
         const filter = nachbessern(erste, geprueft);
-        const suche = JSON.stringify(filter);
+        // Verglichen wird, was das Modell selbst schickt: Eine vom Code ergänzte Suche ist noch keine Wiederholung.
+        const suche = JSON.stringify(Object.entries(geprueft).sort());
         const wiederholt = gesucht.has(suche);
         gesucht.add(suche);
         const treffer = songsSuchen(katalog, filter);
@@ -212,8 +223,10 @@ export function themengespraech(p: {
             : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
               hinweis(erste),
         });
-        if (genug || wiederholt) break;
+        const aenderbar = hat(erste, HERKUNFT) || hat(erste, TITELWOERTER);
+        if (genug || wiederholt || !aenderbar) break;
       }
+      gesehen = vorschlag.filter;
       return vorschlag;
     },
   };
