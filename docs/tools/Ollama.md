@@ -39,6 +39,9 @@ App von `https://ollama.com` installiert, Modell mit `ollama pull` geladen. Der 
 - `lib/themenliste/agent.ts`: die Schleife. Sie prüft jede Eingabe des Modells und gibt ihm bei unter 30 Songs die
   Trefferzahl ohne je einen Filter zurück. Höchstens 4 Versuche je Vorschlag. Titel und Interpreten sieht das Modell nie.
 - `scripts/themenliste.ts`: das Gespräch im Terminal
+- `app/ui/themenliste-ansicht.tsx`: das Gespräch in der App. Der Browser fragt Ollama direkt, nicht über den Server.
+- `lib/themenliste/verfuegbar.ts`: Der Eintrag „Themenliste erstellen“ erscheint nur unter `127.0.0.1`, mit Songkatalog
+  und laufendem Ollama. Fehlt er, eins davon prüfen und die Seite neu laden.
 
 ## Alle bisher benutzten Befehle
 

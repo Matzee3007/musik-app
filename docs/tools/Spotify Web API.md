@@ -20,6 +20,7 @@ Anfrage mitschickt. Das Abspielen im Browser übernimmt das Web Playback SDK (ab
 
 - Anmeldung des DJs, nur er braucht ein Spotify-Konto (Premium)
 - seine eigenen und kollaborativen Playlists anzeigen
+- Playlists für [[0017-themenliste-mit-lokalem-agenten|Themenlisten]] anlegen, nur lokal auf dem Mac
 - ab Plan B Songs einer Playlist laden (mit ISRC für MusicBrainz), ab Plan C abspielen
 
 ## Wichtige Begriffe
@@ -82,6 +83,24 @@ npm run dev                   # startet auf http://127.0.0.1:3000
   Ursache: Die Playlist gehörte nicht dem DJ, Spotify schickte in der Playlist-Liste trotzdem `items` mit, also zeigte
   die App sie an. Die Ansicht zeigte außerdem nur Fehler von MusicBrainz. Lösung: Filter nach `owner.id` (aus
   `GET /v1/me`) oder `collaborative`, Spotify-Fehler beim Laden als Meldung (Plan A, Aufgabe 4).
+
+## Playlists anlegen (Themenliste)
+
+Seit 2026-12-26, Plan: [[2026-12-26-themenliste-in-der-app]]. Code: `lib/spotify/song-suche.ts`, `playlist-anlegen.ts`
+und `geduldigAbrufen` in `abruf.ts`.
+
+- **Recht:** `playlist-modify-private`. Wer sich vorher angemeldet hat, hat es nicht. Das Token merkt sich die Rechte im
+  Feld `rechte`, fehlt es, bittet die App bei „Themenliste erstellen“ um eine neue Anmeldung.
+- **Song finden:** `GET /search` mit `track:"…" artist:"…"`, höchstens 10 Treffer. Gemessen am 2026-12-26: 184 von 192
+  Songs gefunden.
+- **Playlist erstellen:** `POST /me/playlists`. **Füllen:** `PUT /playlists/{id}/items` mit höchstens 100 `uris`, ersetzt
+  den Inhalt. Eine Wiederholung verdoppelt deshalb nichts.
+- **Öffentlich trotz `public: false`:** Spotify legte die Testplaylist öffentlich an (bekanntes Problem, ADR 0017).
+- **Cover:** Spotify baut es aus den Alben der Songs, es verriete Lösungen. Die App erkennt Themenlisten an der
+  Beschreibung „Themenliste aus Musik-Bingo“ und zeigt nur den Anfangsbuchstaben.
+- **Status 429:** zu viele Anfragen. Die App wartet, solange `Retry-After` höchstens 30 Sekunden verlangt, und versucht
+  es bis zu dreimal neu. Steht in der Antwort `QUOTA_EXCEEDED`, ist das Kontingent erschöpft und die App bricht mit einer
+  Meldung ab. Wie hoch das Kontingent ist, veröffentlicht Spotify nicht.
 
 ## Web Playback SDK
 
