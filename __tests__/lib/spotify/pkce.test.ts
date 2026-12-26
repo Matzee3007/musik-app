@@ -33,6 +33,6 @@ test("anmeldeUrl führt zu Spotify mit PKCE und allen Scopes", () => {
     code_challenge: "xyz",
     state: "s1",
     scope:
-      "playlist-read-private playlist-read-collaborative streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state",
+      "playlist-read-private playlist-read-collaborative playlist-modify-private streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state",
   });
 });

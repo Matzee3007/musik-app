@@ -81,7 +81,14 @@ export async function gueltigesToken(
   const alt = JSON.parse(gespeichert) as Token;
   if (!istAbgelaufen(alt, jetzt)) return alt;
   try {
-    const neu = await tokenErneuern(alt.refreshToken, clientId, abruf, jetzt);
+    const erneuert = await tokenErneuern(
+      alt.refreshToken,
+      clientId,
+      abruf,
+      jetzt,
+    );
+    // Schickt Spotify keine Rechte mit, gelten die alten weiter.
+    const neu = { ...erneuert, rechte: erneuert.rechte ?? alt.rechte };
     localStorage.setItem(TOKEN, JSON.stringify(neu));
     return neu;
   } catch (fehler) {

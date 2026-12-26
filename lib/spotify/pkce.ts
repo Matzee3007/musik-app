@@ -1,9 +1,13 @@
 // Bausteine für die Spotify-Anmeldung mit PKCE (RFC 7636), siehe ADR 0003.
 
+export const PLAYLIST_ANLEGEN = "playlist-modify-private";
+
 // Schon die Rechte für das Abspielen (Plan C), damit der DJ sich dann nicht neu anmelden muss.
 export const SCOPES = [
   "playlist-read-private",
   "playlist-read-collaborative",
+  // Für Themenlisten (ADR 0017). Wer sich vorher angemeldet hat, hat es noch nicht (darfPlaylistAnlegen).
+  PLAYLIST_ANLEGEN,
   "streaming",
   "user-read-email",
   "user-read-private",

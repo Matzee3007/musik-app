@@ -1,259 +1,1079 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mock Themenliste erstellen</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0}
-ol,ul{list-style:none}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock Themenliste erstellen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        border: 0;
+      }
+      ol,
+      ul {
+        list-style: none;
+      }
 
-/* Hülle des Mocks, gehört nicht zum Entwurf */
-body{font-family:system-ui,-apple-system,sans-serif;background:#e7e6e2;color:#1b1b1b;line-height:1.45}
-.huelle{padding:0 20px;max-width:900px}
-.intro{padding-top:28px}
-.intro h1{font-size:28px;line-height:1.2}
-.huelle p{font-size:16px;margin-top:8px}
-.intro nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
-.intro a{color:inherit;min-height:44px;display:inline-flex;align-items:center;font-weight:600}
-.var{padding-top:64px}
-.var h2{font-size:28px;line-height:1.2}
-.cap{font-size:16px;padding:28px 20px 8px}
-.cap b{margin-right:4px}
-.f{container-type:inline-size;background:#131313}
+      /* Hülle des Mocks, gehört nicht zum Entwurf */
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #e7e6e2;
+        color: #1b1b1b;
+        line-height: 1.45;
+      }
+      .huelle {
+        padding: 0 20px;
+        max-width: 900px;
+      }
+      .intro {
+        padding-top: 28px;
+      }
+      .intro h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      .huelle p {
+        font-size: 16px;
+        margin-top: 8px;
+      }
+      .intro nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 20px;
+        margin-top: 12px;
+      }
+      .intro a {
+        color: inherit;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        font-weight: 600;
+      }
+      .var {
+        padding-top: 64px;
+      }
+      .var h2 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      .cap {
+        font-size: 16px;
+        padding: 28px 20px 8px;
+      }
+      .cap b {
+        margin-right: 4px;
+      }
+      .f {
+        container-type: inline-size;
+        background: #131313;
+      }
 
-/* Werte aus app/globals.css und app/ui/aktionsspalte.tsx */
-.scr{--grund:#131313;--flaeche:#1b1b1b;--ebene:#262626;--linie:#2e2e2e;--rand:#8a8a8a;--licht:#fff;--ged:#a8a8a8;--signal:#ff6b5a;--fokus:#4cc3ff;
-  background:var(--grund);color:var(--licht);color-scheme:dark;font-family:"DM Sans",Helvetica,sans-serif;font-size:16px;line-height:1.5;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-.scr :focus-visible{outline:3px solid var(--fokus);outline-offset:3px}
-.kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;border-bottom:1px solid var(--linie);padding:14px 20px}
-.kopf b{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase}
-.kopf span{font-size:15px;color:var(--ged)}
-.raster{display:grid;flex:1;align-content:start}
-.spalte{display:grid;align-content:start;gap:16px;min-width:0;background:var(--flaeche);border-bottom:1px solid var(--linie);padding:22px 20px}
-.spalte h3{font-size:24px;line-height:1.25;font-weight:700}
-.satz{font-size:18px;line-height:1.375;color:rgb(255 255 255/.9)}
-.inhalt{display:grid;align-content:start;gap:24px;min-width:0;padding:24px 20px}
-.raum{padding:20px 20px 24px}
-.raum button{display:flex;align-items:center;gap:8px;height:44px;border:2px solid var(--rand);border-radius:10px;padding:0 10px;font:400 20px/1 Anton,Impact,sans-serif;letter-spacing:1px}
-.frage{font:400 40px/1.08 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase;overflow-wrap:anywhere}
-.haupt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:64px;border-radius:12px;background:#fff;color:var(--grund);padding:0 24px;font-size:20px;font-weight:700;text-align:left}
-.haupt i{font-style:normal;font-size:26px;line-height:1}
-.haupt:hover:enabled{background:rgb(255 255 255/.85)}
-button:disabled{opacity:.4;cursor:default}
-.neben{display:inline-flex;align-items:center;gap:8px;width:100%;min-height:52px;border:2px solid var(--rand);border-radius:12px;padding:0 20px;font-size:17px;font-weight:600}
-.neben:hover:enabled{border-color:#fff;background:var(--ebene)}
-.text{display:inline-flex;align-items:center;min-height:44px;justify-self:start;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.text:hover{text-decoration-thickness:3px}
-.demo{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
-.ged{color:var(--ged)}
-.signal{color:var(--signal)}
-.gross{font-size:24px;line-height:1.3;font-weight:700}
-.lg{font-size:18px}
-.stapel{display:grid;gap:8px;min-width:0}
-.zahl{font-variant-numeric:tabular-nums}
+      /* Werte aus app/globals.css und app/ui/aktionsspalte.tsx */
+      .scr {
+        --grund: #131313;
+        --flaeche: #1b1b1b;
+        --ebene: #262626;
+        --linie: #2e2e2e;
+        --rand: #8a8a8a;
+        --licht: #fff;
+        --ged: #a8a8a8;
+        --signal: #ff6b5a;
+        --fokus: #4cc3ff;
+        background: var(--grund);
+        color: var(--licht);
+        color-scheme: dark;
+        font-family: "DM Sans", Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+      .scr :focus-visible {
+        outline: 3px solid var(--fokus);
+        outline-offset: 3px;
+      }
+      .kopf {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 16px;
+        border-bottom: 1px solid var(--linie);
+        padding: 14px 20px;
+      }
+      .kopf b {
+        font:
+          400 22px/1 Anton,
+          Impact,
+          sans-serif;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .kopf span {
+        font-size: 15px;
+        color: var(--ged);
+      }
+      .raster {
+        display: grid;
+        flex: 1;
+        align-content: start;
+      }
+      .spalte {
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        min-width: 0;
+        background: var(--flaeche);
+        border-bottom: 1px solid var(--linie);
+        padding: 22px 20px;
+      }
+      .spalte h3 {
+        font-size: 24px;
+        line-height: 1.25;
+        font-weight: 700;
+      }
+      .satz {
+        font-size: 18px;
+        line-height: 1.375;
+        color: rgb(255 255 255/0.9);
+      }
+      .inhalt {
+        display: grid;
+        align-content: start;
+        gap: 24px;
+        min-width: 0;
+        padding: 24px 20px;
+      }
+      .raum {
+        padding: 20px 20px 24px;
+      }
+      .raum button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        border: 2px solid var(--rand);
+        border-radius: 10px;
+        padding: 0 10px;
+        font:
+          400 20px/1 Anton,
+          Impact,
+          sans-serif;
+        letter-spacing: 1px;
+      }
+      .frage {
+        font:
+          400 40px/1.08 Anton,
+          Impact,
+          sans-serif;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+      .haupt {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        min-height: 64px;
+        border-radius: 12px;
+        background: #fff;
+        color: var(--grund);
+        padding: 0 24px;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: left;
+      }
+      .haupt i {
+        font-style: normal;
+        font-size: 26px;
+        line-height: 1;
+      }
+      .haupt:hover:enabled {
+        background: rgb(255 255 255/0.85);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .neben {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 52px;
+        border: 2px solid var(--rand);
+        border-radius: 12px;
+        padding: 0 20px;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .neben:hover:enabled {
+        border-color: #fff;
+        background: var(--ebene);
+      }
+      .text {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        justify-self: start;
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      .text:hover {
+        text-decoration-thickness: 3px;
+      }
+      .demo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 6px;
+      }
+      .ged {
+        color: var(--ged);
+      }
+      .signal {
+        color: var(--signal);
+      }
+      .gross {
+        font-size: 24px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+      .lg {
+        font-size: 18px;
+      }
+      .stapel {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .zahl {
+        font-variant-numeric: tabular-nums;
+      }
 
-/* Playlists: Zeilen aus app/ui/playlist-auswahl.tsx */
-.liste{display:grid;gap:10px}
-.liste li{min-width:0}
-.zeile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;min-height:76px;border:2px solid rgb(138 138 138/.7);border-radius:12px;background:var(--flaeche);padding:10px 14px;text-align:left}
-button.zeile:hover{border-color:rgb(255 255 255/.8);background:var(--ebene)}
-.zeile.an{border:3px solid #fff;background:var(--ebene);padding:9px 13px}
-.bild{width:48px;height:48px;border-radius:6px;border:1px solid var(--linie);background:var(--ebene);display:flex;align-items:center;justify-content:center;font:400 24px/1 Anton,Impact,sans-serif;overflow:hidden}
-.bild svg{display:block}
-.bild.plus{border:2px solid var(--rand);background:none}
-.name{display:block;font-size:18px;line-height:24px;font-weight:700;overflow-wrap:anywhere}
-.anz{display:block;font-size:15px;line-height:1.4;color:var(--ged);font-variant-numeric:tabular-nums}
-.wahl{border-radius:8px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--ged);white-space:nowrap}
-.an .wahl{background:#fff;color:var(--grund)}
+      /* Playlists: Zeilen aus app/ui/playlist-auswahl.tsx */
+      .liste {
+        display: grid;
+        gap: 10px;
+      }
+      .liste li {
+        min-width: 0;
+      }
+      .zeile {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        min-height: 76px;
+        border: 2px solid rgb(138 138 138/0.7);
+        border-radius: 12px;
+        background: var(--flaeche);
+        padding: 10px 14px;
+        text-align: left;
+      }
+      button.zeile:hover {
+        border-color: rgb(255 255 255/0.8);
+        background: var(--ebene);
+      }
+      .zeile.an {
+        border: 3px solid #fff;
+        background: var(--ebene);
+        padding: 9px 13px;
+      }
+      .bild {
+        width: 48px;
+        height: 48px;
+        border-radius: 6px;
+        border: 1px solid var(--linie);
+        background: var(--ebene);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font:
+          400 24px/1 Anton,
+          Impact,
+          sans-serif;
+        overflow: hidden;
+      }
+      .bild svg {
+        display: block;
+      }
+      .bild.plus {
+        border: 2px solid var(--rand);
+        background: none;
+      }
+      .name {
+        display: block;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .anz {
+        display: block;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--ged);
+        font-variant-numeric: tabular-nums;
+      }
+      .wahl {
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ged);
+        white-space: nowrap;
+      }
+      .an .wahl {
+        background: #fff;
+        color: var(--grund);
+      }
 
-/* Eingabe: Feld aus app/ui/handy-raum.tsx */
-.feld{display:grid;gap:8px;min-width:0}
-.feld label,.titel{font-size:16px;font-weight:700}
-.feld input{width:100%;min-width:0;height:52px;border:2px solid rgb(255 255 255/.8);border-radius:10px;background:var(--grund);padding:0 16px;font-size:18px}
-.feld input::placeholder{color:#8f8f8f;opacity:1}
-.inhalt>.feld{max-width:680px}
-.breit input{height:64px;font-size:24px}
-.mit{display:grid;gap:10px}
-.mit .neben{justify-content:center}
-.bsp{display:flex;flex-wrap:wrap;gap:8px}
-.bsp button{min-height:44px;border:1px solid var(--rand);border-radius:10px;padding:0 14px;font-weight:500}
-.bsp button:hover{border-color:#fff;background:var(--ebene)}
-.trenn{border-top:1px solid var(--linie);padding-top:24px}
+      /* Eingabe: Feld aus app/ui/handy-raum.tsx */
+      .feld {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      .feld label,
+      .titel {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .feld input {
+        width: 100%;
+        min-width: 0;
+        height: 52px;
+        border: 2px solid rgb(255 255 255/0.8);
+        border-radius: 10px;
+        background: var(--grund);
+        padding: 0 16px;
+        font-size: 18px;
+      }
+      .feld input::placeholder {
+        color: #8f8f8f;
+        opacity: 1;
+      }
+      .inhalt > .feld {
+        max-width: 680px;
+      }
+      .breit input {
+        height: 64px;
+        font-size: 24px;
+      }
+      .mit {
+        display: grid;
+        gap: 10px;
+      }
+      .mit .neben {
+        justify-content: center;
+      }
+      .bsp {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .bsp button {
+        min-height: 44px;
+        border: 1px solid var(--rand);
+        border-radius: 10px;
+        padding: 0 14px;
+        font-weight: 500;
+      }
+      .bsp button:hover {
+        border-color: #fff;
+        background: var(--ebene);
+      }
+      .trenn {
+        border-top: 1px solid var(--linie);
+        padding-top: 24px;
+      }
 
-/* Laufende Suche: ohne Prozent, nur Bewegung und vergangene Zeit */
-.lauf{display:grid;gap:10px;max-width:448px}
-.lauf>p:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.lauf time{font:400 16px "Space Mono",monospace;color:var(--ged);white-space:nowrap}
-.bahn{height:6px;border-radius:3px;background:var(--linie);overflow:hidden}
-.bahn i{display:block;height:100%;border-radius:3px;background:#fff}
-.sucht i{width:28%;margin-left:30%;animation:hin 1.4s ease-in-out infinite alternate}
-@keyframes hin{from{margin-left:0}to{margin-left:72%}}
-@media (prefers-reduced-motion:reduce){.sucht i{animation:none}}
+      /* Laufende Suche: ohne Prozent, nur Bewegung und vergangene Zeit */
+      .lauf {
+        display: grid;
+        gap: 10px;
+        max-width: 448px;
+      }
+      .lauf > p:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+      }
+      .lauf time {
+        font:
+          400 16px "Space Mono",
+          monospace;
+        color: var(--ged);
+        white-space: nowrap;
+      }
+      .bahn {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--linie);
+        overflow: hidden;
+      }
+      .bahn i {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+        background: #fff;
+      }
+      .sucht i {
+        width: 28%;
+        margin-left: 30%;
+        animation: hin 1.4s ease-in-out infinite alternate;
+      }
+      @keyframes hin {
+        from {
+          margin-left: 0;
+        }
+        to {
+          margin-left: 72%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sucht i {
+          animation: none;
+        }
+      }
 
-/* Variante B: der Eintrag klappt in der Auswahl auf */
-.auf{border:3px solid #fff;border-radius:12px;background:var(--ebene);padding:9px 13px 24px}
-.auf .zeile{border:0;padding:0;background:none;min-height:56px}
-.auf .innen{display:grid;gap:20px;padding-top:16px;max-width:680px}
-.auf .bahn{background:#444}
-.auf .trenn{border-color:#444}
+      /* Variante B: der Eintrag klappt in der Auswahl auf */
+      .auf {
+        border: 3px solid #fff;
+        border-radius: 12px;
+        background: var(--ebene);
+        padding: 9px 13px 24px;
+      }
+      .auf .zeile {
+        border: 0;
+        padding: 0;
+        background: none;
+        min-height: 56px;
+      }
+      .auf .innen {
+        display: grid;
+        gap: 20px;
+        padding-top: 16px;
+        max-width: 680px;
+      }
+      .auf .bahn {
+        background: #444;
+      }
+      .auf .trenn {
+        border-color: #444;
+      }
 
-/* Variante C: Verlauf im Stil von app/ui/zeitleiste.tsx */
-.verlauf{padding-left:24px}
-.verlauf li{position:relative;padding-bottom:28px;display:grid;gap:4px}
-.verlauf li::before{content:"";position:absolute;left:-24px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--rand);z-index:1}
-.verlauf li::after{content:"";position:absolute;left:-20px;top:14px;bottom:-9px;border-left:1px dashed rgb(138 138 138/.7)}
-.verlauf li:last-child{padding-bottom:0}
-.verlauf li:last-child::after{display:none}
-.verlauf li:last-child::before{background:#fff}
-.verlauf .alt{color:var(--ged);font-size:18px}
-.verlauf .jetzt{gap:12px}
-.verlauf .erg{color:#fff}
+      /* Variante C: Verlauf im Stil von app/ui/zeitleiste.tsx */
+      .verlauf {
+        padding-left: 24px;
+      }
+      .verlauf li {
+        position: relative;
+        padding-bottom: 28px;
+        display: grid;
+        gap: 4px;
+      }
+      .verlauf li::before {
+        content: "";
+        position: absolute;
+        left: -24px;
+        top: 9px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--rand);
+        z-index: 1;
+      }
+      .verlauf li::after {
+        content: "";
+        position: absolute;
+        left: -20px;
+        top: 14px;
+        bottom: -9px;
+        border-left: 1px dashed rgb(138 138 138/0.7);
+      }
+      .verlauf li:last-child {
+        padding-bottom: 0;
+      }
+      .verlauf li:last-child::after {
+        display: none;
+      }
+      .verlauf li:last-child::before {
+        background: #fff;
+      }
+      .verlauf .alt {
+        color: var(--ged);
+        font-size: 18px;
+      }
+      .verlauf .jetzt {
+        gap: 12px;
+      }
+      .verlauf .erg {
+        color: #fff;
+      }
 
-@container (min-width:768px){
-  .scr{min-height:620px}
-  .kurz .scr{min-height:430px}
-  .kopf{padding:16px 40px}
-  .raster{grid-template-columns:360px minmax(0,1fr);grid-template-rows:auto 1fr;align-content:stretch;background:linear-gradient(to right,var(--flaeche) 359px,var(--linie) 359px 360px,transparent 360px)}
-  .spalte{grid-area:1/1;background:none;border:0;padding:32px 28px}
-  .inhalt{grid-area:1/2/3/3;padding:36px 40px}
-  .raum{grid-area:2/1;padding:0 28px 24px}
-  .frage{font-size:60px}
-  .mit{grid-template-columns:minmax(0,1fr) auto}
-  .mit .neben{width:auto}
-  .auf .innen{padding-left:62px}
-}
-@container (min-width:1024px){
-  .liste{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
-  .liste.runter{grid-auto-flow:column;grid-template-rows:repeat(var(--z),auto)}
-}
-</style>
-</head>
-<body>
-<header class="huelle intro">
-  <h1>Themenliste erstellen: drei Varianten</h1>
-  <p>Die Varianten unterscheiden sich darin, wo der DJ sein Thema nennt und die Suche beurteilt. Farben, Schriften und Knöpfe sind die der App.</p>
-  <p><b>Beispieldaten:</b> Playlists, Raum-Code, Zeiten und Songzahlen sind erfunden oder aus dem Auftrag, nicht live gemessen.</p>
-  <nav aria-label="Varianten"><a href="#a">A Eigener Schritt</a><a href="#b">B In der Auswahl</a><a href="#c">C Gespräch</a><a href="#g">Für alle gleich</a></nav>
-</header>
-<div id="out"></div>
-<script>
-const pfeil='<i aria-hidden="true">→</i>';
-const haupt=(t,aus)=>`<button class="haupt"${aus?' disabled':''}>${t}${pfeil}</button>`;
-const neben=(t,aus)=>`<button class="neben"${aus?' disabled':''}>${t}</button>`;
-const text=t=>`<button class="text">${t}</button>`;
-const satz=t=>`<p class="satz">${t}</p>`;
-const frage=t=>`<h3 class="frage">${t}</h3>`;
-let nr=0;
-const feld=(l,wert,ph='',k='')=>{const id='f'+(++nr);return `<div class="feld ${k}"><label for="${id}">${l}</label><input id="${id}" value="${wert}" placeholder="${ph}" autocomplete="off"></div>`};
-const aendern=ph=>{const id='f'+(++nr);return `<div class="feld"><label for="${id}">Was soll sich ändern?</label><div class="mit"><input id="${id}" placeholder="${ph}" autocomplete="off">${neben('Neu suchen')}</div></div>`};
-const bsp=(l,w)=>`<div class="stapel"><p class="titel">${l}</p><div class="bsp">${w.map(x=>`<button data-w="${x}">${x}</button>`).join('')}</div></div>`;
-const THEMEN=['Rock der 80er','Songs über Regen','Hip-Hop der 2000er','Schlager'];
-const WEITER=['Von 1985 bis 2005','Auch aus Österreich und der Schweiz','Alle Genres'];
-const HILFE='<p class="ged">Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.</p>';
+      @container (min-width:768px) {
+        .scr {
+          min-height: 620px;
+        }
+        .kurz .scr {
+          min-height: 430px;
+        }
+        .kopf {
+          padding: 16px 40px;
+        }
+        .raster {
+          grid-template-columns: 360px minmax(0, 1fr);
+          grid-template-rows: auto 1fr;
+          align-content: stretch;
+          background: linear-gradient(
+            to right,
+            var(--flaeche) 359px,
+            var(--linie) 359px 360px,
+            transparent 360px
+          );
+        }
+        .spalte {
+          grid-area: 1/1;
+          background: none;
+          border: 0;
+          padding: 32px 28px;
+        }
+        .inhalt {
+          grid-area: 1/2/3/3;
+          padding: 36px 40px;
+        }
+        .raum {
+          grid-area: 2/1;
+          padding: 0 28px 24px;
+        }
+        .frage {
+          font-size: 60px;
+        }
+        .mit {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .mit .neben {
+          width: auto;
+        }
+        .auf .innen {
+          padding-left: 62px;
+        }
+      }
+      @container (min-width:1024px) {
+        .liste {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px 14px;
+        }
+        .liste.runter {
+          grid-auto-flow: column;
+          grid-template-rows: repeat(var(--z), auto);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="huelle intro">
+      <h1>Themenliste erstellen: drei Varianten</h1>
+      <p>
+        Die Varianten unterscheiden sich darin, wo der DJ sein Thema nennt und
+        die Suche beurteilt. Farben, Schriften und Knöpfe sind die der App.
+      </p>
+      <p>
+        <b>Beispieldaten:</b> Playlists, Raum-Code, Zeiten und Songzahlen sind
+        erfunden oder aus dem Auftrag, nicht live gemessen.
+      </p>
+      <nav aria-label="Varianten">
+        <a href="#a">A Eigener Schritt</a><a href="#b">B In der Auswahl</a
+        ><a href="#c">C Gespräch</a><a href="#g">Für alle gleich</a>
+      </nav>
+    </header>
+    <div id="out"></div>
+    <script>
+      const pfeil = '<i aria-hidden="true">→</i>';
+      const haupt = (t, aus) =>
+        `<button class="haupt"${aus ? " disabled" : ""}>${t}${pfeil}</button>`;
+      const neben = (t, aus) =>
+        `<button class="neben"${aus ? " disabled" : ""}>${t}</button>`;
+      const text = (t) => `<button class="text">${t}</button>`;
+      const satz = (t) => `<p class="satz">${t}</p>`;
+      const frage = (t) => `<h3 class="frage">${t}</h3>`;
+      let nr = 0;
+      const feld = (l, wert, ph = "", k = "") => {
+        const id = "f" + ++nr;
+        return `<div class="feld ${k}"><label for="${id}">${l}</label><input id="${id}" value="${wert}" placeholder="${ph}" autocomplete="off"></div>`;
+      };
+      const aendern = (ph) => {
+        const id = "f" + ++nr;
+        return `<div class="feld"><label for="${id}">Was soll sich ändern?</label><div class="mit"><input id="${id}" placeholder="${ph}" autocomplete="off">${neben("Neu suchen")}</div></div>`;
+      };
+      const bsp = (l, w) =>
+        `<div class="stapel"><p class="titel">${l}</p><div class="bsp">${w.map((x) => `<button data-w="${x}">${x}</button>`).join("")}</div></div>`;
+      const THEMEN = [
+        "Rock der 80er",
+        "Songs über Regen",
+        "Hip-Hop der 2000er",
+        "Schlager",
+      ];
+      const WEITER = [
+        "Von 1985 bis 2005",
+        "Auch aus Österreich und der Schweiz",
+        "Alle Genres",
+      ];
+      const HILFE =
+        '<p class="ged">Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.</p>';
 
-const svg=s=>`<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">${s}</svg>`;
-const PL=[
- ['WG-Party',142,svg('<rect width="48" height="48" fill="#b8452f"/><circle cx="24" cy="24" r="13" fill="#f0c9a0"/>')],
- ['Autofahrt',87,svg('<rect width="48" height="48" fill="#2f5d73"/><path d="M0 48 20 16h8l20 32z" fill="#d9d2c0"/>')],
- ['Sommer 2024',64,svg('<rect width="48" height="48" fill="#d9a441"/><path d="M0 32h48v16H0z" fill="#27566b"/>')],
- ['Küche',53,'K'],
- ['Geburtstag Anna',118,svg('<rect width="48" height="48" fill="#6b3d52"/><path d="M8 40V20h8v20zm12 0V10h8v30zm12 0V26h8v14z" fill="#e8b7a6"/>')],
- ['Alte Lieblingssongs',205,svg('<rect width="48" height="48" fill="#dedbd2"/><circle cx="24" cy="24" r="18" fill="#222"/><circle cx="24" cy="24" r="6" fill="#b8452f"/>')],
- ['Lagerfeuer',46,'L']];
-const zeile=(n,s,b,an,plus)=>`<li><button class="zeile${an?' an':''}" aria-pressed="${!!an}"><span class="bild${plus?' plus':''}">${b}</span><span><span class="name">${n}</span><span class="anz">${s}</span></span><span class="wahl">${an?'✓ Ausgewählt':'Auswählen'}</span></button></li>`;
-const eintrag=an=>zeile('Themenliste erstellen','Nenne ein Thema, z. B. „Rock der 80er“','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',an,true);
-const listen=()=>PL.map(p=>zeile(p[0],p[1]+' Songs',p[2]));
-const raster=z=>`<ol class="liste runter" style="--z:${Math.ceil(z.length/2)}">${z.join('')}</ol>`;
-const RAUM=`<div class="raum"><button aria-label="Raum KWQZ zeigen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>KWQZ</button></div>`;
-const scr=(sp,inh)=>`<div class="scr"><div class="kopf"><b>Musik-Bingo</b><span>Raum KWQZ · Klassisch · Am Tisch</span></div><div class="raster"><section class="spalte"><h3>Was jetzt?</h3>${sp}</section><div class="inhalt">${inh}</div>${RAUM}</div></div>`;
-const f=(n,t,sp,inh,k='')=>`<p class="cap"><b>${n}</b> ${t}</p><div class="f ${k}">${scr(sp,inh)}</div>`;
-const auswahlSpalte=(s,h)=>satz(s)+h+neben('Modus ändern')+`<p class="demo">Erst ausprobieren? ${text('Demo starten')}</p>`+text('Abmelden');
-const WAEHLE='Wähle rechts eine Playlist. Dann werden ihre Songs vorbereitet.';
+      const svg = (s) =>
+        `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">${s}</svg>`;
+      const PL = [
+        [
+          "WG-Party",
+          142,
+          svg(
+            '<rect width="48" height="48" fill="#b8452f"/><circle cx="24" cy="24" r="13" fill="#f0c9a0"/>',
+          ),
+        ],
+        [
+          "Autofahrt",
+          87,
+          svg(
+            '<rect width="48" height="48" fill="#2f5d73"/><path d="M0 48 20 16h8l20 32z" fill="#d9d2c0"/>',
+          ),
+        ],
+        [
+          "Sommer 2024",
+          64,
+          svg(
+            '<rect width="48" height="48" fill="#d9a441"/><path d="M0 32h48v16H0z" fill="#27566b"/>',
+          ),
+        ],
+        ["Küche", 53, "K"],
+        [
+          "Geburtstag Anna",
+          118,
+          svg(
+            '<rect width="48" height="48" fill="#6b3d52"/><path d="M8 40V20h8v20zm12 0V10h8v30zm12 0V26h8v14z" fill="#e8b7a6"/>',
+          ),
+        ],
+        [
+          "Alte Lieblingssongs",
+          205,
+          svg(
+            '<rect width="48" height="48" fill="#dedbd2"/><circle cx="24" cy="24" r="18" fill="#222"/><circle cx="24" cy="24" r="6" fill="#b8452f"/>',
+          ),
+        ],
+        ["Lagerfeuer", 46, "L"],
+      ];
+      const zeile = (n, s, b, an, plus) =>
+        `<li><button class="zeile${an ? " an" : ""}" aria-pressed="${!!an}"><span class="bild${plus ? " plus" : ""}">${b}</span><span><span class="name">${n}</span><span class="anz">${s}</span></span><span class="wahl">${an ? "✓ Ausgewählt" : "Auswählen"}</span></button></li>`;
+      const eintrag = (an) =>
+        zeile(
+          "Themenliste erstellen",
+          "Nenne ein Thema, z. B. „Rock der 80er“",
+          '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',
+          an,
+          true,
+        );
+      const listen = () => PL.map((p) => zeile(p[0], p[1] + " Songs", p[2]));
+      const raster = (z) =>
+        `<ol class="liste runter" style="--z:${Math.ceil(z.length / 2)}">${z.join("")}</ol>`;
+      const RAUM = `<div class="raum"><button aria-label="Raum KWQZ zeigen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>KWQZ</button></div>`;
+      const scr = (sp, inh) =>
+        `<div class="scr"><div class="kopf"><b>Musik-Bingo</b><span>Raum KWQZ · Klassisch · Am Tisch</span></div><div class="raster"><section class="spalte"><h3>Was jetzt?</h3>${sp}</section><div class="inhalt">${inh}</div>${RAUM}</div></div>`;
+      const f = (n, t, sp, inh, k = "") =>
+        `<p class="cap"><b>${n}</b> ${t}</p><div class="f ${k}">${scr(sp, inh)}</div>`;
+      const auswahlSpalte = (s, h) =>
+        satz(s) +
+        h +
+        neben("Modus ändern") +
+        `<p class="demo">Erst ausprobieren? ${text("Demo starten")}</p>` +
+        text("Abmelden");
+      const WAEHLE =
+        "Wähle rechts eine Playlist. Dann werden ihre Songs vorbereitet.";
 
-const lauf=(t,z,mehr)=>`<div class="lauf" role="status"><p><span class="gross">${t}</span><time>${z}</time></p><div class="bahn sucht"><i></i></div><p class="ged">${mehr}</p></div>`;
-const suche1=lauf('Songs werden gesucht','2 s','Das dauert meist 3 bis 4 Sekunden.');
-const suche2=lauf('Noch zu wenige Songs','11 s','Bisher 12, mindestens 30 sind nötig. Der Agent sucht weiter, das dauert rund 20 Sekunden.');
-const anlegen=`<div class="lauf" role="status"><p><span class="gross zahl">64 von 100 Songs bei Spotify gesucht</span></p><div class="bahn"><i style="width:64%"></i></div></div>`;
-const treffer=`<div class="stapel"><p class="gross zahl">1.623 Songs</p><p class="lg">Die 100 bekanntesten kommen in die Liste.</p></div>`;
-const wenige=`<div class="stapel"><p class="gross signal zahl">Nur 28 Songs, mindestens 30 sind nötig</p><p class="lg">Fass das Thema weiter, dann reicht es für eine Themenliste.</p></div>`;
-const fertig=`<div class="stapel"><p class="gross zahl">96 Songs in deiner neuen Playlist</p><p class="lg ged">4 Songs gibt es bei Spotify nicht.</p><p class="lg ged">Schau dir die Playlist in Spotify nicht an, sonst kennst du die Lösungen.</p></div>`;
-const S={
- thema:'Nenne ein Thema. Daraus entsteht eine Themenliste mit höchstens 100 Songs.',
- sucht:'Der Agent sucht Songs zu deinem Thema.',
- passt:'Passt die Suche zu deinem Thema? Mit „Passt“ entsteht eine private Playlist in deinem Spotify-Konto. Die Titel bleiben geheim.',
- wenige:'Für dieses Thema gibt es zu wenige Songs. Schreib, was sich ändern soll.',
- legt:'Die Playlist wird in deinem Spotify-Konto angelegt.',
- fertig:'Deine Themenliste ist fertig. Als Nächstes werden ihre Songs vorbereitet.'};
-const zur='← Zurück zu den Playlists';
+      const lauf = (t, z, mehr) =>
+        `<div class="lauf" role="status"><p><span class="gross">${t}</span><time>${z}</time></p><div class="bahn sucht"><i></i></div><p class="ged">${mehr}</p></div>`;
+      const suche1 = lauf(
+        "Songs werden gesucht",
+        "2 s",
+        "Das dauert meist 3 bis 4 Sekunden.",
+      );
+      const suche2 = lauf(
+        "Noch zu wenige Songs",
+        "11 s",
+        "Bisher 12, mindestens 30 sind nötig. Der Agent sucht weiter, das dauert rund 20 Sekunden.",
+      );
+      const anlegen = `<div class="lauf" role="status"><p><span class="gross zahl">64 von 100 Songs bei Spotify gesucht</span></p><div class="bahn"><i style="width:64%"></i></div></div>`;
+      const treffer = `<div class="stapel"><p class="gross zahl">1.623 Songs</p><p class="lg">Die 100 bekanntesten kommen in die Liste.</p></div>`;
+      const wenige = `<div class="stapel"><p class="gross signal zahl">Nur 28 Songs, mindestens 30 sind nötig</p><p class="lg">Fass das Thema weiter, dann reicht es für eine Themenliste.</p></div>`;
+      const fertig = `<div class="stapel"><p class="gross zahl">96 Songs in deiner neuen Playlist</p><p class="lg ged">4 Songs gibt es bei Spotify nicht.</p><p class="lg ged">Schau dir die Playlist in Spotify nicht an, sonst kennst du die Lösungen.</p></div>`;
+      const S = {
+        thema:
+          "Nenne ein Thema. Daraus entsteht eine Themenliste mit höchstens 100 Songs.",
+        sucht: "Der Agent sucht Songs zu deinem Thema.",
+        passt:
+          "Passt die Suche zu deinem Thema? Mit „Passt“ entsteht eine private Playlist in deinem Spotify-Konto. Die Titel bleiben geheim.",
+        wenige:
+          "Für dieses Thema gibt es zu wenige Songs. Schreib, was sich ändern soll.",
+        legt: "Die Playlist wird in deinem Spotify-Konto angelegt.",
+        fertig:
+          "Deine Themenliste ist fertig. Als Nächstes werden ihre Songs vorbereitet.",
+      };
+      const zur = "← Zurück zu den Playlists";
 
-/* ---------- A ---------- */
-const A=[
- f('1','Einstieg: ein Eintrag wie jede Playlist, hier schon ausgewählt',auswahlSpalte('Weiter geht es mit deinem Thema für die Themenliste.',haupt('Weiter')),frage('Playlist wählen')+raster([eintrag(true),...listen()])),
- f('2','Thema eingeben',satz(S.thema)+haupt('Songs suchen')+text(zur),frage('Welches Thema?')+feld('Dein Thema','Rock der 80er','','breit')+bsp('Zum Beispiel',THEMEN)+HILFE),
- f('3a','Der Agent sucht',satz(S.sucht)+haupt('Passt',1)+text('Abbrechen'),frage('Rock der 80er')+suche1),
- f('3b','Der Agent bessert nach (anderes Thema)',satz(S.sucht)+haupt('Passt',1)+text('Abbrechen'),frage('Deutschpop der 90er')+suche2),
- f('4','Vorschlag',satz(S.passt)+haupt('Passt')+neben('Anderes Thema')+text(zur),frage('Rock, 1980 bis 1989')+treffer+`<div class="trenn feld">${aendern('z. B. nur aus Großbritannien')}</div>`),
- f('5','Zu wenige Songs',satz(S.wenige)+haupt('Neu suchen',1)+neben('Anderes Thema')+text(zur),frage('Pop, deutsch, 1990 bis 1999')+wenige+`<div class="trenn stapel" style="gap:20px;max-width:680px">${feld('Was soll sich ändern?','','z. B. auch die 80er')}${bsp('Zum Beispiel',WEITER)}</div>`),
- f('6a','Die Playlist wird angelegt',satz(S.legt)+haupt('Songs vorbereiten',1)+text('Abbrechen'),frage('Rock der 80er')+anlegen),
- f('6b','Fertig',satz(S.fertig)+haupt('Songs vorbereiten')+text(zur),frage('Rock der 80er')+fertig)];
+      /* ---------- A ---------- */
+      const A = [
+        f(
+          "1",
+          "Einstieg: ein Eintrag wie jede Playlist, hier schon ausgewählt",
+          auswahlSpalte(
+            "Weiter geht es mit deinem Thema für die Themenliste.",
+            haupt("Weiter"),
+          ),
+          frage("Playlist wählen") + raster([eintrag(true), ...listen()]),
+        ),
+        f(
+          "2",
+          "Thema eingeben",
+          satz(S.thema) + haupt("Songs suchen") + text(zur),
+          frage("Welches Thema?") +
+            feld("Dein Thema", "Rock der 80er", "", "breit") +
+            bsp("Zum Beispiel", THEMEN) +
+            HILFE,
+        ),
+        f(
+          "3a",
+          "Der Agent sucht",
+          satz(S.sucht) + haupt("Passt", 1) + text("Abbrechen"),
+          frage("Rock der 80er") + suche1,
+        ),
+        f(
+          "3b",
+          "Der Agent bessert nach (anderes Thema)",
+          satz(S.sucht) + haupt("Passt", 1) + text("Abbrechen"),
+          frage("Deutschpop der 90er") + suche2,
+        ),
+        f(
+          "4",
+          "Vorschlag",
+          satz(S.passt) + haupt("Passt") + neben("Anderes Thema") + text(zur),
+          frage("Rock, 1980 bis 1989") +
+            treffer +
+            `<div class="trenn feld">${aendern("z. B. nur aus Großbritannien")}</div>`,
+        ),
+        f(
+          "5",
+          "Zu wenige Songs",
+          satz(S.wenige) +
+            haupt("Neu suchen", 1) +
+            neben("Anderes Thema") +
+            text(zur),
+          frage("Pop, deutsch, 1990 bis 1999") +
+            wenige +
+            `<div class="trenn stapel" style="gap:20px;max-width:680px">${feld("Was soll sich ändern?", "", "z. B. auch die 80er")}${bsp("Zum Beispiel", WEITER)}</div>`,
+        ),
+        f(
+          "6a",
+          "Die Playlist wird angelegt",
+          satz(S.legt) + haupt("Songs vorbereiten", 1) + text("Abbrechen"),
+          frage("Rock der 80er") + anlegen,
+        ),
+        f(
+          "6b",
+          "Fertig",
+          satz(S.fertig) + haupt("Songs vorbereiten") + text(zur),
+          frage("Rock der 80er") + fertig,
+        ),
+      ];
 
-/* ---------- B ---------- */
-const auf=(inn)=>`<div class="auf"><div class="zeile an"><span class="bild plus"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span><span class="name">Themenliste erstellen</span><span class="wahl">✓ Ausgewählt</span></div><div class="innen">${inn}</div></div>`;
-const bInh=(inn)=>frage('Playlist wählen')+auf(inn)+raster(listen());
-const bSp=(s,h)=>satz(s)+h+neben('Modus ändern')+text('Abmelden');
-const g=t=>`<p class="gross">${t}</p>`;
-const B=[
- f('1','Einstieg: ein breiter Eintrag über den Playlists',auswahlSpalte(WAEHLE,haupt('Weiter',1)),frage('Playlist wählen')+`<ol>${eintrag()}</ol>`+raster(listen())),
- f('2','Thema eingeben: Der Eintrag klappt auf, die Playlists bleiben wählbar',bSp(S.thema,haupt('Songs suchen')),bInh(feld('Dein Thema','Rock der 80er')+bsp('Zum Beispiel',THEMEN)+HILFE)),
- f('3a','Der Agent sucht',bSp(S.sucht,haupt('Passt',1)+text('Abbrechen')),bInh(`<p class="lg">Rock der 80er</p>`+suche1)),
- f('3b','Der Agent bessert nach (anderes Thema)',bSp(S.sucht,haupt('Passt',1)+text('Abbrechen')),bInh(`<p class="lg">Deutschpop der 90er</p>`+suche2)),
- f('4','Vorschlag',bSp(S.passt,haupt('Passt')),bInh(`<div class="stapel">${g('Rock, 1980 bis 1989: 1.623 Songs')}<p class="lg">Die 100 bekanntesten kommen in die Liste.</p></div><div class="trenn">${aendern('z. B. nur aus Großbritannien')}</div>`)),
- f('5','Zu wenige Songs',bSp(S.wenige,haupt('Neu suchen',1)),bInh(`<div class="stapel">${g('Pop, deutsch, 1990 bis 1999: 28 Songs')}<p class="lg signal">Zu wenige, mindestens 30 sind nötig. Fass das Thema weiter.</p></div>${feld('Was soll sich ändern?','','z. B. auch die 80er')}${bsp('Zum Beispiel',WEITER)}`)),
- f('6a','Die Playlist wird angelegt',bSp(S.legt,haupt('Weiter',1)+text('Abbrechen')),bInh(`<p class="lg">Rock der 80er</p>`+anlegen)),
- f('6b','Fertig: Die neue Playlist steht vorn und ist ausgewählt',auswahlSpalte('Deine Themenliste ist fertig und ausgewählt. 4 Songs gibt es bei Spotify nicht. Schau dir die Playlist dort nicht an, sonst kennst du die Lösungen.',haupt('Weiter')),frage('Playlist wählen')+`<ol>${eintrag()}</ol>`+raster([zeile('Rock der 80er','96 Songs, gerade erstellt','R',true),...listen()]))];
+      /* ---------- B ---------- */
+      const auf = (inn) =>
+        `<div class="auf"><div class="zeile an"><span class="bild plus"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span><span class="name">Themenliste erstellen</span><span class="wahl">✓ Ausgewählt</span></div><div class="innen">${inn}</div></div>`;
+      const bInh = (inn) =>
+        frage("Playlist wählen") + auf(inn) + raster(listen());
+      const bSp = (s, h) =>
+        satz(s) + h + neben("Modus ändern") + text("Abmelden");
+      const g = (t) => `<p class="gross">${t}</p>`;
+      const B = [
+        f(
+          "1",
+          "Einstieg: ein breiter Eintrag über den Playlists",
+          auswahlSpalte(WAEHLE, haupt("Weiter", 1)),
+          frage("Playlist wählen") + `<ol>${eintrag()}</ol>` + raster(listen()),
+        ),
+        f(
+          "2",
+          "Thema eingeben: Der Eintrag klappt auf, die Playlists bleiben wählbar",
+          bSp(S.thema, haupt("Songs suchen")),
+          bInh(
+            feld("Dein Thema", "Rock der 80er") +
+              bsp("Zum Beispiel", THEMEN) +
+              HILFE,
+          ),
+        ),
+        f(
+          "3a",
+          "Der Agent sucht",
+          bSp(S.sucht, haupt("Passt", 1) + text("Abbrechen")),
+          bInh(`<p class="lg">Rock der 80er</p>` + suche1),
+        ),
+        f(
+          "3b",
+          "Der Agent bessert nach (anderes Thema)",
+          bSp(S.sucht, haupt("Passt", 1) + text("Abbrechen")),
+          bInh(`<p class="lg">Deutschpop der 90er</p>` + suche2),
+        ),
+        f(
+          "4",
+          "Vorschlag",
+          bSp(S.passt, haupt("Passt")),
+          bInh(
+            `<div class="stapel">${g("Rock, 1980 bis 1989: 1.623 Songs")}<p class="lg">Die 100 bekanntesten kommen in die Liste.</p></div><div class="trenn">${aendern("z. B. nur aus Großbritannien")}</div>`,
+          ),
+        ),
+        f(
+          "5",
+          "Zu wenige Songs",
+          bSp(S.wenige, haupt("Neu suchen", 1)),
+          bInh(
+            `<div class="stapel">${g("Pop, deutsch, 1990 bis 1999: 28 Songs")}<p class="lg signal">Zu wenige, mindestens 30 sind nötig. Fass das Thema weiter.</p></div>${feld("Was soll sich ändern?", "", "z. B. auch die 80er")}${bsp("Zum Beispiel", WEITER)}`,
+          ),
+        ),
+        f(
+          "6a",
+          "Die Playlist wird angelegt",
+          bSp(S.legt, haupt("Weiter", 1) + text("Abbrechen")),
+          bInh(`<p class="lg">Rock der 80er</p>` + anlegen),
+        ),
+        f(
+          "6b",
+          "Fertig: Die neue Playlist steht vorn und ist ausgewählt",
+          auswahlSpalte(
+            "Deine Themenliste ist fertig und ausgewählt. 4 Songs gibt es bei Spotify nicht. Schau dir die Playlist dort nicht an, sonst kennst du die Lösungen.",
+            haupt("Weiter"),
+          ),
+          frage("Playlist wählen") +
+            `<ol>${eintrag()}</ol>` +
+            raster([
+              zeile("Rock der 80er", "96 Songs, gerade erstellt", "R", true),
+              ...listen(),
+            ]),
+        ),
+      ];
 
-/* ---------- C ---------- */
-const alt=(d,t)=>`<li class="alt"><p>Du: „${d}“</p><p class="zahl erg">${t}</p></li>`;
-const jetzt=(d,t)=>`<li class="jetzt"><p class="lg ged">Du: „${d}“</p>${t}</li>`;
-const v=(...x)=>frage('Themenliste')+`<ol class="verlauf">${x.join('')}</ol>`;
-const cAendern=feld('Was soll sich ändern?','','z. B. nur aus Großbritannien')+neben('Neu suchen');
-const GES=[alt('Rock','Rock: 9.840 Songs')];
-const GES2=[...GES,alt('Nur die 80er','Rock, 1980 bis 1989: 1.623 Songs')];
-const C=[
- f('1','Einstieg: ein Eintrag wie jede Playlist, hier schon ausgewählt',auswahlSpalte('Weiter geht es mit deinem Thema für die Themenliste.',haupt('Weiter')),frage('Playlist wählen')+raster([eintrag(true),...listen()])),
- f('2','Thema eingeben: Das Feld steht in der Spalte',satz(S.thema)+feld('Dein Thema','Rock')+haupt('Songs suchen')+text(zur),frage('Themenliste')+bsp('Zum Beispiel',THEMEN)+HILFE),
- f('3a','Der Agent sucht',satz(S.sucht)+haupt('Passt',1)+text('Abbrechen'),v(jetzt('Rock',suche1))),
- f('3b','Der Agent bessert nach (anderes Thema)',satz(S.sucht)+haupt('Passt',1)+text('Abbrechen'),v(jetzt('Deutschpop der 90er',suche2))),
- f('4','Vorschlag nach einer Änderung: Frühere Suchen bleiben stehen',satz(S.passt)+haupt('Passt')+cAendern+text(zur),v(...GES,jetzt('Nur die 80er',`<p class="frage" style="font-size:40px">Rock, 1980 bis 1989</p>`+treffer))),
- f('5','Zu wenige Songs',satz(S.wenige)+feld('Was soll sich ändern?','','z. B. auch die 80er')+haupt('Neu suchen',1)+text(zur),v(jetzt('Deutschpop der 90er',`<p class="frage" style="font-size:40px">Pop, deutsch, 1990 bis 1999</p>`+wenige+bsp('Zum Beispiel',WEITER)))),
- f('6a','Die Playlist wird angelegt',satz(S.legt)+haupt('Songs vorbereiten',1)+text('Abbrechen'),v(...GES2,jetzt('Passt',anlegen))),
- f('6b','Fertig',satz(S.fertig)+haupt('Songs vorbereiten')+text(zur),v(...GES2,jetzt('Passt',fertig)))];
+      /* ---------- C ---------- */
+      const alt = (d, t) =>
+        `<li class="alt"><p>Du: „${d}“</p><p class="zahl erg">${t}</p></li>`;
+      const jetzt = (d, t) =>
+        `<li class="jetzt"><p class="lg ged">Du: „${d}“</p>${t}</li>`;
+      const v = (...x) =>
+        frage("Themenliste") + `<ol class="verlauf">${x.join("")}</ol>`;
+      const cAendern =
+        feld("Was soll sich ändern?", "", "z. B. nur aus Großbritannien") +
+        neben("Neu suchen");
+      const GES = [alt("Rock", "Rock: 9.840 Songs")];
+      const GES2 = [
+        ...GES,
+        alt("Nur die 80er", "Rock, 1980 bis 1989: 1.623 Songs"),
+      ];
+      const C = [
+        f(
+          "1",
+          "Einstieg: ein Eintrag wie jede Playlist, hier schon ausgewählt",
+          auswahlSpalte(
+            "Weiter geht es mit deinem Thema für die Themenliste.",
+            haupt("Weiter"),
+          ),
+          frage("Playlist wählen") + raster([eintrag(true), ...listen()]),
+        ),
+        f(
+          "2",
+          "Thema eingeben: Das Feld steht in der Spalte",
+          satz(S.thema) +
+            feld("Dein Thema", "Rock") +
+            haupt("Songs suchen") +
+            text(zur),
+          frage("Themenliste") + bsp("Zum Beispiel", THEMEN) + HILFE,
+        ),
+        f(
+          "3a",
+          "Der Agent sucht",
+          satz(S.sucht) + haupt("Passt", 1) + text("Abbrechen"),
+          v(jetzt("Rock", suche1)),
+        ),
+        f(
+          "3b",
+          "Der Agent bessert nach (anderes Thema)",
+          satz(S.sucht) + haupt("Passt", 1) + text("Abbrechen"),
+          v(jetzt("Deutschpop der 90er", suche2)),
+        ),
+        f(
+          "4",
+          "Vorschlag nach einer Änderung: Frühere Suchen bleiben stehen",
+          satz(S.passt) + haupt("Passt") + cAendern + text(zur),
+          v(
+            ...GES,
+            jetzt(
+              "Nur die 80er",
+              `<p class="frage" style="font-size:40px">Rock, 1980 bis 1989</p>` +
+                treffer,
+            ),
+          ),
+        ),
+        f(
+          "5",
+          "Zu wenige Songs",
+          satz(S.wenige) +
+            feld("Was soll sich ändern?", "", "z. B. auch die 80er") +
+            haupt("Neu suchen", 1) +
+            text(zur),
+          v(
+            jetzt(
+              "Deutschpop der 90er",
+              `<p class="frage" style="font-size:40px">Pop, deutsch, 1990 bis 1999</p>` +
+                wenige +
+                bsp("Zum Beispiel", WEITER),
+            ),
+          ),
+        ),
+        f(
+          "6a",
+          "Die Playlist wird angelegt",
+          satz(S.legt) + haupt("Songs vorbereiten", 1) + text("Abbrechen"),
+          v(...GES2, jetzt("Passt", anlegen)),
+        ),
+        f(
+          "6b",
+          "Fertig",
+          satz(S.fertig) + haupt("Songs vorbereiten") + text(zur),
+          v(...GES2, jetzt("Passt", fertig)),
+        ),
+      ];
 
-/* ---------- gemeinsam ---------- */
-const G=[
- f('7a','Ollama läuft nicht (während der Suche)',satz('Die Suche ist abgebrochen. Dein Thema bleibt stehen.')+haupt('Nochmal versuchen')+text(zur),frage('Rock der 80er')+`<div class="stapel"><p class="gross signal">Ollama läuft nicht</p><p class="lg">Öffne Ollama auf dem Mac und versuch es nochmal.</p></div>`,'kurz'),
- f('7b','Einmalig neu bei Spotify anmelden (vor der Themeneingabe, damit nichts verloren geht)',satz('Melde dich einmal neu an. Danach geht es mit deinem Thema weiter.')+haupt('Mit Spotify anmelden')+text(zur),frage('Neues Recht bei Spotify')+`<p class="lg" style="max-width:60ch">Eine Themenliste wird als private Playlist in deinem Konto gespeichert. Dafür braucht Musik-Bingo deine Erlaubnis, private Playlists anzulegen.</p>`,'kurz'),
- f('8','Danach: das Vorbereiten wie heute',satz('Jahre gesucht: 41 von 96. Das dauert etwas, beim nächsten Mal geht es schneller.')+haupt('Spiel starten',1)+text('← Zurück'),frage('Rock der 80er')+`<div class="lauf"><p class="lg zahl">Erscheinungsjahre: 41 von 96</p><div class="bahn"><i style="width:43%"></i></div></div>`,'kurz'),
- f('9','Ohne Ollama oder auf Vercel: die Auswahl wie heute, ohne Eintrag',auswahlSpalte(WAEHLE,haupt('Weiter',1)),frage('Playlist wählen')+raster(listen()),'kurz')];
+      /* ---------- gemeinsam ---------- */
+      const G = [
+        f(
+          "7a",
+          "Ollama läuft nicht (während der Suche)",
+          satz("Die Suche ist abgebrochen. Dein Thema bleibt stehen.") +
+            haupt("Nochmal versuchen") +
+            text(zur),
+          frage("Rock der 80er") +
+            `<div class="stapel"><p class="gross signal">Ollama läuft nicht</p><p class="lg">Öffne Ollama auf dem Mac und versuch es nochmal.</p></div>`,
+          "kurz",
+        ),
+        f(
+          "7b",
+          "Einmalig neu bei Spotify anmelden (vor der Themeneingabe, damit nichts verloren geht)",
+          satz(
+            "Melde dich einmal neu an. Danach geht es mit deinem Thema weiter.",
+          ) +
+            haupt("Mit Spotify anmelden") +
+            text(zur),
+          frage("Neues Recht bei Spotify") +
+            `<p class="lg" style="max-width:60ch">Eine Themenliste wird als private Playlist in deinem Konto gespeichert. Dafür braucht Musik-Bingo deine Erlaubnis, private Playlists anzulegen.</p>`,
+          "kurz",
+        ),
+        f(
+          "8",
+          "Danach: das Vorbereiten wie heute",
+          satz(
+            "Jahre gesucht: 41 von 96. Das dauert etwas, beim nächsten Mal geht es schneller.",
+          ) +
+            haupt("Spiel starten", 1) +
+            text("← Zurück"),
+          frage("Rock der 80er") +
+            `<div class="lauf"><p class="lg zahl">Erscheinungsjahre: 41 von 96</p><div class="bahn"><i style="width:43%"></i></div></div>`,
+          "kurz",
+        ),
+        f(
+          "9",
+          "Ohne Ollama oder auf Vercel: die Auswahl wie heute, ohne Eintrag",
+          auswahlSpalte(WAEHLE, haupt("Weiter", 1)),
+          frage("Playlist wählen") + raster(listen()),
+          "kurz",
+        ),
+      ];
 
-const TEILE=[
- ['a','A Eigener Schritt','Die Themenliste bekommt eigene Seiten nach der Auswahl: je Seite eine Frage, das Ergebnis groß.',A],
- ['b','B In der Auswahl','Alles passiert auf der Seite „Playlist wählen“: Der Eintrag klappt auf, die Playlists bleiben darunter wählbar.',B],
- ['c','C Gespräch','Der DJ schreibt immer links in der Spalte, rechts wächst ein Verlauf mit allen bisherigen Suchen.',C],
- ['g','Für alle Varianten gleich','Fehler, neue Anmeldung und die Schritte, die sich nicht ändern.',G]];
-/* ?v=a zeigt nur eine Variante (für Screenshots) */
-const nur=new URLSearchParams(location.search).get('v');
-if(nur)document.querySelector('.intro').remove();
-document.getElementById('out').innerHTML=TEILE.filter(t=>!nur||t[0]===nur).map(t=>`<section class="var" id="${t[0]}"><div class="huelle"><h2>${t[1]}</h2><p>${t[2]}</p></div>${t[3].join('')}</section>`).join('')+'<p class="cap" id="ende">Ende des Mocks</p>';
-/* Beispiele füllen das Feld im selben Bildschirm */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const s=b.closest('.scr');s.querySelector('input').value=b.dataset.w;const h=s.querySelector('.haupt');if(h)h.disabled=false});
-document.addEventListener('input',e=>{const s=e.target.closest('.scr');const h=s&&s.querySelector('.haupt');if(h&&/Neu suchen|Songs suchen/.test(h.textContent))h.disabled=!e.target.value.trim()});
-</script>
-</body>
+      const TEILE = [
+        [
+          "a",
+          "A Eigener Schritt",
+          "Die Themenliste bekommt eigene Seiten nach der Auswahl: je Seite eine Frage, das Ergebnis groß.",
+          A,
+        ],
+        [
+          "b",
+          "B In der Auswahl",
+          "Alles passiert auf der Seite „Playlist wählen“: Der Eintrag klappt auf, die Playlists bleiben darunter wählbar.",
+          B,
+        ],
+        [
+          "c",
+          "C Gespräch",
+          "Der DJ schreibt immer links in der Spalte, rechts wächst ein Verlauf mit allen bisherigen Suchen.",
+          C,
+        ],
+        [
+          "g",
+          "Für alle Varianten gleich",
+          "Fehler, neue Anmeldung und die Schritte, die sich nicht ändern.",
+          G,
+        ],
+      ];
+      /* ?v=a zeigt nur eine Variante (für Screenshots) */
+      const nur = new URLSearchParams(location.search).get("v");
+      if (nur) document.querySelector(".intro").remove();
+      document.getElementById("out").innerHTML =
+        TEILE.filter((t) => !nur || t[0] === nur)
+          .map(
+            (t) =>
+              `<section class="var" id="${t[0]}"><div class="huelle"><h2>${t[1]}</h2><p>${t[2]}</p></div>${t[3].join("")}</section>`,
+          )
+          .join("") + '<p class="cap" id="ende">Ende des Mocks</p>';
+      /* Beispiele füllen das Feld im selben Bildschirm */
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-w]");
+        if (!b) return;
+        const s = b.closest(".scr");
+        s.querySelector("input").value = b.dataset.w;
+        const h = s.querySelector(".haupt");
+        if (h) h.disabled = false;
+      });
+      document.addEventListener("input", (e) => {
+        const s = e.target.closest(".scr");
+        const h = s && s.querySelector(".haupt");
+        if (h && /Neu suchen|Songs suchen/.test(h.textContent))
+          h.disabled = !e.target.value.trim();
+      });
+    </script>
+  </body>
 </html>

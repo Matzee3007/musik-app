@@ -1,16 +1,20 @@
 import { jsonOderFehler, type Abruf } from "@/lib/spotify/abruf";
+import { PLAYLIST_ANLEGEN } from "@/lib/spotify/pkce";
 
 // ablauf: Zeitpunkt in Millisekunden seit 1970, ab dem das Access-Token nicht mehr gilt.
 export type Token = {
   accessToken: string;
   refreshToken: string;
   ablauf: number;
+  // Was der DJ erlaubt hat, mit Leerzeichen getrennt. Fehlt bei Anmeldungen vor den Themenlisten.
+  rechte?: string;
 };
 
 type TokenAntwort = {
   access_token: string;
   refresh_token?: string;
   expires_in: number;
+  scope?: string;
 };
 
 async function tokenAnfragen(
@@ -44,6 +48,7 @@ export async function codeTauschen(
     accessToken: daten.access_token,
     refreshToken: daten.refresh_token ?? "",
     ablauf: jetzt + daten.expires_in * 1000,
+    rechte: daten.scope,
   };
 }
 
@@ -66,6 +71,7 @@ export async function tokenErneuern(
     // Spotify schickt nicht immer ein neues Refresh-Token, dann gilt das alte weiter.
     refreshToken: daten.refresh_token ?? refreshToken,
     ablauf: jetzt + daten.expires_in * 1000,
+    rechte: daten.scope,
   };
 }
 
@@ -75,4 +81,8 @@ export function istAbgelaufen(
   jetzt: number = Date.now(),
 ): boolean {
   return jetzt >= token.ablauf - 60_000;
+}
+
+export function darfPlaylistAnlegen(token: Token): boolean {
+  return token.rechte?.split(" ").includes(PLAYLIST_ANLEGEN) ?? false;
 }
