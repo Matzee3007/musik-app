@@ -1,5 +1,5 @@
 // Die Themenliste (siehe Glossar) aus den Treffern einer Suche, Grenzen aus ADR 0017.
-import type { KatalogSong } from "@/lib/themenliste/katalog";
+import type { KatalogSong } from "./katalog.ts";
 
 // Mit weniger Songs entsteht keine Themenliste.
 export const MINDESTENS = 30;

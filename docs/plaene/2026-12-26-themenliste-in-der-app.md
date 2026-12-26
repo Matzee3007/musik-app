@@ -233,7 +233,8 @@ export function songsSetzen(playlistId: string, trackIds: string[], accessToken:
 
 **Dateien:** Ändern: `lib/themenliste/agent.ts` · Test: `__tests__/lib/themenliste/agent.test.ts`
 
-**Liefert:** `suchText(filter: Suchfilter): string`, leer ohne Filter. `vorschlagText` nutzt sie.
+**Liefert:** `suchText(filter: Suchfilter): string`, leer ohne Filter. Länder stehen ohne „aus“ davor, z. B. „Rock,
+Vereinigtes Königreich, 1980 bis 1989“ (Entscheidung des Entwicklers vom 2026-12-26). `vorschlagText` nutzt sie.
 
 - [x] **Schritt 1: Fehlschlagender Test:** `suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 })` ergibt
   `"Pop, deutsch, 1990 bis 1999"`. Der bestehende Test zu `vorschlagText` erwartet statt „Sprache Deutsch“ jetzt „deutsch“
@@ -277,7 +278,7 @@ export default function ThemenlisteAnsicht(p: {
   tokenHolen: () => Promise<string>;     // frisches Access-Token
   onFertig: (playlist: Playlist) => void;
   onZurueck: () => void;
-  chat?: Chat; abruf?: Abruf; warten?: (ms: number) => Promise<void>; // für Tests
+  chat?: Chat; umgebung?: Umgebung; // für Tests
 }): React.ReactNode;
 ```
 

@@ -333,3 +333,64 @@ test("ein Beispiel füllt das Feld, Zurück führt zu den Playlists", () => {
   klick("← Zurück zu den Playlists");
   expect(onZurueck).toHaveBeenCalledTimes(1);
 });
+
+test("antwortet Spotify nicht rechtzeitig, steht dieselbe Meldung da wie ohne Netz", async () => {
+  const abruf = netz({
+    stoerung: (pfad) => {
+      if (pfad === "GET /v1/search") {
+        throw new DOMException("signal timed out", "TimeoutError");
+      }
+      return undefined;
+    },
+  });
+  zeigen(modell({ genres: ["rock"] }).chat, abruf);
+  suchen("Rock");
+  await screen.findByText("120 Songs");
+  klick(/Passt/);
+  expect(
+    await screen.findByText(
+      "Keine Verbindung. Prüfe das Internet und versuch es nochmal.",
+    ),
+  ).toBeDefined();
+  nichtsVerraten();
+});
+
+test("auch beim Nachbessern, Abbrechen und Anlegen bleiben die Songs geheim", async () => {
+  // Der erste Versuch findet keinen Song, der zweite wartet auf den Test. Nachbessern geht nur mit einem Land,
+  // einer Sprache oder Titelwörtern.
+  let antworten: (n: ReturnType<typeof ruf>) => void = () => {};
+  const chat = vi
+    .fn<Chat>(async () => ruf({ genres: ["rock"] }))
+    .mockImplementationOnce(async () => ruf({ laender: ["DE"] }))
+    .mockImplementationOnce(
+      () => new Promise((fertig) => (antworten = fertig)),
+    );
+  let gefuellt = () => {};
+  const abruf = netz({
+    stoerung: (pfad) =>
+      pfad.startsWith("PUT")
+        ? new Promise((fertig) => (gefuellt = () => fertig(antwort({}))))
+        : undefined,
+  });
+  zeigen(chat, abruf);
+  suchen("Rock");
+  expect(await screen.findByText("Noch zu wenige Songs")).toBeDefined();
+  nichtsVerraten();
+  klick("Abbrechen");
+  await act(async () => antworten(ruf({ genres: ["rock"] })));
+  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+  nichtsVerraten();
+
+  klick(/Songs suchen/);
+  await screen.findByText("120 Songs");
+  klick(/Passt/);
+  expect(await screen.findByText("Die Playlist wird angelegt")).toBeDefined();
+  // Jetzt gibt es kein Abbrechen mehr, sonst bliebe eine halbe Playlist zurück.
+  expect(screen.queryByRole("button", { name: "Abbrechen" })).toBeNull();
+  nichtsVerraten();
+  await waitFor(() => expect(aufrufe(abruf, "PUT", "/items")).toHaveLength(1));
+  await act(async () => gefuellt());
+  expect(
+    await screen.findByText("100 Songs in deiner neuen Playlist"),
+  ).toBeDefined();
+});
