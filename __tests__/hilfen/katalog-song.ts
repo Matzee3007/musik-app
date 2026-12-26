@@ -8,6 +8,7 @@ export function song(teil: Partial<KatalogSong>): KatalogSong {
     interpreten: ["Interpret"],
     jahr: 1990,
     genres: [],
+    interpretenGenres: [],
     laender: [],
     sprachen: [],
     bekanntheit: 5,

@@ -24,7 +24,7 @@ const zeilen = (liste: Zeile[]) =>
 
 // Ein kleines Wikidata: Q1 ist ein Song, Q50 ein Untergenre von Rock. Jede Abfrage ist an ihren Variablen erkennbar.
 const DATEN: Record<string, Zeile[]> = {
-  "?genre WHERE": [],
+  "SELECT ?genre WHERE": [],
   "?bekanntheit WHERE": [{ song: Q("Q1"), bekanntheit: "12" }],
   "?land ?kuerzel": [
     { land: Q("Q183"), kuerzel: "DE" },
@@ -49,6 +49,15 @@ const DATEN: Record<string, Zeile[]> = {
     { song: Q("Q1"), interpret: Q("Q10"), land: Q("Q183") },
     { song: Q("Q1"), interpret: Q("Q11"), land: Q("Q183") },
   ],
+  // Nena: zwei von drei Genres sind Rock. Falco: eins von dreien.
+  "?song ?interpret ?genre": [
+    { song: Q("Q1"), interpret: Q("Q10"), genre: Q("Q50") },
+    { song: Q("Q1"), interpret: Q("Q10"), genre: Q("Q51") },
+    { song: Q("Q1"), interpret: Q("Q10"), genre: Q("Q90") },
+    { song: Q("Q1"), interpret: Q("Q11"), genre: Q("Q50") },
+    { song: Q("Q1"), interpret: Q("Q11"), genre: Q("Q90") },
+    { song: Q("Q1"), interpret: Q("Q11"), genre: Q("Q91") },
+  ],
   "?song ?genre ?sprache": [
     { song: Q("Q1"), genre: Q("Q50") },
     { song: Q("Q1"), sprache: Q("Q188") },
@@ -59,7 +68,9 @@ function wikidata(aenderung: Record<string, Zeile[]> = {}) {
   const daten = { ...DATEN, ...aenderung };
   return vi.fn<Abruf>(async (_url, init) => {
     const sparql = new URLSearchParams(init?.body as string).get("query")!;
-    if (sparql.includes("wd:Q11399")) return zeilen([{ genre: Q("Q50") }]);
+    if (sparql.includes("wd:Q11399")) {
+      return zeilen([{ genre: Q("Q50") }, { genre: Q("Q51") }]);
+    }
     const name = Object.keys(daten).find((n) => sparql.includes(n));
     if (!name) throw new Error(`Unerwartete Abfrage: ${sparql}`);
     return zeilen(daten[name]);
@@ -76,6 +87,7 @@ test("baut einen Song aus den Abfragen zusammen", async () => {
       interpreten: ["Nena", "Falco"],
       jahr: 1984,
       genres: ["rock"],
+      interpretenGenres: ["rock"],
       laender: ["DE"],
       sprachen: ["de"],
       bekanntheit: 12,
@@ -146,4 +158,11 @@ test("versucht es auch nach Zeitlimit und abgeschnittener Antwort erneut", async
     .mockRejectedValueOnce(new DOMException("timeout", "TimeoutError"))
     .mockResolvedValueOnce(new Response('{"results": {"bin'));
   expect(await katalogLaden({ abruf, warten })).toHaveLength(1);
+});
+
+test("ein Nebengenre des Interpreten zählt nicht", async () => {
+  const falco = DATEN["?song ?interpret ?genre"].slice(3);
+  const abruf = wikidata({ "?song ?interpret ?genre": falco });
+  const [song] = await katalogLaden({ abruf, warten });
+  expect(song.interpretenGenres).toEqual([]);
 });

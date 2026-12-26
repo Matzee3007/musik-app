@@ -154,6 +154,19 @@ export async function katalogLaden(
       .map(([land]) => land);
   }
 
+  // Ein Interpret steht für ein Genre, wenn mindestens die Hälfte seiner Angaben dazugehört.
+  function hauptgenres(zeilen: Zeile[]): Genre[] {
+    const jeInterpret = Map.groupBy(zeilen, (z) => kennung(z.interpret!));
+    const haupt = [...jeInterpret.values()].flatMap((angaben) => {
+      const genres = angaben.map((z) => genresVon.get(kennung(z.genre!)) ?? []);
+      return [...new Set(genres.flat())].filter(
+        (g) =>
+          genres.filter((gs) => gs.includes(g)).length * 2 >= angaben.length,
+      );
+    });
+    return [...new Set(haupt)];
+  }
+
   const ids = [...bekanntheit.keys()];
   const katalog: KatalogSong[] = [];
   for (let i = 0; i < ids.length; i += JE_PAKET) {
@@ -179,6 +192,10 @@ export async function katalogLaden(
     const laender = await je(
       "?song ?interpret ?land",
       "?song wdt:P175 ?interpret. { ?interpret wdt:P27 ?land } UNION { ?interpret wdt:P495 ?land }",
+    );
+    const interpretenGenres = await je(
+      "?song ?interpret ?genre",
+      "?song wdt:P175 ?interpret. ?interpret wdt:P136 ?genre.",
     );
     const rest = await je(
       "?song ?genre ?sprache",
@@ -209,6 +226,7 @@ export async function katalogLaden(
             ),
           ),
         ],
+        interpretenGenres: hauptgenres(interpretenGenres.get(id) ?? []),
         laender: haeufigeLaender(laender.get(id) ?? [], interpreten.size),
         sprachen: [
           ...new Set(

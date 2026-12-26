@@ -335,3 +335,18 @@ zugeklappt war und schlief. Abbruch mit SIGINT (wie Strg+C): Katalog unveränder
 **Das Ziel „vier von fünf Themen mit 45 passenden Songs“ und „unter 15 Sekunden“ ist nicht erreicht.** Ein Aufruf lief
 außerdem ins Zeitlimit von 120 s, weil dem Mac Speicher fehlte. Schritt 3 (Ollama beenden) ist nur gegen einen
 geschlossenen Port geprüft, nicht mit beendeter App.
+
+**Zweite Messung (2026-12-26)** nach der Entscheidung des Entwicklers, das Genre der Interpreten zu berücksichtigen
+(ADR 0017). Der Katalog hat dafür das Feld `interpretenGenres`, neu geladen in 14:23 Minuten, 34.083 Songs, 6,3 MB. Je
+Thema ein Lauf, erste 50 Songs von Claude grob eingeschätzt:
+
+| Thema | Zeit je Vorschlag | Passend |
+|---|---|---|
+| Rock der 80er | 2,8 s | rund 45, Grenzfälle sind drei Songs von Depeche Mode |
+| Songs über Regen | 2,7 s | alle mit Regen im Titel |
+| Deutschpop der 90er, „nur aus Deutschland“ | 8,2 und 3,5 s | nein: viel Eurodance und Metal, meist englisch |
+| Hip Hop/Rap von 1990 bis 2026 | 7,5 s | rund 45, Grenzfälle wie „Chillin“ und „Feelin' So Good“ |
+| All Time Klassiker | 2,4 s | fast alle |
+
+Damit ist das Ziel nach dieser Einschätzung knapp erreicht. Es entscheidet das Urteil des Entwicklers (Schritt 6). In
+der ersten Messung brauchte Deutschpop bis zu 29 s, das kann wieder vorkommen.

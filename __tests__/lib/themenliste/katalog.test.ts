@@ -54,3 +54,26 @@ test("Songs nur mit gesuchten Genres kommen vor gemischten", () => {
   expect(songsSuchen(katalog, { genres: ["hiphop", "pop"] })[0]).toBe(gemischt);
   expect(songsSuchen(katalog, { von: 1900 })[0]).toBe(gemischt);
 });
+
+test("Songs, deren Interpret für das Genre steht, kommen zuerst", () => {
+  const madonna = song({ id: "1", genres: ["hiphop"], bekanntheit: 90 });
+  const gemischt = song({
+    id: "2",
+    genres: ["hiphop", "rock"],
+    interpretenGenres: ["hiphop"],
+    bekanntheit: 50,
+  });
+  const rapper = song({
+    id: "3",
+    genres: ["hiphop"],
+    interpretenGenres: ["hiphop"],
+    bekanntheit: 10,
+  });
+  const katalog = [madonna, gemischt, rapper];
+  expect(songsSuchen(katalog, { genres: ["hiphop"] })).toEqual([
+    rapper,
+    gemischt,
+    madonna,
+  ]);
+  expect(songsSuchen(katalog, {})).toEqual(katalog);
+});

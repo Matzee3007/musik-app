@@ -24,8 +24,8 @@ sucht darin, statt Songs aus dem Gedächtnis zu nennen. Im Versuch waren solche 
 
 - **SPARQL** (SPARQL Protocol and RDF Query Language): die Abfragesprache von Wikidata, ähnlich wie SQL.
   `?song wdt:P175 ?interpret` heißt: „finde Songs und ihren Interpreten“.
-- **Eigenschaften, die wir nutzen:** `P31` Art des Eintrags, `P577` Datum, `P175` Interpret, `P136` Genre, `P279`
-  Untergruppe von, `P407` Sprache, `P27` Staatsangehörigkeit, `P495` Herkunftsland.
+- **Eigenschaften, die wir nutzen:** `P31` Art des Eintrags, `P577` Datum, `P175` Interpret, `P136` Genre (bei Song
+  und Interpret), `P279` Untergruppe von, `P407` Sprache, `P27` Staatsangehörigkeit, `P495` Herkunftsland.
 - **Sitelinks:** Zahl der Wikipedia-Sprachen mit einem Artikel. Unser Maß für Bekanntheit.
 
 ## Wie haben wir es eingerichtet?
@@ -52,4 +52,5 @@ npm run songkatalog    # Songkatalog laden oder erneuern, 10 bis 16 Minuten
 | `Wikidata antwortet nicht (…)` | vier Versuche ohne Erfolg | später erneut starten, der alte Katalog bleibt erhalten |
 | `Wikidata antwortet nicht (fetch failed)` nach langer Laufzeit | Der Mac war zugeklappt und schlief (2026-12-26, Abbruch nach 81 Minuten) | Mac aufgeklappt lassen, neu starten. `caffeinate -i` im Befehl verhindert nur den Ruhezustand bei Untätigkeit |
 | Falsches Land, z. B. SE bei „My Heart Will Go On“ | Am Eintrag stehen auch Interpreten von Coverversionen, hier neben Céline Dion drei weitere | Ein Land zählt nur, wenn mindestens die Hälfte der Interpreten von dort kommt. Hilft bei einzelnen Covern, bei diesem Song nicht |
+| Popsongs in Hip-Hop-Listen, z. B. „Bye Bye Baby“ von Madonna | Wikidata nennt beim Song nur Hip-Hop als Genre | Songs, deren Interpret für das Genre steht, kommen zuerst |
 | Unerwarteter Interpret an erster Stelle | gleiche Ursache | offen, wichtig für die Suche bei Spotify (Plan B) |

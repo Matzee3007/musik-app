@@ -22,6 +22,8 @@ export type KatalogSong = {
   interpreten: string[];
   jahr: number;
   genres: Genre[];
+  // Genres, die bei einem der Interpreten mindestens die Hälfte seiner Genres ausmachen.
+  interpretenGenres: Genre[];
   // Herkunft der Interpreten als Länderkürzel, z. B. DE.
   laender: string[];
   // Sprache des Textes, z. B. de. Fehlt bei vielen Songs.
@@ -66,10 +68,15 @@ export function songsSuchen(
   ]
     .map(vergleichstext)
     .filter((w) => w !== "");
-  // Viele Popsongs tragen auch Hip-Hop oder Rock als Genre. Wer ein Genre sucht, bekommt sie erst nach den reinen.
+  // Viele Popsongs tragen auch Hip-Hop oder Rock als Genre. Wer ein Genre sucht, bekommt zuerst Songs, deren Interpret
+  // dafür steht, und darin die ohne weitere Genres.
   const { genres } = filter;
-  const rein = (s: KatalogSong) =>
-    !genres?.length || s.genres.every((g) => genres.includes(g));
+  const rang = (s: KatalogSong) => {
+    if (!genres?.length) return 0;
+    const interpret = s.interpretenGenres.some((g) => genres.includes(g));
+    const rein = s.genres.every((g) => genres.includes(g));
+    return (interpret ? 2 : 0) + (rein ? 1 : 0);
+  };
   return katalog
     .filter(
       (s) =>
@@ -81,8 +88,5 @@ export function songsSuchen(
         (titelwoerter.length === 0 ||
           titelwoerter.some((w) => vergleichstext(s.titel).includes(w))),
     )
-    .sort(
-      (a, b) =>
-        Number(rein(b)) - Number(rein(a)) || b.bekanntheit - a.bekanntheit,
-    );
+    .sort((a, b) => rang(b) - rang(a) || b.bekanntheit - a.bekanntheit);
 }
