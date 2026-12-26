@@ -56,7 +56,7 @@ Fortsetzung von [[Lernjournal Phase 4 - Notizen in der Auflösung]]. Gehört zu 
 | Produkt | Die Playlist ist öffentlich, die App sagt es vor „Passt“ | Spotify ignoriert `public: false`, [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
 | Produkt | Themenlisten zeigen in der Auswahl einen Buchstaben statt des Covers | Das Cover verrät Songs, [[0017-themenliste-mit-lokalem-agenten\|ADR 0017]] | Entwickler |
 | Design | Länder ohne „aus“: „Rock, Vereinigtes Königreich, 1980 bis 1989“ | „aus Vereinigtes Königreich“ ist falsches Deutsch und stand im Namen der Playlist | Entwickler |
-| Technik | Songs mit `PUT` in die Playlist setzen statt mit `POST` anhängen | ein neuer Versuch verdoppelt dann nichts | ungefragt |
+| Technik | Songs mit `PUT` in die Playlist setzen statt mit `POST` anhängen | ein neuer Versuch verdoppelt dann nichts | Entwickler |
 
 
 ## Befehle: Themenliste

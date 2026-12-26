@@ -50,10 +50,6 @@ geprüft mit nachgebautem Spotify.
 **Zuerst fragen, was als Nächstes kommt.** Offen aus der Roadmap: Scoreboard über einen Spieleabend, weitere Kategorien,
 Tisch ganz am Handy, dazu die aus Phase 3 verschobenen Punkte.
 
-**Neue anstehende Entscheidung** aus [[Lernjournal Phase 4 - Themenliste mit lokalem Agenten]], von Claude ungefragt
-getroffen, bitte bestätigen oder umdrehen: Songs kommen per `PUT` statt `POST` in die Playlist, damit ein neuer Versuch
-nichts verdoppelt.
-
 **Ältere anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
 neben QR, Spieler als Kärtchen); Kopfzeile zeigt Raum, Modus und Ort statt „Runde 7“; `Knopf` nie mehr gefüllt; Seiten
