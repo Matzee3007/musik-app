@@ -66,6 +66,10 @@ export function songsSuchen(
   ]
     .map(vergleichstext)
     .filter((w) => w !== "");
+  // Viele Popsongs tragen auch Hip-Hop oder Rock als Genre. Wer ein Genre sucht, bekommt sie erst nach den reinen.
+  const { genres } = filter;
+  const rein = (s: KatalogSong) =>
+    !genres?.length || s.genres.every((g) => genres.includes(g));
   return katalog
     .filter(
       (s) =>
@@ -77,5 +81,8 @@ export function songsSuchen(
         (titelwoerter.length === 0 ||
           titelwoerter.some((w) => vergleichstext(s.titel).includes(w))),
     )
-    .sort((a, b) => b.bekanntheit - a.bekanntheit);
+    .sort(
+      (a, b) =>
+        Number(rein(b)) - Number(rein(a)) || b.bekanntheit - a.bekanntheit,
+    );
 }

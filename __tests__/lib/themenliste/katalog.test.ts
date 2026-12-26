@@ -36,3 +36,21 @@ test("mehrere Wörter in einem Eintrag gelten als Folge", () => {
     songsSuchen([regen, the], { titelwoerter_englisch: ["the rain"] }),
   ).toEqual([regen]);
 });
+
+test("Songs nur mit gesuchten Genres kommen vor gemischten", () => {
+  const gemischt = song({
+    id: "1",
+    genres: ["pop", "hiphop"],
+    bekanntheit: 90,
+  });
+  const rein = song({ id: "2", genres: ["hiphop"], bekanntheit: 10 });
+  const reinBekannt = song({ id: "3", genres: ["hiphop"], bekanntheit: 20 });
+  const katalog = [gemischt, rein, reinBekannt];
+  expect(songsSuchen(katalog, { genres: ["hiphop"] })).toEqual([
+    reinBekannt,
+    rein,
+    gemischt,
+  ]);
+  expect(songsSuchen(katalog, { genres: ["hiphop", "pop"] })[0]).toBe(gemischt);
+  expect(songsSuchen(katalog, { von: 1900 })[0]).toBe(gemischt);
+});

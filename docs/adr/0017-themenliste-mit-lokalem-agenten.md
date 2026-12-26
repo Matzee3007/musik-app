@@ -29,7 +29,8 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Die KI sieht nur das Thema, Rückmeldungen des DJs und Trefferzahlen, **keine Spotify-Daten**. Bei Spotify sucht nur Code.
 - Eine Themenliste hat **50 bis 100 Songs**, weniger sind möglich, aber **nicht unter 30**. Darunter entsteht keine
   Playlist, der DJ sieht Filter und Zahl und kann das Thema weiter fassen.
-- Gibt es mehr Treffer, kommen die bekanntesten zuerst, mit höchstens fünf Songs je Interpret.
+- Gibt es mehr Treffer, kommen die bekanntesten zuerst, mit höchstens fünf Songs je Interpret. Sucht der Agent nach
+  Genres, stehen Songs nur mit diesen Genres vor gemischten: Sonst kämen viele Popsongs in eine Hip-Hop-Liste.
 - Code legt die Themenliste als **private Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
 - Der DJ startet in der Playlist-Auswahl mit „Themenliste erstellen“. Der Eintrag erscheint nur, wenn die App auf dem

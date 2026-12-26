@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { song } from "../../hilfen/katalog-song";
 import { themengespraech, vorschlagText } from "@/lib/themenliste/agent";
-import type { KatalogSong } from "@/lib/themenliste/katalog";
+import { GENRES, type KatalogSong } from "@/lib/themenliste/katalog";
 import type { Chat, Nachricht } from "@/lib/themenliste/ollama";
 
 // Songs mit eigenem Interpreten, damit die Grenze je Interpret nicht greift.
@@ -193,4 +193,14 @@ test("30 Songs reichen, 29 nicht", async () => {
   };
   expect(await art(30)).toBe("liste");
   expect(await art(29)).toBe("zu-wenige");
+});
+
+test("alle Genres zusammen sind kein Filter", async () => {
+  const { chat } = modell(ruf({ genres: GENRES, von: 1980 }));
+  const vorschlag = await themengespraech({
+    thema: "Klassiker",
+    katalog: songs(40, { jahr: 1985 }),
+    chat,
+  }).vorschlagen();
+  expect(vorschlag.filter).toEqual({ von: 1980 });
 });

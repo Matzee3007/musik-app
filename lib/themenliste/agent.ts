@@ -30,6 +30,8 @@ const ANWEISUNG =
   "Geht es um einen Gegenstand oder ein Gefühl, suche nur über Titelwörter und fülle dabei beide Sprachen. " +
   "Titelwörter sind Wörter, die wirklich in Songtiteln stehen, nie die Beschreibung des Themas: " +
   "Herkunft gehört in laender, Musikrichtung in genres, Zeit in von und bis. " +
+  "Verlangt das Thema nur Klassiker oder bekannte Songs, nutze nur von: 1950 und bis: 2000, die bekanntesten kommen " +
+  "ohnehin zuerst. " +
   "Gibt der DJ eine Rückmeldung, ändere die letzte Suche entsprechend und lass den Rest gleich.";
 
 const texte = (description: string) => ({
@@ -96,6 +98,10 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
       : (name === "von" || name === "bis") && Number.isInteger(wert);
     if (!gueltig) {
       return `Der Filter ${name} ist ungültig: ${JSON.stringify(wert)}.`;
+    }
+    // Alle Genres aufzuzählen schränkt nicht ein und verliert Songs ohne Genre.
+    if (name === "genres" && new Set(wert as string[]).size === GENRES.length) {
+      continue;
     }
     filter[name] = wert;
   }

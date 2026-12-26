@@ -246,6 +246,13 @@ Eine Rückmeldung des DJs geht als weitere Nachricht in dasselbe Gespräch.
 
 **Probe mit dem echten Modell (2026-12-26):** „Rock der 80er“ und „Songs über Regen“ sitzen beim ersten Versuch (100 Songs, 8 und 3 s). „Deutschpop der 90er“ ergibt nach „nur aus Deutschland“ und „nur deutsche Texte, dafür auch 80er und 2000er“ 79 deutschsprachige Songs. Eine Rückmeldung brauchte vier Versuche und 18 s.
 
+**Nachbesserung (2026-12-26)** nach einer Probe mit den Themen des Entwicklers, „Hip Hop/Rap von 1990 bis 2026“ und
+„All Time Klassiker“:
+- Songs nur mit den gesuchten Genres kommen vor gemischten (Entscheidung des Entwicklers, ADR 0017 ergänzt).
+- Die Anweisung kennt Themen, die nur Bekanntheit verlangen: 1950 bis 2000. Vorher suchte das Modell das Wort
+  „Klassiker“ in Titeln.
+- Zählt das Modell alle Genres auf, lässt der Code den Filter weg.
+
 ### Aufgabe 5: Songkatalog aus Wikidata laden
 
 **Dateien:** Neu: `lib/themenliste/wikidata.ts`, `scripts/songkatalog.ts` · Ändern: `.gitignore` (`/daten/`),
