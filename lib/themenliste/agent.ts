@@ -265,10 +265,7 @@ export function suchText(filter: Suchfilter): string {
   ];
   return [
     oder(filter.genres?.map((g) => GENRE_NAMEN[g])),
-    oder(
-      filter.laender?.map((l) => land.of(l) ?? l),
-      "aus ",
-    ),
+    oder(filter.laender?.map((l) => land.of(l) ?? l)),
     oder(filter.sprachen?.map((s) => (sprache.of(s) ?? s).toLowerCase())),
     zeitraum(filter),
     oder(

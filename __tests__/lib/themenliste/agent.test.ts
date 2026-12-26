@@ -311,7 +311,7 @@ test("der Vorschlag verrät dem DJ Filter und Zahlen, aber keine Lösung", () =>
     songs: songs(100, { jahr: 1985 }),
   });
   expect(text).toBe(
-    "Rock oder Hip-Hop, aus Deutschland, deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
+    "Rock oder Hip-Hop, Deutschland, deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
       "1.623 Treffer, 100 Songs auf der Liste",
   );
 });
@@ -379,5 +379,8 @@ test("suchText beschreibt die Suche für den DJ, ohne Filter ist er leer", () =>
   expect(
     suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 }),
   ).toBe("Pop, deutsch, 1990 bis 1999");
+  expect(
+    suchText({ genres: ["rock"], laender: ["GB"], von: 1980, bis: 1989 }),
+  ).toBe("Rock, Vereinigtes Königreich, 1980 bis 1989");
   expect(suchText({})).toBe("");
 });
