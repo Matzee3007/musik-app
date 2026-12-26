@@ -19,15 +19,16 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Ein **Agent** stellt die Themenliste zusammen: Die KI plant selbst, ruft Werkzeuge auf und sucht bei Lücken weiter.
 - Die KI läuft **lokal mit Ollama** auf dem Mac des DJs, ohne KI-Dienst im Internet.
 - Die **Agentenschleife schreiben wir selbst**, ohne Baukasten und ohne Dienst, der den Agenten betreibt.
-- Der Agent **sucht** Songs in einem **Songkatalog** und wählt aus den Treffern, statt sie aus eigenem Wissen
-  vorzuschlagen. Code übernimmt die Treffer, die KI streicht Unpassendes. Code prüft danach, ob Spotify den Song
-  abspielen kann.
+- Der Agent **sucht** Songs in einem **Songkatalog**, statt sie aus eigenem Wissen vorzuschlagen. Findet eine Suche zu
+  wenig, bessert er sie selbst nach. Code prüft danach, ob Spotify den Song abspielen kann.
+- Der **DJ entscheidet über die Suche mit:** Er sieht nur Filter und Trefferzahl („Rock, 1980 bis 1989: 1.623 Songs“) und
+  sagt „passt“ oder was sich ändern soll. Titel sieht er nicht.
 - Ein Skript lädt den Songkatalog einmalig aus Wikidata in eine Datei: Songs, die dort in mindestens drei Sprachen
   erfasst sind, und alle deutschsprachigen. Je Song: Titel, Interpret, Jahr, Genre, Land, Sprache, Bekanntheit.
 - Am wichtigsten sind passende Songs und eine schnelle Suche.
-- Die KI sieht nur das Thema und Daten aus dem Songkatalog, **keine Spotify-Daten**. Bei Spotify sucht nur Code.
+- Die KI sieht nur das Thema, Rückmeldungen des DJs und Trefferzahlen, **keine Spotify-Daten**. Bei Spotify sucht nur Code.
 - Eine Themenliste hat **50 bis 100 Songs**, weniger sind möglich, aber **nicht unter 30**. Darunter entsteht keine
-  Playlist, der Agent nennt die Zahl und schlägt ein breiteres Thema vor.
+  Playlist, der DJ sieht Filter und Zahl und kann das Thema weiter fassen.
 - Gibt es mehr Treffer, kommen die bekanntesten zuerst, mit höchstens fünf Songs je Interpret.
 - Code legt die Themenliste als **private Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
@@ -44,6 +45,8 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - **Songs aus dem Wissen des Modells:** am 2026-12-25 mit `qwen3.5:9b` gemessen. „Deutschpop der 90er“ ergab einen
   bestätigten Song und 26 abgelehnte, „Songs über Regen“ 54 echte, von denen nur zwei Regen im Titel tragen. Mit
   Suche in Wikidata waren es 28 und 60 (59 mit „Rain“ oder „Regen“ im Titel). Verworfen.
+- **Die KI wählt Songs selbst aus** (einzelne streichen oder ganze Suchen verwerfen): am 2026-12-26 in drei Varianten
+  gemessen, keine schaffte alle drei Themen. Das Modell strich zum Beispiel 78 passende Regen-Songs. Verworfen.
 - **Live in Wikidata suchen:** immer aktuell, aber einzelne Suchen dauerten in der Probe über 40 Sekunden oder brachen
   am Zeitlimit ab. Verworfen.
 - **Liste nur im Browser speichern:** kein zusätzliches Spotify-Recht, aber eine lokal erzeugte Liste wäre auf
@@ -53,11 +56,12 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 
 - Themen, die in keiner Datenbank stehen („Songs für den Roadtrip“), gehen kaum. Deutschsprachige Songs sind in
   Wikidata dünn erfasst: Von den 28 Songs zu „Deutschpop der 90er“ waren fünf auf Deutsch.
-- Neue Songs fehlen im Songkatalog, bis das Skript wieder läuft. Ein Lauf dauert geschätzt 10 Minuten (rund 50.000
-  Songs, hochgerechnet aus drei Paketen mit je 500).
+- Neue Songs fehlen im Songkatalog, bis das Skript wieder läuft. Ein Lauf dauerte am 2026-12-26 16 Minuten und ergab
+  34.082 Songs (5,4 MB).
 - Die Sprache fehlte bei mehr als der Hälfte der 1.500 geprüften Songs. Deutsche Musik braucht deshalb auch die Suche
   über das Land des Interpreten.
 - Dasselbe Thema ergibt fast immer dieselbe Liste, weil die bekanntesten Songs zuerst kommen.
+- Einzelne unpassende Songs bleiben auf der Liste, weil niemand sie vor dem Spiel aussortiert.
 - Auf den Mac (16 GB Arbeitsspeicher) passen nur kleinere Modelle. Sie planen schwächer und kennen weniger Songs.
 - Ob ein echter Song zum Thema passt, lässt sich nicht sicher prüfen. Ein unpassender fällt erst im Spiel auf.
 - Themenlisten entstehen nur auf einem Rechner mit Ollama. Ollama 0.40.19 lehnt in der Grundeinstellung Anfragen von
