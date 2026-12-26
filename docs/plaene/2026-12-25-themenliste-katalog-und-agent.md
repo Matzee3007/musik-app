@@ -319,7 +319,7 @@ zugeklappt war und schlief. Abbruch mit SIGINT (wie Strg+C): Katalog unveränder
   Ollama-App.`
 - [x] **Schritt 4: Doku ergänzen** (Dateien oben), Messwerte aus Schritt 2 in diesen Plan eintragen
 - [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list command"`
-- [ ] **Schritt 6: Der Entwickler probiert es im eigenen Terminal aus, liest die fünf Listen** und
+- [x] **Schritt 6: Der Entwickler probiert es im eigenen Terminal aus, liest die fünf Listen** und
   entscheidet, ob sie gut genug für Plan B sind.
 
 **Messung (2026-12-26), neuer Katalog, erste 50 Songs von Claude grob eingeschätzt:**
@@ -350,3 +350,6 @@ Thema ein Lauf, erste 50 Songs von Claude grob eingeschätzt:
 
 Damit ist das Ziel nach dieser Einschätzung knapp erreicht. Es entscheidet das Urteil des Entwicklers (Schritt 6). In
 der ersten Messung brauchte Deutschpop bis zu 29 s, das kann wieder vorkommen.
+
+**Abnahme (2026-12-26):** Der Entwickler findet die Listen gut genug für Plan B. Deutschpop der 90er bleibt eine bekannte
+Lücke.
