@@ -60,6 +60,15 @@ als Einziger richtig liegt, gewinnt. Standard ist, dass alle mit Bingo gemeinsam
 Eine Playlist einmalig laden, die Erscheinungsjahre ihrer Songs ermitteln und speichern; danach ist sie spielbereit.
 Songs, die sich nicht abspielen lassen (Podcast-Folgen, lokale Dateien), werden dabei übersprungen.
 
+**Themenliste**:
+Eine Songliste für ein ganzes Spiel, die ein KI-Agent zu einem Thema des DJs zusammenstellt; der DJ wählt sie anstelle
+einer eigenen Playlist.
+_Nicht verwenden_: Themenrunde (eine Runde ist ein einzelner Song)
+
+**Songkatalog**:
+Die lokal gespeicherte Sammlung bekannter Songs aus Wikidata, aus der der Agent eine Themenliste zusammenstellt.
+_Nicht verwenden_: Datenbank, Bibliothek
+
 **Demo**:
 Ein Spiel ohne Spotify-Anmeldung mit der festen Songliste aus Phase 1 und ohne Musik, zum Ausprobieren und Testen.
 _Nicht verwenden_: Offline-Modus, Testmodus

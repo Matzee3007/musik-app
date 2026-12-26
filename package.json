@@ -16,7 +16,9 @@
     "test:watch": "vitest",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "songkatalog": "caffeinate -i node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/songkatalog.ts",
+    "themenliste": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/themenliste.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

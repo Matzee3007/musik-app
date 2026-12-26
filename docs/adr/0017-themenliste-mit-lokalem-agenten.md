@@ -1,0 +1,73 @@
+---
+titel: "ADR 0017: Themenliste mit lokalem Agenten"
+status: akzeptiert
+erstellt: 2026-12-25
+tags: [adr, architektur, ki, agent, themenliste]
+---
+
+# ADR (Architecture Decision Record) 0017: Themenliste mit lokalem Agenten
+
+## Kontext
+
+Der DJ soll statt einer eigenen Playlist ein Thema nennen können („Deutschpop der 90er“) und dazu eine Themenliste
+([[projects/musik-app/docs/Glossar|Glossar]]) für ein ganzes Spiel bekommen. Der Entwickler will daran lernen, wie ein
+KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte in ein KI-Modell zu geben (gelesen am
+2026-12-25). Der DJ spielt mit und soll keine Lösungen sehen ([[0007-keine-songliste-vor-dem-spiel|ADR 0007]]).
+
+## Entscheidung
+
+- Ein **Agent** stellt die Themenliste zusammen: Die KI plant selbst, ruft Werkzeuge auf und sucht bei Lücken weiter.
+- Die KI läuft **lokal mit Ollama** auf dem Mac des DJs, ohne KI-Dienst im Internet.
+- Die **Agentenschleife schreiben wir selbst**, ohne Baukasten und ohne Dienst, der den Agenten betreibt.
+- Der Agent **sucht** Songs in einem **Songkatalog**, statt sie aus eigenem Wissen vorzuschlagen. Findet eine Suche zu
+  wenig, bessert er sie selbst nach. Code prüft danach, ob Spotify den Song abspielen kann.
+- Der **DJ entscheidet über die Suche mit:** Er sieht nur Filter und Trefferzahl („Rock, 1980 bis 1989: 1.623 Songs“) und
+  sagt „passt“ oder was sich ändern soll. Titel sieht er nicht.
+- Ein Skript lädt den Songkatalog einmalig aus Wikidata in eine Datei: Songs, die dort in mindestens drei Sprachen
+  erfasst sind, und alle deutschsprachigen. Je Song: Titel, Interpret, Jahr, Genre, Land, Sprache, Bekanntheit.
+- Am wichtigsten sind passende Songs und eine schnelle Suche.
+- Die KI sieht nur das Thema, Rückmeldungen des DJs und Trefferzahlen, **keine Spotify-Daten**. Bei Spotify sucht nur Code.
+- Eine Themenliste hat **50 bis 100 Songs**, weniger sind möglich, aber **nicht unter 30**. Darunter entsteht keine
+  Playlist, der DJ sieht Filter und Zahl und kann das Thema weiter fassen.
+- Gibt es mehr Treffer, kommen die bekanntesten zuerst, mit höchstens fünf Songs je Interpret. Sucht der Agent nach
+  Genres, stehen Songs vorn, deren Interpret für das Genre steht (mindestens die Hälfte seiner Genres in Wikidata), und
+  darin die ohne weitere Genres. Sonst kämen viele Popsongs in eine Hip-Hop-Liste. Der Preis: Einzelne bekannte Songs
+  wie „U Can't Touch This“ rutschen nach hinten.
+- Code legt die Themenliste als **private Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
+  der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
+- Der DJ startet in der Playlist-Auswahl mit „Themenliste erstellen“. Der Eintrag erscheint nur, wenn die App auf dem
+  Mac läuft und Ollama erreichbar ist.
+- Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
+
+## Alternativen
+
+- **Fester Ablauf** (die KI übersetzt das Thema einmal in Filter): besser testbar und berechenbarer, aber freie Themen
+  gehen kaum und der Lerneffekt über Agenten entfällt. Verworfen.
+- **Claude API:** stärkere Modelle und von jedem Rechner nutzbar, aber Kosten je Liste und ein geheimer Schlüssel auf
+  dem Server. Verworfen.
+- **Songs aus dem Wissen des Modells:** am 2026-12-25 mit `qwen3.5:9b` gemessen. „Deutschpop der 90er“ ergab einen
+  bestätigten Song und 26 abgelehnte, „Songs über Regen“ 54 echte, von denen nur zwei Regen im Titel tragen. Mit
+  Suche in Wikidata waren es 28 und 60 (59 mit „Rain“ oder „Regen“ im Titel). Verworfen.
+- **Die KI wählt Songs selbst aus** (einzelne streichen oder ganze Suchen verwerfen): am 2026-12-26 in drei Varianten
+  gemessen, keine schaffte alle drei Themen. Das Modell strich zum Beispiel 78 passende Regen-Songs. Verworfen.
+- **Live in Wikidata suchen:** immer aktuell, aber einzelne Suchen dauerten in der Probe über 40 Sekunden oder brachen
+  am Zeitlimit ab. Verworfen.
+- **Liste nur im Browser speichern:** kein zusätzliches Spotify-Recht, aber eine lokal erzeugte Liste wäre auf
+  `musik-bingo.vercel.app` nicht zu sehen. Verworfen.
+
+## Konsequenzen
+
+- Themen, die in keiner Datenbank stehen („Songs für den Roadtrip“), gehen kaum. Deutschsprachige Songs sind in
+  Wikidata dünn erfasst: Von den 28 Songs zu „Deutschpop der 90er“ waren fünf auf Deutsch.
+- Neue Songs fehlen im Songkatalog, bis das Skript wieder läuft. Ein Lauf dauerte am 2026-12-26 16 Minuten und ergab
+  34.082 Songs (5,4 MB).
+- Die Sprache fehlte bei mehr als der Hälfte der 1.500 geprüften Songs. Deutsche Musik braucht deshalb auch die Suche
+  über das Land des Interpreten.
+- Dasselbe Thema ergibt fast immer dieselbe Liste, weil die bekanntesten Songs zuerst kommen.
+- Einzelne unpassende Songs bleiben auf der Liste, weil niemand sie vor dem Spiel aussortiert.
+- Auf den Mac (16 GB Arbeitsspeicher) passen nur kleinere Modelle. Sie planen schwächer und kennen weniger Songs.
+- Ob ein echter Song zum Thema passt, lässt sich nicht sicher prüfen. Ein unpassender fällt erst im Spiel auf.
+- Themenlisten entstehen nur auf einem Rechner mit Ollama. Ollama 0.40.19 lehnt in der Grundeinstellung Anfragen von
+  `https://musik-bingo.vercel.app` ab (403) und erlaubt sie von `http://127.0.0.1:3000` (geprüft am 2026-12-25).
+- Die App braucht ein zusätzliches Spotify-Recht zum Anlegen privater Playlists, der DJ meldet sich einmal neu an. In
+  Spotify könnte er die Songs vorab sehen, die App zeigt sie ihm nicht.

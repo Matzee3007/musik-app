@@ -1,0 +1,79 @@
+import { expect, test } from "vitest";
+import { song } from "../../hilfen/katalog-song";
+import { songsSuchen } from "@/lib/themenliste/katalog";
+
+test("verschiedene Filter gelten gemeinsam, Werte in einem Filter als ODER", () => {
+  const a = song({ id: "a", laender: ["DE"], jahr: 1994 });
+  const b = song({ id: "b", laender: ["AT"], jahr: 1995 });
+  const c = song({ id: "c", laender: ["DE"], jahr: 2001 });
+  expect(
+    songsSuchen([a, b, c], { laender: ["DE", "AT"], von: 1990, bis: 1999 }),
+  ).toEqual([a, b]);
+});
+
+test("Titelwörter treffen nur ganze Wörter, ohne Groß- und Kleinschreibung und Akzente", () => {
+  const rain = song({ id: "1", titel: "Purple Rain" });
+  const rainbow = song({ id: "2", titel: "Over the Rainbow" });
+  const deja = song({ id: "3", titel: "Déjà Vu" });
+  expect(
+    songsSuchen([rain, rainbow, deja], {
+      titelwoerter_deutsch: ["deja"],
+      titelwoerter_englisch: ["rain"],
+    }),
+  ).toEqual([rain, deja]);
+});
+
+test("die bekanntesten Songs kommen zuerst", () => {
+  const leise = song({ id: "1", bekanntheit: 3 });
+  const laut = song({ id: "2", bekanntheit: 40 });
+  expect(songsSuchen([leise, laut], {})).toEqual([laut, leise]);
+});
+
+test("mehrere Wörter in einem Eintrag gelten als Folge", () => {
+  const regen = song({ id: "1", titel: "Fool in the Rain" });
+  const the = song({ id: "2", titel: "The Trooper" });
+  expect(
+    songsSuchen([regen, the], { titelwoerter_englisch: ["the rain"] }),
+  ).toEqual([regen]);
+});
+
+test("Songs nur mit gesuchten Genres kommen vor gemischten", () => {
+  const gemischt = song({
+    id: "1",
+    genres: ["pop", "hiphop"],
+    bekanntheit: 90,
+  });
+  const rein = song({ id: "2", genres: ["hiphop"], bekanntheit: 10 });
+  const reinBekannt = song({ id: "3", genres: ["hiphop"], bekanntheit: 20 });
+  const katalog = [gemischt, rein, reinBekannt];
+  expect(songsSuchen(katalog, { genres: ["hiphop"] })).toEqual([
+    reinBekannt,
+    rein,
+    gemischt,
+  ]);
+  expect(songsSuchen(katalog, { genres: ["hiphop", "pop"] })[0]).toBe(gemischt);
+  expect(songsSuchen(katalog, { von: 1900 })[0]).toBe(gemischt);
+});
+
+test("Songs, deren Interpret für das Genre steht, kommen zuerst", () => {
+  const madonna = song({ id: "1", genres: ["hiphop"], bekanntheit: 90 });
+  const gemischt = song({
+    id: "2",
+    genres: ["hiphop", "rock"],
+    interpretenGenres: ["hiphop"],
+    bekanntheit: 50,
+  });
+  const rapper = song({
+    id: "3",
+    genres: ["hiphop"],
+    interpretenGenres: ["hiphop"],
+    bekanntheit: 10,
+  });
+  const katalog = [madonna, gemischt, rapper];
+  expect(songsSuchen(katalog, { genres: ["hiphop"] })).toEqual([
+    rapper,
+    gemischt,
+    madonna,
+  ]);
+  expect(songsSuchen(katalog, {})).toEqual(katalog);
+});
