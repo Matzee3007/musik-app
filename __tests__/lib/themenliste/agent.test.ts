@@ -1,0 +1,196 @@
+import { expect, test } from "vitest";
+import { song } from "../../hilfen/katalog-song";
+import { themengespraech, vorschlagText } from "@/lib/themenliste/agent";
+import type { KatalogSong } from "@/lib/themenliste/katalog";
+import type { Chat, Nachricht } from "@/lib/themenliste/ollama";
+
+// Songs mit eigenem Interpreten, damit die Grenze je Interpret nicht greift.
+const songs = (anzahl: number, teil: Partial<KatalogSong>): KatalogSong[] =>
+  Array.from({ length: anzahl }, (_, i) =>
+    song({
+      id: `${teil.jahr}-${i}`,
+      titel: `Geheimtitel ${i}`,
+      interpreten: [`Geheimband ${teil.jahr}-${i}`],
+      ...teil,
+    }),
+  );
+
+const ruf = (eingabe: unknown, name = "suche_vorschlagen"): Nachricht => ({
+  role: "assistant",
+  content: "",
+  tool_calls: [{ function: { name, arguments: eingabe } }],
+});
+
+// Ein Modell, das vorbereitete Antworten nacheinander gibt. Die letzte wiederholt es. anfragen hält fest, was es sah.
+function modell(...antworten: Nachricht[]) {
+  const anfragen: string[] = [];
+  const chat: Chat = async (nachrichten, werkzeuge) => {
+    anfragen.push(JSON.stringify({ nachrichten, werkzeuge }));
+    return antworten[Math.min(anfragen.length, antworten.length) - 1];
+  };
+  return { chat, anfragen };
+}
+
+test("ein guter Vorschlag braucht einen Versuch", async () => {
+  const katalog = songs(60, { jahr: 1985 });
+  const { chat, anfragen } = modell(ruf({ von: 1980, bis: 1989 }));
+  const vorschlag = await themengespraech({
+    thema: "Musik der 80er",
+    katalog,
+    chat,
+  }).vorschlagen();
+  expect(vorschlag).toEqual({
+    art: "liste",
+    filter: { von: 1980, bis: 1989 },
+    treffer: 60,
+    songs: katalog,
+  });
+  expect(anfragen).toHaveLength(1);
+  expect(anfragen[0]).toContain("Musik der 80er");
+});
+
+test("bessert bei zu wenigen Songs selbst nach", async () => {
+  const katalog = [
+    ...songs(5, { jahr: 1985, laender: ["SE"] }),
+    ...songs(35, { jahr: 1986, laender: ["GB"] }),
+  ];
+  const { chat, anfragen } = modell(
+    ruf({ laender: ["SE"], von: 1980 }),
+    ruf({ von: 1980 }),
+  );
+  const vorschlag = await themengespraech({
+    thema: "Musik der 80er",
+    katalog,
+    chat,
+  }).vorschlagen();
+  expect(vorschlag.art).toBe("liste");
+  expect(vorschlag.songs).toHaveLength(40);
+  expect(anfragen).toHaveLength(2);
+  expect(anfragen[1]).toContain("ohne laender: 40");
+});
+
+test("gibt nach vier Versuchen auf", async () => {
+  const { chat, anfragen } = modell(ruf({ von: 1980 }));
+  const vorschlag = await themengespraech({
+    thema: "Musik der 80er",
+    katalog: songs(5, { jahr: 1985 }),
+    chat,
+  }).vorschlagen();
+  expect(vorschlag).toMatchObject({
+    art: "zu-wenige",
+    filter: { von: 1980 },
+    treffer: 5,
+  });
+  expect(anfragen).toHaveLength(4);
+});
+
+test("die Rückmeldung des DJs geht ins selbe Gespräch", async () => {
+  const { chat, anfragen } = modell(
+    ruf({ von: 1990, bis: 1999 }),
+    ruf({ von: 1990, bis: 1999, laender: ["DE"] }),
+  );
+  const gespraech = themengespraech({
+    thema: "Deutschpop der 90er",
+    katalog: songs(40, { jahr: 1995, laender: ["DE"] }),
+    chat,
+  });
+  await gespraech.vorschlagen();
+  const zweiter = await gespraech.vorschlagen("nur aus Deutschland");
+  expect(zweiter.filter.laender).toEqual(["DE"]);
+  expect(anfragen[1]).toContain("Deutschpop der 90er");
+  expect(anfragen[1]).toContain('"arguments":{"von":1990,"bis":1999}');
+  expect(anfragen[1]).toContain("nur aus Deutschland");
+});
+
+test("falsche Eingaben des Modells brechen nicht ab, das Modell erfährt den Fehler", async () => {
+  const falsch: [Nachricht, string][] = [
+    [ruf({ genres: ["deutschpop"] }), "genres"],
+    [ruf({ von: "neunzig" }), "von"],
+    [ruf({ laender: ["Deutschland"] }), "laender"],
+    [ruf({}), "Filter"],
+    [ruf("Regen"), "Filter"],
+    [ruf({ von: 1980 }, "songs_loeschen"), "suche_vorschlagen"],
+    [{ role: "assistant", content: "Gern!" }, "suche_vorschlagen"],
+  ];
+  for (const [antwort, hinweis] of falsch) {
+    const { chat, anfragen } = modell(antwort, ruf({ von: 1980 }));
+    const versuche: number[] = [];
+    const vorschlag = await themengespraech({
+      thema: "Musik der 80er",
+      katalog: songs(40, { jahr: 1985 }),
+      chat,
+      onVersuch: (_, anzahl) => versuche.push(anzahl),
+    }).vorschlagen();
+    expect(vorschlag.art).toBe("liste");
+    expect(versuche).toEqual([0, 40]);
+    const { nachrichten } = JSON.parse(anfragen[1]) as {
+      nachrichten: Nachricht[];
+    };
+    expect(nachrichten.at(-1)?.content).toContain(hinweis);
+  }
+});
+
+test("die KI sieht keine Songs und kein Spotify", async () => {
+  const { chat, anfragen } = modell(
+    ruf({ laender: ["SE"], von: 1980 }),
+    ruf({ von: 1980 }),
+  );
+  const gespraech = themengespraech({
+    thema: "Musik der 80er",
+    katalog: [
+      ...songs(5, { jahr: 1985, laender: ["SE"] }),
+      ...songs(35, { jahr: 1986 }),
+    ],
+    chat,
+  });
+  await gespraech.vorschlagen();
+  await gespraech.vorschlagen("passt noch nicht");
+  expect(anfragen).toHaveLength(3);
+  expect(anfragen.join()).not.toMatch(/Geheim|spotify/i);
+});
+
+test("der Vorschlag verrät dem DJ Filter und Zahlen, aber keine Lösung", () => {
+  const text = vorschlagText({
+    art: "liste",
+    filter: {
+      genres: ["rock", "hiphop"],
+      laender: ["DE"],
+      sprachen: ["de"],
+      von: 1980,
+      bis: 1989,
+      titelwoerter_deutsch: ["Regen"],
+      titelwoerter_englisch: ["rain"],
+    },
+    treffer: 1623,
+    songs: songs(100, { jahr: 1985 }),
+  });
+  expect(text).toBe(
+    "Rock oder Hip-Hop, aus Deutschland, Sprache Deutsch, 1980 bis 1989, im Titel „Regen“ oder „rain“: " +
+      "1.623 Treffer, 100 Songs auf der Liste",
+  );
+});
+
+test("der Vorschlag sagt, wenn es zu wenige Songs sind", () => {
+  expect(
+    vorschlagText({
+      art: "zu-wenige",
+      filter: { von: 1990 },
+      treffer: 12,
+      songs: songs(12, { jahr: 1995 }),
+    }),
+  ).toBe("ab 1990: 12 Treffer, nur 12 Songs, mindestens 30 sind nötig");
+  expect(
+    vorschlagText({ art: "zu-wenige", filter: {}, treffer: 0, songs: [] }),
+  ).toBe("keine brauchbare Suche gefunden");
+});
+
+test("30 Songs reichen, 29 nicht", async () => {
+  const art = async (anzahl: number) => {
+    const { chat } = modell(ruf({ von: 1980 }));
+    const katalog = songs(anzahl, { jahr: 1985 });
+    const thema = "Musik der 80er";
+    return (await themengespraech({ thema, katalog, chat }).vorschlagen()).art;
+  };
+  expect(await art(30)).toBe("liste");
+  expect(await art(29)).toBe("zu-wenige");
+});

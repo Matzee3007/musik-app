@@ -1,0 +1,240 @@
+// Der Agent hinter der Themenliste (ADR 0017): Das Modell übersetzt ein Thema in eine Suche, der Code führt sie aus.
+import {
+  GENRES,
+  songsSuchen,
+  type Genre,
+  type KatalogSong,
+  type Suchfilter,
+} from "./katalog.ts";
+import { listeAus, MINDESTENS } from "./liste.ts";
+import type { Chat, Nachricht } from "./ollama.ts";
+
+// So oft bessert das Modell eine Suche selbst nach, bevor der DJ entscheidet.
+export const VERSUCHE_HOECHSTENS = 4;
+
+export type Vorschlag = {
+  art: "liste" | "zu-wenige";
+  filter: Suchfilter;
+  treffer: number;
+  songs: KatalogSong[];
+};
+
+export type Themengespraech = {
+  // Ohne Rückmeldung der erste Vorschlag, danach ändert der DJ damit die letzte Suche.
+  vorschlagen(rueckmeldung?: string): Promise<Vorschlag>;
+};
+
+const ANWEISUNG =
+  "Du übersetzt das Thema eines DJs in eine Suche im Songkatalog. Rufe genau einmal suche_vorschlagen auf. " +
+  "Nutze so wenige Filter wie möglich, nur solche, die das Thema verlangt. " +
+  "Geht es um einen Gegenstand oder ein Gefühl, suche nur über Titelwörter und fülle dabei beide Sprachen. " +
+  "Titelwörter sind Wörter, die wirklich in Songtiteln stehen, nie die Beschreibung des Themas: " +
+  "Herkunft gehört in laender, Musikrichtung in genres, Zeit in von und bis. " +
+  "Gibt der DJ eine Rückmeldung, ändere die letzte Suche entsprechend und lass den Rest gleich.";
+
+const texte = (description: string) => ({
+  type: "array",
+  items: { type: "string" },
+  description,
+});
+
+const WERKZEUG = "suche_vorschlagen";
+const WERKZEUGE = [
+  {
+    type: "function",
+    function: {
+      name: WERKZEUG,
+      description:
+        "Durchsucht den Songkatalog. Verschiedene Filter gelten gemeinsam (UND), mehrere Werte in einem Filter " +
+        "als ODER. Schlägt dem DJ genau eine Suche vor.",
+      parameters: {
+        type: "object",
+        properties: {
+          genres: { type: "array", items: { type: "string", enum: GENRES } },
+          laender: texte("Herkunft des Interpreten, z. B. DE, AT, GB, US"),
+          sprachen: texte(
+            "Sprache des Textes, z. B. de, en. Fehlt bei vielen Songs.",
+          ),
+          von: { type: "integer", description: "frühestes Jahr" },
+          bis: { type: "integer", description: "spätestes Jahr" },
+          titelwoerter_deutsch: texte(
+            "ganze deutsche Wörter im Titel, z. B. Sonne, Sonnenschein",
+          ),
+          titelwoerter_englisch: texte(
+            "dieselben Wörter auf Englisch, z. B. sun, sunshine. Immer beide Felder füllen.",
+          ),
+        },
+      },
+    },
+  },
+];
+
+const LISTEN: Partial<Record<string, RegExp>> = {
+  genres: new RegExp(`^(${GENRES.join("|")})$`),
+  laender: /^[A-Z]{2}$/,
+  sprachen: /^[a-z]{2}$/,
+  titelwoerter_deutsch: /./,
+  titelwoerter_englisch: /./,
+};
+
+// Das Modell kann alles Mögliche schicken. Liefert den geprüften Filter oder als Text, was falsch ist.
+function filterPruefen(antwort: Nachricht): Suchfilter | string {
+  const ruf = antwort.tool_calls?.[0]?.function;
+  if (ruf?.name !== WERKZEUG) return `Rufe das Werkzeug ${WERKZEUG} auf.`;
+  const eingabe = ruf.arguments;
+  if (typeof eingabe !== "object" || eingabe === null) {
+    return "Gib mindestens einen Filter an.";
+  }
+  const filter: Record<string, unknown> = {};
+  for (const [name, wert] of Object.entries(eingabe)) {
+    // Ein leerer Filter schränkt nicht ein.
+    if (wert === null || (Array.isArray(wert) && wert.length === 0)) continue;
+    const muster = LISTEN[name];
+    const gueltig = muster
+      ? Array.isArray(wert) &&
+        wert.every((w) => typeof w === "string" && muster.test(w))
+      : (name === "von" || name === "bis") && Number.isInteger(wert);
+    if (!gueltig) {
+      return `Der Filter ${name} ist ungültig: ${JSON.stringify(wert)}.`;
+    }
+    filter[name] = wert;
+  }
+  return Object.keys(filter).length > 0
+    ? filter
+    : "Gib mindestens einen Filter an.";
+}
+
+// Sagt dem Modell, welcher Filter wie viele Treffer kostet, z. B. "ohne laender: 40".
+function ohneEinenFilter(
+  katalog: readonly KatalogSong[],
+  filter: Suchfilter,
+): string {
+  const namen = Object.keys(filter) as (keyof Suchfilter)[];
+  if (namen.length < 2) return "";
+  const zahlen = namen.map((name) => {
+    const treffer = songsSuchen(katalog, { ...filter, [name]: undefined });
+    return `ohne ${name}: ${treffer.length}`;
+  });
+  return ` Treffer ohne einen Filter: ${zahlen.join(", ")}.`;
+}
+
+export function themengespraech(p: {
+  thema: string;
+  katalog: readonly KatalogSong[];
+  chat: Chat;
+  // Nach jedem Versuch des Modells, mit der Eingabe und der Zahl der Songs.
+  onVersuch?: (filter: unknown, songs: number) => void;
+}): Themengespraech {
+  const { thema, katalog, chat, onVersuch = () => {} } = p;
+  const nachrichten: Nachricht[] = [
+    { role: "system", content: ANWEISUNG },
+    { role: "user", content: `Thema: ${thema}` },
+  ];
+  return {
+    async vorschlagen(rueckmeldung) {
+      if (rueckmeldung) {
+        nachrichten.push({
+          role: "user",
+          content: `Rückmeldung des DJs: ${rueckmeldung}`,
+        });
+      }
+      let vorschlag: Vorschlag = {
+        art: "zu-wenige",
+        filter: {},
+        treffer: 0,
+        songs: [],
+      };
+      for (let versuch = 1; versuch <= VERSUCHE_HOECHSTENS; versuch++) {
+        const antwort = await chat(nachrichten, WERKZEUGE);
+        nachrichten.push(antwort);
+        const filter = filterPruefen(antwort);
+        if (typeof filter === "string") {
+          onVersuch(antwort.tool_calls?.[0]?.function.arguments, 0);
+          nachrichten.push({
+            role: "tool",
+            tool_name: WERKZEUG,
+            content: filter,
+          });
+          continue;
+        }
+        const treffer = songsSuchen(katalog, filter);
+        const songs = listeAus(treffer);
+        const genug = songs.length >= MINDESTENS;
+        onVersuch(filter, songs.length);
+        vorschlag = {
+          art: genug ? "liste" : "zu-wenige",
+          filter,
+          treffer: treffer.length,
+          songs,
+        };
+        nachrichten.push({
+          role: "tool",
+          tool_name: WERKZEUG,
+          content: genug
+            ? `${treffer.length} Treffer. Warte auf den DJ.`
+            : `Nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig.` +
+              ohneEinenFilter(katalog, filter) +
+              " Schlage eine Suche mit weniger oder anderen Filtern vor, die noch zum Thema passt.",
+        });
+        if (genug) break;
+      }
+      return vorschlag;
+    },
+  };
+}
+
+const GENRE_NAMEN: Record<Genre, string> = {
+  rock: "Rock",
+  pop: "Pop",
+  hiphop: "Hip-Hop",
+  elektro: "Elektro",
+  metal: "Metal",
+  schlager: "Schlager",
+  soul: "Soul",
+  punk: "Punk",
+  reggae: "Reggae",
+  country: "Country",
+  disco: "Disco",
+  rnb: "R&B",
+};
+const land = new Intl.DisplayNames("de", { type: "region" });
+const sprache = new Intl.DisplayNames("de", { type: "language" });
+
+function zeitraum({ von, bis }: Suchfilter): string {
+  if (von && bis) return von === bis ? `${von}` : `${von} bis ${bis}`;
+  if (von) return `ab ${von}`;
+  return bis ? `bis ${bis}` : "";
+}
+
+// Was der DJ vor der Freigabe sieht: Filter und Zahlen, nie Titel oder Interpreten (ADR 0007).
+export function vorschlagText(vorschlag: Vorschlag): string {
+  const { art, filter, treffer, songs } = vorschlag;
+  const oder = (werte: readonly string[] | undefined, davor = "") =>
+    werte?.length ? davor + werte.join(" oder ") : "";
+  const titelwoerter = [
+    ...(filter.titelwoerter_deutsch ?? []),
+    ...(filter.titelwoerter_englisch ?? []),
+  ];
+  const suche = [
+    oder(filter.genres?.map((g) => GENRE_NAMEN[g])),
+    oder(
+      filter.laender?.map((l) => land.of(l) ?? l),
+      "aus ",
+    ),
+    oder(
+      filter.sprachen?.map((s) => sprache.of(s) ?? s),
+      "Sprache ",
+    ),
+    zeitraum(filter),
+    oder(
+      titelwoerter.map((w) => `„${w}“`),
+      "im Titel ",
+    ),
+  ].filter((teil) => teil !== "");
+  if (suche.length === 0) return "keine brauchbare Suche gefunden";
+  const zahlen =
+    art === "liste"
+      ? `${songs.length} Songs auf der Liste`
+      : `nur ${songs.length} Songs, mindestens ${MINDESTENS} sind nötig`;
+  return `${suche.join(", ")}: ${treffer.toLocaleString("de-DE")} Treffer, ${zahlen}`;
+}

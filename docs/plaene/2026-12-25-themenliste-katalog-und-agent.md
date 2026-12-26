@@ -216,7 +216,7 @@ ihn und versucht es erneut, höchstens 4-mal. Kam nie ein gültiger Filter, ist 
 Eine Rückmeldung des DJs geht als weitere Nachricht in dasselbe Gespräch.
 `vorschlagText` liefert z. B. `Rock, 1980 bis 1989: 1.623 Treffer, 100 Songs auf der Liste`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests schreiben.** `chat` ist ein Nachbau, der vorbereitete Nachrichten nacheinander
+- [x] **Schritt 1: Fehlschlagende Tests schreiben.** `chat` ist ein Nachbau, der vorbereitete Nachrichten nacheinander
   liefert und die Anfragen aufzeichnet.
 
 | Test | Prüfung |
@@ -229,8 +229,8 @@ Eine Rückmeldung des DJs geht als weitere Nachricht in dasselbe Gespräch.
 | „die KI sieht keine Songs und kein Spotify“ | alle aufgezeichneten Anfragen als Text enthalten weder Titel noch Interpret des Testkatalogs noch `spotify` |
 | „der Vorschlag verrät dem DJ keine Lösung“ | `vorschlagText` enthält weder Titel noch Interpret der gefundenen Songs |
 
-- [ ] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/agent.test.ts`
-- [ ] **Schritt 3: `themengespraech` und `vorschlagText` schreiben.** Eingaben des Modells vor dem Ausführen prüfen: Listen
+- [x] **Schritt 2: Test laufen lassen, er muss fehlschlagen:** `npx vitest run __tests__/lib/themenliste/agent.test.ts`
+- [x] **Schritt 3: `themengespraech` und `vorschlagText` schreiben.** Eingaben des Modells vor dem Ausführen prüfen: Listen
   und Zahlen haben den richtigen Typ, Genres stehen in `GENRES`. Anweisung an das Modell, wie im Versuch gemessen:
 
   > Du übersetzt das Thema eines DJs in eine Suche im Songkatalog. Rufe genau einmal suche_vorschlagen auf. Nutze so
@@ -239,8 +239,12 @@ Eine Rückmeldung des DJs geht als weitere Nachricht in dasselbe Gespräch.
   > Beschreibung des Themas: Herkunft gehört in laender, Musikrichtung in genres, Zeit in von und bis. Gibt der DJ eine
   > Rückmeldung, ändere die letzte Suche entsprechend und lass den Rest gleich.
 
-- [ ] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 7 passed
-- [ ] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list agent loop"`
+- [x] **Schritt 4: Test laufen lassen, er muss bestehen,** erwartet: 7 passed
+- [x] **Schritt 5: Prüfen und committen:** `bash checks.sh`, dann `git commit -m "Add theme list agent loop"`
+
+**Abweichung:** neun Tests statt sieben. Dazu kamen der Vorschlagstext bei zu wenigen Songs und die Grenze selbst (30 reichen, 29 nicht), weil eine Gegenprobe zeigte, dass sie kein Test prüfte.
+
+**Probe mit dem echten Modell (2026-12-26):** „Rock der 80er“ und „Songs über Regen“ sitzen beim ersten Versuch (100 Songs, 8 und 3 s). „Deutschpop der 90er“ ergibt nach „nur aus Deutschland“ und „nur deutsche Texte, dafür auch 80er und 2000er“ 79 deutschsprachige Songs. Eine Rückmeldung brauchte vier Versuche und 18 s.
 
 ### Aufgabe 5: Songkatalog aus Wikidata laden
 
