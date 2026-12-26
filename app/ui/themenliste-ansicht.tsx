@@ -11,7 +11,7 @@ import {
   Spalte,
   TextKnopf,
 } from "@/app/ui/aktionsspalte";
-import type { Umgebung } from "@/lib/spotify/abruf";
+import { SpotifyFehler, type Umgebung } from "@/lib/spotify/abruf";
 import { playlistErstellen, songsSetzen } from "@/lib/spotify/playlist-anlegen";
 import type { Playlist } from "@/lib/spotify/playlists";
 import { songSuchen } from "@/lib/spotify/song-suche";
@@ -61,13 +61,20 @@ function meldung(fehler: unknown): string {
 // Modell und Spotify starten nur aus Klicks: Effekte führt React im Dev-Modus doppelt aus.
 export default function ThemenlisteAnsicht({
   tokenHolen,
+  onGespeichert,
   onFertig,
+  onAbgelehnt,
   onZurueck,
   chat,
   umgebung,
 }: {
   tokenHolen: () => Promise<string>;
+  // Sobald die Playlist bei Spotify steht, auch wenn diese Ansicht schon zu ist.
+  onGespeichert: (playlist: Playlist) => void;
+  // Der DJ geht weiter zum Vorbereiten.
   onFertig: (playlist: Playlist) => void;
+  // Spotify nimmt die Anmeldung nicht mehr an.
+  onAbgelehnt: () => void;
   onZurueck: () => void;
   // Tests setzen ein nachgebautes Modell und Netz ein.
   chat?: Chat;
@@ -84,25 +91,40 @@ export default function ThemenlisteAnsicht({
   const beiSpotify = useRef(new Map<string, string | null>());
   // Zählt hoch, sobald ein laufender Vorgang nicht mehr gilt. Späte Antworten erkennen daran, dass sie zu spät sind.
   const lauf = useRef(0);
+  // Beendet die laufende Anfrage ans Modell, sonst rechnet Ollama weiter und die nächste Suche wartet.
+  const abbruch = useRef<AbortController | null>(null);
   useEffect(
     () => () => {
       lauf.current++;
+      abbruch.current?.abort();
     },
     [],
   );
 
   function zurEingabe() {
     lauf.current++;
+    abbruch.current?.abort();
     gespraech.current = null;
     geaendert.current = false;
     setAenderung("");
     setZustand({ art: "eingabe" });
   }
 
+  function fehlerZeigen(fehler: unknown, nochmal: () => void) {
+    // Mit derselben Anmeldung scheiterte jeder neue Versuch.
+    if (fehler instanceof SpotifyFehler && fehler.status === 401) {
+      onAbgelehnt();
+    } else {
+      setZustand({ art: "fehler", meldung: meldung(fehler), nochmal });
+    }
+  }
+
   async function suchen(rueckmeldung?: string) {
     const nr = ++lauf.current;
     const gilt = () => lauf.current === nr;
     setZustand({ art: "sucht", knapp: false });
+    abbruch.current = new AbortController();
+    const { signal } = abbruch.current;
     try {
       katalog.current ??= await katalogLaden(umgebung?.abruf);
       if (!gilt()) return;
@@ -119,7 +141,10 @@ export default function ThemenlisteAnsicht({
         });
         gespraech.current = neues;
       }
-      const vorschlag = await gespraech.current.vorschlagen(rueckmeldung);
+      const vorschlag = await gespraech.current.vorschlagen(
+        rueckmeldung,
+        signal,
+      );
       if (!gilt()) return;
       if (rueckmeldung) geaendert.current = true;
       setAenderung("");
@@ -137,11 +162,7 @@ export default function ThemenlisteAnsicht({
       }
     } catch (fehler) {
       if (!gilt()) return;
-      setZustand({
-        art: "fehler",
-        meldung: meldung(fehler),
-        nochmal: () => suchen(rueckmeldung),
-      });
+      fehlerZeigen(fehler, () => suchen(rueckmeldung));
     }
   }
 
@@ -182,11 +203,7 @@ export default function ThemenlisteAnsicht({
       await speichern(geaendert.current ? text : thema.trim(), trackIds);
     } catch (fehler) {
       if (!gilt()) return;
-      setZustand({
-        art: "fehler",
-        meldung: meldung(fehler),
-        nochmal: () => anlegen(vorschlag),
-      });
+      fehlerZeigen(fehler, () => anlegen(vorschlag));
     }
   }
 
@@ -202,16 +219,11 @@ export default function ThemenlisteAnsicht({
       const token = await tokenHolen();
       id ??= await playlistErstellen(name, token, umgebung);
       await songsSetzen(id, trackIds, token, umgebung);
-      setZustand({
-        art: "fertig",
-        playlist: { id, name, anzahlSongs: trackIds.length, cover: null },
-      });
+      const playlist = { id, name, anzahlSongs: trackIds.length, cover: null };
+      onGespeichert(playlist);
+      setZustand({ art: "fertig", playlist });
     } catch (fehler) {
-      setZustand({
-        art: "fehler",
-        meldung: meldung(fehler),
-        nochmal: () => speichern(name, trackIds, id),
-      });
+      fehlerZeigen(fehler, () => speichern(name, trackIds, id));
     }
   }
 

@@ -4,7 +4,9 @@ import type { KatalogSong } from "./katalog.ts";
 
 const KATALOG = "/api/songkatalog";
 const OLLAMA = "http://127.0.0.1:11434/api/tags";
-const TIMEOUT_MS = 2_000;
+const OLLAMA_TIMEOUT_MS = 2_000;
+// Beim ersten Aufruf baut der Dev-Server die Route erst.
+const KATALOG_TIMEOUT_MS = 30_000;
 
 export async function themenlisteVerfuegbar(
   hostname: string,
@@ -12,10 +14,13 @@ export async function themenlisteVerfuegbar(
 ): Promise<boolean> {
   // Im Internet gar nicht erst fragen: Ollama lehnt ab, und Chrome fragte nach Zugriff auf das lokale Netz.
   if (hostname !== "127.0.0.1") return false;
-  const da = async (url: string, method: string) =>
-    (await abruf(url, { method, signal: AbortSignal.timeout(TIMEOUT_MS) })).ok;
+  const da = async (url: string, method: string, ms: number) =>
+    (await abruf(url, { method, signal: AbortSignal.timeout(ms) })).ok;
   try {
-    const beide = await Promise.all([da(KATALOG, "HEAD"), da(OLLAMA, "GET")]);
+    const beide = await Promise.all([
+      da(KATALOG, "HEAD", KATALOG_TIMEOUT_MS),
+      da(OLLAMA, "GET", OLLAMA_TIMEOUT_MS),
+    ]);
     return beide.every(Boolean);
   } catch {
     return false;

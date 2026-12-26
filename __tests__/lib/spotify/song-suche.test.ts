@@ -100,3 +100,24 @@ test("ein Fehler von Spotify kommt als SpotifyFehler durch", async () => {
     songSuchen({ titel: "Low", interpreten: ["Flo Rida"] }, "a1", { abruf }),
   ).rejects.toMatchObject({ name: "SpotifyFehler", status: 401 });
 });
+
+test("der genau gleiche Titel geht vor einem anderen Song mit Klammerzusatz", async () => {
+  const kurz = track("t1", "Stay", "David Guetta");
+  const lang = track("t2", "Stay (Don't Go Away)", "David Guetta");
+  const von = ["David Guetta"];
+  expect(await suche("Stay", von, lang, kurz).id).toBe("t1");
+  expect(await suche("Stay (Don’t Go Away)", von, kurz, lang).id).toBe("t2");
+  // Zusätze wie „(feat. …)“ kennt der Songkatalog nicht, deshalb zählt der Treffer ohne genau gleichen Titel weiter.
+  expect(await suche("Stay", von, lang).id).toBe("t2");
+});
+
+test("ein gesuchter Remix geht vor der normalen Fassung", async () => {
+  expect(
+    await suche(
+      "Ain't It Funny (Murder Remix)",
+      ["Jennifer Lopez"],
+      track("t1", "Ain't It Funny", "Jennifer Lopez"),
+      track("t2", "Ain't It Funny (Murder Remix)", "Jennifer Lopez"),
+    ).id,
+  ).toBe("t2");
+});

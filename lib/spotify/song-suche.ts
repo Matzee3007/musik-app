@@ -11,7 +11,7 @@ type Treffer = {
   is_playable?: boolean;
 };
 
-// "Beyoncé" und "Beyonce", "The Cars" und "Cars", "Creep (Live)" und "Creep - Remastered" sollen gleich sein.
+// "Beyoncé" und "Beyonce", "The Cars" und "Cars", "Creep" und "Creep - Remastered" sollen gleich sein.
 function vergleichsform(text: string): string {
   return text
     .normalize("NFD")
@@ -19,12 +19,15 @@ function vergleichsform(text: string): string {
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/['’]/g, "")
-    .replace(/\s*[([].*?[)\]]/g, "")
     .replace(/ - .*$/, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .replace(/^the /, "");
 }
+
+// Dazu ohne Klammerzusatz: "Creep (Live)" und "Creep" sollen gleich sein.
+const kurzform = (text: string) =>
+  vergleichsform(text.replace(/\s*[([].*?[)\]]/g, ""));
 
 // Solche Fassungen haben oft ein anderes Erscheinungsjahr oder keinen Gesang.
 const ANDERE_FASSUNG = /\b(live|remix|karaoke|instrumental|acoustic)\b/gi;
@@ -52,16 +55,21 @@ export async function songSuchen(
   const { tracks } = await jsonOderFehler<{ tracks: { items: Treffer[] } }>(
     antwort,
   );
-  const titel = vergleichsform(song.titel);
-  const interpreten = song.interpreten.map(vergleichsform);
+  const titel = kurzform(song.titel);
+  const interpreten = song.interpreten.map(kurzform);
   const passende = tracks.items.filter(
     (t) =>
       t.is_playable !== false &&
-      vergleichsform(t.name) === titel &&
-      t.artists.some((a) => interpreten.includes(vergleichsform(a.name))),
+      kurzform(t.name) === titel &&
+      t.artists.some((a) => interpreten.includes(kurzform(a.name))),
   );
-  const normale = passende.find(
+  const normale = passende.filter(
     (t) => zusaetze(t.name) <= zusaetze(song.titel),
   );
-  return (normale ?? passende[0])?.id ?? null;
+  const auswahl = normale.length > 0 ? normale : passende;
+  // "Stay" und "Stay (Don't Go Away)" sind zwei Songs: Der genau gleiche Titel geht vor.
+  const genau = auswahl.find(
+    (t) => vergleichsform(t.name) === vergleichsform(song.titel),
+  );
+  return (genau ?? auswahl[0])?.id ?? null;
 }

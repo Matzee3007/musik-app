@@ -169,6 +169,7 @@ export default function Start({
     setToken(null);
     setPlaylists(null);
     setErstellt([]);
+    setThemenlisteOffen(false);
     setWeiter(false);
     if (!tischRaum) setModus(null);
   }
@@ -384,11 +385,12 @@ export default function Start({
       return (
         <ThemenlisteAnsicht
           tokenHolen={tokenHolen}
+          onGespeichert={(neue) => setErstellt((alte) => [neue, ...alte])}
           onFertig={(neue) => {
-            setErstellt((bisher) => [neue, ...bisher]);
             setGewaehlt(neue);
             themenlisteZu();
           }}
+          onAbgelehnt={abmeldenKlick}
           onZurueck={themenlisteZu}
         />
       );

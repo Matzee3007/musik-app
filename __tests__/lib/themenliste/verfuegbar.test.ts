@@ -51,3 +51,14 @@ test("katalogLaden liefert die Songs, ohne Katalog den Befehl dafür", async () 
     "Der Songkatalog fehlt. Lade ihn mit: npm run songkatalog",
   );
 });
+
+test("der Songkatalog darf beim ersten Aufruf länger brauchen, der Dev-Server baut die Route erst", async () => {
+  const zeitlimit = vi.spyOn(AbortSignal, "timeout");
+  const limits: Record<string, number> = {};
+  await themenlisteVerfuegbar("127.0.0.1", async (url) => {
+    limits[url] = zeitlimit.mock.lastCall![0];
+    return antwort({});
+  });
+  zeitlimit.mockRestore();
+  expect(limits).toEqual({ "/api/songkatalog": 30_000, [OLLAMA]: 2_000 });
+});

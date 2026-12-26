@@ -722,3 +722,39 @@ test("läuft die Anmeldung während der Themenliste ab, wird sie erneuert", asyn
     ).toEqual({ Authorization: "Bearer a2" }),
   );
 });
+
+async function themenlisteAnlegen() {
+  await themenlisteOeffnen();
+  fireEvent.change(screen.getByLabelText("Dein Thema"), {
+    target: { value: "Rockabend" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Songs suchen/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Passt/ }));
+}
+
+test("schließt der DJ den Raum auf der Fertig-Seite, steht die Themenliste trotzdem in der Auswahl", async () => {
+  mitThemenliste(RECHT);
+  await themenlisteAnlegen();
+  await screen.findByText("40 Songs in deiner neuen Playlist");
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Raum schließen" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Klassisch/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Am Tisch/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
+  await zurAuswahl();
+  expect(screen.getByRole("button", { name: /Rockabend/ })).toBeDefined();
+});
+
+test("lehnt Spotify die Anmeldung während der Themenliste ab, führt der Weg zur neuen Anmeldung", async () => {
+  const { abruf } = mitThemenliste(RECHT);
+  const bisher = abruf.getMockImplementation()!;
+  abruf.mockImplementation(async (adresse, init) =>
+    adresse.includes("/v1/search") ? antwort({}, 401) : bisher(adresse, init),
+  );
+  await themenlisteAnlegen();
+  expect(
+    await screen.findByRole("button", { name: "Mit Spotify anmelden" }),
+  ).toBeDefined();
+  expect(localStorage.getItem("musik-app:spotify-token")).toBeNull();
+});

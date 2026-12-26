@@ -80,7 +80,12 @@ function netz(p: {
 }
 
 function zeigen(chat: Chat, abruf: Abruf) {
-  const handler = { onFertig: vi.fn(), onZurueck: vi.fn() };
+  const handler = {
+    onGespeichert: vi.fn(),
+    onFertig: vi.fn(),
+    onAbgelehnt: vi.fn(),
+    onZurueck: vi.fn(),
+  };
   render(
     <ThemenlisteAnsicht
       tokenHolen={async () => "a1"}
@@ -115,7 +120,7 @@ const nichtsVerraten = () =>
 test("vom Thema über den Vorschlag zur Playlist, ohne je einen Song zu zeigen", async () => {
   const abruf = netz({});
   const { chat, gesehen } = modell({ genres: ["rock"] });
-  const { onFertig } = zeigen(chat, abruf);
+  const { onGespeichert, onFertig } = zeigen(chat, abruf);
   expect(knopf(/Songs suchen/).disabled).toBe(true);
   suchen("Rock der 80er");
   expect(screen.getByText("Songs werden gesucht")).toBeDefined();
@@ -143,6 +148,13 @@ test("vom Thema über den Vorschlag zur Playlist, ohne je einen Song zu zeigen",
   const [[, gesetzt]] = aufrufe(abruf, "PUT", "/items");
   expect(JSON.parse(gesetzt?.body as string).uris).toHaveLength(100);
 
+  // Schon gemeldet, bevor der DJ weitergeht: Schließt er jetzt den Raum, steht die Playlist trotzdem in der Auswahl.
+  expect(onGespeichert).toHaveBeenCalledWith({
+    id: "neueliste",
+    name: "Rock der 80er",
+    anzahlSongs: 100,
+    cover: null,
+  });
   expect(onFertig).not.toHaveBeenCalled();
   klick(/Songs vorbereiten/);
   expect(onFertig).toHaveBeenCalledWith({
@@ -398,4 +410,39 @@ test("auch beim Nachbessern, Abbrechen und Anlegen bleiben die Songs geheim", as
   expect(
     await screen.findByText("100 Songs in deiner neuen Playlist"),
   ).toBeDefined();
+});
+
+test.each(["GET /v1/search", "PUT /v1/playlists/neueliste/items"])(
+  "lehnt Spotify die Anmeldung bei %s ab, braucht es eine neue statt eines neuen Versuchs",
+  async (abgelehnt) => {
+    const abruf = netz({
+      stoerung: (pfad) => (pfad === abgelehnt ? antwort({}, 401) : undefined),
+    });
+    const { onAbgelehnt } = zeigen(modell({ genres: ["rock"] }).chat, abruf);
+    suchen("Rock");
+    await screen.findByText("120 Songs");
+    klick(/Passt/);
+    await waitFor(() => expect(onAbgelehnt).toHaveBeenCalledTimes(1));
+    expect(
+      screen.queryByRole("button", { name: /Nochmal versuchen/ }),
+    ).toBeNull();
+  },
+);
+
+test("Abbrechen und Verlassen beenden die laufende Anfrage ans Modell", async () => {
+  const signale: AbortSignal[] = [];
+  const chat = vi.fn<Chat>((_, __, signal) => {
+    signale.push(signal!);
+    return new Promise(() => {});
+  });
+  zeigen(chat, netz({}));
+  suchen("Rock");
+  await waitFor(() => expect(signale).toHaveLength(1));
+  klick("Abbrechen");
+  expect(signale[0].aborted).toBe(true);
+  klick(/Songs suchen/);
+  await waitFor(() => expect(signale).toHaveLength(2));
+  expect(signale[1].aborted).toBe(false);
+  cleanup();
+  expect(signale[1].aborted).toBe(true);
 });

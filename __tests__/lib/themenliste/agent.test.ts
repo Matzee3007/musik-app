@@ -384,3 +384,40 @@ test("suchText beschreibt die Suche für den DJ, ohne Filter ist er leer", () =>
   ).toBe("Rock, Vereinigtes Königreich, 1980 bis 1989");
   expect(suchText({})).toBe("");
 });
+
+test("nach einem Fehler sieht das Modell die Rückmeldung beim neuen Versuch nur einmal", async () => {
+  const { chat, anfragen } = modell(ruf({ von: 1990, bis: 1999 }));
+  let aus = false;
+  const gespraech = themengespraech({
+    thema: "Rock",
+    katalog: songs(40, { jahr: 1995 }),
+    chat: async (...p) => {
+      if (aus) throw new Error("Ollama läuft nicht.");
+      return chat(...p);
+    },
+  });
+  await gespraech.vorschlagen();
+  aus = true;
+  await expect(gespraech.vorschlagen("zehn Jahre früher")).rejects.toThrow();
+  aus = false;
+  await gespraech.vorschlagen("zehn Jahre früher");
+  expect(anfragen.at(-1)!.split("zehn Jahre früher")).toHaveLength(2);
+});
+
+test("nach dem Abbrechen fragt der Agent das Modell nicht weiter", async () => {
+  const abbruch = new AbortController();
+  let fragen = 0;
+  const gespraech = themengespraech({
+    thema: "Deutschpop",
+    katalog: [],
+    chat: async () => {
+      fragen++;
+      abbruch.abort();
+      return ruf({ laender: ["DE"] });
+    },
+  });
+  await expect(
+    gespraech.vorschlagen(undefined, abbruch.signal),
+  ).rejects.toMatchObject({ name: "AbortError" });
+  expect(fragen).toBe(1);
+});

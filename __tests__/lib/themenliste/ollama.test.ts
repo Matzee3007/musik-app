@@ -50,3 +50,15 @@ test("meldet, wenn Ollama zu lange braucht", async () => {
     }),
   ).toBe("Ollama hat nach 120 Sekunden nicht geantwortet.");
 });
+
+test("ein Abbruch beendet auch die Anfrage an Ollama", async () => {
+  const abruf = vi.fn<Abruf>(async () =>
+    antwort({ message: { role: "assistant", content: "" } }),
+  );
+  const abbruch = new AbortController();
+  await ollamaChat(abruf)(FRAGE, [], abbruch.signal);
+  const signal = abruf.mock.calls[0][1]?.signal;
+  expect(signal?.aborted).toBe(false);
+  abbruch.abort();
+  expect(signal?.aborted).toBe(true);
+});
