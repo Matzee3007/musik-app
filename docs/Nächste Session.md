@@ -12,7 +12,7 @@ Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #137, Journal und Übergabe)
+- **Branch:** `main` (nach dem Merge von PR #138, Entscheidungen zur Themenliste)
 - **Offene PRs:** keine
 - **Nicht committet:** nichts. Der Songkatalog `daten/songkatalog.json` liegt nur auf diesem Mac (per `.gitignore`
   ausgeschlossen, neu laden mit `npm run songkatalog`)
