@@ -7,12 +7,29 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { antwort } from "../hilfen/antwort";
+import { song } from "../hilfen/katalog-song";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import Start from "@/app/ui/start";
 import { tischRaumLaden, tischRaumSpeichern } from "@/lib/raum/speicher";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+// jsdom läuft unter localhost, Themenlisten gibt es nur unter 127.0.0.1 und mit Ollama.
+const verfuegbar = vi.hoisted(() => vi.fn(async () => false));
+vi.mock("@/lib/themenliste/verfuegbar", async (original) => ({
+  ...(await original<typeof import("@/lib/themenliste/verfuegbar")>()),
+  themenlisteVerfuegbar: verfuegbar,
+}));
+// Ohne die Pausen zwischen den Suchen bei Spotify.
+vi.mock("@/lib/themenliste/auffuellen", async (original) => {
+  const echt = await original<typeof import("@/lib/themenliste/auffuellen")>();
+  return {
+    ...echt,
+    auffuellen: (p: Parameters<typeof echt.auffuellen>[0]) =>
+      echt.auffuellen({ ...p, warten: async () => {} }),
+  };
+});
 
 // Ohne Supabase wie in den Vorschauen, Tests mit Raum schalten es ein.
 beforeEach(() => {
@@ -27,6 +44,7 @@ function mitSupabase() {
 
 afterEach(() => {
   push.mockClear();
+  verfuegbar.mockImplementation(async () => false);
   cleanup();
   localStorage.clear();
   sessionStorage.clear();
@@ -494,4 +512,213 @@ test("Demo beenden führt nach einer Rückfrage zurück zu Anmelden und Demo", a
   confirm.mockReturnValue(true);
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
   expect(screen.getByRole("button", { name: "Demo starten" })).toBeDefined();
+});
+
+const RECHT = "streaming playlist-modify-private";
+
+// Angemeldet im offenen Raum, mit Songkatalog, Modell und Spotify als Nachbau.
+function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
+  mitSupabase();
+  vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
+  localStorage.setItem(
+    "musik-app:spotify-token",
+    JSON.stringify({ accessToken: "a1", refreshToken: "r1", ablauf, rechte }),
+  );
+  tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
+  verfuegbar.mockImplementation(async () => true);
+  const abruf = vi.fn(async (adresse: string, init?: RequestInit) => {
+    const url = new URL(adresse, "http://127.0.0.1:3000");
+    const pfad = `${init?.method ?? "GET"} ${url.pathname}`;
+    switch (pfad) {
+      case "GET /v1/me":
+        return antwort({ id: "dj" });
+      case "GET /v1/me/playlists":
+        return antwort({
+          items: [
+            {
+              id: "p1",
+              name: "Partyhits",
+              owner: { id: "dj" },
+              items: { total: 98 },
+            },
+          ],
+          next: null,
+        });
+      case "GET /api/songkatalog":
+        return antwort(
+          Array.from({ length: 40 }, (_, i) =>
+            song({
+              id: `Q${i}`,
+              titel: `Song ${i}`,
+              interpreten: [`Band ${i}`],
+              genres: ["rock"],
+            }),
+          ),
+        );
+      case "POST /api/chat":
+        return antwort({
+          message: {
+            role: "assistant",
+            content: "",
+            tool_calls: [
+              {
+                function: {
+                  name: "suche_vorschlagen",
+                  arguments: { genres: ["rock"] },
+                },
+              },
+            ],
+          },
+        });
+      case "GET /v1/search": {
+        const nr = /Song (\d+)/.exec(url.searchParams.get("q")!)![1];
+        return antwort({
+          tracks: {
+            items: [
+              {
+                id: `spur${nr}`,
+                name: `Song ${nr}`,
+                artists: [{ name: `Band ${nr}` }],
+              },
+            ],
+          },
+        });
+      }
+      case "POST /v1/me/playlists":
+        return antwort({ id: "neu" }, 201);
+      case "PUT /v1/playlists/neu/items":
+        return antwort({});
+      default:
+        // Das Vorbereiten danach prüfen eigene Tests.
+        return antwort({ items: [], next: null });
+    }
+  });
+  vi.stubGlobal("fetch", abruf);
+  const kanalOeffnen = vi.fn(nachgebauterRaum().oeffnen);
+  render(<Start kanalOeffnen={kanalOeffnen} />);
+  return { abruf, kanalOeffnen };
+}
+
+async function zurAuswahl() {
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Playlist wählen" }),
+  );
+  await screen.findByRole("button", { name: /Partyhits/ });
+}
+async function themenlisteOeffnen() {
+  await zurAuswahl();
+  fireEvent.click(
+    screen.getByRole("button", { name: /Themenliste erstellen/ }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
+}
+
+test("ohne Songkatalog oder Ollama fehlt „Themenliste erstellen“", async () => {
+  mitThemenliste(RECHT);
+  cleanup();
+  verfuegbar.mockImplementation(async () => false);
+  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  await zurAuswahl();
+  expect(
+    screen.queryByRole("button", { name: /Themenliste erstellen/ }),
+  ).toBeNull();
+});
+
+test("mit dem Recht führt „Themenliste erstellen“ zum Thema, der Raum bleibt verbunden", async () => {
+  const { kanalOeffnen } = mitThemenliste(RECHT);
+  await screen.findByText("ABCD");
+  const geoeffnet = kanalOeffnen.mock.calls.length;
+  await themenlisteOeffnen();
+  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+  expect(screen.getByText("ABCD")).toBeDefined();
+  expect(kanalOeffnen).toHaveBeenCalledTimes(geoeffnet);
+  fireEvent.click(
+    screen.getByRole("button", { name: "← Zurück zu den Playlists" }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Playlist wählen" }),
+  ).toBeDefined();
+});
+
+test("eine ältere Anmeldung ohne das Recht spielt weiter, nur Themenlisten brauchen eine neue", async () => {
+  mitThemenliste();
+  await themenlisteOeffnen();
+  expect(
+    screen.getByText(
+      "Die App braucht einmalig dein Okay, Playlists anzulegen.",
+    ),
+  ).toBeDefined();
+  expect(screen.queryByLabelText("Dein Thema")).toBeNull();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: "Neu anmelden" })
+      .disabled,
+  ).toBe(false);
+  fireEvent.click(
+    screen.getByRole("button", { name: "← Zurück zu den Playlists" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Partyhits/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
+  expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
+});
+
+test("die fertige Themenliste geht ins Vorbereiten und steht danach vorn in der Auswahl", async () => {
+  mitThemenliste(RECHT);
+  await themenlisteOeffnen();
+  fireEvent.change(screen.getByLabelText("Dein Thema"), {
+    target: { value: "Rockabend" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Songs suchen/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Passt/ }));
+  await screen.findByText("40 Songs in deiner neuen Playlist");
+  fireEvent.click(screen.getByRole("button", { name: /Songs vorbereiten/ }));
+  expect(screen.getByRole("heading", { name: "Rockabend" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "← Zurück" }));
+  const zeilen = screen
+    .getAllByRole("listitem")
+    .map((zeile) => zeile.textContent);
+  expect(zeilen[0]).toContain("Themenliste erstellen");
+  expect(zeilen[1]).toContain("Rockabend");
+  expect(zeilen[1]).toContain("40 Songs");
+  expect(zeilen[2]).toContain("Partyhits");
+});
+
+test("läuft die Anmeldung während der Themenliste ab, wird sie erneuert", async () => {
+  const { abruf } = mitThemenliste(RECHT);
+  await themenlisteOeffnen();
+  fireEvent.change(screen.getByLabelText("Dein Thema"), {
+    target: { value: "Rockabend" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Songs suchen/ }));
+  await screen.findByRole("button", { name: /Passt/ });
+  localStorage.setItem(
+    "musik-app:spotify-token",
+    JSON.stringify({
+      accessToken: "a1",
+      refreshToken: "r1",
+      ablauf: 0,
+      rechte: RECHT,
+    }),
+  );
+  const bisher = abruf.getMockImplementation()!;
+  abruf.mockImplementation(async (adresse, init) =>
+    adresse === "https://accounts.spotify.com/api/token"
+      ? antwort({ access_token: "a2", expires_in: 3600 })
+      : bisher(adresse, init),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /Passt/ }));
+  await screen.findByText("40 Songs in deiner neuen Playlist");
+  const suchen = abruf.mock.calls.filter(([url]) => url.includes("/search"));
+  expect(suchen).toHaveLength(40);
+  for (const [, init] of suchen) {
+    expect(init?.headers).toEqual({ Authorization: "Bearer a2" });
+  }
+  // Auch das Vorbereiten danach arbeitet mit der neuen Anmeldung.
+  abruf.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: /Songs vorbereiten/ }));
+  await waitFor(() =>
+    expect(
+      abruf.mock.calls.find(([url]) => url.includes("/playlists/neu"))?.[1]
+        ?.headers,
+    ).toEqual({ Authorization: "Bearer a2" }),
+  );
 });

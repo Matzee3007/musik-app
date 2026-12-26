@@ -101,15 +101,15 @@ Hintergrund-Tab, den Chrome vermutlich bremst. Die Beschreibung der Playlist lie
 **Liefert:** `Token` bekommt `rechte?: string` (Feld `scope` der Antwort).
 `darfPlaylistAnlegen(token: Token): boolean` in `lib/spotify/token.ts`.
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - `anmeldeUrl` enthält `playlist-modify-private`, nicht `playlist-modify-public`.
   - `codeTauschen` übernimmt `scope: "streaming playlist-modify-private"` als `rechte`.
   - `gueltigesToken` behält beim Erneuern die alten `rechte`, wenn Spotify kein `scope` schickt.
   - `darfPlaylistAnlegen`: mit dem Recht `true`, ohne das Recht `false`, ohne Feld `rechte` (altes Token) `false`.
-- [ ] **Schritt 2:** `npx vitest run __tests__/lib/spotify` → die neuen Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen
-- [ ] **Schritt 4:** `npx vitest run __tests__/lib/spotify` → PASS
-- [ ] **Schritt 5:** `bash checks.sh`, Commit `Request permission to create private playlists`
+- [x] **Schritt 2:** `npx vitest run __tests__/lib/spotify` → die neuen Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen
+- [x] **Schritt 4:** `npx vitest run __tests__/lib/spotify` → PASS
+- [x] **Schritt 5:** `bash checks.sh`, Commit `Request permission to create private playlists`
 
 ### Aufgabe 2: Einen Song bei Spotify finden
 
@@ -128,13 +128,13 @@ export function songSuchen(song: { titel: string; interpreten: string[] }, acces
   u?: Umgebung): Promise<string | null>;
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests für `geduldigAbrufen`**
+- [x] **Schritt 1: Fehlschlagende Tests für `geduldigAbrufen`**
   - 429 mit `Retry-After: 2`, dann 200: wartet 2.000 ms und liefert die zweite Antwort. Ohne den Header 10.000 ms.
   - Viermal 429: `SpotifyBremst` nach 3 Wiederholungen.
   - 429 mit `{"error":{"reason":"QUOTA_EXCEEDED"}}` oder `Retry-After: 31`: sofort `SpotifyBremst`, ohne zu warten,
     Meldung „Spotify nimmt gerade keine Anfragen mehr an. Versuch es später noch einmal.“
   - Jede Anfrage trägt ein `signal` (Zeitlimit 15 s).
-- [ ] **Schritt 2: Fehlschlagende Tests für `songSuchen`**
+- [x] **Schritt 2: Fehlschlagende Tests für `songSuchen`**
   - fragt `/v1/search` mit `type=track`, `limit=10`, `market=from_token` und
     `q=track:"Under Pressure" artist:"Queen"`, Anführungszeichen aus dem Titel entfernt
   - „Under Pressure - Remastered 2011“ von „Queen“ passt zu „Under Pressure“, „Beyoncé“ zu „Beyonce“, „The Cars“ zu „Cars“
@@ -142,10 +142,10 @@ export function songSuchen(song: { titel: string; interpreten: string[] }, acces
   - `is_playable: false` wird übergangen
   - steht „Creep - Live“ vor „Creep“, gewinnt „Creep“. Gibt es nur „Creep - Live“, wird es genommen. Ebenso bei
     `remix`, `karaoke`, `instrumental`, `acoustic`
-- [ ] **Schritt 3:** `npx vitest run __tests__/lib/spotify` → neue Tests schlagen fehl
-- [ ] **Schritt 4:** umsetzen. Vergleichsform: ohne Akzente, klein, `&` wie `and`, ohne Klammerzusatz, ohne alles ab
+- [x] **Schritt 3:** `npx vitest run __tests__/lib/spotify` → neue Tests schlagen fehl
+- [x] **Schritt 4:** umsetzen. Vergleichsform: ohne Akzente, klein, `&` wie `and`, ohne Klammerzusatz, ohne alles ab
   ` - `, ohne `the` am Anfang, nur Buchstaben und Ziffern
-- [ ] **Schritt 5:** Tests → PASS, `bash checks.sh`, Commit `Find catalog songs on Spotify`
+- [x] **Schritt 5:** Tests → PASS, `bash checks.sh`, Commit `Find catalog songs on Spotify`
 
 ### Aufgabe 3: Nachrücken bis 100
 
@@ -169,7 +169,7 @@ export function auffuellen(p: {
 }): Promise<{ trackIds: string[]; nichtGefunden: number } | null>;
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - 110 Treffer, die ersten 4 fehlen bei Spotify: 100 IDs, `nichtGefunden` 4, die Songs 101 bis 104 rücken nach
   - 40 Treffer, 11 fehlen: 29 IDs (die Grenze prüft die Ansicht)
   - 7 Songs eines Interpreten, der erste fehlt: 5 IDs von ihm, der fehlende zählt nicht mit
@@ -177,9 +177,9 @@ export function auffuellen(p: {
   - 400 Treffer, keiner bei Spotify: genau 150 Suchen
   - `abgebrochen` wird nach dem 10. Song wahr: `null`, keine 11. Suche
   - `onFortschritt` meldet zuletzt `(100, 100)`, `ziel` ist die Länge von `listeAus(treffer)`
-- [ ] **Schritt 2:** `npx vitest run __tests__/lib/themenliste` → neue Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen. Die Zählung je Interpret aus `listeAus` herauslösen und in beiden nutzen
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Fill theme lists with songs available on Spotify`
+- [x] **Schritt 2:** `npx vitest run __tests__/lib/themenliste` → neue Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen. Die Zählung je Interpret aus `listeAus` herauslösen und in beiden nutzen
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Fill theme lists with songs available on Spotify`
 
 ### Aufgabe 4: Playlist anlegen
 
@@ -198,15 +198,15 @@ export function playlistErstellen(name: string, accessToken: string, u?: Umgebun
 export function songsSetzen(playlistId: string, trackIds: string[], accessToken: string, u?: Umgebung): Promise<void>;
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - `POST /v1/me/playlists` mit `name`, `public: false` und `description: "Themenliste aus Musik-Bingo"`
   - ein Name mit 120 Zeichen wird auf 100 gekürzt
   - `PUT /v1/playlists/p1/items` (ersetzt den Inhalt, eine Wiederholung verdoppelt nichts) mit `uris: ["spotify:track:t1", …]`, 100 Songs in einer Anfrage
   - 403 ergibt `SpotifyFehler` mit `status` 403
   - `eigenePlaylists`: eine Playlist mit dieser Beschreibung bekommt `cover: null`, jede andere behält ihr Cover
-- [ ] **Schritt 2:** Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Create Spotify playlists for theme lists`
+- [x] **Schritt 2:** Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Create Spotify playlists for theme lists`
 
 ### Aufgabe 5: Songkatalog ausliefern, Verfügbarkeit prüfen
 
@@ -217,17 +217,17 @@ export function songsSetzen(playlistId: string, trackIds: string[], accessToken:
 `themenlisteVerfuegbar(hostname: string, abruf?: Abruf): Promise<boolean>`,
 `katalogLaden(abruf?: Abruf): Promise<KatalogSong[]>`
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - Route: Datei vorhanden → 200 mit ihrem Inhalt als `application/json`; Datei fehlt → 404
   - `themenlisteVerfuegbar("musik-bingo.vercel.app")` ist `false` und stellt **keine** Anfrage
   - `127.0.0.1`: `true`, wenn `HEAD /api/songkatalog` und `GET http://127.0.0.1:11434/api/tags` gelingen, `false` bei
     404 oder Netzfehler einer der beiden. Zeitlimit je Anfrage 2 s
   - `katalogLaden` wirft bei 404 „Der Songkatalog fehlt. Lade ihn mit: npm run songkatalog“
-- [ ] **Schritt 2:** Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen. Die Route liest `daten/songkatalog.json` ab `process.cwd()` und ruft vorher
+- [x] **Schritt 2:** Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen. Die Route liest `daten/songkatalog.json` ab `process.cwd()` und ruft vorher
   `await connection()` aus `next/server` auf, sonst könnte der Build die Antwort einfrieren
   (`node_modules/next/dist/docs/app/getting-started/route-handlers.md`)
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Serve song catalog to the local app`
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Serve song catalog to the local app`
 
 ### Aufgabe 6: Suche als Text
 
@@ -235,11 +235,11 @@ export function songsSetzen(playlistId: string, trackIds: string[], accessToken:
 
 **Liefert:** `suchText(filter: Suchfilter): string`, leer ohne Filter. `vorschlagText` nutzt sie.
 
-- [ ] **Schritt 1: Fehlschlagender Test:** `suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 })` ergibt
+- [x] **Schritt 1: Fehlschlagender Test:** `suchText({ genres: ["pop"], sprachen: ["de"], von: 1990, bis: 1999 })` ergibt
   `"Pop, deutsch, 1990 bis 1999"`. Der bestehende Test zu `vorschlagText` erwartet statt „Sprache Deutsch“ jetzt „deutsch“
-- [ ] **Schritt 2:** Test schlägt fehl
-- [ ] **Schritt 3:** umsetzen
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Expose search description for the app`
+- [x] **Schritt 2:** Test schlägt fehl
+- [x] **Schritt 3:** umsetzen
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Expose search description for the app`
 
 ### Aufgabe 7: Eintrag und Eingabefeld
 
@@ -254,14 +254,14 @@ export function Eingabe(p: { label: string; wert: string; platzhalter?: string;
 // PlaylistAuswahl bekommt: onThemenliste?: () => void  (fehlt sie, sieht die Auswahl aus wie heute)
 ```
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - `Eingabe`: über das Label erreichbar, Enter ruft `onEnter`
   - ohne `onThemenliste` gibt es keinen Knopf „Themenliste erstellen“
   - mit `onThemenliste` steht er als erste Zeile, auch bei leerer Playlist-Liste. Wählen und „Weiter“ ruft
     `onThemenliste`, nicht `onWaehlen`. Eine danach gewählte Playlist hebt ihn auf
-- [ ] **Schritt 2:** Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen, Zeile wie im Mock (Pluszeichen, „Nenne ein Thema, z. B. „Rock der 80er““)
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Add theme list entry to playlist selection`
+- [x] **Schritt 2:** Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen, Zeile wie im Mock (Pluszeichen, „Nenne ein Thema, z. B. „Rock der 80er““)
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Add theme list entry to playlist selection`
 
 ### Aufgabe 8: Der Ablauf
 
@@ -293,7 +293,7 @@ export default function ThemenlisteAnsicht(p: {
 
 Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („Rock, 1980 bis 1989“).
 
-- [ ] **Schritt 1: Fehlschlagende Tests** (nachgebautes Modell und Spotify, Songs mit Titel `Geheimtitel` und Interpret
+- [x] **Schritt 1: Fehlschlagende Tests** (nachgebautes Modell und Spotify, Songs mit Titel `Geheimtitel` und Interpret
   `Geheimband`)
   - ganzer Weg: Thema → Vorschlag → „Passt“ → Fertig → `onFertig` mit ID, Name und Zahl der Songs
   - Rückmeldung „Nur die 80er“ geht an dasselbe Gespräch, die Playlist heißt danach wie der Suchtext
@@ -306,10 +306,10 @@ Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („
     Internet und versuch es nochmal.“ Das Thema bleibt erhalten
   - in jedem Zustand enthält `document.body.textContent` weder `Geheimtitel` noch `Geheimband`
   - alle Anfragen ans Modell enthalten weder Track-ID, Playlist-ID, `Geheimtitel` noch `Geheimband`
-- [ ] **Schritt 2:** Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen. Modell und Spotify starten nur aus Klicks, nie aus einem Effekt, sonst liefe im Dev-Modus
+- [x] **Schritt 2:** Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen. Modell und Spotify starten nur aus Klicks, nie aus einem Effekt, sonst liefe im Dev-Modus
   alles doppelt
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Add theme list flow`
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Add theme list flow`
 
 ### Aufgabe 9: Einbau in den Start
 
@@ -317,16 +317,16 @@ Die Playlist heißt wie das Thema, nach einer Rückmeldung wie der Suchtext („
 
 **Nutzt:** `themenlisteVerfuegbar`, `darfPlaylistAnlegen`, `ThemenlisteAnsicht`, `anmeldungStarten`
 
-- [ ] **Schritt 1: Fehlschlagende Tests**
+- [x] **Schritt 1: Fehlschlagende Tests**
   - nicht verfügbar: kein Eintrag; verfügbar: Eintrag da
   - Token mit Recht: „Weiter“ öffnet die Themeneingabe, der Raum bleibt verbunden (derselbe Kanal)
   - altes Token ohne `rechte`: Playlists und Vorbereiten gehen wie bisher. „Weiter“ beim Eintrag zeigt „Die App braucht
-    einmalig dein Okay, private Playlists anzulegen.“ mit dem Hauptknopf „Neu anmelden“
+    einmalig dein Okay, Playlists anzulegen.“ (ohne „private“, Spotify legt sie öffentlich an) mit dem Hauptknopf „Neu anmelden“
   - `onFertig` öffnet das Vorbereiten dieser Playlist, „← Zurück“ zeigt sie danach als erste in der Auswahl
-- [ ] **Schritt 2:** Tests schlagen fehl
-- [ ] **Schritt 3:** umsetzen. Das Token je Lauf frisch mit `gueltigesToken` holen. Nach der neuen Anmeldung landet der DJ
+- [x] **Schritt 2:** Tests schlagen fehl
+- [x] **Schritt 3:** umsetzen. Das Token je Lauf frisch mit `gueltigesToken` holen. Nach der neuen Anmeldung landet der DJ
   in der Lobby seines Raums, wie heute nach jeder Anmeldung
-- [ ] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Open theme list flow from start`
+- [x] **Schritt 4:** Tests → PASS, `bash checks.sh`, Commit `Open theme list flow from start`
 
 ### Aufgabe 10: Abnahme und Doku
 
