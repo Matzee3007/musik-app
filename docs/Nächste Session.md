@@ -1,20 +1,21 @@
 ---
 titel: Nächste Session
 status: aktiv
-erstellt: 2026-12-25
+erstellt: 2026-12-26
 tags: [session, übergabe]
 ---
 
 # Nächste Session
 
-Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
-[[Lernjournal Phase 4 - Notizen in der Auflösung]].
+Stand vom 2026-12-26. Gehört zu [[projects/musik-app/docs/Projektvision|Projektvision]], letztes Journal:
+[[Lernjournal Phase 4 - Themenliste mit lokalem Agenten]].
 
 ## Stand bei Sessionende
 
-- **Branch:** `main` (nach dem Merge von PR #135, Journal und Übergabe)
+- **Branch:** `main` (nach dem Merge von PR #137, Journal und Übergabe)
 - **Offene PRs:** keine
-- **Nicht committet:** nichts
+- **Nicht committet:** nichts. Der Songkatalog `daten/songkatalog.json` liegt nur auf diesem Mac (per `.gitignore`
+  ausgeschlossen, neu laden mit `npm run songkatalog`)
 
 ## Vor dem Start
 
@@ -26,24 +27,36 @@ Stand vom 2026-12-25. Gehört zu [[projects/musik-app/docs/Projektvision|Projekt
    claude
    ```
 
-   `git pull` holt den Stand von GitHub, `claude` startet die Session und lädt dabei den neuen MCP-Server.
+   `git pull` holt den Stand von GitHub, `claude` startet die Session.
+
+2. Nur für die Themenliste: die Ollama-App öffnen. Ohne sie meldet der Agent `Ollama läuft nicht.`
 
 ## Wartet auf dich
 
 - [ ] Server `chrome-devtools` beim Start von Claude Code erlauben (blockiert: nichts)
   - Ort: die Frage beim Start im Projektordner, sonst `/mcp` in Claude Code.
-  - Erwartet: `/mcp` zeigt `chrome-devtools` als verbunden.
+  - Erwartet: `/mcp` zeigt `chrome-devtools` als verbunden. Am 2026-12-26 waren seine Werkzeuge schon verfügbar,
+    vermutlich ist das erledigt. Bitte kurz bestätigen.
 
 ## Womit es weitergeht
 
-**Phase 4 – Eigene Ideen** läuft weiter. Online-Modus und Buzzer-Modus sind fertig und vom Entwickler mit zwei Geräten
-ausprobiert (Plan [[2026-12-17-buzzer-modus]] abgeschlossen, PR #133 und #134). Als Nächstes die anstehenden
-Entscheidungen in kurzen Runden durchgehen, danach wählt der Entwickler die nächste eigene Idee.
+**Phase 4 – Eigene Ideen** läuft weiter. Die **Themenliste** funktioniert im Terminal (Plan A
+[[2026-12-25-themenliste-katalog-und-agent]] abgeschlossen, PR #136, [[0017-themenliste-mit-lokalem-agenten|ADR 0017]]).
+Als Nächstes **Plan B**: die Liste als private Spotify-Playlist anlegen und „Themenliste erstellen“ in der App.
 
-**Offene Frage:** Vercel baut jeden PR in zwei Projekten, `musik-bingo` und `musik-app-buzzer-mode`. Wird das zweite noch
-gebraucht? Vor dem Löschen ansehen, was darin eingestellt ist.
+1. Mock für „Themenliste erstellen“ in der Playlist-Auswahl (`mock-bauer`), Freigabe abwarten.
+2. Riskantestes zuerst messen: Wie viele Songs einer Themenliste findet Spotify? Der erste Interpret im Katalog kann eine
+   Coverversion sein („Land of Confusion“: Disturbed vor Genesis).
+3. Plan mit `plan-schreiben`. Schon bekannt: neues Recht `playlist-modify-private`, höchstens 100 Songs je Anfrage, der
+   Eintrag erscheint nur auf dem Mac mit erreichbarem Ollama, die App zeigt vor dem Spiel keine Titel
+   ([[0007-keine-songliste-vor-dem-spiel|ADR 0007]]).
 
-**Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
+**Neue anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Themenliste mit lokalem Agenten]], von Claude ungefragt
+getroffen, bitte bestätigen oder umdrehen: „Klassiker“ heißt 1950 bis 2000; nach einem Fehlschlag behält der Agent den
+Zeitraum und lässt eher das Genre weg; alle Genres zusammen gelten als kein Filter; `songkatalog` läuft mit
+`caffeinate`, also nur auf macOS.
+
+**Ältere anstehende Entscheidungen** aus [[Lernjournal Phase 4 - Moduswahl und Aktionsspalte]], von Claude ungefragt
 getroffen, bitte bestätigen oder umdrehen: Knöpfe des Tischs per Portal in die Spalte; Raum-Schublade kompakt (Code
 neben QR, Spieler als Kärtchen); Kopfzeile zeigt Raum, Modus und Ort statt „Runde 7“; `Knopf` nie mehr gefüllt; Seiten
 rahmen mit `div` statt `main`. Neu beobachten: Der Spieleabend in WebKit hing gelegentlich mit „html intercepts pointer
@@ -91,14 +104,8 @@ Danach die weiteren Punkte:
    `~/claude-ecosystem-sicherung/2026-12-18-musik-app-codex/`. Alte, schon gemergte Branches lokal und auf GitHub
    aufräumen.
 
-**Aus dem Ecosystem (2026-12-01): KI-Idee „Themenrunde“** (aus einer Stellenanzeige als Lernkarte, Begriffe im
-[KI-Kompass](https://claude.ai/artifact/3bW7k5dqcdV2GaVUJp6izD)). Der DJ nennt ein Thema („Deutschpop der 90er“), ein Agent sucht mit Werkzeugen
-(Spotify-Suche, MusicBrainz, Wikidata per SPARQL) passende Songs, prüft sie (Jahr vorhanden, abspielbar) und legt die
-Liste zur Freigabe vor. Lernziele: Agent mit Tools, Planung, Zustand, Fehlerbehandlung (Ratenlimits von Spotify, siehe
-Punkt 6), Human-in-the-Loop, Ontologie (die von Wikidata), SPARQL, Text-to-Query. Im ADR die einfachere Alternative
-prüfen: feste SPARQL-Vorlagen und ein Workflow statt eines Agenten. Nur eine Idee für Phase 4: erst fragen, dann `/grill-with-docs`.
-
 ## Passende Skills
 
-- `grill-with-docs`: die nächste eigene Idee klären, bevor ein Plan entsteht
-- `plan-schreiben`: daraus einen Umsetzungsplan machen
+- `plan-schreiben`: Plan B in kleine, prüfbare Aufgaben schneiden
+- `tdd`: Plan B umsetzen
+- `grill-with-docs`: falls beim Mock offene Fragen zur Oberfläche auftauchen
