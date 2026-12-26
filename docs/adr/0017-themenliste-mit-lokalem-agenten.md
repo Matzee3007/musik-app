@@ -38,11 +38,24 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   Genres, stehen Songs vorn, deren Interpret für das Genre steht (mindestens die Hälfte seiner Genres in Wikidata), und
   darin die ohne weitere Genres. Sonst kämen viele Popsongs in eine Hip-Hop-Liste. Der Preis: Einzelne bekannte Songs
   wie „U Can't Touch This“ rutschen nach hinten.
-- Code legt die Themenliste als **private Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
+- **Fehlt ein Song bei Spotify, rückt der nächste Treffer nach** (Entscheidung des Entwicklers vom 2026-12-26). Bleiben
+  danach unter 30 Songs, entsteht keine Playlist, und der DJ ändert das Thema. In einer Stichprobe fand Spotify 184 von
+  192 Songs aus fünf Themen.
+- Code legt die Themenliste als **Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
 - Der DJ startet in der Playlist-Auswahl mit „Themenliste erstellen“. Der Eintrag erscheint nur, wenn die App auf dem
   Mac läuft und Ollama erreichbar ist.
 - Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
+- **Ablauf in der App** (Entscheidung des Entwicklers vom 2026-12-26): „Themenliste erstellen“ ist ein Eintrag in der
+  Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte, rechts stehen Filter
+  und Trefferzahl. Grundlage ist Variante A im Mock
+  `docs/plaene/2026-12-26-themenliste-erstellen/mock.html?v=a`, das Feld links kommt aus Variante C.
+- Die Playlist ist **öffentlich, aber unverlinkt** (Entscheidung des Entwicklers vom 2026-12-26). Die App verlangt
+  „privat“ (`public: false`), Spotify legte die Testplaylist am 2026-12-26 trotzdem öffentlich an und stellte sie auch
+  nachträglich nicht um.
+- Die Playlist-Auswahl zeigt bei Themenlisten **nur den Anfangsbuchstaben** statt des Covers (Entscheidung des
+  Entwicklers vom 2026-12-26). Das Cover der Testplaylist war das Album-Cover eines ihrer Songs. Erkannt wird eine
+  Themenliste an ihrer Beschreibung „Themenliste aus Musik-Bingo“.
 
 ## Alternativen
 
@@ -59,9 +72,14 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   am Zeitlimit ab. Verworfen.
 - **Liste nur im Browser speichern:** kein zusätzliches Spotify-Recht, aber eine lokal erzeugte Liste wäre auf
   `musik-bingo.vercel.app` nicht zu sehen. Verworfen.
+- **Ablauf direkt in der Playlist-Auswahl** (Variante B im Mock) oder **als Gesprächsverlauf** (Variante C): B macht die
+  Seite voll, der Verlauf lohnt sich erst bei mehreren Änderungen. Verworfen.
+- **Die Playlist von Hand in Spotify privat stellen:** Der DJ sähe dabei leicht die Songs. Verworfen.
 
 ## Konsequenzen
 
+- Wer den Link kennt, kann die Playlist öffnen. Mitspieler könnten sie finden, falls sie im Spotify-Profil des DJs steht
+  (nicht geprüft).
 - Themen, die in keiner Datenbank stehen („Songs für den Roadtrip“), gehen kaum. Deutschsprachige Songs sind in
   Wikidata dünn erfasst: Von den 28 Songs zu „Deutschpop der 90er“ waren fünf auf Deutsch.
 - Neue Songs fehlen im Songkatalog, bis das Skript wieder läuft. Ein Lauf dauerte am 2026-12-26 16 Minuten und ergab
