@@ -124,6 +124,11 @@ test("vom Thema über den Vorschlag zur Playlist, ohne je einen Song zu zeigen",
   expect(await screen.findByRole("heading", { name: "Rock" })).toBeDefined();
   expect(screen.getByText("120 Songs")).toBeDefined();
   expect(
+    screen.getByText(
+      /entsteht eine öffentliche Playlist in deinem Spotify-Konto/,
+    ),
+  ).toBeDefined();
+  expect(
     screen.getByText("Die 100 bekanntesten kommen in die Liste."),
   ).toBeDefined();
   nichtsVerraten();

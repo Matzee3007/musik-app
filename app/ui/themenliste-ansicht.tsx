@@ -321,7 +321,8 @@ export default function ThemenlisteAnsicht({
           <Spalte>
             <Satz>
               Passt die Suche zu deinem Thema? Mit „Passt“ entsteht eine
-              Playlist in deinem Spotify-Konto. Die Titel bleiben geheim.
+              öffentliche Playlist in deinem Spotify-Konto. Die Titel bleiben
+              geheim.
             </Satz>
             <HauptKnopf onClick={() => anlegen(vorschlag)}>Passt</HauptKnopf>
             {aenderungsFeld("z. B. nur aus Großbritannien")}
