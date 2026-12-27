@@ -1,6 +1,5 @@
 import { hatBingo } from "@/lib/bingo";
-import { feldSetzen, karteNeu, type Karte } from "@/lib/karte";
-import { KATEGORIEN } from "@/lib/kategorien";
+import { feldSetzen, istKarte, karteNeu, type Karte } from "@/lib/karte";
 import type { SpielerStand, TischStand } from "@/lib/raum/stand";
 import type { Zufall } from "@/lib/zufall";
 
@@ -86,6 +85,7 @@ export function spielerStand(handy: HandyKarte): SpielerStand {
     spiel: handy.spiel,
     abgehakt: handy.karte.filter((f) => f.abgehakt).length,
     bingo: hatBingo(handy.karte),
+    karte: handy.karte,
   };
 }
 
@@ -95,13 +95,7 @@ export function istHandyKarte(wert: unknown): wert is HandyKarte {
   const a = h?.abgehakt;
   return (
     typeof h?.spiel === "string" &&
-    Array.isArray(h.karte) &&
-    h.karte.length === 25 &&
-    h.karte.every(
-      (f) =>
-        KATEGORIEN.some((k) => k.id === f?.kategorie) &&
-        typeof f.abgehakt === "boolean",
-    ) &&
+    istKarte(h.karte) &&
     (a === null || (typeof a?.runde === "number" && typeof a.feld === "number"))
   );
 }

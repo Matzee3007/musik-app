@@ -18,3 +18,10 @@ export function hatBingo(karte: Karte): boolean {
 export function bingoLinie(karte: Karte): number[] | null {
   return LINIEN.find((linie) => linie.every((i) => karte[i].abgehakt)) ?? null;
 }
+
+// Wie viele Felder zum Bingo noch fehlen, gezählt an der Linie, die am weitesten ist.
+export function fehlendeFelder(karte: Karte): number {
+  return Math.min(
+    ...LINIEN.map((linie) => linie.filter((i) => !karte[i].abgehakt).length),
+  );
+}
