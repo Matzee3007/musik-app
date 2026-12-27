@@ -253,7 +253,7 @@ export default function Tisch({
       {/* Breit: Rad links, rechts Runde und Zeitleiste. Das Rad bleibt immer eingehängt: Ein neu eingehängtes Rad hat
           keinen alten Winkel, der Browser spielt dann keinen Übergang ab, und "Rad steht" (transitionend) käme nie. */}
       <div className="grid items-start justify-items-center gap-8 @3xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @3xl:justify-items-stretch @3xl:gap-10">
-        <div className="relative w-80 max-w-full shrink-0 rounded-full p-1.5 ring-2 ring-linie @3xl:w-full">
+        <div className="w-80 max-w-full shrink-0 @3xl:w-full">
           <RadAnsicht
             runde={runde}
             onStillstand={() => {

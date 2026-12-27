@@ -36,12 +36,12 @@ test("fünf Kategorien mit eigener Id, eigenem Namen und eigener Farbe", () => {
   expect(new Set(KATEGORIEN.map((k) => k.farbe)).size).toBe(5);
 });
 
-test("Kategoriefarben ohne Mint (Plan 2026-12-22-redesign-aktionsspalte)", () => {
+test("Kategoriefarben passen zum Rad (ADR 0019)", () => {
   expect(Object.fromEntries(KATEGORIEN.map((k) => [k.id, k.farbe]))).toEqual({
-    titel: "#ffe14d",
-    interpret: "#ff7ac0",
-    jahrzehnt: "#ff8a3d",
-    jahr: "#4cc3ff",
-    jahrPlusMinus3: "#b49cff",
+    titel: "#27c882",
+    interpret: "#ff5fa8",
+    jahrzehnt: "#ffda3a",
+    jahr: "#4aa3ff",
+    jahrPlusMinus3: "#ff5a4a",
   });
 });

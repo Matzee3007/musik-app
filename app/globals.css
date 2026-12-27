@@ -2,7 +2,7 @@
 
 /* Aktionsspalte: fast schwarz, weißer Hauptknopf, Farbe nur aus den Kategorien (docs/adr/0015-gestaltung-aktionsspalte.md). */
 @theme inline {
-  --color-grund: #131313;
+  --color-grund: #15181a;
   --color-flaeche: #1b1b1b;
   --color-ebene: #262626;
   --color-linie: #2e2e2e;
@@ -14,7 +14,7 @@
   --color-rost: #3a1a16;
   --color-fokus: #4cc3ff;
   --color-verbunden: #3cffd0;
-  --font-sans: var(--font-dm-sans);
+  --font-sans: var(--font-hanken);
   --font-schild: var(--font-anton);
   --font-mono: var(--font-space-mono);
 }

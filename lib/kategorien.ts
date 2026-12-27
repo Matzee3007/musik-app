@@ -12,24 +12,24 @@ export type Kategorie = {
 };
 
 export const KATEGORIEN: readonly Kategorie[] = [
-  { id: "titel", name: "Titel", farbe: "#ffe14d", loesung: (s) => s.titel },
+  { id: "titel", name: "Titel", farbe: "#27c882", loesung: (s) => s.titel },
   {
     id: "interpret",
     name: "Interpret",
-    farbe: "#ff7ac0",
+    farbe: "#ff5fa8",
     loesung: (s) => s.interpret,
   },
   {
     id: "jahrzehnt",
     name: "Jahrzehnt",
-    farbe: "#ff8a3d",
+    farbe: "#ffda3a",
     loesung: (s) => `${Math.floor(s.jahr / 10) * 10}er`,
   },
-  { id: "jahr", name: "Jahr", farbe: "#4cc3ff", loesung: (s) => `${s.jahr}` },
+  { id: "jahr", name: "Jahr", farbe: "#4aa3ff", loesung: (s) => `${s.jahr}` },
   {
     id: "jahrPlusMinus3",
     name: "Jahr ±3",
-    farbe: "#b49cff",
+    farbe: "#ff5a4a",
     loesung: (s) => `${s.jahr - 3} bis ${s.jahr + 3}`,
   },
 ];

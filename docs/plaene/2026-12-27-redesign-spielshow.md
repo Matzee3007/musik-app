@@ -157,17 +157,23 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
 - Liefert: `radWinkel(nummer: number, id: KategorieId): number`, `RadAnsicht({ runde, onStillstand, links? })`
   (`links`: Zeiger links wie auf der Startseite)
 
-- [ ] **Schritt 1: Test für `radWinkel`:** Zeiger rechts, Felder liegen im Bild gegen den Uhrzeigersinn in der
+- [x] **Schritt 1: Test für `radWinkel`:** Zeiger rechts, Felder liegen im Bild gegen den Uhrzeigersinn in der
   Reihenfolge Jahr ±3, Titel, Interpret, Jahrzehnt, Jahr, wie in `rad_modern.py` (`NAMEN`). Für jede Kategorie gilt
   `radWinkel(n, id) mod 360` = 0, 72, 144, 216, 288 in der im Browser geprüften Drehrichtung, und Runde n+1 liegt mindestens
   1440 Grad weiter als Runde n.
-- [ ] **Schritt 2: Browser-Test „Rad verrückt nichts“** bei 1512×830 und 2560×1300 mit sichtbaren Scrollleisten
+- [x] **Schritt 2: Browser-Test „Rad verrückt nichts“** bei 1512×830 und 2560×1300 mit sichtbaren Scrollleisten
   (`launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }`): In jedem Bild einer Drehung bleiben
   `document.documentElement.scrollHeight` und die Lage der Bühne gleich. Ohne `overflow: clip` muss er rot sein.
-- [ ] **Schritt 3: Umsetzen** nach dem Mock. `transitionend` meldet weiter den Stillstand, das Rad bleibt immer
+- [x] **Schritt 3: Umsetzen** nach dem Mock. `transitionend` meldet weiter den Stillstand, das Rad bleibt immer
   eingehängt (Kommentar in `tisch.tsx`). Die Reihenfolge der Felder im Bild steht als Konstante neben `radWinkel`.
-- [ ] **Schritt 4: Prüfen,** dass für jede der fünf Kategorien das Feld am Zeiger zum Namen passt (Screenshots ansehen)
-- [ ] **Schritt 5: `bash checks.sh` und `npx playwright test e2e/design.spec.ts` grün, committen** · „Add studio frame and rendered wheel“
+- [x] **Schritt 4: Prüfen,** dass für jede der fünf Kategorien das Feld am Zeiger zum Namen passt (Screenshots ansehen)
+- [x] **Schritt 5: `bash checks.sh` und `npx playwright test e2e/design.spec.ts` grün, committen** · „Add studio frame and rendered wheel“
+
+> Umgesetzt am 2026-12-27. Abweichungen, beide ohne Folgen für das Aussehen: Die Gestaltung steht als Klassen aus dem
+> Mock in `app/studio.css` statt als Tailwind-Klassen, so bleibt sie gleich dem freigegebenen Mock. `Studio` bekommt nur
+> `licht` und `children`, Kopf und Fuß setzt jede Ansicht selbst. Das Rad schneidet sich selbst rund zu.
+> Offen: `e2e/rad.spec.ts` blieb in der Gegenprobe ohne Zuschnitt grün, weil das Rad im alten Layout weit vom Seitenrand
+> steht. Die Gegenprobe gehört deshalb zu Aufgabe 7.
 
 ### Aufgabe 5: Startseite
 
@@ -235,7 +241,9 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 - [ ] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3. Vor dem ersten Drehen heißt der Hauptknopf „Rad drehen“.
 - [ ] **Schritt 3: Browser-Test** „Lösung ganz lesbar“: „1992 bis 1998“ und ein Titel mit 40 Zeichen bei 1280×800,
   1512×830, 2560×1300 (`scrollWidth <= clientWidth`), dazu acht Spieler bei 1280×720 ohne Scrollen
-- [ ] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
+- [ ] **Schritt 4: Gegenprobe zum Rad:** `overflow: clip` an `.felder` und `.seite` ausbauen, `e2e/rad.spec.ts` muss rot
+  werden, danach wieder einbauen
+- [ ] **Schritt 5: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
   „Rebuild table view as game show stage“
 
 ### Aufgabe 8: Handy und Online

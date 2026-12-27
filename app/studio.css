@@ -1,0 +1,1809 @@
+/* Gestaltung „Spielshow“ (docs/adr/0019-gestaltung-spielshow.md), übernommen aus
+   docs/plaene/2026-12-26-redesign-spielshow/mock-studio9.html. Maße in rem, damit alles mit dem Bildschirm wächst. */
+
+/* Auf dem MacBook 16px, auf größeren Bildschirmen wächst alles gemeinsam mit. */
+@media (min-width: 901px) {
+  html {
+    font-size: max(16px, min(100vw / 94.5, 100dvh / 51.875));
+  }
+}
+
+:root {
+  --eigen: #1b7f4f;
+  --auf-eigen: #fff;
+  --glut: rgb(2 76 42);
+  --grund: #15181a;
+  --hell: #f5f8f9;
+  --neben: #b4bfc4;
+  --linie: rgb(225 240 248 / 0.13);
+  --rand: #7f8c92;
+  --stein: #2d3438;
+  --stein2: #21272a;
+  --kante: #090b0c;
+  --tinte: #0f1315;
+  --radius: 0.3125rem;
+  --anzeige: var(--font-barlow);
+  --d-g: 0.98;
+}
+
+.studio {
+  position: relative;
+  min-height: 100dvh;
+  color: var(--hell);
+  font:
+    450 1.125rem/1.45 var(--font-hanken),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.d {
+  font-family: var(--anzeige), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.014em;
+}
+
+/* ---------- Licht: je Kategorie eine Ebene, nur die Deckkraft ändert sich ---------- */
+.licht {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.licht div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.55s ease-out;
+}
+.licht div[data-an] {
+  opacity: 1;
+}
+.licht [data-licht] {
+  /* Kegel: weich auslaufend, Farbe --c, Stärke --a. */
+  --kegel:
+    rgb(var(--c) / calc(var(--a) * 1)) 0%,
+    rgb(var(--c) / calc(var(--a) * 0.97)) 8.3%,
+    rgb(var(--c) / calc(var(--a) * 0.887)) 16.7%,
+    rgb(var(--c) / calc(var(--a) * 0.766)) 25%,
+    rgb(var(--c) / calc(var(--a) * 0.62)) 33.3%,
+    rgb(var(--c) / calc(var(--a) * 0.474)) 41.7%,
+    rgb(var(--c) / calc(var(--a) * 0.34)) 50%,
+    rgb(var(--c) / calc(var(--a) * 0.228)) 58.3%,
+    rgb(var(--c) / calc(var(--a) * 0.14)) 66.7%,
+    rgb(var(--c) / calc(var(--a) * 0.08)) 75%,
+    rgb(var(--c) / calc(var(--a) * 0.04)) 83.3%,
+    rgb(var(--c) / calc(var(--a) * 0.014)) 91.7%,
+    rgb(var(--c) / calc(var(--a) * 0)) 100%;
+  --kegel-boden:
+    rgb(var(--c) / calc(var(--a) * 0.6)) 0%,
+    rgb(var(--c) / calc(var(--a) * 0.582)) 8.3%,
+    rgb(var(--c) / calc(var(--a) * 0.532)) 16.7%,
+    rgb(var(--c) / calc(var(--a) * 0.46)) 25%,
+    rgb(var(--c) / calc(var(--a) * 0.372)) 33.3%,
+    rgb(var(--c) / calc(var(--a) * 0.284)) 41.7%,
+    rgb(var(--c) / calc(var(--a) * 0.204)) 50%,
+    rgb(var(--c) / calc(var(--a) * 0.137)) 58.3%,
+    rgb(var(--c) / calc(var(--a) * 0.084)) 66.7%,
+    rgb(var(--c) / calc(var(--a) * 0.048)) 75%,
+    rgb(var(--c) / calc(var(--a) * 0.024)) 83.3%,
+    rgb(var(--c) / calc(var(--a) * 0.008)) 91.7%,
+    rgb(var(--c) / calc(var(--a) * 0)) 100%;
+  --kegel-rand:
+    rgb(var(--c) / calc(var(--a) * 0.25)) 0%,
+    rgb(var(--c) / calc(var(--a) * 0.242)) 8.3%,
+    rgb(var(--c) / calc(var(--a) * 0.222)) 16.7%,
+    rgb(var(--c) / calc(var(--a) * 0.192)) 25%,
+    rgb(var(--c) / calc(var(--a) * 0.155)) 33.3%,
+    rgb(var(--c) / calc(var(--a) * 0.118)) 41.7%,
+    rgb(var(--c) / calc(var(--a) * 0.085)) 50%,
+    rgb(var(--c) / calc(var(--a) * 0.057)) 58.3%,
+    rgb(var(--c) / calc(var(--a) * 0.035)) 66.7%,
+    rgb(var(--c) / calc(var(--a) * 0.02)) 75%,
+    rgb(var(--c) / calc(var(--a) * 0.01)) 83.3%,
+    rgb(var(--c) / calc(var(--a) * 0.004)) 91.7%,
+    rgb(var(--c) / calc(var(--a) * 0)) 100%;
+  background:
+    radial-gradient(72% 92% at 35% 46%, var(--kegel)),
+    radial-gradient(70% 26% at 35% 100%, var(--kegel-boden)),
+    radial-gradient(34% 90% at 100% 50%, var(--kegel-rand));
+}
+.licht [data-licht="jahrPlusMinus3"] {
+  --c: 240 32 28;
+  --a: 0.81;
+}
+.licht [data-licht="titel"] {
+  --c: 0 165 100;
+  --a: 0.66;
+}
+.licht [data-licht="interpret"] {
+  --c: 227 20 124;
+  --a: 0.84;
+}
+.licht [data-licht="jahrzehnt"] {
+  --c: 201 154 0;
+  --a: 0.57;
+}
+.licht [data-licht="jahr"] {
+  --c: 18 104 255;
+  --a: 0.86;
+}
+.licht :is([data-licht="neutral"], [data-licht="bingo"], [data-licht="start"]) {
+  --c: 2 76 42;
+  --a: 0.95;
+}
+.licht [data-licht="neutral"] {
+  --a: 0.76;
+  background:
+    radial-gradient(80% 78% at 34% -14%, var(--kegel)),
+    radial-gradient(72% 15% at 30% 100%, var(--kegel-boden));
+}
+.licht [data-licht="bingo"] {
+  background:
+    radial-gradient(58% 80% at 76% 44%, var(--kegel)),
+    radial-gradient(60% 90% at 12% 20%, var(--kegel)),
+    radial-gradient(90% 20% at 50% 100%, var(--kegel-boden));
+}
+.licht [data-licht="start"] {
+  background:
+    radial-gradient(66% 92% at 40% 42%, var(--kegel)),
+    radial-gradient(60% 40% at 6% 104%, var(--kegel-boden));
+}
+/* Studioboden: Er beginnt an der Leiste und spiegelt das Licht schwach. */
+.licht .boden {
+  opacity: 1;
+  top: auto;
+  height: 14.375rem;
+  background: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.2) 40%,
+    rgb(0 0 0 / 0.42) 75%
+  );
+}
+.licht:has([data-licht="start"][data-an]) .boden {
+  display: none;
+}
+@media (max-width: 900px) {
+  .licht .boden {
+    display: none;
+  }
+  .licht [data-licht] {
+    background:
+      radial-gradient(140% 48% at 50% 10%, var(--kegel)),
+      radial-gradient(120% 34% at 50% 112%, var(--kegel-boden));
+  }
+}
+
+/* ---------- Rad: Bildebenen aus Blender (docs/plaene/2026-12-26-redesign-spielshow/rad3d) ---------- */
+/* Nur die Felder drehen sich, Fassung, Licht, Nabe und Zeiger stehen still. Die Bilder ragen 5 % über das Rad. */
+.rad {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+}
+.rad > div {
+  position: absolute;
+  inset: -5%;
+  background: center / 100% 100% no-repeat;
+}
+.rad > .boden3d {
+  inset: 1%;
+  border-radius: 50%;
+  box-shadow:
+    0 1.875rem 3.75rem -0.5rem rgb(0 0 0 / 0.8),
+    0 0.5rem 1.125rem rgb(0 0 0 / 0.5);
+}
+.rad > .fassung {
+  background-image: url("/rad/fassung.webp");
+}
+/* Die Felder sind ein quadratisches Bild. Rund beschnitten lösen seine Ecken beim Drehen keine Scrollleiste aus. */
+.rad > .felder {
+  overflow: clip;
+  border-radius: 50%;
+}
+.scheibe {
+  width: 100%;
+  height: 100%;
+  background: url("/rad/felder.webp") center / 100% 100% no-repeat;
+  will-change: transform;
+}
+.scheibe.links {
+  background-image: url("/rad/felder-links.webp");
+}
+.rad > .lichtrad {
+  background-image: url("/rad/licht.webp");
+}
+.rad > .nabe3d {
+  background-image: url("/rad/nabe.webp");
+}
+.rad > .zeiger {
+  background-image: url("/rad/zeiger.webp");
+}
+.rad > .zeiger.links {
+  transform: scaleX(-1);
+}
+@media (max-width: 900px) {
+  .rad > .zeiger.links {
+    transform: rotate(90deg);
+  }
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+.d {
+  font-family: var(--anzeige), sans-serif;
+  font-weight: var(--d-w);
+  letter-spacing: var(--d-l);
+}
+:where(.studio) h2,
+:where(.studio) legend {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+:where(.studio) :focus-visible {
+  outline: 0.1875rem solid var(--hell);
+  outline-offset: 0.25rem;
+}
+.haupt,
+.neben {
+  height: 3.75rem;
+  padding: 0 1.75rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  border: 0;
+}
+.haupt {
+  color: var(--auf-eigen);
+  transition:
+    transform 0.12s,
+    opacity 0.2s;
+  position: relative;
+  background: linear-gradient(
+    color-mix(in oklab, var(--eigen) 90%, #fff),
+    var(--eigen)
+  );
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 0.3125rem 0 color-mix(in oklab, var(--eigen) 55%, #000),
+    0 0.375rem 0 1px #07090a,
+    0 1.125rem 1.75rem -0.5rem rgba(0, 0, 0, 0.7);
+}
+.haupt:hover {
+  transform: translateY(-1px);
+}
+.haupt:active,
+.neben:active {
+  transform: scale(0.95);
+}
+.haupt:disabled,
+.haupt:disabled {
+  background: var(--stein2);
+  color: var(--neben);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  cursor: default;
+  transform: none;
+}
+.neben {
+  background: linear-gradient(var(--stein), var(--stein2));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 0 0 1px var(--kante),
+    0 0.5rem 1.125rem -0.5rem rgba(0, 0, 0, 0.6);
+}
+.neben:hover,
+.klein:hover {
+  filter: brightness(1.18);
+}
+.klein {
+  height: 3rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0.75rem 0;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.3125rem;
+  text-decoration-thickness: 1px;
+}
+.link:hover {
+  text-decoration-thickness: 0.125rem;
+}
+.seite {
+  height: 100dvh;
+  min-height: 37.5rem;
+  padding: 0 3rem;
+  display: grid;
+  grid-template-rows: 4.5rem minmax(0, 1fr) 7rem;
+  position: relative;
+}
+.raster {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+.kopf {
+  align-items: center;
+}
+.marke {
+  white-space: nowrap;
+  grid-column: span 3;
+  font-size: 1.625rem;
+}
+.runde {
+  grid-column: span 5;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.rechts {
+  grid-column: span 4;
+  padding-left: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 4;
+}
+.rechts p {
+  font-size: 1.375rem;
+  color: var(--neben);
+}
+.rechts p b {
+  color: var(--hell);
+  font-size: 1.625rem;
+  margin-left: 0.375rem;
+  letter-spacing: 0.02em !important;
+}
+.rechts .klein {
+  margin-right: -1rem;
+}
+.menue {
+  position: absolute;
+  right: 0;
+  top: 3.75rem;
+  width: 16.5rem;
+  padding: 0.5rem;
+  background: var(--stein);
+  border-radius: var(--radius);
+  display: grid;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 1.5rem 3.75rem rgba(0, 0, 0, 0.7);
+}
+.menue .klein {
+  text-align: left;
+  margin: 0;
+}
+.menue .klein:hover {
+  background: var(--stein2);
+}
+.fuss {
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+.links {
+  grid-column: span 8;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.aktion {
+  grid-column: span 4;
+  padding-left: 1.5rem;
+}
+.aktion .haupt {
+  width: 100%;
+  height: 4.5rem;
+  font-size: 1.625rem;
+}
+.spiel[data-s="drehen"] .drehen,
+.spiel[data-s="raten"] .raten,
+.spiel[data-s="loesung"] .loesung {
+  opacity: 1;
+  visibility: visible;
+}
+.gross {
+  line-height: 1;
+}
+.raten p {
+  font-size: 2.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.song {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.song b {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.cover {
+  width: 6.5rem;
+  height: 6.5rem;
+  flex: none;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.875rem 1.875rem -0.375rem rgba(0, 0, 0, 0.65);
+}
+.tu {
+  font-size: 1.625rem;
+  margin-top: 1.75rem;
+  font-weight: 500;
+}
+.wert {
+  display: inline-block;
+  white-space: nowrap;
+}
+.z,
+.wort {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.wort {
+  height: 1.16em;
+  line-height: 1.16;
+  margin-bottom: -0.08em;
+}
+.spalte,
+.wort > span {
+  display: block;
+}
+.spalte > span {
+  display: block;
+  height: 1em;
+}
+.spalte {
+  transform: translateY(calc(var(--n) * -1em));
+}
+.anim .spalte {
+  animation: lauf calc(560ms + var(--i) * 34ms) cubic-bezier(0.16, 0.8, 0.2, 1)
+    both;
+}
+@keyframes lauf {
+  from {
+    transform: none;
+  }
+}
+.anim .wort > span {
+  animation: hoch calc(480ms + var(--i) * 50ms) cubic-bezier(0.16, 0.8, 0.2, 1)
+    both;
+}
+@keyframes hoch {
+  from {
+    transform: translateY(110%);
+  }
+}
+.anim .song,
+.anim .tu {
+  animation: da 0.35s 0.5s ease-out both;
+}
+@keyframes da {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+.buehne {
+  grid-column: span 8;
+  position: relative;
+  container-type: size;
+  min-width: 0;
+  background: #0b0d0e;
+  border-radius: 0.5rem;
+  box-shadow:
+    0 0 0 1px #050607,
+    0 0 0 0.5625rem #22282b,
+    0 -1px 0 0.625rem #4b555a,
+    0 0 0 0.625rem #0a0c0d,
+    0 2.5rem 4.375rem -0.625rem rgba(0, 0, 0, 0.85);
+}
+.schirm {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+.schirm > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(100% / 6 + 1px);
+  left: calc(var(--i) * 100% / 6);
+  background:
+    linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0) 62%
+      )
+      calc(var(--i) * 20%) 0/600% 100%,
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.08) 38%,
+      transparent
+    ),
+    var(--k);
+  transform: translateY(-101%);
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.15, 1);
+  transition-delay: calc(var(--i) * 38ms);
+}
+.spiel[data-s="raten"] .schirm > i {
+  transform: none;
+}
+.spiel[data-s="loesung"] .schirm > i {
+  transform: translateY(-79%);
+}
+.schirm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.2) 0 1px,
+      rgba(255, 255, 255, 0.12) 1px 0.125rem,
+      transparent 0.125rem calc(100% / 6)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.18) 0 1px,
+      rgba(255, 255, 255, 0.1) 1px 0.125rem,
+      transparent 0.125rem 25%
+    );
+  transition: opacity 0.2s;
+}
+.spiel:not([data-s="drehen"]) .schirm::before,
+.an .schirm::before {
+  opacity: 0;
+}
+.schirm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.34) 0 1px,
+        rgba(255, 255, 255, 0.2) 1px 0.125rem,
+        transparent 0.125rem calc(100% / 6)
+      )
+      0 0/100% 0.875rem no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.34) 0 1px,
+        rgba(255, 255, 255, 0.2) 1px 0.125rem,
+        transparent 0.125rem calc(100% / 6)
+      )
+      0 100%/100% 0.875rem no-repeat,
+    linear-gradient(
+      rgba(255, 255, 255, 0.08),
+      transparent 30%,
+      rgba(0, 0, 0, 0.05)
+    );
+  box-shadow: 0 0 2.25rem rgba(0, 0, 0, 0.2) inset;
+}
+.lage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+  padding: 2.25rem 2.5rem;
+}
+.drehen {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.raten {
+  color: var(--tinte);
+}
+.raten p + p {
+  font-size: 1.75rem;
+  letter-spacing: 0;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+.loesung .kat {
+  color: var(--tinte);
+  line-height: 1;
+  margin-top: calc(10.5cqh - 2.25rem - 0.5em);
+  font-size: 4rem;
+}
+.lage.drehen {
+  z-index: 2;
+}
+.stand {
+  grid-column: span 4;
+  padding-left: 1.5rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stand h2 + p {
+  color: var(--neben);
+}
+.stand li div b {
+  display: block;
+  font-size: 1.875rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.stand li small {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.acht li div b {
+  font-size: 1.5625rem;
+}
+.stand li > .d {
+  font-size: 3.75rem;
+  line-height: 1;
+}
+.acht li > .d {
+  font-size: 2.625rem;
+}
+.mini .leer {
+  fill: rgba(255, 255, 255, 0.13);
+}
+.mini .voll {
+  fill: var(--neben);
+}
+.knapp .mini .voll {
+  fill: var(--hell);
+}
+.mini .fehlt {
+  fill: none;
+  stroke: var(--hell);
+  stroke-width: 2.4;
+}
+.stand ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.75rem;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+.stand li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  border: 0;
+  padding: 0 1.125rem 0 0.875rem;
+  border-radius: 0.3125rem;
+  background: linear-gradient(#1e2427, #191e21);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 0 1px #0a0c0d;
+}
+.stand .knapp {
+  background: linear-gradient(#333c41, #283034);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 0 0 1px #0a0c0d;
+}
+.mini {
+  display: block;
+  height: 5rem;
+  width: 5rem;
+}
+.acht .mini {
+  height: 2.875rem;
+  width: 2.875rem;
+}
+.start {
+  position: relative;
+  min-height: 100dvh;
+  padding: 0 3rem;
+  display: grid;
+  grid-template-rows: 4.5rem 1fr;
+  overflow: hidden;
+}
+.szene {
+  position: absolute;
+  z-index: 1;
+  right: -18.5vw;
+  top: 50%;
+  width: min(65rem, 67vw, 112vh);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+.sieg {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 1rem;
+}
+.sieg h1 {
+  margin-left: -0.03em;
+  font-size: calc(14.75rem * var(--d-g));
+  line-height: 0.85;
+}
+.sieg .wer {
+  font-size: 6rem;
+  line-height: 1;
+  margin-top: 1.25rem;
+}
+.sieg p {
+  font-size: 1.875rem;
+  margin-top: 1.25rem;
+  font-weight: 500;
+}
+.siegkarte {
+  grid-column: 7/13;
+  justify-self: end;
+  align-self: center;
+  height: min(100%, 35rem);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 0.5rem;
+}
+.siegkarte .zelle {
+  font-size: 1.1875rem;
+}
+.siegkarte .treffer {
+  --k: var(--eigen) !important;
+  color: var(--auf-eigen);
+  font-size: 1.3125rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -0.25rem 0 rgba(0, 0, 0, 0.26) inset,
+    0 0 4.375rem -0.375rem var(--k);
+}
+.siegkarte .zelle.zu {
+  font-size: 1.125rem;
+}
+.anim .treffer {
+  animation: treffer 0.5s calc(0.25s + var(--i) * 0.13s)
+    cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes treffer {
+  from {
+    transform: scale(0.82);
+    opacity: 0.15;
+  }
+}
+.anim.sieg h1 {
+  animation: sieg 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes sieg {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.endstand {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+.siegkarte .zelle.treffer {
+  color: var(--auf-eigen);
+}
+.zelle {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) * 0.72);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  text-align: center;
+  cursor: default;
+  position: relative;
+  color: var(--hell);
+  background: linear-gradient(var(--stein), var(--stein2));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 -0.1875rem 0 rgba(0, 0, 0, 0.34) inset,
+    0 0.25rem 0.5rem -0.125rem rgba(0, 0, 0, 0.55);
+}
+.zelle.frei,
+.zelle.treffer {
+  color: var(--tinte);
+  font-weight: 750;
+  font-size: 1.1875rem;
+  cursor: pointer;
+  background:
+    linear-gradient(
+      rgba(255, 255, 255, 0.26),
+      rgba(255, 255, 255, 0) 46%,
+      rgba(0, 0, 0, 0.1)
+    ),
+    var(--k);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -0.25rem 0 rgba(0, 0, 0, 0.26) inset,
+    0 0.5rem 1rem -0.25rem rgba(0, 0, 0, 0.6);
+}
+.zelle.treffer {
+  cursor: default;
+}
+.zelle.frei {
+  transition: transform 0.1s;
+}
+.zelle.frei:active {
+  transform: translateY(0.1875rem) scale(0.97);
+}
+.zelle.zu {
+  font-size: 1rem;
+  color: var(--neben);
+  background: var(--kante);
+  box-shadow:
+    0 0.1875rem 0.4375rem rgba(0, 0, 0, 0.9) inset,
+    0 1px 0 rgba(255, 255, 255, 0.13);
+}
+.zelle svg {
+  width: 2rem;
+  height: 1.5625rem;
+  color: var(--hell);
+}
+.treffer svg {
+  color: inherit !important;
+}
+.zelle.neu {
+  cursor: pointer;
+  color: var(--hell);
+}
+.zelle.neu svg {
+  color: var(--k);
+}
+.zelle.neu.anim {
+  animation: druck 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes druck {
+  0% {
+    transform: scale(1.06);
+  }
+  35% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+.zelle.neu.anim path {
+  stroke-dasharray: 40;
+  animation: strich 0.3s 0.14s ease-out both;
+}
+@keyframes strich {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.zelle.neu.anim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--k);
+  animation: weg 0.45s ease-out both;
+  pointer-events: none;
+}
+@keyframes weg {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.zelle:focus-visible {
+  outline: 0.1875rem solid var(--hell);
+  outline-offset: 0.125rem;
+  z-index: 2;
+}
+.handy {
+  position: relative;
+  height: 100dvh;
+  max-height: 52.75rem;
+  max-width: 24.375rem;
+  margin: 0 auto;
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+.hkopf {
+  flex: none;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.hfeld {
+  flex: none;
+  padding: 0.875rem 1rem 0.875rem;
+  color: var(--tinte);
+  border-radius: 0.375rem;
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18), transparent 60%), var(--k);
+  box-shadow:
+    0 0 0 1px #050607,
+    0 0 0 0.3125rem #22282b,
+    0 -1px 0 0.375rem #4b555a,
+    0 1rem 1.875rem -0.375rem rgba(0, 0, 0, 0.7);
+}
+.hfeld h1 {
+  line-height: 1;
+  font-size: 3.25rem;
+}
+.hfeld p {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+.karte {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.4375rem;
+  margin: 0.875rem 0 0.75rem;
+}
+.notiz {
+  flex: none;
+}
+.notiz label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.375rem;
+}
+.notiz textarea {
+  display: block;
+  width: 100%;
+  height: 4.25rem;
+  resize: none;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow:
+    0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+    0 0 0 1px var(--rand);
+  padding: 0.5rem 0.875rem;
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+}
+@media (max-width: 500px) {
+  .handy {
+    max-width: none;
+    max-height: none;
+  }
+}
+.start main {
+  align-items: center;
+  display: block;
+  align-self: center;
+  padding-bottom: 1.5rem;
+}
+.einstieg {
+  position: relative;
+  z-index: 2;
+  width: 34.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.einstieg h1 {
+  font-size: calc(4rem * var(--d-g));
+  line-height: 1;
+  margin-left: -0.02em;
+  white-space: nowrap;
+}
+.einstieg h1 + p {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  margin-top: 0.75rem;
+}
+.eroeffnen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.songs {
+  line-height: 1.35;
+  color: #dbe4e8;
+}
+.songs b {
+  color: var(--hell);
+}
+.los {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+.los .link {
+  padding: 0 0 0.25rem;
+  display: block;
+}
+.los p {
+  white-space: nowrap;
+  color: #dbe4e8;
+  line-height: 1.3;
+}
+.los .haupt {
+  flex: none;
+  padding: 0 1.375rem;
+}
+.mit {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.mit h2 {
+  font-size: 1.375rem;
+  white-space: nowrap;
+  margin-right: auto;
+}
+.mit input {
+  height: 3.25rem;
+  width: 8.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+    0 0 0 0.125rem var(--rand);
+  padding: 0 0 0 0.875rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mit input::placeholder {
+  color: var(--neben);
+  opacity: 1;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.mit .neben {
+  height: 3.25rem;
+  padding: 0 1.25rem;
+}
+.schalter label:has(:checked) {
+  color: var(--hell);
+  background: linear-gradient(#4b585f, #354046);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.32) inset,
+    0 0 0 1px var(--kante),
+    0 0.875rem 1.625rem -0.75rem rgba(0, 0, 0, 0.8);
+}
+.schalter label:hover {
+  filter: brightness(1.12);
+}
+.schalter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3125rem;
+  padding: 0.3125rem;
+  border-radius: 0.5625rem;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+    0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.schalter label {
+  position: relative;
+  display: block;
+  padding: 0.6875rem 0.875rem 0.8125rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  line-height: 1.25;
+  color: var(--neben);
+}
+.schalter b {
+  display: block;
+  font-size: 1.875rem;
+  line-height: 1.1;
+  margin-bottom: 0.25rem;
+  color: var(--hell);
+}
+.schalter input {
+  position: absolute;
+  opacity: 0;
+}
+.s2 legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.s2 .mit {
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  padding-top: 1rem;
+}
+.lied {
+  width: 22.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.lied p {
+  display: flex;
+  justify-content: space-between;
+}
+.lied p span + span {
+  color: var(--neben);
+  font-weight: 500;
+}
+.balken {
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  margin-top: 0.625rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 1px 0.1875rem rgba(0, 0, 0, 0.7) inset,
+    0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.balken div {
+  height: 100%;
+  background: var(--hell);
+  transform-origin: 0 50%;
+}
+.laut {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+:where(.studio) input[type="range"] {
+  accent-color: var(--hell);
+  width: 9.375rem;
+  height: 1.75rem;
+  cursor: pointer;
+}
+.gleich {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.an .schirm,
+.lage.sieg {
+  background:
+    radial-gradient(
+      90% 75% at 26% 0%,
+      color-mix(in srgb, var(--glut) 62%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      80% 42% at 50% 108%,
+      color-mix(in srgb, var(--glut) 42%, transparent),
+      transparent
+    ),
+    #0b0d0e;
+}
+.lade {
+  position: absolute;
+  inset: 0;
+  padding: 2.25rem 2.5rem 2.125rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lade .oben {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.lade .was {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.lade .code {
+  font-size: calc(12.875rem * var(--d-g));
+  line-height: 0.96;
+  margin-left: -0.02em;
+}
+.lade .wie {
+  font-size: 1.625rem;
+  line-height: 1.3;
+  font-weight: 500;
+  margin-top: 1.25rem;
+  max-width: 22em;
+}
+.qr {
+  width: 11.875rem;
+  height: 11.875rem;
+  flex: none;
+  border-radius: 0.375rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 2.5rem -0.625rem rgba(0, 0, 0, 0.8);
+}
+.adresse {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.da {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 0.875rem;
+}
+.da h2 {
+  color: var(--neben);
+}
+.da ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.125rem;
+  font-size: 2.875rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  min-height: 3.625rem;
+}
+.acht-da ul {
+  font-size: 2.125rem;
+}
+.da .neu {
+  animation: da 0.4s ease-out both;
+}
+.regie {
+  grid-column: span 4;
+  padding-left: 1.5rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.art {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.art .link {
+  padding: 0.25rem 0;
+  font-size: 1.25rem;
+}
+:where(.studio) fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  flex: none;
+}
+:where(.studio) legend {
+  padding: 0;
+  margin-bottom: 0.4375rem;
+  font-size: 1.3125rem;
+}
+:where(.studio) label:has(input[type="radio"]:focus-visible) {
+  outline: 0.1875rem solid var(--hell);
+  outline-offset: 0.125rem;
+}
+.feld label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.375rem;
+}
+.feld input,
+.notizfeld input,
+.thema input {
+  width: 100%;
+  min-width: 0;
+  height: 2.875rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+    0 0 0 1px var(--rand);
+  padding: 0 0.875rem;
+  font-size: 1.1875rem;
+  font-weight: 550;
+}
+.liste {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.liste > div {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rand) transparent;
+}
+.liste :is(label, .neuliste, .thema) {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.75rem 1fr 1.25rem;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: 0.5rem 0.625rem 0.5rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  line-height: 1.25;
+  text-align: left;
+  background: linear-gradient(#1e2427, #191e21);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+.liste .thema {
+  grid-template-columns: 1fr auto;
+  padding: 0.5rem 0.625rem;
+  cursor: default;
+}
+.liste > div > * {
+  flex: none;
+}
+.thema .neben {
+  height: 2.875rem;
+  padding: 0 0.875rem;
+  font-size: 1.125rem;
+}
+.liste :is(label:has(:focus-visible), .neuliste:focus-visible) {
+  outline-offset: -0.1875rem;
+}
+.liste :is(label, .neuliste):hover {
+  filter: brightness(1.15);
+}
+.liste label:has(:checked) {
+  background: linear-gradient(#4b585f, #354046);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset;
+}
+.liste input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.liste .bild,
+.plus {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.375rem 0.875rem -0.25rem rgba(0, 0, 0, 0.6);
+}
+.plus {
+  display: grid;
+  place-items: center;
+  background: var(--stein);
+  color: var(--hell);
+}
+.liste b {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.liste label > span {
+  padding: 0.1875rem 0;
+}
+.liste small {
+  font-size: 1.125rem;
+  color: var(--neben);
+}
+.liste label:has(:checked) small {
+  color: var(--hell);
+}
+.liste label > svg:last-child {
+  width: 1.25rem;
+  opacity: 0;
+}
+.liste :checked ~ svg:last-child {
+  opacity: 1;
+}
+.eigene {
+  grid-column: span 4;
+  padding-left: 1.5rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.reihe {
+  list-style: none;
+  height: 3.75rem;
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 0.875rem;
+  line-height: 1.625rem;
+  color: var(--neben);
+  overflow: hidden;
+  border-radius: 0.3125rem;
+  background: linear-gradient(#1e2427, #191e21);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 0 1px #0a0c0d;
+}
+.reihe b {
+  color: var(--hell);
+  font-weight: 750;
+}
+.reihe .knapp {
+  color: var(--hell);
+  font-weight: 700;
+}
+.eigene h2 {
+  flex: none;
+  font-size: 1.3125rem;
+  line-height: 1.625rem;
+  height: 1.625rem;
+  margin: 0.625rem 0 0.5rem;
+  white-space: nowrap;
+}
+.eigene .karte {
+  flex: 1;
+  min-height: 21.5rem;
+  gap: 0.375rem;
+  margin: 0;
+}
+.eigene .zelle {
+  min-height: 4rem;
+  font-size: 1.125rem;
+  line-height: 1.08;
+}
+.eigene .zelle.frei {
+  font-size: 1.125rem;
+}
+.eigene .zelle.zu {
+  gap: 0.1875rem;
+  font-size: 1.0625rem;
+}
+.eigene .zelle svg {
+  width: 1.5rem;
+  height: 1.1875rem;
+}
+.notizfeld {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.625rem;
+  font-weight: 700;
+}
+.notizfeld input:read-only {
+  color: var(--neben);
+  box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset;
+}
+.aktion .stand-text {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.notizen {
+  list-style: none;
+  margin-top: 1.375rem;
+  padding: 0.875rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.notizen span {
+  display: block;
+  color: var(--neben);
+  font-size: 1.125rem;
+}
+.notizen b {
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.anim .notizen {
+  animation: da 0.35s 0.5s ease-out both;
+}
+.spiel[data-s="bingo"] .lage.sieg {
+  opacity: 1;
+  visibility: visible;
+}
+.lage.sieg {
+  justify-content: center;
+  padding-bottom: 2.25rem;
+}
+.lage.sieg h1 {
+  font-size: calc(min(13.5rem, 36cqh) * var(--d-g));
+}
+.lage.sieg .wer {
+  font-size: min(5.75rem, 16cqh);
+  margin-top: 0.75rem;
+}
+.fuenf {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+  height: min(6.5rem, 19cqh);
+}
+.fuenf .zelle.treffer {
+  --k: var(--eigen) !important;
+  color: var(--auf-eigen);
+  font-size: 1.25rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -0.25rem 0 rgba(0, 0, 0, 0.26) inset,
+    0 0 3.125rem -0.5rem var(--k);
+}
+
+@media (min-width: 1400px) {
+  .einstieg {
+    width: 37.5rem;
+  }
+  .einstieg h1 {
+    font-size: calc(4.3125rem * var(--d-g));
+  }
+  .sieg h1 {
+    font-size: calc(16.75rem * var(--d-g));
+  }
+}
+@media (max-width: 900px) {
+  .start {
+    padding: 0 1.25rem 1.5rem;
+    grid-template-rows: auto auto;
+  }
+  .start .kopf {
+    position: relative;
+    z-index: 3;
+    padding-top: 8rem;
+  }
+  .start .marke {
+    grid-column: 1/-1;
+    font-size: 1.375rem;
+  }
+  .start main {
+    padding: 0.5rem 0 0;
+  }
+  .szene {
+    width: 25rem;
+    right: auto;
+    left: 50%;
+    top: -18.125rem;
+    transform: translateX(-50%);
+  }
+  .einstieg {
+    width: auto;
+    gap: 1.25rem;
+  }
+  .einstieg h1 {
+    font-size: calc(2.5rem * var(--d-g));
+  }
+  .einstieg h1 + p {
+    font-size: 1.125rem;
+    margin-top: 0.5rem;
+  }
+  .start .einstieg > .mit {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+    border: 0;
+    padding: 0;
+  }
+  .start .mit h2 {
+    grid-column: 1/-1;
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  .mit input {
+    width: 100%;
+    height: 3.625rem;
+  }
+  .mit .neben {
+    height: 3.625rem;
+    color: var(--auf-eigen);
+    background: linear-gradient(
+      color-mix(in oklab, var(--eigen) 90%, #fff),
+      var(--eigen)
+    );
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 0.3125rem 0 color-mix(in oklab, var(--eigen) 55%, #000),
+      0 0.375rem 0 1px #07090a;
+  }
+  .eroeffnen {
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 1.125rem;
+  }
+  .los {
+    flex-wrap: wrap;
+    gap: 0.75rem 1.375rem;
+  }
+  .los .haupt {
+    width: 100%;
+    color: var(--hell);
+    background: linear-gradient(var(--stein), var(--stein2));
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 0 0 1px var(--kante);
+  }
+}
+@media (max-height: 740px) and (min-width: 901px) {
+  .seite {
+    grid-template-rows: 4rem minmax(0, 1fr) 6rem;
+  }
+  .start {
+    grid-template-rows: 4rem 1fr;
+  }
+  .start main {
+    padding-bottom: 0.875rem;
+  }
+  .einstieg {
+    gap: 0.75rem;
+  }
+  .eroeffnen {
+    gap: 0.6875rem;
+  }
+  .einstieg h1 {
+    font-size: calc(3.625rem * var(--d-g));
+  }
+  .einstieg h1 + p {
+    margin-top: 0.375rem;
+    line-height: 1.35;
+  }
+  :where(.studio) legend {
+    margin-bottom: 0.25rem;
+  }
+  .schalter label {
+    padding: 0.4375rem 0.875rem 0.5625rem;
+  }
+  .schalter b {
+    font-size: 1.6875rem;
+  }
+  .s2 .mit {
+    padding-top: 0.75rem;
+  }
+  .lage {
+    padding: 1.5rem 2.5rem;
+  }
+  .song {
+    margin-top: 0.625rem;
+  }
+  .cover {
+    width: 5rem;
+    height: 5rem;
+  }
+  .tu {
+    margin-top: 0.875rem;
+  }
+  .mini {
+    width: 4rem;
+    height: 4rem;
+  }
+  .acht .mini {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .acht li small {
+    display: none;
+  }
+  .sieg h1 {
+    font-size: calc(11.25rem * var(--d-g));
+  }
+  .lade {
+    padding: 1.5rem 2.5rem 1.375rem;
+  }
+  .lade .code {
+    font-size: calc(9.125rem * var(--d-g));
+  }
+  .qr {
+    width: 9.375rem;
+    height: 9.375rem;
+  }
+  .lade .wie {
+    margin-top: 0.875rem;
+  }
+  .adresse {
+    margin-top: 0.625rem;
+  }
+  .regie {
+    gap: 0.625rem;
+  }
+  .feld label {
+    margin-bottom: 0.25rem;
+  }
+  .on .cover {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .on .song {
+    margin-top: 0.5rem;
+    font-size: 1.375rem;
+  }
+  .on .song b {
+    font-size: 1.6875rem;
+  }
+  .notizen {
+    margin-top: 0.875rem;
+    padding-top: 0.625rem;
+    gap: 0.375rem 1.25rem;
+  }
+  .eigene h2 {
+    margin: 0.25rem 0 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio *,
+  .studio *::before,
+  .studio *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  /* Nicht „none“: Das Ende dieser Drehung meldet dem Spiel, dass das Rad steht. */
+  .scheibe.scheibe {
+    transition: transform 1ms linear !important;
+  }
+}
