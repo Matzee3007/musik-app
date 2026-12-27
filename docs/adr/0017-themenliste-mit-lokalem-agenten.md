@@ -48,6 +48,14 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - **Online führt „Themenliste erstellen“ zu einer Anleitung** (Entscheidung des Entwicklers vom 2026-12-27, noch nicht
   gebaut, folgt nach dem Redesign): Dort steht, dass die Themenliste ein lokales KI-Modell braucht und wie man Ollama
   einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner. Die Seite bekommt vorher einen Mock.
+- **Die Live-Seite spricht dafür direkt mit dem Ollama des DJs** (Entscheidung des Entwicklers vom 2026-12-27, noch
+  nicht gebaut): Der DJ gibt sie einmal mit `OLLAMA_ORIGINS=https://musik-bingo.vercel.app` frei, nur diese Adresse und
+  nie `*`. Der Songkatalog geht mit online (Wikidata, frei nutzbar). Die Anleitung empfiehlt Chrome, weil Safari
+  Zugriffe auf `http://127.0.0.1` von einer https-Seite je nach Version sperrt.
+- **Info-Knopf und freies Modell** (Entscheidung des Entwicklers vom 2026-12-27, noch nicht gebaut): Die Anleitung
+  (Variante B im Mock `docs/plaene/2026-12-27-themenliste-online/mock.html`) öffnet sich über ein „i“ neben dem Eintrag.
+  Sie schreibt kein Modell vor, jedes Modell mit dem Kennzeichen „tools“ geht. Der Eintrag heißt „KI-generierte
+  Playlist erstellen“, darunter „lokales KI-Modell benötigt“.
 - Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
 - **Ablauf in der App** (Entscheidung des Entwicklers vom 2026-12-26): „Themenliste erstellen“ ist ein Eintrag in der
   Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte (seit ADR 0019 in der rechten Spalte), rechts stehen Filter
@@ -69,6 +77,8 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - **Online mit KI-Abo über Kopieren und Einfügen** (die App gibt den Text für ChatGPT oder Claude, die Antwort mit der
   Suche kommt zurück in die App) oder **mit eigenem API-Schlüssel:** am 2026-12-27 vorgelegt, der Entwickler wählte die
   Anleitung für Ollama. Verworfen.
+- **Anleitung zur lokalen App** statt zur Live-Seite (Projekt von GitHub holen und selbst starten): kaum Änderungen an
+  der App, aber für Freunde ohne Programmierkenntnisse zu schwer. Am 2026-12-27 verworfen.
 - **Songs aus dem Wissen des Modells:** am 2026-12-25 mit `qwen3.5:9b` gemessen. „Deutschpop der 90er“ ergab einen
   bestätigten Song und 26 abgelehnte, „Songs über Regen“ 54 echte, von denen nur zwei Regen im Titel tragen. Mit
   Suche in Wikidata waren es 28 und 60 (59 mit „Rain“ oder „Regen“ im Titel). Verworfen.
@@ -98,6 +108,7 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Ob ein echter Song zum Thema passt, lässt sich nicht sicher prüfen. Ein unpassender fällt erst im Spiel auf.
 - Themenlisten entstehen nur auf einem Rechner mit Ollama. Ollama 0.40.19 lehnt in der Grundeinstellung Anfragen von
   `https://musik-bingo.vercel.app` ab (403) und erlaubt sie von `http://127.0.0.1:3000` (geprüft am 2026-12-25).
+  Mit `OLLAMA_ORIGINS` erlaubte Ollama 0.40.26 genau diese Adresse, eine fremde bekam weiter 403 (geprüft am 2026-12-27).
 - Eine Themenliste entsteht in unter einer Minute. Im Probelauf am 2026-12-26 (Ollama und Songkatalog echt, Spotify
   nachgebaut) dauerten der Vorschlag zu „Rock der 80er“ 13 Sekunden, die Änderung „nur aus Großbritannien“ 3 Sekunden
   und das Füllen mit 100 Songs rund 11 Sekunden. Mit dem echten Konto hat der Entwickler den Ablauf am selben Tag
