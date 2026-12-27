@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Mock Musik-Bingo</title>
+    <meta
+      name="claude:search"
+      content="Klickbarer Entwurf für die Oberfläche eines Musik-Bingos: Startseite, Vorbereiten, Rad drehen, Raten, Lösung und die Bingo-Karte am Handy. Helle, aufgeräumte Seite mit einem großen Fragefeld in der Farbe der Kategorie, auch in Dunkel. Alle Daten sind Beispiele."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..900&display=block"
+    />
+    <style>
+      :root {
+        --grund: #fff;
+        --flaeche: #eef1f6;
+        --text: #161a23;
+        --neben: #4a5160;
+        --linie: #d5dae3;
+        --rand: #767e8f;
+        --erledigt: #3d4454;
+        --titel: #0b7a53;
+        --interpret: #c2255c;
+        --jahrzehnt: #b45309;
+        --jahr: #1d4ed8;
+        --jahr3: #6d3fc4;
+        color-scheme: light;
+      }
+      :root[data-t="dunkel"] {
+        --grund: #1a1d25;
+        --flaeche: #282c37;
+        --text: #f3f4f7;
+        --neben: #b6bcc9;
+        --linie: #3b414f;
+        --rand: #8a92a3;
+        --erledigt: #555d6e;
+        --titel: #0d7f57;
+        --interpret: #c92d64;
+        --jahrzehnt: #b85a10;
+        --jahr: #2f60e4;
+        --jahr3: #7a4fd0;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: var(--grund);
+        color: var(--text);
+        font:
+          400 18px/1.45 "Hanken Grotesk",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        --leiste: 36px;
+      }
+      body.ohne {
+        --leiste: 0px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      h1,
+      h2,
+      legend {
+        font-weight: 750;
+        letter-spacing: -0.015em;
+        line-height: 1.15;
+      }
+      :focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 3px;
+      }
+
+      #leiste {
+        position: sticky;
+        top: 0;
+        z-index: 9;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 8px;
+        overflow-x: auto;
+        background: #dcdcdc;
+        color: #222;
+        font:
+          13px/1 system-ui,
+          sans-serif;
+        white-space: nowrap;
+      }
+      #leiste button {
+        border: 0;
+        background: none;
+        padding: 7px 9px;
+      }
+      #leiste button[aria-pressed="true"] {
+        background: #fff;
+        font-weight: 600;
+      }
+      #leiste i {
+        width: 1px;
+        height: 16px;
+        background: #999;
+        margin: 0 6px;
+      }
+      .ohne #leiste {
+        display: none;
+      }
+
+      /* Knoepfe */
+      .haupt,
+      .neben {
+        height: 56px;
+        padding: 0 24px;
+        border-radius: 8px;
+        font-weight: 650;
+        font-size: 20px;
+        white-space: nowrap;
+      }
+      .haupt {
+        background: var(--text);
+        color: var(--grund);
+        border: 2px solid var(--text);
+      }
+      .haupt:hover {
+        background: var(--erledigt);
+        border-color: var(--erledigt);
+        color: #fff;
+      }
+      .haupt:disabled {
+        background: var(--flaeche);
+        border-color: var(--flaeche);
+        color: var(--neben);
+        cursor: default;
+      }
+      .neben {
+        background: none;
+        border: 2px solid var(--rand);
+      }
+      .neben:hover,
+      .klein:hover {
+        background: var(--flaeche);
+      }
+      .klein {
+        height: 48px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .link {
+        border: 0;
+        background: none;
+        padding: 12px 0;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      .link:hover {
+        text-decoration-thickness: 2px;
+      }
+
+      /* Rahmen am Laptop: Kopf, Inhalt im Raster, feste Leiste unten */
+      .seite {
+        height: calc(100dvh - var(--leiste));
+        min-height: 600px;
+        padding: 0 48px;
+        display: grid;
+        grid-template-rows: 72px minmax(0, 1fr) 112px;
+      }
+      .raster {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+      .kopf {
+        align-items: center;
+      }
+      .marke {
+        grid-column: span 3;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .runde {
+        grid-column: span 5;
+        font-size: 24px;
+        font-weight: 600;
+      }
+      .rechts {
+        grid-column: span 4;
+        padding-left: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+      }
+      .rechts p {
+        font-size: 24px;
+        color: var(--neben);
+      }
+      .rechts p b {
+        color: var(--text);
+        font-weight: 750;
+        margin-left: 4px;
+      }
+      .rechts .klein {
+        margin-right: -16px;
+      }
+      .menue {
+        position: absolute;
+        right: 0;
+        top: 56px;
+        z-index: 3;
+        width: 264px;
+        padding: 8px;
+        background: var(--grund);
+        border: 1px solid var(--rand);
+        border-radius: 8px;
+        display: grid;
+      }
+      .menue .klein {
+        margin: 0;
+        text-align: left;
+      }
+      .fuss {
+        align-items: center;
+      }
+      .links {
+        grid-column: span 8;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        font-size: 22px;
+      }
+      .aktion {
+        grid-column: span 4;
+        padding-left: 24px;
+      }
+      .aktion .haupt {
+        width: 100%;
+        height: 72px;
+        font-size: 26px;
+      }
+
+      /* Fragefeld */
+      .feld {
+        grid-column: span 8;
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        color: #fff;
+        background: var(--k);
+        container-type: size;
+        transition: background-color 0.35s;
+      }
+      .lage {
+        position: absolute;
+        inset: 0;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.25s,
+          visibility 0.25s;
+      }
+      .gross {
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .loesung .gross {
+        letter-spacing: -0.015em;
+        margin-left: -0.02em;
+      }
+
+      .raten p {
+        font-size: 40px;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      .raten p + p,
+      .loesung .tu {
+        font-size: 28px;
+        font-weight: 450;
+        letter-spacing: 0;
+        margin-top: 8px;
+      }
+      .loesung .kat {
+        font-size: 40px;
+        font-weight: 650;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      .loesung .song {
+        font-size: 40px;
+        line-height: 1.2;
+        margin-top: 16px;
+      }
+      .loesung .song b {
+        font-weight: 750;
+      }
+      .loesung .tu {
+        margin-top: 32px;
+      }
+      .drehen {
+        padding: 0;
+        align-items: center;
+        justify-content: center;
+      }
+      .rad {
+        height: min(92cqh, 92cqw);
+        aspect-ratio: 1;
+        display: block;
+        overflow: visible;
+      }
+      .rad text {
+        font-weight: 700;
+        font-size: 38px;
+        letter-spacing: -0.01em;
+        fill: #fff;
+      }
+      .spiel[data-s="drehen"] .feld {
+        background: var(--flaeche);
+      }
+      .spiel[data-s="drehen"] .drehen,
+      .spiel[data-s="raten"] .raten,
+      .spiel[data-s="loesung"] .loesung {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      /* Spielstand */
+      .stand {
+        grid-column: span 4;
+        padding-left: 24px;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .stand h2 {
+        font-size: 24px;
+      }
+      .stand h2 + p {
+        color: var(--neben);
+      }
+      .stand ol {
+        list-style: none;
+        padding: 0;
+        margin-top: 8px;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-auto-rows: minmax(0, 64px);
+      }
+      .stand li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--linie);
+        font-size: 28px;
+        line-height: 1.1;
+      }
+      .stand li b {
+        font-size: 36px;
+        font-weight: 750;
+      }
+      .fort {
+        width: 240px;
+        margin-top: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--linie);
+      }
+      .fort i {
+        display: block;
+        height: 100%;
+        width: 45%;
+        border-radius: 4px;
+        background: var(--text);
+      }
+      .lied {
+        display: block;
+        line-height: 1.2;
+      }
+
+      /* Vorbereiten */
+      .wahl {
+        grid-column: span 8;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        min-height: 0;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      legend {
+        font-size: 22px;
+        padding: 0;
+        margin-bottom: 8px;
+      }
+      .paar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 24px;
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        column-gap: 16px;
+        align-items: start;
+        cursor: pointer;
+        padding: 12px 16px;
+        border: 2px solid var(--linie);
+        border-radius: 8px;
+      }
+      .opt:hover {
+        border-color: var(--rand);
+      }
+      .opt:has(:checked) {
+        border-color: var(--text);
+      }
+      .opt:has(:focus-visible) {
+        outline: 3px solid var(--text);
+        outline-offset: 3px;
+      }
+      .opt input,
+      .liste input {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--rand);
+        border-radius: 50%;
+        margin: 1px 0 0;
+        outline: 0;
+      }
+      .opt input:checked,
+      .liste input:checked {
+        border: 8px solid var(--text);
+      }
+      .opt b,
+      .liste b {
+        font-size: 20px;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+      .opt small {
+        display: block;
+        font-size: 18px;
+        line-height: 1.35;
+        color: var(--neben);
+        margin-top: 2px;
+      }
+      .liste label {
+        display: grid;
+        grid-template-columns: 24px 1fr auto;
+        gap: 16px;
+        align-items: center;
+        min-height: 56px;
+        padding: 0 18px;
+        border-top: 1px solid var(--linie);
+        cursor: pointer;
+      }
+      .liste label:hover {
+        background: var(--flaeche);
+      }
+      .liste label:has(:focus-visible) {
+        outline: 3px solid var(--text);
+        outline-offset: -3px;
+      }
+      .liste span {
+        color: var(--neben);
+      }
+      .raum {
+        grid-column: span 4;
+        padding-left: 24px;
+      }
+      .raum h2 {
+        font-size: 22px;
+      }
+      .raum .code {
+        font-size: 80px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        margin: 8px 0 24px -0.05em;
+      }
+      .raum .qr {
+        width: 184px;
+        height: 184px;
+        display: block;
+        background: #fff;
+      }
+      [data-t="hell"] .qr {
+        margin-left: -13px;
+      }
+      .raum p {
+        margin: 16px 0 32px;
+        color: var(--neben);
+      }
+      .raum ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 8px;
+        font-size: 22px;
+      }
+      .raum li {
+        border-top: 1px solid var(--linie);
+        padding: 7px 0;
+      }
+
+      /* Start */
+      .start {
+        padding: 0 48px;
+        min-height: calc(100dvh - var(--leiste));
+        display: grid;
+        grid-template-rows: 72px 1fr;
+      }
+      .start main {
+        align-items: start;
+        padding-top: 24px;
+        padding-bottom: 24px;
+      }
+      .einstieg {
+        grid-column: span 5;
+        display: grid;
+        gap: 28px;
+        padding-right: 24px;
+      }
+      .einstieg h1 {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.04;
+      }
+      .einstieg h1 + p {
+        font-size: 20px;
+        margin-top: 16px;
+        color: var(--neben);
+        max-width: 44ch;
+      }
+      .weg {
+        border-top: 1px solid var(--linie);
+        padding-top: 24px;
+      }
+      .weg h2 {
+        font-size: 26px;
+      }
+      .weg h2 + p {
+        color: var(--neben);
+        margin: 4px 0 16px;
+      }
+      .zeile {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .weg label {
+        display: block;
+        font-weight: 650;
+        margin: 12px 0 8px;
+      }
+      .weg input {
+        height: 56px;
+        width: 152px;
+        border: 2px solid var(--rand);
+        border-radius: 8px;
+        background: var(--grund);
+        padding: 0 16px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .weg input::placeholder {
+        color: var(--neben);
+        font-weight: 400;
+        opacity: 1;
+      }
+      .beispiel {
+        grid-column: span 7;
+      }
+      .beispiel .feld {
+        height: 424px;
+      }
+      .beispiel .lage {
+        opacity: 1;
+        visibility: visible;
+        justify-content: space-between;
+      }
+      .reihe {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .beispiel figcaption {
+        margin-top: 16px;
+        color: var(--neben);
+      }
+
+      /* Karte, am Handy und als Reihe auf der Startseite */
+      .zelle {
+        min-width: 0;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: var(--flaeche);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 550;
+        line-height: 1.12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        cursor: default;
+      }
+      .zelle.frei {
+        background: var(--k);
+        color: #fff;
+        font-weight: 750;
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .zelle.zu {
+        background: var(--erledigt);
+        color: #fff;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+      .zelle.zu svg {
+        width: 28px;
+        height: 22px;
+      }
+      .zelle.neu {
+        cursor: pointer;
+        outline: 3px solid var(--k);
+        outline-offset: -3px;
+      }
+      .zelle:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 2px;
+      }
+      .reihe .zelle {
+        height: 88px;
+        font-size: 18px;
+      }
+      .handy {
+        height: calc(100dvh - var(--leiste));
+        max-height: 844px;
+        max-width: 390px;
+        margin: 0 auto;
+        padding: 0 16px 16px;
+        display: flex;
+        flex-direction: column;
+      }
+      .hkopf {
+        flex: none;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .hfeld {
+        flex: none;
+        background: var(--k);
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 16px 14px;
+      }
+      .hfeld h1 {
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+      .hfeld p {
+        font-size: 18px;
+        line-height: 1.3;
+        font-weight: 550;
+        margin-top: 4px;
+      }
+      .karte {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 6px;
+        margin: 12px 0;
+      }
+      .notiz {
+        flex: none;
+      }
+      .notiz label {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 4px;
+      }
+      .notiz textarea {
+        display: block;
+        width: 100%;
+        height: 72px;
+        resize: none;
+        border: 2px solid var(--rand);
+        border-radius: 8px;
+        background: var(--grund);
+        padding: 8px 12px;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      @media (max-width: 500px) {
+        .handy {
+          max-width: none;
+          max-height: none;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .start {
+          padding: 0 16px;
+        }
+        .start .kopf {
+          display: flex;
+        }
+        .start main {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 32px;
+          padding-top: 8px;
+          padding-bottom: 32px;
+        }
+        .einstieg {
+          padding: 0;
+          gap: 24px;
+        }
+        .einstieg h1 {
+          font-size: 36px;
+        }
+        .einstieg h1 + p {
+          font-size: 18px;
+          margin-top: 12px;
+        }
+        .weg {
+          padding-top: 20px;
+        }
+        .weg.mit {
+          order: 1;
+        }
+        .weg.auf {
+          order: 2;
+        }
+        .weg .zeile {
+          gap: 12px;
+        }
+        .weg.mit .neben {
+          flex: 1;
+        }
+        .weg.auf .zeile {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+        }
+        .weg.auf .link {
+          text-align: center;
+        }
+        .weg.mit .neben {
+          background: var(--text);
+          border-color: var(--text);
+          color: var(--grund);
+        }
+        .weg.auf .haupt {
+          background: none;
+          border-color: var(--rand);
+          color: var(--text);
+        }
+        .beispiel .feld {
+          height: 264px;
+        }
+        .beispiel .lage {
+          padding: 20px;
+        }
+        .beispiel .kat {
+          font-size: 24px;
+        }
+        .beispiel .song {
+          font-size: 22px;
+          margin-top: 8px;
+        }
+        .reihe .zelle {
+          height: 64px;
+          font-size: 16px;
+        }
+        .reihe .zu {
+          font-size: 14px;
+        }
+      }
+      @media (max-height: 740px) and (min-width: 901px) {
+        .seite {
+          grid-template-rows: 64px minmax(0, 1fr) 96px;
+        }
+        .wahl {
+          gap: 16px;
+        }
+        .liste label {
+          min-height: 46px;
+        }
+        .raum .code {
+          margin-bottom: 12px;
+        }
+        .raum .qr {
+          width: 144px;
+          height: 144px;
+        }
+        .raum p {
+          margin: 8px 0 16px;
+        }
+        .lage {
+          padding: 32px 40px;
+        }
+        .loesung .tu {
+          margin-top: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="leiste" aria-label="Umschalter des Mocks"></nav>
+    <div id="app"></div>
+    <script>
+      const q = new URLSearchParams(location.search),
+        $ = (x, w = document) => w.querySelector(x);
+      const SCREENS = {
+        start: "Start",
+        vorbereiten: "Vorbereiten",
+        drehen: "Drehen",
+        raten: "Raten",
+        loesung: "Lösung",
+        handy: "Handy",
+      };
+      let s = SCREENS[q.get("s")] ? q.get("s") : "start",
+        t = q.get("t") === "dunkel" ? "dunkel" : "hell";
+      const lang = q.get("test") === "lang",
+        fest = q.has("fest"),
+        ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      if (q.get("leiste") === "0") document.body.classList.add("ohne");
+
+      const KAT = [
+        ["Jahr ±3", "jahr3"],
+        ["Titel", "titel"],
+        ["Interpret", "interpret"],
+        ["Jahrzehnt", "jahrzehnt"],
+        ["Jahr", "jahr"],
+      ];
+      const R = lang
+        ? {
+            k: 1,
+            frage: "Wie heißt der Song?",
+            zusatz: "",
+            antwort: "(I Can’t Get No) Satisfaction",
+            song: "von The Rolling Stones, 1965",
+          }
+        : {
+            k: 0,
+            frage: "In welchem Jahr erschien der Song?",
+            zusatz: "Drei Jahre daneben zählen noch.",
+            antwort: "1992 bis 1998",
+            song: "<b>Wonderwall</b> von Oasis, 1995",
+          };
+      const farbe = `--k:var(--${KAT[R.k][1]})`;
+      const SPIELER = [
+        ["Cem", 7],
+        ["Anna", 6],
+        ["Dana", 5],
+        ...(lang ? [["Finn", 5]] : []),
+        ["Ben", 4],
+        ...(lang
+          ? [
+              ["Gül", 4],
+              ["Hannah", 3],
+              ["Emil", 2],
+            ]
+          : []),
+      ];
+      const HAKEN = `<svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M3 11l8 8L25 3"/></svg>`;
+
+      /* Rad: Der Zeiger steht rechts, damit der gewaehlte Name waagerecht zu lesen ist. */
+      const p = (w, r) =>
+        [Math.cos((w * Math.PI) / 180) * r, Math.sin((w * Math.PI) / 180) * r]
+          .map((n) => n.toFixed(2))
+          .join(" ");
+      const rad =
+        () => `<svg class="rad" viewBox="-300 -300 600 600" role="img" aria-label="Rad mit fünf Kategorien">
+  <g id="scheibe">${KAT.map(
+    (
+      [n, f],
+      i,
+    ) => `<g transform="rotate(${i * 72})"><path d="M0 0L${p(-36, 290)}A290 290 0 0 1 ${p(36, 290)}Z" fill="var(--${f})" stroke="var(--flaeche)" stroke-width="6"/>
+    <text x="262" y="13" text-anchor="end">${n}</text></g>`,
+  ).join("")}</g>
+  <path d="M272 0L318 -24V24Z" fill="var(--text)" stroke="var(--flaeche)" stroke-width="6" paint-order="stroke"/></svg>`;
+
+      const kopf = (mitte) =>
+        `<header class="kopf raster"><div class="marke">Musik-Bingo</div>${mitte}</header>`;
+      const menue = `<button class="klein" id="mknopf" aria-expanded="false">Menü</button><div class="menue" hidden>
+  <button class="klein">Gespielte Songs</button><button class="klein">QR-Code zeigen</button><button class="klein">Raum schließen</button></div>`;
+
+      function start() {
+        const z = (n, zu) =>
+          `<div class="zelle ${zu ? "zu" : "frei"}">${zu ? HAKEN : ""}<span>${n}</span></div>`;
+        return `<div class="start">${kopf("")}<main class="raster">
+    <div class="einstieg"><div><h1>Songs raten, Felder abhaken, Bingo.</h1>
+      <p>Ein Rad wählt die Kategorie, ein Song läuft, alle raten. Wer richtig liegt, hakt am Handy ein Feld ab. Fünf in einer Reihe sind Bingo.</p></div>
+      <section class="weg auf"><h2>Spiel eröffnen</h2><p>Auf dem Laptop, den alle sehen. Mit Spotify Premium.</p>
+        <div class="zeile"><button class="haupt" data-zu="vorbereiten">Mit Spotify eröffnen</button><button class="link" data-zu="vorbereiten">Demo ohne Spotify</button></div></section>
+      <section class="weg mit"><h2>Mitspielen</h2><label for="code">Raum-Code vom Laptop</label>
+        <form class="zeile"><input id="code" maxlength="4" autocomplete="off" placeholder="ABCD"><button class="neben">Beitreten</button></form></section></div>
+    <figure class="beispiel" style="--k:var(--jahr3)"><div class="feld"><div class="lage loesung"><div class="kat">Jahr ±3</div>
+      <div><div class="gross" data-fit>1992 bis 1998</div><p class="song"><b>Wonderwall</b> von Oasis, 1995</p></div></div></div>
+      <div class="reihe">${z("Titel", 1)}${z("Jahr", 1)}${z("Jahr<br>±3")}${z("Interpret", 1)}${z("Titel", 1)}</div>
+      <figcaption>Beispiel: Auf 1995 getippt oder höchstens drei Jahre daneben? Dann das farbige Feld abhaken. Diese Reihe wäre Bingo.</figcaption></figure>
+  </main></div>`;
+      }
+
+      const LISTEN = [
+        ["Rock der 90er", 84],
+        ["Deutschpop quer durch die Jahre", 120],
+        ["Achtziger zum Mitsingen", 96],
+        ["Silvester mit allen", 143],
+      ];
+      const wahl = { modus: "Klassisch", ort: "Am Tisch", liste: LISTEN[0][0] };
+      function qr() {
+        let z = 7,
+          a = "";
+        const n = 25,
+          ecke = (x, y) =>
+            (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            z = (z * 1103515245 + 12345) % 2147483648;
+            if (!ecke(x, y) && z / 2147483648 > 0.52) a += `M${x} ${y}h1v1h-1z`;
+          }
+        for (const [x, y] of [
+          [0, 0],
+          [18, 0],
+          [0, 18],
+        ])
+          a += `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+        return `<svg class="qr" viewBox="-2 -2 29 29" role="img" aria-label="QR-Code, Platzhalter"><path d="${a}" fill="#161a23" shape-rendering="crispEdges"/></svg>`;
+      }
+      function vorbereiten() {
+        const o = (g, n, x) =>
+          `<label class="opt"><input type="radio" name="${g}" value="${n}" ${wahl[g] === n ? "checked" : ""}><span><b>${n}</b><small>${x}</small></span></label>`;
+        return `<div class="seite">${kopf(`<div class="runde">Neues Spiel</div>`)}
+    <main class="raster"><div class="wahl">
+      <fieldset><legend>Modus</legend><div class="paar">${o("modus", "Klassisch", "Alle raten gleichzeitig.")}${o("modus", "Buzzer", "Wer zuerst buzzert, antwortet.")}</div></fieldset>
+      <fieldset><legend>Ort</legend><div class="paar">${o("ort", "Am Tisch", "Alle hören den Song vom Laptop.")}${o("ort", "Online", "Jeder spielt am eigenen Rechner.")}</div></fieldset>
+      <fieldset class="liste"><legend>Playlist</legend>${LISTEN.map(([n, z]) => `<label><input type="radio" name="liste" value="${n}" ${wahl.liste === n ? "checked" : ""}><b>${n}</b><span>${z} Songs</span></label>`).join("")}</fieldset>
+    </div><aside class="raum"><h2>Raum-Code</h2><div class="code">QTSA</div>${qr()}<p>Mit dem Handy scannen oder den Code auf <span style="white-space:nowrap">musik-bingo.vercel.app</span> eingeben.</p>
+      <h2>4 Spieler sind da</h2><ul><li>Anna, Ben, Cem, Dana</li></ul></aside></main>
+    <footer class="fuss raster"><div class="links"></div><div class="aktion"><button class="haupt" data-zu="drehen">Spiel starten</button></div></footer></div>`;
+      }
+
+      function spiel() {
+        return `<div class="seite spiel" data-s="${s}" style="${farbe}">
+    ${kopf(`<div class="runde">Runde <span id="nr">7</span></div><div class="rechts"><p>Raum <b>QTSA</b></p>${menue}</div>`)}
+    <main class="raster"><section class="feld" aria-live="polite">
+      <div class="lage drehen">${rad()}</div>
+      <div class="lage raten"><h1 class="gross" data-fit>${KAT[R.k][0]}</h1><div><p>${R.frage}</p>${R.zusatz ? `<p>${R.zusatz}</p>` : ""}</div></div>
+      <div class="lage loesung"><div class="kat">${KAT[R.k][0]}</div><div><div class="gross" data-fit>${R.antwort}</div><p class="song">${R.song}</p><p class="tu">Richtig? Hake am Handy ein Feld ab.</p></div></div>
+    </section><aside class="stand"><h2>Spielstand</h2><p>Abgehakte Felder</p><ol>${SPIELER.map(([n, z]) => `<li>${n}<b>${z}</b></li>`).join("")}</ol></aside></main>
+    <footer class="fuss raster"><div class="links"><div><span class="lied"></span><div class="fort" role="progressbar" aria-label="Fortschritt des Songs" aria-valuenow="45"><i></i></div></div><button class="neben" id="pause"></button></div>
+      <div class="aktion"><button class="haupt" id="weiter"></button></div></footer></div>`;
+      }
+
+      const NAME = {
+          3: "Jahr<br>±3",
+          T: "Titel",
+          I: "Inter-<br>pret",
+          Z: "Jahr-<br>zehnt",
+          J: "Jahr",
+        },
+        VOLL = {
+          3: "Jahr ±3",
+          T: "Titel",
+          I: "Interpret",
+          Z: "Jahrzehnt",
+          J: "Jahr",
+        };
+      const KARTE = [..."ZJTI3IJTZ3J3JITIZTTZZ33IJ"],
+        ZU = new Set([1, 5, 12, 13, 17, 21]);
+      let neu = null;
+      function handy() {
+        const dran = lang ? "T" : "3";
+        return `<div class="handy" style="${farbe}"><header class="hkopf"><span>Anna</span><span>Raum QTSA</span></header>
+    <section class="hfeld"><h1>${KAT[R.k][0]}</h1><p aria-live="polite">${neu === null ? "Lagst du richtig? Tippe ein Feld." : "Nochmal tippen nimmt es zurück."}</p></section>
+    <div class="karte" role="group" aria-label="Deine Karte">${KARTE.map(
+      (k, i) => {
+        const zu = ZU.has(i) || i === neu,
+          frei = !zu && neu === null && k === dran;
+        return `<button class="zelle ${zu ? "zu" : ""} ${frei ? "frei" : ""} ${i === neu ? "neu" : ""}" data-i="${i}" aria-label="${VOLL[k]}${zu ? ", abgehakt" : ""}" ${frei || i === neu ? "" : "aria-disabled=true tabindex=-1"}>${zu ? HAKEN : ""}<span>${zu ? VOLL[k] : NAME[k]}</span></button>`;
+      },
+    ).join("")}</div>
+    <div class="notiz"><label for="n">Notiz</label><textarea id="n" spellcheck="false">Britpop, 1996?</textarea></div></div>`;
+      }
+
+      /* Loesung so gross wie moeglich: eine Zeile, lange Titel hoechstens zwei */
+      function einpassen() {
+        document.querySelectorAll("[data-fit]").forEach((e) => {
+          const f = e.closest(".feld"),
+            b =
+              f.clientWidth -
+              2 * parseFloat(getComputedStyle(e.closest(".lage")).paddingLeft),
+            zeilen = e.textContent.length > 14 ? 2 : 1;
+          let g = Math.min(156, f.clientHeight * 0.3);
+          e.style.whiteSpace = zeilen === 1 ? "nowrap" : "normal";
+          e.style.width = zeilen === 1 ? "max-content" : b + "px";
+          for (; g > 24; g -= 1) {
+            e.style.fontSize = g + "px";
+            if (
+              e.offsetWidth <= b + 1 &&
+              e.scrollWidth <= b + 1 &&
+              e.offsetHeight <= g * zeilen + 4
+            )
+              break;
+          }
+        });
+      }
+
+      let uhr,
+        pause = false,
+        winkel = 0;
+      function stand(neuS) {
+        s = neuS;
+        const w = $(".spiel");
+        w.dataset.s = s;
+        const h = $("#weiter"),
+          dreht = s === "drehen";
+        h.textContent = {
+          drehen: "Rad dreht sich",
+          raten: "Lösung anzeigen",
+          loesung: "Nächste Runde",
+        }[s];
+        h.disabled = dreht;
+        if (!dreht) pause = s === "loesung";
+        lied();
+        leiste();
+      }
+      function lied() {
+        const dreht = s === "drehen";
+        $(".lied").textContent = dreht
+          ? "Song startet gleich"
+          : pause
+            ? "Song angehalten"
+            : "Song läuft";
+        $(".fort i").style.width = dreht ? "0" : "45%";
+        const k = $("#pause");
+        k.textContent = pause && !dreht ? "Weiterhören" : "Pause";
+        k.style.visibility = dreht ? "hidden" : "";
+      }
+      function drehen() {
+        clearTimeout(uhr);
+        stand("drehen");
+        const g = $("#scheibe"),
+          ziel = -72 * R.k;
+        if (fest) {
+          g.style.transform = `rotate(${ziel}deg)`;
+          return;
+        }
+        g.getAnimations().forEach((a) => a.cancel());
+        g.style.transform = `rotate(${ziel}deg)`;
+        if (!ruhig)
+          g.animate(
+            [
+              { transform: `rotate(${ziel - 1240}deg)` },
+              { transform: `rotate(${ziel}deg)` },
+            ],
+            { duration: 2600, easing: "cubic-bezier(.15,.6,.2,1)" },
+          );
+        uhr = setTimeout(
+          () => {
+            stand("raten");
+            $("#weiter").focus({ preventScroll: true });
+          },
+          ruhig ? 1200 : 3200,
+        );
+      }
+      function zeigen() {
+        clearTimeout(uhr);
+        neu = null;
+        document.documentElement.dataset.t = t;
+        $("#app").innerHTML = { start, vorbereiten, handy }[s]?.() ?? spiel();
+        if (s === "drehen") drehen();
+        else if ($(".spiel")) stand(s);
+        leiste();
+        einpassen();
+        scrollTo(0, 0);
+      }
+      function leiste() {
+        const k = (a, w, x, n) =>
+          `<button data-${a}="${w}" aria-pressed="${w === x}">${n}</button>`;
+        $("#leiste").innerHTML =
+          Object.entries(SCREENS)
+            .map(([w, n]) => k("s", w, s, n))
+            .join("") +
+          "<i></i>" +
+          k("t", "hell", t, "Hell") +
+          k("t", "dunkel", t, "Dunkel") +
+          "<i></i><span>Mock mit Beispieldaten</span>";
+        if (!fest) {
+          q.set("s", s);
+          q.set("t", t);
+          try {
+            history.replaceState(null, "", "?" + q);
+          } catch {}
+        }
+      }
+      document.addEventListener("submit", (e) => {
+        e.preventDefault();
+        s = "handy";
+        zeigen();
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.type === "radio") {
+          wahl[e.target.name] = e.target.value;
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button"),
+          m = $(".menue");
+        if ((m && !m.hidden) || b?.id === "mknopf") {
+          m.hidden = !m.hidden;
+          $("#mknopf").setAttribute("aria-expanded", !m.hidden);
+        }
+        if (!b) return;
+        if (b.closest("#leiste")) {
+          s = b.dataset.s || s;
+          t = b.dataset.t || t;
+          return zeigen();
+        }
+        if (b.dataset.zu) {
+          s = b.dataset.zu;
+          return zeigen();
+        }
+        if (b.id === "pause") {
+          pause = !pause;
+          return lied();
+        }
+        if (b.id === "weiter") {
+          if (s === "raten") stand("loesung");
+          else {
+            $("#nr").textContent = +$("#nr").textContent + 1;
+            drehen();
+          }
+          return;
+        }
+        if (b.matches(".zelle.frei,.zelle.neu")) {
+          const n = $("#n").value,
+            i = +b.dataset.i;
+          neu = neu === null ? i : null;
+          $("#app").innerHTML = handy();
+          $("#n").value = n;
+          $(`[data-i="${i}"]`).focus({ preventScroll: true });
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        const m = $(".menue");
+        if (e.key === "Escape" && m && !m.hidden) {
+          m.hidden = true;
+          $("#mknopf").setAttribute("aria-expanded", false);
+          $("#mknopf").focus();
+        }
+      });
+      addEventListener("resize", einpassen);
+      document.fonts.ready.then(einpassen);
+      zeigen();
+      document.fonts.load("800 40px 'Hanken Grotesk'").then(einpassen);
+    </script>
+  </body>
+</html>
