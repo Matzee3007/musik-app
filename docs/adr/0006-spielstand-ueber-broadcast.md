@@ -47,5 +47,5 @@ Der Spielstand läuft per Broadcast, Presence zeigt nur, wer da ist:
 - Das Broadcast-Limit des Projekts liegt bei 100 Nachrichten je Sekunde. Ein Spieleabend braucht wenige je Runde.
 - Die Unit-Tests mit dem Nachbau des Kanals kennen kein Limit. Deshalb prüft ein Playwright-Test gegen das echte
   Supabase mehrere Runden hintereinander (`e2e/zwei-runden.spec.ts`).
-- Geht ein Gerät, kennt der Tisch dessen letzten Stand weiter; die Spielerleiste zeigt Zahlen nur bei verbundenen
-  Spielern.
+- Geht ein Gerät, kennt der Tisch dessen letzten Stand weiter; der Spielstand zeigt seine Zahl weiter an (geändert am
+  2026-12-27 mit [[0019-gestaltung-spielshow|ADR 0019]], vorher nur bei verbundenen Spielern).

@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Redesign Spielshow"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-27
 tags: [plan, design, oberflaeche, ablauf]
 ---
@@ -300,7 +300,7 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
   beheben oder hier notieren
 - [x] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
 - [x] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
-- [ ] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
+- [x] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
   (Safari oder Chrome), eine Runde online mit zwei Geräten, erst danach mergen
 
 > Stand 2026-12-27: Entfernt sind `aktionsspalte.tsx` und `knopf.tsx` mit ihren Tests (die Grenze von 80 Zeichen prüft
@@ -316,3 +316,6 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 >
 > `/code-review medium 148` (2026-12-27): zehn Funde, alle behoben und je mit einem Test belegt. „Spiel starten“ wartet
 > jetzt auf die Verbindung zu Spotify, höchstens zehn Sekunden. Bei Bingo lässt sich auch das Jahr noch korrigieren.
+>
+> Vom Entwickler abgenommen am 2026-12-27. Seine Entscheidung dazu: Die Zahl eines getrennten Spielers bleibt im
+> Spielstand stehen (ADR 0006 angepasst).
