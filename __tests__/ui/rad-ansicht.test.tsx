@@ -32,3 +32,20 @@ test("meldet den Stillstand am Ende der Drehung", () => {
   fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
   expect(onStillstand).toHaveBeenCalledTimes(1);
 });
+
+// Fund aus dem Review von PR 148: Ohne Übergang meldet der Browser nie, dass das Rad steht (Safari vor 17.2).
+test("kennt der Browser linear() nicht, bremst das Rad mit cubic-bezier", () => {
+  vi.stubGlobal("CSS", { supports: () => false });
+  const runde = {
+    nummer: 1,
+    kategorie: KATEGORIEN[0],
+    song: { id: "", titel: "", interpret: "", jahr: 0 },
+    aufgeloest: false,
+    beginn: 0,
+    abgehaktesFeld: null,
+  };
+  render(<RadAnsicht runde={runde} />);
+  const scheibe = document.querySelector<HTMLElement>(".scheibe")!;
+  expect(scheibe.getAttribute("style")).toContain("4.4s cubic-bezier(");
+  vi.unstubAllGlobals();
+});

@@ -312,3 +312,20 @@ test("strittig: Die Gruppe entscheidet am Tisch, die Lösung geht trotzdem", asy
   klick("Richtig");
   expect(stand()).toMatchObject({ phase: "aufgeloest", gewinner: "Mia" });
 });
+
+// Fund aus dem Review von PR 148.
+test("eine neue Runde zeigt nicht mehr, was die KI in der letzten erkannt hat", async () => {
+  const { buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "richtig", transkript: "Queen" }),
+  );
+  klick("Nächste Runde");
+  radSteht();
+  expect(screen.queryByText(/Erkannt/)).toBeNull();
+  expect(
+    screen.getByText("Wer zuerst am Handy buzzert, antwortet laut."),
+  ).toBeDefined();
+});

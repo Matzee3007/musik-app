@@ -526,7 +526,13 @@ test("online: Raum verlassen steht im Menü", () => {
 });
 
 test("online: Bingo eines anderen steht am Tisch", () => {
-  spielen({ ...onlineAufgeloest, bingo: ["Matthias"] });
+  const { runde } = onlineAufgeloest;
+  spielen({
+    ...onlineAufgeloest,
+    runde: { ...runde!, song: { ...runde!.song!, jahrUnsicher: true } },
+    bingo: ["Matthias"],
+  });
+  expect(screen.getByText("Jahr unsicher")).toBeDefined();
   expect(
     screen.getByRole("heading", { name: "Bingo! Matthias" }),
   ).toBeDefined();
@@ -692,4 +698,22 @@ test("zeigt unter der Notizfläche, wenn die Notiz nicht ankam", async () => {
   expect(
     await screen.findByText("Notiz nicht gesendet: Keine Verbindung zum Raum."),
   ).toBeDefined();
+});
+
+// Funde aus dem Review von PR 148.
+test("online: Escape schließt nur das Menü und buzzert nicht", () => {
+  const { raum } = spielen({ ...online, buzzer });
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "Raum verlassen" })).toBeNull();
+  expect(raum.gesendet.filter((n) => n.art === "buzzer")).toEqual([]);
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  expect(raum.gesendet.filter((n) => n.art === "buzzer")).toHaveLength(1);
+});
+
+test("nach dem Wiederbeitritt schickt das Handy seinen Stand von selbst", () => {
+  const { raum } = spielen(aufgeloest);
+  raum.gesendet.length = 0;
+  act(() => raum.verbundenMelden());
+  expect(raum.gesendet.filter((n) => n.art === "spieler")).toHaveLength(1);
 });

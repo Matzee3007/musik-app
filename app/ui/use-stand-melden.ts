@@ -2,7 +2,8 @@ import { useEffect, useEffectEvent } from "react";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import type { SpielerStand } from "@/lib/raum/stand";
 
-// Meldet den eigenen Stand an alle: einmal, sobald die Karte da ist, danach bei jeder Änderung und auf Anfrage.
+// Meldet den eigenen Stand an alle: einmal, sobald die Karte da ist, danach bei jeder Änderung, auf Anfrage und
+// nach einem Wiederbeitritt: Was ohne Verbindung geschickt wurde, ist verloren.
 // onErgebnis bekommt den Fehler, null heißt angekommen.
 export function useStandMelden({
   kanal,
@@ -44,8 +45,13 @@ export function useStandMelden({
         .catch((e: Error) => ergebnis(e.message));
     }
     melden();
-    return kanal.beiNachricht((nachricht) => {
+    const nachrichtAb = kanal.beiNachricht((nachricht) => {
       if (nachricht.art === "anfrage") melden();
     });
+    const verbundenAb = kanal.beiVerbunden(melden);
+    return () => {
+      nachrichtAb();
+      verbundenAb();
+    };
   }, [kanal, name, spiel, abgehakt, bingo, karte, notiert]);
 }

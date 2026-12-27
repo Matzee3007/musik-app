@@ -439,3 +439,32 @@ test("im Menü steht lokal der QR-Code, online der Link", () => {
   expect(screen.getByRole("button", { name: "Link kopieren" })).toBeDefined();
   expect(screen.queryByRole("button", { name: "QR-Code zeigen" })).toBeNull();
 });
+
+// Funde aus dem Review von PR 148.
+test("online: Nach dem Wiederbeitritt bekommen die Spieler den Stand des DJs", () => {
+  const { raum } = spielen(undefined, undefined, "Matthias");
+  raum.gesendet.length = 0;
+  act(() => raum.verbundenMelden());
+  expect(raum.gesendet).toContainEqual(
+    expect.objectContaining({ art: "spieler", name: "Matthias" }),
+  );
+});
+
+test("bei Bingo lässt sich das Jahr noch korrigieren", () => {
+  const korrigiert = vi.fn();
+  const { raum, stand } = spielen(undefined, korrigiert);
+  drehen("Rad drehen");
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  klick("Jahr korrigieren");
+  fireEvent.change(screen.getByLabelText("Jahr"), {
+    target: { value: "1980" },
+  });
+  klick("Speichern");
+  expect(korrigiert).toHaveBeenCalledWith(expect.any(String), 1980);
+  expect(
+    within(screen.getByRole("group", { name: "Lösung der Runde" })).getByText(
+      /1980/,
+    ),
+  ).toBeDefined();
+});

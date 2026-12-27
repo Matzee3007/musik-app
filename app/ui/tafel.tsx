@@ -13,6 +13,7 @@ import { gueltigesJahr } from "@/lib/erscheinungsjahr";
 import type { KategorieId } from "@/lib/kategorien";
 import type { Notiz } from "@/lib/raum/notizen";
 import type { Runde } from "@/lib/spiel";
+import type { Song } from "@/lib/song";
 
 // Was die Prüfung der gesprochenen Antwort meldet.
 export type KiMeldung = { text: string; fehler: boolean };
@@ -193,7 +194,7 @@ export default function Tafel({
             <VolleReihe name={sieger.name} karte={sieger.stand.karte} />
           )}
           {aufgeloest && (
-            <Rueckblick runde={runde!}>
+            <Rueckblick runde={runde!} onJahrKorrigieren={onJahrKorrigieren}>
               {notizen && notizen.length > 0 && (
                 <NotizenListe notizen={notizen} />
               )}
@@ -231,29 +232,29 @@ export function Sieg({ gewinner }: { gewinner: readonly string[] }) {
 // Die Lösung klein unter dem Sieger: Andere dürfen in dieser Runde noch abhaken und prüfen dafür ihre Antwort (ADR 0002).
 export function Rueckblick({
   runde: { song, kategorie },
+  onJahrKorrigieren,
   children,
 }: {
   runde: Runde;
+  onJahrKorrigieren?: (jahr: number) => void;
   children?: React.ReactNode;
 }) {
+  const loesung = kategorie.loesung(song);
+  // Was schon als Lösung dasteht, nicht noch einmal nennen.
+  const angaben = [song.titel, song.interpret, `${song.jahr}`].filter(
+    (a) => a !== loesung,
+  );
   return (
     <div className="rueckblick" role="group" aria-label="Lösung der Runde">
       <div
         className="antwort"
         style={{ "--k": kategorie.farbe } as React.CSSProperties}
       >
-        <span>{kategorie.name}</span>
+        <span className="kate">{kategorie.name}</span>
         <p>
-          <b>
-            {/* Bei Titel und Interpret steht die Lösung schon in der Zeile. */}
-            {["titel", "interpret"].includes(kategorie.id)
-              ? song.titel
-              : kategorie.loesung(song)}
-          </b>{" "}
-          {["titel", "interpret"].includes(kategorie.id)
-            ? `${song.interpret}, ${song.jahr}`
-            : `${song.titel} von ${song.interpret}, ${song.jahr}`}
+          <b>{loesung}</b> {angaben.join(", ")}
         </p>
+        <JahrPruefen song={song} onJahrKorrigieren={onJahrKorrigieren} />
       </div>
       {children}
     </div>
@@ -307,19 +308,8 @@ function Loesung({
   onJahrKorrigieren?: (jahr: number) => void;
   children: React.ReactNode;
 }) {
-  // Eingabe für "Jahr korrigieren", null: geschlossen.
-  const [jahrFeld, setJahrFeld] = useState<string | null>(null);
   const { song, kategorie } = runde;
   const loesung = kategorie.loesung(song);
-
-  function speichern(e: React.FormEvent) {
-    e.preventDefault();
-    // Nur ganze Jahre bis heute, sonst bleibt das Feld offen.
-    const jahr = gueltigesJahr(jahrFeld!, new Date().getFullYear());
-    if (jahr === null) return;
-    onJahrKorrigieren!(jahr);
-    setJahrFeld(null);
-  }
 
   return (
     <div className="lage loesung anim">
@@ -343,58 +333,82 @@ function Loesung({
               <b>{song.titel}</b>
               {song.interpret}, {song.jahr}
             </p>
-            {(song.jahrUnsicher || onJahrKorrigieren) && (
-              <div className="pruefen">
-                {jahrFeld === null ? (
-                  <>
-                    {song.jahrUnsicher && (
-                      <span className="unsicher">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden
-                        >
-                          <path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.6v.1" />
-                        </svg>
-                        <span>Jahr unsicher</span>
-                      </span>
-                    )}
-                    {onJahrKorrigieren && (
-                      <button
-                        type="button"
-                        className="link"
-                        onClick={() => setJahrFeld("")}
-                      >
-                        Jahr korrigieren
-                      </button>
-                    )}
-                  </>
-                ) : (
-                  <form onSubmit={speichern}>
-                    <label htmlFor="jahr">Jahr</label>
-                    <input
-                      id="jahr"
-                      type="number"
-                      inputMode="numeric"
-                      autoFocus
-                      value={jahrFeld}
-                      onChange={(e) => setJahrFeld(e.target.value)}
-                    />
-                    <button type="submit" className="neben">
-                      Speichern
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
+            <JahrPruefen song={song} onJahrKorrigieren={onJahrKorrigieren} />
           </div>
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+// Hinweis auf ein unsicheres Jahr und beim DJ „Jahr korrigieren“, in der Auflösung und bei Bingo.
+function JahrPruefen({
+  song,
+  onJahrKorrigieren,
+}: {
+  song: Song;
+  onJahrKorrigieren?: (jahr: number) => void;
+}) {
+  // Eingabe für "Jahr korrigieren", null: geschlossen.
+  const [jahrFeld, setJahrFeld] = useState<string | null>(null);
+  if (!song.jahrUnsicher && !onJahrKorrigieren) return null;
+
+  function speichern(e: React.FormEvent) {
+    e.preventDefault();
+    // Nur ganze Jahre bis heute, sonst bleibt das Feld offen.
+    const jahr = gueltigesJahr(jahrFeld!, new Date().getFullYear());
+    if (jahr === null) return;
+    onJahrKorrigieren!(jahr);
+    setJahrFeld(null);
+  }
+
+  return (
+    <div className="pruefen">
+      {jahrFeld === null ? (
+        <>
+          {song.jahrUnsicher && (
+            <span className="unsicher">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.6v.1" />
+              </svg>
+              <span>Jahr unsicher</span>
+            </span>
+          )}
+          {onJahrKorrigieren && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => setJahrFeld("")}
+            >
+              Jahr korrigieren
+            </button>
+          )}
+        </>
+      ) : (
+        <form onSubmit={speichern}>
+          <label htmlFor="jahr">Jahr</label>
+          <input
+            id="jahr"
+            type="number"
+            inputMode="numeric"
+            autoFocus
+            value={jahrFeld}
+            onChange={(e) => setJahrFeld(e.target.value)}
+          />
+          <button type="submit" className="neben">
+            Speichern
+          </button>
+        </form>
+      )}
     </div>
   );
 }

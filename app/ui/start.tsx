@@ -56,6 +56,15 @@ const OHNE_CLIENT_ID =
 // So heißt der DJ im Online-Raum, bis er sich umbenennt.
 const DJ_NAME = "DJ";
 
+// Wird ein lokaler Raum online, heißt dort vielleicht schon ein Spieler „DJ“.
+function freierDjName(vergeben: readonly string[]): string {
+  const klein = vergeben.map((n) => n.toLowerCase());
+  let name = DJ_NAME;
+  for (let i = 2; klein.includes(name.toLowerCase()); i++)
+    name = `${DJ_NAME} ${i}`;
+  return name;
+}
+
 // Legt einen neuen Raum an und speichert ihn, damit er ein Neuladen übersteht. Mit dj ist er online (ADR 0008).
 function raumAnlegen({ modus, online }: Spielart): TischRaum {
   const raum: TischRaum = {
@@ -192,7 +201,8 @@ export default function Start({
 
   // Modus und Ort können sich ändern, Code und Spieler bleiben. Die Spieler ergänzt useTischRaum im Speicher.
   function zurueckInRaum(raum: TischRaum) {
-    const { dj = DJ_NAME, ...rest } = tischRaumLaden() ?? raum;
+    const aktuell = tischRaumLaden() ?? raum;
+    const { dj = freierDjName(aktuell.bekannt), ...rest } = aktuell;
     const neu: TischRaum = {
       ...rest,
       modus: spielart.modus,

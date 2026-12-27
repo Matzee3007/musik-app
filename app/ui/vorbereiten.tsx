@@ -22,6 +22,9 @@ import {
   vorbereiten,
 } from "@/lib/vorbereiten";
 
+// So lange wartet der Start auf Spotify. Danach geht es auch ohne Musik.
+const MUSIK_FRIST_MS = 10_000;
+
 type Geladen = {
   songs: PlaylistSong[];
   uebersprungen: number;
@@ -132,9 +135,24 @@ export default function Vorbereiten({
     if (!geladen || verbunden.current) return;
     verbunden.current = true;
     verbinden()
-      .then((abspieler) => setMusik({ abspieler }))
+      .then((abspieler) => {
+        // Erst nach dem Verlassen verbunden: sonst bliebe "Musik-App Tisch" als Gerät in Spotify stehen.
+        if (sichtbar.current) setMusik({ abspieler });
+        else abspieler.trennen();
+      })
       .catch((e: Error) => setMusik({ fehler: e.message }));
   }, [geladen, verbinden]);
+
+  // Antwortet Spotify nicht, bliebe der Start sonst für immer gesperrt. Ein später Player kommt noch dazu.
+  const verbindet = geladen !== null && musik === null;
+  useEffect(() => {
+    if (!verbindet) return;
+    const frist = setTimeout(
+      () => setMusik({ fehler: "Spotify antwortet nicht." }),
+      MUSIK_FRIST_MS,
+    );
+    return () => clearTimeout(frist);
+  }, [verbindet]);
 
   const abspieler = musik && "abspieler" in musik ? musik.abspieler : undefined;
 
@@ -150,7 +168,8 @@ export default function Vorbereiten({
 
   const starten = (
     <HauptAktion
-      disabled={!geladen || geladen.songs.length === 0}
+      // Erst mit verbundener Musik: Ein später Player käme nicht mehr ins Spiel.
+      disabled={!geladen || geladen.songs.length === 0 || musik === null}
       onClick={() => {
         if (!geladen) return;
         // Im Klick, sonst lässt der Browser keinen Ton zu.

@@ -211,6 +211,39 @@ test("acht Spieler passen bei 1280×720 ohne Scrollen auf den Tisch", async ({
     await expect(tisch.spieler(name)).toBeInViewport({ ratio: 1 });
 });
 
+test("online stehen acht Spieler bei 1280×720 ganz im Spielstand über der Karte", async ({
+  browser,
+}) => {
+  const dj = await Tisch.eroeffnen(browser, "Maximilian");
+  await dj.seite.setViewportSize({ width: 1280, height: 720 });
+  for (const name of [
+    "Alexandra",
+    "Benedikt",
+    "Christina",
+    "Dominique",
+    "Elisabeth",
+    "Friederike",
+    "Gabriele",
+  ])
+    await Spieler.beitreten(browser, dj.code, name);
+  await dj.demoStarten();
+  const liste = dj.seite.getByRole("list", { name: "Spielstand" });
+  await expect(liste.getByRole("listitem")).toHaveCount(8);
+  await expect(liste.getByText("0", { exact: true })).toHaveCount(8);
+  // Der längste Fall: Mehrere brauchen nur noch ein Feld.
+  await liste.evaluate((e) => {
+    for (const li of [...e.children].slice(0, 3)) {
+      li.className = "knapp";
+      li.append(", noch 1 Feld");
+    }
+  });
+  expect(
+    await liste.evaluate((e) => e.scrollHeight - e.clientHeight),
+  ).toBeLessThanOrEqual(0);
+  await expect(dj.seite.getByLabel("Notiz")).toBeInViewport({ ratio: 1 });
+  await passtOhneScrollen(dj.seite);
+});
+
 // Fester Zufall: Alle bekommen dieselbe Karte, das Rad steht immer auf „Jahr ±3“, nach fünf Runden haben alle Bingo.
 test("drei Gewinner: alle Karten ganz sichtbar über dem Knopf", async ({
   browser,

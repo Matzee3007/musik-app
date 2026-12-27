@@ -321,6 +321,7 @@ export default function SpielAnsicht({
   // Beim Drehen hört ein noch laufender Song sofort auf, der nächste startet, wenn das Rad steht.
   function radDrehen(von = spiel) {
     kiVerwerfen();
+    setKiMeldung(null);
     setSpiel(rundeStarten(von, zufall));
     setDreht(true);
     if (musik?.laeuft) musikAnhalten();

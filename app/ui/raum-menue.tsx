@@ -17,7 +17,10 @@ export function Menue({
   useEffect(() => {
     if (!offen) return;
     function taste(e: KeyboardEvent) {
-      if (e.key === "Escape") setOffen(false);
+      if (e.key !== "Escape") return;
+      // Online buzzert Escape, der Buzzer hört am window. Hier schließt die Taste nur das Menü.
+      e.stopPropagation();
+      setOffen(false);
     }
     function zeiger(e: PointerEvent) {
       if (!huelle.current?.contains(e.target as Node)) setOffen(false);

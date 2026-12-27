@@ -295,11 +295,11 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 
 - [x] **Schritt 1: `aktionsspalte.tsx` und ungenutzte Bausteine, Tokens und Schriften entfernen**
   (`grep -rn aktionsspalte app __tests__` findet nichts mehr)
-- [ ] **Schritt 2: `npx playwright test --repeat-each=3` grün,** auch der Spieleabend in WebKit
+- [x] **Schritt 2: `npx playwright test --repeat-each=3` grün,** auch der Spieleabend in WebKit
 - [x] **Schritt 3: Screenshots aller Ansichten neben den Mock legen** (1512×830, 2560×1300, 390×800), Abweichungen
   beheben oder hier notieren
 - [x] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
-- [ ] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
+- [x] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
 - [ ] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
   (Safari oder Chrome), eine Runde online mit zwei Geräten, erst danach mergen
 
@@ -313,3 +313,6 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 > dem Sieger stehen, online mit den Notizen (der Mock zeigt nur den Sieger). „Notizen aus“ gilt online nicht mehr
 > (ADR 0016 angepasst). Lokal wartet das Handy mit der Kategorie, bis das Rad steht. Dazu ein Test für bekannte Spieler
 > nach dem Neuladen, das Plus-Zeichen in `rem` und die Fehlermeldung beim DJ-Namen im hellen Streifen.
+>
+> `/code-review medium 148` (2026-12-27): zehn Funde, alle behoben und je mit einem Test belegt. „Spiel starten“ wartet
+> jetzt auf die Verbindung zu Spotify, höchstens zehn Sekunden. Bei Bingo lässt sich auch das Jahr noch korrigieren.

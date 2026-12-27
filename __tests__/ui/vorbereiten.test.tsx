@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -55,7 +56,9 @@ function netz(...jahrAntworten: (() => Response | Promise<Response>)[]) {
   );
 }
 
-function ansicht(verbinden?: () => Promise<Abspieler>) {
+function ansicht(
+  verbinden: () => Promise<Abspieler> = async () => nachgebauterAbspieler(),
+) {
   const onStarten = vi.fn();
   const { unmount } = render(
     <Vorbereiten
@@ -90,6 +93,7 @@ test("lädt, bereitet vor und zeigt die Zahl der Songs, danach startet das Spiel
   expect(await screen.findByText("1 Song bereit.")).toBeDefined();
   // 1975 ist sicher, also kein Hinweis.
   expect(screen.queryByText(/unsicherem Jahr/)).toBeNull();
+  await waitFor(() => expect(starten().disabled).toBe(false));
   fireEvent.click(starten());
   const [songs] = onStarten.mock.calls[0];
   expect(songs).toHaveLength(1);
@@ -294,4 +298,48 @@ test("ohne Spielstart wird der Player getrennt", async () => {
   expect(abspieler.trennen).not.toHaveBeenCalled();
   unmount();
   expect(abspieler.trennen).toHaveBeenCalledTimes(1);
+});
+
+// Funde aus dem Review von PR 148: Ein zu früher Start spielte den ganzen Abend ohne Musik.
+test("startet erst, wenn die Musik verbunden ist", async () => {
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
+  const verbindung = Promise.withResolvers<Abspieler>();
+  const { onStarten } = ansicht(() => verbindung.promise);
+  expect(await screen.findByText("Musik wird verbunden …")).toBeDefined();
+  expect(starten().disabled).toBe(true);
+  const abspieler = nachgebauterAbspieler();
+  verbindung.resolve(abspieler);
+  await waitFor(() => expect(starten().disabled).toBe(false));
+  fireEvent.click(starten());
+  expect(onStarten).toHaveBeenCalledWith(expect.any(Array), abspieler);
+});
+
+test("antwortet Spotify zehn Sekunden nicht, geht es ohne Musik, ein später Player kommt noch dazu", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
+    const verbindung = Promise.withResolvers<Abspieler>();
+    ansicht(() => verbindung.promise);
+    await screen.findByText("Musik wird verbunden …");
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(
+      screen.getByText("Musik nicht verfügbar: Spotify antwortet nicht."),
+    ).toBeDefined();
+    expect(starten().disabled).toBe(false);
+    await act(async () => verbindung.resolve(nachgebauterAbspieler()));
+    expect(screen.queryByText(/Musik nicht verfügbar/)).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("verbindet sich der Player erst nach dem Verlassen, wird er getrennt", async () => {
+  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
+  const verbindung = Promise.withResolvers<Abspieler>();
+  const { unmount } = ansicht(() => verbindung.promise);
+  await screen.findByText("Musik wird verbunden …");
+  unmount();
+  const abspieler = nachgebauterAbspieler();
+  verbindung.resolve(abspieler);
+  await waitFor(() => expect(abspieler.trennen).toHaveBeenCalledOnce());
 });

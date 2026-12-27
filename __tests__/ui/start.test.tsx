@@ -933,3 +933,16 @@ test("Playlist wählen, starten, Andere Playlist: Der Player läuft im Spiel und
   expect((await eintrag(/Partyhits/)).checked).toBe(false);
   expect(kanalOeffnen).toHaveBeenCalledOnce();
 });
+
+// Fund aus dem Review von PR 148: Zwei gleiche Namen überschrieben sich gegenseitig den Stand.
+test("wird ein lokaler Raum online, bekommt der DJ einen freien Namen", async () => {
+  mitSupabase();
+  tischRaumSpeichern({ code: "ABCD", bekannt: ["dj", "DJ 2"] });
+  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Modus und Ort ändern" }),
+  );
+  fireEvent.click(screen.getByRole("radio", { name: /^Online-Modus/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Zurück in den Raum" }));
+  expect(tischRaumLaden()?.dj).toBe("DJ 3");
+});

@@ -28,6 +28,15 @@ function weg(x: number): number {
 }
 const KURVE = `linear(${Array.from({ length: 61 }, (_, i) => weg(i / 60).toFixed(5)).join(",")})`;
 
+// Safari kennt linear() erst ab 17.2. Ein unbekannter Wert hieße: keine Drehung, und der Browser meldet nie, dass das
+// Rad steht. Gelesen wird das erst beim Drehen, also nur im Browser.
+function kurve(): string {
+  return typeof CSS !== "undefined" &&
+    !CSS.supports("transition-timing-function", "linear(0, 1)")
+    ? "cubic-bezier(0.15, 0.65, 0.25, 1)"
+    : KURVE;
+}
+
 export default function RadAnsicht({
   runde,
   onStillstand,
@@ -52,7 +61,7 @@ export default function RadAnsicht({
           className={links ? "scheibe links" : "scheibe"}
           style={{
             transform: `rotate(${runde ? radWinkel(runde.nummer, runde.kategorie.id) : 0}deg)`,
-            transition: runde ? `transform 4.4s ${KURVE}` : "none",
+            transition: runde ? `transform 4.4s ${kurve()}` : "none",
           }}
         />
       </div>

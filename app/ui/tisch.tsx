@@ -130,7 +130,10 @@ export default function Tisch({
               <Sieg gewinner={gewinner} />
               {runde && <p>Fünf in einer Reihe in Runde {runde.nummer}.</p>}
               {aufgeloest && (
-                <Rueckblick runde={runde!}>
+                <Rueckblick
+                  runde={runde!}
+                  onJahrKorrigieren={onJahrKorrigieren}
+                >
                   {/* Mit Buzzer hakt nur der Gewinner ab. */}
                   {mitRaum && !buzzer && (
                     <p>Auch richtig? Hake am Handy noch ein Feld ab.</p>

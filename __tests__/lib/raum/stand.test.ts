@@ -194,3 +194,8 @@ test("istTischStand nimmt dreht nur als true oder gar nicht", () => {
   expect(istTischStand(stand)).toBe(true);
   expect(istTischStand({ ...stand, dreht: "ja" })).toBe(false);
 });
+
+test("tischStand sagt nur dann dreht, wenn sich das Rad dreht", () => {
+  expect(tischStand("s1", null, [], false, null, true).dreht).toBe(true);
+  expect(tischStand("s1", null, [])).not.toHaveProperty("dreht");
+});
