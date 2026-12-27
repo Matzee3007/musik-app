@@ -397,9 +397,9 @@ test("Demo ohne Anmeldung: Wahl, Raum-Seite, dann Spiel im gewählten Modus", as
   fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
   fireEvent.click(screen.getByRole("button", { name: "Rad drehen" }));
   fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
-  expect(screen.getByRole("region", { name: "Runde" }).textContent).toContain(
-    "00:00 / 00:30",
-  );
+  expect(
+    screen.getByText("Wer zuerst am Handy buzzert, antwortet laut."),
+  ).toBeDefined();
 });
 
 test("die Raum-Seite nennt Modus und Ort und hat einen Hauptknopf", async () => {
@@ -520,6 +520,7 @@ test("im Raum ohne Client-ID ist Anmelden aus, der Hinweis steht da, die Demo ge
   expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
   // Ohne Anmeldung führt Demo beenden zurück auf die Raum-Seite.
   vi.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
   expect(await eintrag(/^Demo/)).toBeDefined();
   expect(screen.getByText("ABCD")).toBeDefined();
@@ -614,12 +615,14 @@ test("Demo beenden führt nach einer Rückfrage zurück zu Anmelden und Demo", a
   );
   fireEvent.click(starten());
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
   expect(confirm).toHaveBeenCalledWith("Spiel beenden?");
   expect(
     screen.queryByRole("button", { name: "Demo ohne Spotify" }),
   ).toBeNull();
   confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
   expect(
     screen.getByRole("button", { name: "Demo ohne Spotify" }),
@@ -917,13 +920,14 @@ test("Playlist wählen, starten, Andere Playlist: Der Player läuft im Spiel und
   fireEvent.click(starten());
   expect(abspieler.aktivieren).toHaveBeenCalledOnce();
   expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
-  expect(screen.getByRole("combobox", { name: "Ausschnitt" })).toBeDefined();
   expect(abspieler.trennen).not.toHaveBeenCalled();
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
   fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
   expect(confirm).toHaveBeenCalledWith("Spiel beenden?");
   expect(abspieler.trennen).not.toHaveBeenCalled();
   confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
   fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
   expect(abspieler.trennen).toHaveBeenCalledOnce();
   expect((await eintrag(/Partyhits/)).checked).toBe(false);

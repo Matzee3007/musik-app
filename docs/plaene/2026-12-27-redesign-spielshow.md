@@ -243,20 +243,28 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 - Liefert: `Spielstand({ spieler: { name: string; stand?: SpielerStand }[], zeile?: boolean })`, meiste Felder zuerst,
   bei Gleichstand nach Namen
 
-- [ ] **Schritt 1: Tests:**
+- [x] **Schritt 1: Tests:**
   - Spielstand: Reihenfolge Cem 7, Anna 6, Ben 4; „Noch ein Feld“ nur bei `fehlendeFelder === 1`; ohne `karte` keine
     Mini-Karte, aber Name und Zahl.
   - „Nächste Runde“ startet Runde und Drehung mit einem Klick.
   - Bingo: Die Karte des Gewinners zeigt die volle Reihe hervorgehoben; mehrere Gewinner stehen alle da; ohne `karte`
     nur der Name.
   - Buzzer in der Auflösung: „Anna hat zuerst gebuzzert und lag richtig.“ und keine Notizen.
-- [ ] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3. Vor dem ersten Drehen heißt der Hauptknopf „Rad drehen“.
-- [ ] **Schritt 3: Browser-Test** „Lösung ganz lesbar“: „1992 bis 1998“ und ein Titel mit 40 Zeichen bei 1280×800,
+- [x] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3. Vor dem ersten Drehen heißt der Hauptknopf „Rad drehen“.
+- [x] **Schritt 3: Browser-Test** „Lösung ganz lesbar“: „1992 bis 1998“ und ein Titel mit 40 Zeichen bei 1280×800,
   1512×830, 2560×1300 (`scrollWidth <= clientWidth`), dazu acht Spieler bei 1280×720 ohne Scrollen
-- [ ] **Schritt 4: Gegenprobe zum Rad:** `overflow: clip` an `.felder` und `.seite` ausbauen, `e2e/rad.spec.ts` muss rot
+- [x] **Schritt 4: Gegenprobe zum Rad:** `overflow: clip` an `.felder` und `.seite` ausbauen, `e2e/rad.spec.ts` muss rot
   werden, danach wieder einbauen
-- [ ] **Schritt 5: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
+- [x] **Schritt 5: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
   „Rebuild table view as game show stage“
+
+> Umgesetzt am 2026-12-27. Abweichungen: Den alten Tisch gibt es bis Aufgabe 8 noch als `zuschauer-tisch.tsx` für
+> Online-Spieler, auf das Zuschauen gekürzt. Neu sind auch `spiel-menue.tsx`, `spielkarte.tsx`, `gross.tsx` (Schrift
+> einpassen, Ziffernwalzen), `spalte-offen.tsx`, `feld-name.tsx` und `haken.tsx`; `raum-kopf.tsx` und `welle.ts` sind weg.
+> Nicht im Mock: „Nochmal“ neben „Weiterhören“, „Schließen“ über Songs und QR-Code, ein Handy-Layout für den Tisch und
+> mehrere Gewinner (ihre Karten nebeneinander mit Namen). „Von vorn“ mischt und dreht mit einem Klick, bei Bingo steht
+> statt des Covers die Karte des Gewinners, das Jahrzehnt steht nicht mehr eigens beim Song (alles wie im Mock).
+> Gegenprobe zum Rad: Ohne `overflow: clip` ist `rad.spec.ts` in beiden Größen rot, mit wieder grün.
 
 ### Aufgabe 8: Handy und Online
 

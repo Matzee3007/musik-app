@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { alleSchliessen, Spieler, Tisch } from "./hilfen/raum";
+import { alleSchliessen, raumSchliessen, Spieler, Tisch } from "./hilfen/raum";
 
 test.afterEach(alleSchliessen);
 
@@ -19,6 +19,8 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
       const zahl = await s.abhaken(kategorie);
       if (zahl !== null) zahlen.set(s, zahl);
     }
+    // Mit Bingo weicht der Spielstand der Karte des Gewinners.
+    for (const s of spieler) if (await s.hatBingo()) return;
     for (const s of spieler) await tisch.zeigt(s.name, zahlen.get(s) ?? 0);
   }
 
@@ -87,7 +89,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Bingo am Tisch und auf allen Handys", async () => {
     for (const s of gewinner) {
-      await expect(tisch.bingo()).toContainText(s.name);
+      await expect(tisch.bingo()).toHaveAccessibleName(new RegExp(s.name));
       await expect(
         s.seite.getByRole("heading", { name: "Bingo!", exact: true }),
       ).toBeVisible();
@@ -101,7 +103,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     await expect(
       tisch.seite.getByRole("button", { name: "Nächste Runde" }),
     ).toHaveCount(0);
-    // Mit Bingo ist der Abschnitt der Runde am höchsten: Auch dann passt der Tisch ohne Scrollen auf den Laptop.
+    // Auch mit der Karte des Gewinners passt der Tisch ohne Scrollen auf den Laptop.
     await tisch.seite.setViewportSize({ width: 1280, height: 800 });
     expect(
       await tisch.seite.evaluate(() => document.documentElement.scrollHeight),
@@ -121,8 +123,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     await expect(
       tisch.seite.getByText("Keine Verbindung zum Raum."),
     ).toHaveCount(0);
-    tisch.seite.once("dialog", (dialog) => dialog.accept());
-    await tisch.seite.getByRole("button", { name: "Raum schließen" }).click();
+    await raumSchliessen(tisch.seite);
     for (const s of spieler) {
       await expect(s.seite.getByText("Raum geschlossen")).toBeVisible();
     }

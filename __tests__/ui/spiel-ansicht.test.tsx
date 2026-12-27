@@ -21,7 +21,6 @@ afterEach(() => {
 
 function starten(songs: readonly Song[], zufall: Zufall = () => 0) {
   render(<SpielAnsicht songs={songs} zufall={zufall} />);
-  klick("Spiel starten");
 }
 
 function klick(name: string) {
@@ -39,7 +38,7 @@ function tisch() {
   return within(screen.getByRole("region", { name: "Tisch" }));
 }
 
-test("nach „Spiel starten“ gibt es eine Karte mit 25 freien Feldern und „Rad drehen“", () => {
+test("ein neues Spiel hat eine Karte mit 25 freien Feldern und „Rad drehen“", () => {
   starten(FUENF_SONGS);
   const felder = screen.getAllByRole("button", { name: /^Feld / });
   expect(felder).toHaveLength(25);
@@ -52,28 +51,21 @@ test("nach „Spiel starten“ gibt es eine Karte mit 25 freien Feldern und „R
 test("Rad drehen zeigt Runde und Kategorie, verrät den Song aber nicht", () => {
   starten([bohemian], () => 0);
   drehen("Rad drehen");
-  expect(tisch().getByText("Runde 1")).toBeDefined();
+  expect(screen.getByText("Runde 1")).toBeDefined();
   expect(tisch().getByRole("status").textContent).toBe("Titel");
-  expect(tisch().getByText("Song läuft")).toBeDefined();
   expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
 });
 
-test("vor der Auflösung ist der Song verdeckt, die Spalte nennt die Kategorie", () => {
+test("vor der Auflösung ist der Song verdeckt, die Tafel fragt nach der Kategorie", () => {
   starten([bohemian], () => 0);
   drehen("Rad drehen");
-  expect(tisch().getByText("Titel und Interpret noch verdeckt")).toBeDefined();
-  expect(
-    tisch().getByText(
-      "Alle raten: Titel. Zeig die Lösung, wenn alle so weit sind.",
-    ),
-  ).toBeDefined();
+  expect(tisch().getByText("Wie heißt der Song?")).toBeDefined();
+  expect(document.body.textContent).not.toMatch(/Bohemian Rhapsody|Queen/);
 });
 
 // Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 6.
 const hauptKnoepfe = () =>
-  [...document.querySelectorAll(".haupt-knopf")].map((k) =>
-    k.textContent!.replace("→", ""),
-  );
+  [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent);
 
 test("Hauptknopf heißt je Zustand Rad drehen, Lösung anzeigen, Nächste Runde, genau einer", () => {
   starten(FUENF_SONGS, () => 0);
@@ -86,9 +78,11 @@ test("Hauptknopf heißt je Zustand Rad drehen, Lösung anzeigen, Nächste Runde,
 
 test("der laufende Song steht nicht in der Zeitleiste, bis die Lösung gezeigt ist", () => {
   starten([bohemian], () => 0);
-  const leiste = () =>
-    within(screen.getByRole("region", { name: "Gespielte Songs" }));
   drehen("Rad drehen");
+  klick("Menü");
+  klick("Gespielte Songs");
+  const leiste = () =>
+    within(screen.getByRole("complementary", { name: "Gespielte Songs" }));
   expect(leiste().queryByText("Bohemian Rhapsody")).toBeNull();
   expect(leiste().getByText("Noch kein Song gespielt.")).toBeDefined();
   klick("Lösung anzeigen");
@@ -98,10 +92,14 @@ test("der laufende Song steht nicht in der Zeitleiste, bis die Lösung gezeigt i
 test("Kategorie und „Lösung anzeigen“ erscheinen erst, wenn das Rad steht", () => {
   starten([bohemian], () => 0);
   klick("Rad drehen");
-  expect(tisch().queryByText("Song läuft")).toBeNull();
+  expect(screen.queryByRole("status")).toBeNull();
   expect(screen.queryByRole("button", { name: "Lösung anzeigen" })).toBeNull();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: "Rad dreht sich" })
+      .disabled,
+  ).toBe(true);
   fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
-  expect(tisch().getByText("Song läuft")).toBeDefined();
+  expect(tisch().getByRole("status").textContent).toBe("Titel");
   expect(screen.getByRole("button", { name: "Lösung anzeigen" })).toBeDefined();
 });
 
@@ -112,18 +110,21 @@ test("Lösung anzeigen zeigt die Lösung groß und alle Angaben zum Song", () =>
   expect(
     screen.getByRole("heading", { level: 2, name: "Bohemian Rhapsody" }),
   ).toBeDefined();
-  for (const text of ["Queen", "1975", "1970er"]) {
-    expect(tisch().getByText(text)).toBeDefined();
-  }
-  expect(tisch().getByText("Richtig? Hake ein Feld Titel ab.")).toBeDefined();
+  expect(tisch().getByText(/Queen, 1975/)).toBeDefined();
+  expect(tisch().getByText("Richtig? Hake ein Feld ab.")).toBeDefined();
 });
 
-test("nach der Auflösung startet „Nächste Runde“ Runde 2", () => {
+test("„Nächste Runde“ startet Runde und Drehung mit einem Klick", () => {
   starten(FUENF_SONGS, () => 0);
   drehen("Rad drehen");
   klick("Lösung anzeigen");
-  drehen("Nächste Runde");
-  expect(tisch().getByText("Runde 2")).toBeDefined();
+  const winkel = () =>
+    document.querySelector<HTMLElement>(".scheibe")!.style.transform;
+  const vorher = winkel();
+  klick("Nächste Runde");
+  expect(screen.getByText("Runde 2")).toBeDefined();
+  expect(winkel()).not.toBe(vorher);
+  expect(screen.getByRole("button", { name: "Rad dreht sich" })).toBeDefined();
 });
 
 function aufgeloest() {
@@ -157,11 +158,10 @@ test("ist der Stapel leer, mischt „Von vorn“ neu und die Karte bleibt", () =
   drehen("Rad drehen");
   klick("Lösung anzeigen");
   fireEvent.click(screen.getAllByRole("button", { name: "Feld Titel" })[0]);
-  expect(tisch().getByText("Alle Songs gespielt")).toBeDefined();
+  expect(screen.getByText("Alle Songs gespielt.")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Nächste Runde" })).toBeNull();
-  klick("Von vorn");
-  drehen("Nächste Runde");
-  expect(tisch().getByText("Runde 2")).toBeDefined();
+  drehen("Von vorn");
+  expect(screen.getByText("Runde 2")).toBeDefined();
   expect(
     screen.getAllByRole("button", { name: "Feld Titel", pressed: true }),
   ).toHaveLength(1);
@@ -187,22 +187,12 @@ test("fünf in einer Reihe zeigen Bingo, danach nur noch „Neues Spiel“", () 
   expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
 });
 
-test("mit sofort startet das Spiel ohne eigenen Knopf „Spiel starten“", () => {
-  render(<SpielAnsicht songs={FUENF_SONGS} zufall={() => 0} sofort />);
-  expect(screen.queryByRole("button", { name: "Spiel starten" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
-  expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
-});
-
 test("der Buzzer-Modus hält die Lösung bis zur manuellen Auflösung verborgen", () => {
-  render(
-    <SpielAnsicht songs={[bohemian]} zufall={() => 0} sofort modus="buzzer" />,
-  );
+  render(<SpielAnsicht songs={[bohemian]} zufall={() => 0} modus="buzzer" />);
   drehen("Rad drehen");
-  expect(tisch().getByRole("region", { name: "Runde" }).textContent).toContain(
-    "00:00 / 00:30",
-  );
-  expect(tisch().getByText("Titel und Interpret noch verdeckt")).toBeDefined();
+  expect(
+    tisch().getByText("Wer zuerst am Handy buzzert, antwortet laut."),
+  ).toBeDefined();
   expect(screen.queryByText(/Bohemian Rhapsody|Queen|1975/)).toBeNull();
 
   klick("Lösung anzeigen");

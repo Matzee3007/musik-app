@@ -1657,7 +1657,7 @@ button {
   max-width: 46rem;
 }
 .on .links .lied {
-  width: 17rem;
+  width: 19rem;
 }
 .links .meldung {
   max-width: 40rem;
@@ -2108,5 +2108,391 @@ button {
   /* Nicht „none“: Das Ende dieser Drehung meldet dem Spiel, dass das Rad steht. */
   .scheibe.scheibe {
     transition: transform 1ms linear !important;
+  }
+}
+
+/* ---------- Tisch im Spiel (Zusatz-Mock) ---------- */
+.schirm {
+  pointer-events: none;
+}
+.rolle {
+  margin-left: 1.25rem;
+  color: var(--neben);
+}
+.lage.drehen .rad {
+  width: min(97cqh, 97cqw);
+  flex: none;
+}
+/* Das Rad füllt die Höhe der Tafel. Seine Bilder ragen beim Drehen darüber hinaus, das darf nie scrollen. */
+.spiel {
+  overflow: clip;
+}
+.links > .gleich {
+  max-width: none;
+}
+.on .links {
+  gap: 1.25rem;
+}
+.lage .meldung {
+  width: fit-content;
+  margin-top: 1.25rem;
+}
+.spiel :is(.raten, .loesung) {
+  animation: ein 0.3s ease-out both;
+}
+@keyframes ein {
+  from {
+    opacity: 0;
+  }
+}
+.buzz .zeile {
+  font-size: 2.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-top: 0.75rem;
+}
+.buzz .zeile + p:not(.meldung) {
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  margin-top: 0.5rem;
+}
+.paar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.paar .neben {
+  height: 4.5rem;
+  font-size: 1.625rem;
+  padding: 0;
+}
+.song > p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.song b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+img.cover {
+  object-fit: cover;
+}
+.song .pruefen {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  font-size: 1.25rem;
+  margin-left: auto;
+}
+.unsicher {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.unsicher svg {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.pruefen form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+.pruefen input {
+  width: 6.5rem;
+  height: 3.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 0.125rem var(--rand);
+  padding: 0 0 0 0.875rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  appearance: textfield;
+}
+.pruefen .neben {
+  height: 3.25rem;
+  padding: 0 1.125rem;
+}
+.dauer {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.5fr;
+  gap: 0.25rem;
+}
+.dauer label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border-radius: 0.25rem;
+  background: var(--kante);
+  color: var(--neben);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dauer input {
+  position: absolute;
+  opacity: 0;
+}
+.dauer label:has(:checked) {
+  background: var(--hell);
+  color: var(--tinte);
+}
+.auf > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3rem;
+}
+.auf .klein {
+  margin-right: -1rem;
+}
+.stand.auf ol {
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rand) transparent;
+}
+.stand.auf li {
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  align-items: start;
+}
+.auf time {
+  color: var(--neben);
+  padding-top: 0.1875rem;
+}
+.stand.auf li div b {
+  font-size: 1.3125rem;
+}
+.stand.auf li small {
+  font-weight: 500;
+}
+.auf li .kate {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  color: var(--neben);
+}
+.auf .kate i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.125rem;
+}
+.grossqr {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.grossqr .qr {
+  width: min(100%, 23.5rem, 100dvh - 24rem);
+  height: auto;
+  aspect-ratio: 1;
+}
+.grossqr p {
+  font-size: 1.375rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+/* Mehr als acht Spieler: Die Liste scrollt, statt die Zeilen ineinanderzuschieben. */
+.stand.acht ol {
+  grid-auto-rows: minmax(2.75rem, 1fr);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rand) transparent;
+}
+:is(.stand, .reihe) li[aria-disabled] {
+  opacity: 0.5;
+}
+.stift {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: 0.25rem;
+  vertical-align: -0.125rem;
+}
+/* Mehrere Gewinner: ihre Karten nebeneinander, so groß, dass alle Zeilen zwischen Kopf und Fuß passen. */
+.siegkarten {
+  grid-column: 7/13;
+  align-self: center;
+  justify-self: end;
+  display: grid;
+  grid-template-columns: repeat(var(--spalten), auto);
+  gap: 1rem 1.5rem;
+}
+.siegkarten .siegkarte {
+  height: auto;
+  width: min(
+    (50vw - 6rem) / var(--spalten),
+    (100dvh - 12rem) / var(--zeilen) - 3.5rem
+  );
+  gap: 0.25rem;
+}
+.siegkarten .zelle {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.siegkarten figcaption {
+  margin-top: 0.5rem;
+  font-size: 1.375rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+.sieg .wer.viele {
+  font-size: min(3.5rem, 10cqh);
+}
+@media (max-height: 740px) and (min-width: 901px) {
+  .buzz .zeile {
+    font-size: 2rem;
+  }
+  .buzz .zeile + p:not(.meldung) {
+    font-size: 1.375rem;
+  }
+  .lage .meldung {
+    margin-top: 0.75rem;
+  }
+}
+/* Schmal (Tisch am Handy): Tafel oben, darunter die Spalte, die Hauptaktion bleibt unten stehen. */
+@media (max-width: 900px) {
+  .seite:not(.an) {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: clip;
+    padding: 0 1.25rem;
+    grid-template-rows: auto 1fr auto;
+  }
+  .seite:not(.an) .raster {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .seite:not(.an) .kopf {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+  }
+  .seite:not(.an) .marke,
+  .rolle {
+    display: none;
+  }
+  .seite:not(.an) :is(.rechts, .stand, .eigene, .aktion) {
+    padding-left: 0;
+  }
+  /* Über dem Schatten der Tafel. */
+  .seite:not(.an) :is(.stand, .eigene) {
+    position: relative;
+  }
+  .seite:not(.an) .buehne {
+    flex: none;
+    height: 22rem;
+  }
+  .seite:not(.an) .lage:not(.drehen) {
+    padding: 1.25rem;
+  }
+  .seite:not(.an) .loesung .kat {
+    margin-top: 0;
+    font-size: 2.25rem;
+  }
+  .seite:not(.an) .raten p:not(.gross) {
+    font-size: 1.5rem;
+  }
+  .seite:not(.an) .song {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 1.125rem;
+    margin-top: 0.75rem;
+  }
+  .seite:not(.an) .song > p {
+    flex: 1;
+  }
+  .seite:not(.an) .song b {
+    font-size: 1.375rem;
+  }
+  .seite:not(.an) .cover {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .seite:not(.an) .tu {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+  }
+  .seite:not(.an) .buzz .zeile {
+    font-size: 1.5rem;
+  }
+  .seite:not(.an) .notizen {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stand li {
+    min-height: 5.5rem;
+  }
+  .stand.acht li,
+  .stand.auf li {
+    min-height: 3.5rem;
+  }
+  .sieg h1 {
+    font-size: 6rem;
+  }
+  .sieg .wer {
+    font-size: 3rem;
+  }
+  .siegkarten {
+    justify-self: auto;
+    align-self: auto;
+  }
+  .siegkarten .siegkarte {
+    width: calc((100vw - 5.5rem) / var(--spalten));
+  }
+  .siegkarte {
+    justify-self: stretch;
+    align-self: stretch;
+    height: auto;
+  }
+  main > .siegkarte {
+    width: 100%;
+  }
+  main > .siegkarte .zelle,
+  main > .siegkarte .treffer {
+    font-size: 0.875rem;
+  }
+  .seite:not(.an) .fuss {
+    position: sticky;
+    bottom: 0;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 0 -1.25rem;
+    padding: 0.875rem 1.25rem 1.25rem;
+    background: var(--grund);
+  }
+  .seite:not(.an) .links {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 1.0625rem;
+  }
+  .seite:not(.an) .lied {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spiel :is(.raten, .loesung) {
+    animation: none;
   }
 }

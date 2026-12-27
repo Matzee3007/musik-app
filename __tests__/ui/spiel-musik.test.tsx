@@ -47,7 +47,6 @@ function starten() {
     <SpielAnsicht
       songs={SONGS}
       zufall={() => 0}
-      sofort
       abspieler={abspieler as unknown as Abspieler}
     />,
   );
@@ -58,12 +57,12 @@ function ersterSong() {
   return vi.mocked(abspieler.abspielen).mock.calls[0][0];
 }
 
-test("steht das Rad, läuft der Song und die Musikspur", () => {
+test("steht das Rad, läuft der Song mit seiner Zeit", () => {
   starten();
   expect(abspieler.abspielen).toHaveBeenCalledTimes(1);
   expect(SONGS.map((s) => s.id)).toContain(ersterSong());
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
-  expect(screen.queryByText("Song läuft")).toBeNull();
+  expect(screen.getByText("Song läuft")).toBeDefined();
+  expect(screen.getByText("0:00 von 0:30")).toBeDefined();
 });
 
 async function vergehen(ms: number) {
@@ -76,11 +75,11 @@ test("nach 30 Sekunden pausiert der Song, Weiterhören läuft ohne neues Ende", 
   expect(abspieler.pausieren).not.toHaveBeenCalled();
   await vergehen(1);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("img", { name: "Musikspur steht" })).toBeDefined();
+  expect(screen.getByText("Song beendet")).toBeDefined();
   expect(screen.getByRole("button", { name: "Nochmal" })).toBeDefined();
   klick("Weiterhören");
   expect(abspieler.fortsetzen).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Weiterhören" })).toBeNull();
   await vergehen(120_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
@@ -91,7 +90,7 @@ test("Nochmal spielt den Ausschnitt von vorn mit neuem Ende", async () => {
   await vergehen(30_000);
   klick("Nochmal");
   expect(abspieler.vonVorn).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
   await vergehen(29_999);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
   await vergehen(1);
@@ -100,9 +99,9 @@ test("Nochmal spielt den Ausschnitt von vorn mit neuem Ende", async () => {
 });
 
 function ausschnittWaehlen(wert: string) {
-  fireEvent.change(screen.getByRole("combobox", { name: "Ausschnitt" }), {
-    target: { value: wert },
-  });
+  klick("Menü");
+  fireEvent.click(screen.getByRole("radio", { name: wert }));
+  klick("Menü");
 }
 
 function naechsteRunde() {
@@ -112,11 +111,13 @@ function naechsteRunde() {
 
 test("eine neue Länge gilt erst ab dem nächsten Song", async () => {
   starten();
+  klick("Menü");
   expect(
-    (screen.getByRole("combobox", { name: "Ausschnitt" }) as HTMLSelectElement)
-      .value,
-  ).toBe("30");
-  ausschnittWaehlen("15");
+    screen.getByRole<HTMLInputElement>("radio", { name: "30 Sekunden" })
+      .checked,
+  ).toBe(true);
+  klick("Menü");
+  ausschnittWaehlen("15 Sekunden");
   await vergehen(15_000);
   expect(abspieler.pausieren).not.toHaveBeenCalled();
   await vergehen(15_000);
@@ -135,7 +136,7 @@ test("die nächste Runde vor Ende des Ausschnitts hält den neuen Song nicht an"
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
   await vergehen(15_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
   await vergehen(15_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
 });
@@ -145,15 +146,14 @@ test("ganzer Song: keine Pause", async () => {
     <SpielAnsicht
       songs={SONGS}
       zufall={() => 0}
-      sofort
       abspieler={abspieler as unknown as Abspieler}
     />,
   );
-  ausschnittWaehlen("ganz");
+  ausschnittWaehlen("ganzer Song");
   drehen("Rad drehen");
   await vergehen(600_000);
   expect(abspieler.pausieren).not.toHaveBeenCalled();
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
 });
 
 // Mit Zufall 0,999 ist die letzte Zeile der Karte (Felder 20 bis 24) ganz „Jahr ±3“,
@@ -163,7 +163,6 @@ function bisZumBingo() {
     <SpielAnsicht
       songs={SONGLISTE.slice(0, 5)}
       zufall={() => 0.999}
-      sofort
       abspieler={abspieler as unknown as Abspieler}
     />,
   );
@@ -187,11 +186,12 @@ test("Bingo hält die Musik an", () => {
 });
 
 test("ohne Abspieler bleibt alles wie in der Demo", () => {
-  render(<SpielAnsicht songs={SONGS} zufall={() => 0} sofort />);
+  render(<SpielAnsicht songs={SONGS} zufall={() => 0} />);
   drehen("Rad drehen");
-  expect(screen.getByText("Song läuft")).toBeDefined();
-  expect(screen.queryByRole("combobox", { name: "Ausschnitt" })).toBeNull();
-  expect(screen.queryByRole("img", { name: /Musikspur/ })).toBeNull();
+  expect(screen.getByText("Demo ohne Musik")).toBeDefined();
+  expect(screen.queryByText(/^Song /)).toBeNull();
+  klick("Menü");
+  expect(screen.queryByRole("radio")).toBeNull();
 });
 
 test("Lösung anzeigen stoppt den Song, Weiterhören in der Auflösung spielt ohne Ende weiter", async () => {
@@ -215,7 +215,7 @@ test("ist der Ausschnitt schon vorbei, pausiert die Lösung nicht doppelt", asyn
 });
 
 test("in der Demo gibt es in der Auflösung kein Weiterhören", () => {
-  render(<SpielAnsicht songs={SONGS} zufall={() => 0} sofort />);
+  render(<SpielAnsicht songs={SONGS} zufall={() => 0} />);
   drehen("Rad drehen");
   klick("Lösung anzeigen");
   expect(screen.queryByRole("button", { name: "Weiterhören" })).toBeNull();
@@ -237,15 +237,16 @@ test("ist Spotify nicht erreichbar, steht die Musik mit Meldung und Nochmal star
   abspieler.abspielen.mockRejectedValueOnce(new TypeError("Failed to fetch"));
   starten();
   await vergehen(0);
+  // Die Meldung steht statt der Songzeile da.
   expect(screen.getByRole("alert").textContent).toBe("Spotify reagiert nicht.");
-  expect(screen.getByRole("img", { name: "Musikspur steht" })).toBeDefined();
+  expect(screen.queryByText("Song läuft")).toBeNull();
   expect(screen.queryByRole("button", { name: "Weiterhören" })).toBeNull();
   klick("Nochmal");
   await vergehen(0);
   expect(abspieler.abspielen).toHaveBeenCalledTimes(2);
   expect(abspieler.vonVorn).not.toHaveBeenCalled();
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
 });
 
 test("scheitert das Pausieren am Ende des Ausschnitts, bleiben Nochmal und Weiterhören", async () => {
@@ -293,7 +294,7 @@ test("ein später Fehler eines älteren Befehls trifft den neuen Song nicht", as
   naechsteRunde();
   await act(async () => pauseScheitert(new TypeError("Failed to fetch")));
   expect(screen.queryByRole("alert")).toBeNull();
-  expect(screen.getByRole("img", { name: "Musikspur läuft" })).toBeDefined();
+  expect(screen.getByText("Song läuft")).toBeDefined();
   await vergehen(30_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
 });
@@ -340,13 +341,13 @@ test("beim Drehen verschwindet die Meldung, ein später Fehler der alten Runde e
 
 test("Anhalten pausiert den Song, Weiterhören setzt ihn fort", async () => {
   starten();
-  klick("Anhalten");
+  klick("Pause");
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("img", { name: "Musikspur steht" })).toBeDefined();
-  expect(screen.queryByRole("button", { name: "Anhalten" })).toBeNull();
+  expect(screen.getByText("Song angehalten")).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
   klick("Weiterhören");
   expect(abspieler.fortsetzen).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("button", { name: "Anhalten" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Pause" })).toBeDefined();
   // Das Ende des Ausschnitts ist mit dem Anhalten weg, es pausiert nicht noch einmal.
   await vergehen(60_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
@@ -355,9 +356,9 @@ test("Anhalten pausiert den Song, Weiterhören setzt ihn fort", async () => {
 test("nach der Auflösung lässt sich der weiterlaufende Song anhalten", () => {
   starten();
   klick("Lösung anzeigen");
-  expect(screen.queryByRole("button", { name: "Anhalten" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
   klick("Weiterhören");
-  klick("Anhalten");
+  klick("Pause");
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);
   expect(screen.getByRole("button", { name: "Weiterhören" })).toBeDefined();
 });
@@ -369,7 +370,7 @@ test("Anhalten, während der Song noch startet, pausiert nach dem Start noch ein
     () => new Promise<void>((fertig) => (gestartet = fertig)),
   );
   starten();
-  klick("Anhalten");
+  klick("Pause");
   expect(abspieler.pausieren).toHaveBeenCalledTimes(1);
   await act(async () => gestartet());
   expect(abspieler.pausieren).toHaveBeenCalledTimes(2);

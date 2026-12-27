@@ -7,7 +7,7 @@ import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
 import KarteAnsicht from "@/app/ui/karte-ansicht";
 import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
 import Notizflaeche from "@/app/ui/notizflaeche";
-import Tisch from "@/app/ui/tisch";
+import ZuschauerTisch from "@/app/ui/zuschauer-tisch";
 import TonEmpfang from "@/app/ui/ton-empfang";
 import { bingoLinie } from "@/lib/bingo";
 import type { BuzzerStand } from "@/lib/buzzer";
@@ -402,17 +402,10 @@ export default function HandySpiel({
         karte &&
         (online ? (
           <div className="grid w-full max-w-5xl gap-8 md:grid-cols-2">
-            <Tisch
-              zuschauer
+            <ZuschauerTisch
               runde={rundeAusStand(stand)}
-              buzzer={stand.buzzer}
-              stapelLeer={false}
-              bingo={stand.bingo.length > 0}
+              buzzer={stand.buzzer ?? null}
               gewinner={stand.bingo}
-              onRadDrehen={() => {}}
-              onLoesungAnzeigen={() => {}}
-              onVonVorn={() => {}}
-              onNeuesSpiel={() => {}}
               notizen={notizenTeilen ? notizenDerRunde : undefined}
             />
             <div className="flex flex-col items-center gap-4">

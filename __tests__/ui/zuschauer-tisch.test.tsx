@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import Tisch from "@/app/ui/tisch";
+import ZuschauerTisch from "@/app/ui/zuschauer-tisch";
 import { rundeAusStand, type TischStand } from "@/lib/raum/stand";
 import type { Runde } from "@/lib/spiel";
 
@@ -22,18 +22,7 @@ const aufgeloest: TischStand = {
 };
 
 function tisch(runde: Runde | null) {
-  return (
-    <Tisch
-      zuschauer
-      runde={runde}
-      stapelLeer={false}
-      bingo={false}
-      onRadDrehen={() => {}}
-      onLoesungAnzeigen={() => {}}
-      onVonVorn={() => {}}
-      onNeuesSpiel={() => {}}
-    />
-  );
+  return <ZuschauerTisch runde={runde} buzzer={null} gewinner={[]} />;
 }
 
 // Zeigt den Tisch eines Spielers im Online-Raum, neu() zeigt ihn mit einem neuen Stand.

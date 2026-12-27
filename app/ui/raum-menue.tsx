@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Menü oben rechts auf der Raum-Seite. Ein Eintrag fehlt, wenn es seine Aktion hier nicht gibt.
-export default function RaumMenue({
-  onAbmelden,
-  onSchliessen,
+// Menü oben rechts: öffnen, schließen mit Escape oder einem Klick daneben. waehlen() schließt es vor der Aktion.
+export function Menue({
+  code,
+  children,
 }: {
-  onAbmelden?: () => void;
-  onSchliessen?: () => void;
+  // Im Spiel steht der Raum-Code neben dem Knopf.
+  code?: string;
+  children: (waehlen: (aktion: () => void) => () => void) => React.ReactNode;
 }) {
   const [offen, setOffen] = useState(false);
   const huelle = useRef<HTMLDivElement>(null);
@@ -36,6 +37,11 @@ export default function RaumMenue({
 
   return (
     <div className="rechts" ref={huelle}>
+      {code && (
+        <p>
+          Raum <b className="d">{code}</b>
+        </p>
+      )}
       <button
         type="button"
         className="klein"
@@ -44,8 +50,23 @@ export default function RaumMenue({
       >
         Menü
       </button>
-      {offen && (
-        <div className="menue">
+      {offen && <div className="menue">{children(waehlen)}</div>}
+    </div>
+  );
+}
+
+// Auf der Raum-Seite. Ein Eintrag fehlt, wenn es seine Aktion hier nicht gibt.
+export default function RaumMenue({
+  onAbmelden,
+  onSchliessen,
+}: {
+  onAbmelden?: () => void;
+  onSchliessen?: () => void;
+}) {
+  return (
+    <Menue>
+      {(waehlen) => (
+        <>
           {onAbmelden && (
             <>
               <button
@@ -72,8 +93,8 @@ export default function RaumMenue({
               Raum schließen
             </button>
           )}
-        </div>
+        </>
       )}
-    </div>
+    </Menue>
   );
 }

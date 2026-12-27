@@ -22,58 +22,232 @@ test("Grund, Text und Schrift der Spielshow", async ({ page }) => {
   );
 });
 
-test("Tisch passt im Spiel ohne Scrollen auf den Laptop", async ({
+// Startseite, Modus, Ort, Lobby und Playlist (Plan 2026-12-21-redesign-plattenseite). Spotify ist nachgebaut, damit
+// die Playlists ohne echte Anmeldung erscheinen.
+const playlists = [
+  "80er Party",
+  "Indie Abend mit einem ziemlich langen Namen für die Kachel im Raster",
+  "Rock Hymnen",
+].map((name, i) => ({
+  id: `p${i}`,
+  name,
+  owner: { id: "dj" },
+  items: { total: 30 },
+  images: null,
+}));
+
+// Player von Spotify ohne Ton: meldet sich bereit und nimmt jeden Befehl an.
+const SDK = `window.Spotify = { Player: class {
+  addListener(ereignis, hoerer) { if (ereignis === "ready") this.bereit = hoerer; return true; }
+  async connect() { setTimeout(() => this.bereit({ device_id: "g1" })); return true; }
+  disconnect() {}
+  async activateElement() {} async pause() {} async resume() {} async seek() {}
+} };
+window.onSpotifyWebPlaybackSDKReady();`;
+
+// Mit song hat jede Playlist fünf Songs mit diesen Angaben, und der Player ist nachgebaut.
+async function spotifyNachbauen(
+  seite: Page,
+  song?: { titel: string; jahr: number },
+) {
+  await seite.route("https://api.spotify.com/v1/**", (r) =>
+    r.fulfill({ status: 204, body: "" }),
+  );
+  await seite.route("https://api.spotify.com/v1/me", (r) =>
+    r.fulfill({ json: { id: "dj" } }),
+  );
+  await seite.route("https://api.spotify.com/v1/me/playlists**", (r) =>
+    r.fulfill({ json: { items: playlists, next: null } }),
+  );
+  await seite.addInitScript(() =>
+    localStorage.setItem(
+      "musik-app:spotify-token",
+      JSON.stringify({
+        accessToken: "a1",
+        refreshToken: "r1",
+        ablauf: Date.now() + 3_600_000,
+      }),
+    ),
+  );
+  if (!song) return;
+  await seite.route("https://api.spotify.com/v1/playlists/**", (r) =>
+    r.fulfill({
+      json: {
+        next: null,
+        items: [0, 1, 2, 3, 4].map((i) => ({
+          is_local: false,
+          item: {
+            type: "track",
+            id: `t${i}`,
+            name: song.titel,
+            artists: [{ name: "Interpret" }],
+            album: { release_date: String(song.jahr), images: [] },
+            external_ids: { isrc: `GBUM7102900${i}` },
+          },
+        })),
+      },
+    }),
+  );
+  await seite.route("**/api/erscheinungsjahr**", (r) =>
+    r.fulfill({ json: { jahre: {} } }),
+  );
+  await seite.route("https://sdk.scdn.co/**", (r) =>
+    r.fulfill({ contentType: "text/javascript", body: SDK }),
+  );
+}
+
+// Der Tisch im Spiel (ADR 0019): MacBook, 16:9-Monitor und kleiner Laptop, in jedem Zustand ohne Scrollen.
+async function passtOhneScrollen(seite: Page) {
+  const fenster = seite.viewportSize()!;
+  const [breite, hoch] = await seite.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.documentElement.scrollHeight,
+  ]);
+  expect(breite).toBeLessThanOrEqual(fenster.width);
+  expect(hoch).toBeLessThanOrEqual(fenster.height);
+}
+
+for (const [width, height] of [
+  [1280, 720],
+  [1280, 800],
+  [1512, 830],
+  [2560, 1300],
+]) {
+  test(`Tisch passt im Spiel bei ${width}×${height} ohne Scrollen, die Tafel bleibt gleich groß`, async ({
+    browser,
+  }) => {
+    const tisch = await Tisch.eroeffnen(browser);
+    const seite = tisch.seite;
+    await seite.setViewportSize({ width, height });
+    await tisch.demoStarten();
+    const tafeln = new Set<string>();
+    const pruefen = async () => {
+      await passtOhneScrollen(seite);
+      const tafel = seite.getByRole("region", { name: "Tisch" });
+      tafeln.add(JSON.stringify(await tafel.boundingBox()));
+    };
+    await seite.getByRole("button", { name: "Rad drehen" }).waitFor();
+    await pruefen();
+    await seite.getByRole("button", { name: "Rad drehen" }).click();
+    await pruefen();
+    const loesung = seite.getByRole("button", { name: "Lösung anzeigen" });
+    await loesung.waitFor({ timeout: 15_000 });
+    await pruefen();
+    await loesung.click();
+    await seite.getByRole("button", { name: "Nächste Runde" }).waitFor();
+    await pruefen();
+    expect(tafeln.size).toBe(1);
+  });
+}
+
+// Zufall fest: 0,999 dreht immer „Jahr ±3“, 0 immer „Titel“. Die Demo-Songs bekommen den längsten Fall vom nachgebauten
+// Spotify, damit die Tafel ihn wirklich einpassen muss.
+const TITEL_40 = "Donaudampfschifffahrt im Winter vor Wien";
+for (const [zufall, erwartet] of [
+  [0.999, "1992 bis 1998"],
+  [0, TITEL_40],
+] as const) {
+  for (const [width, height] of [
+    [1280, 800],
+    [1512, 830],
+    [2560, 1300],
+  ]) {
+    test(`Lösung „${erwartet}“ ganz lesbar bei ${width}×${height}`, async ({
+      browser,
+    }) => {
+      const kontext = await browser.newContext({ viewport: { width, height } });
+      const seite = await kontext.newPage();
+      await spotifyNachbauen(seite, { titel: TITEL_40, jahr: 1995 });
+      await seite.goto("/");
+      await seite.getByRole("button", { name: "Raum eröffnen" }).click();
+      await seite.getByText("Rock Hymnen").click();
+      // Vor dem Start: Das Spiel merkt sich den Zufall.
+      await seite.evaluate((z) => void (Math.random = () => z), zufall);
+      await seite.getByRole("button", { name: "Spiel starten" }).click();
+      await seite.getByRole("button", { name: "Rad drehen" }).click();
+      await seite
+        .getByRole("button", { name: "Lösung anzeigen" })
+        .click({ timeout: 15_000 });
+      const loesung = seite.getByRole("heading", { name: erwartet });
+      await loesung.waitFor();
+      await seite.evaluate(() => document.fonts.ready);
+      const lage = await loesung.evaluate((e) => {
+        const tafel = e.closest(".buehne")!.getBoundingClientRect();
+        const r = e.getBoundingClientRect();
+        return {
+          ueber: e.scrollWidth - e.clientWidth,
+          rechts: tafel.right - r.right,
+          // Auch Song und Hinweis unter der Lösung liegen noch auf der Tafel.
+          unten: tafel.bottom - e.parentElement!.getBoundingClientRect().bottom,
+          oben:
+            r.top -
+            e.closest(".lage")!.querySelector(".kat")!.getBoundingClientRect()
+              .bottom,
+          schrift: parseFloat(getComputedStyle(e).fontSize),
+        };
+      });
+      expect(lage.ueber).toBeLessThanOrEqual(0);
+      expect(lage.rechts).toBeGreaterThan(0);
+      expect(lage.unten).toBeGreaterThan(0);
+      expect(lage.oben).toBeGreaterThanOrEqual(0);
+      // Vom Sofa aus lesbar.
+      expect(lage.schrift).toBeGreaterThanOrEqual(48);
+      await passtOhneScrollen(seite);
+      await kontext.close();
+    });
+  }
+}
+
+test("acht Spieler passen bei 1280×720 ohne Scrollen auf den Tisch", async ({
   browser,
 }) => {
   const tisch = await Tisch.eroeffnen(browser);
-  const seite = tisch.seite;
-  await seite.setViewportSize({ width: 1280, height: 800 });
-  await Spieler.beitreten(browser, tisch.code, "Anna");
+  await tisch.seite.setViewportSize({ width: 1280, height: 720 });
+  const namen = ["Anna", "Ben", "Cem", "Dora", "Emil", "Fee", "Gus", "Hanna"];
+  for (const name of namen) await Spieler.beitreten(browser, tisch.code, name);
   await tisch.demoStarten();
-  await seite.getByRole("button", { name: "Rad drehen" }).click();
-  // Das Rad dreht 4 Sekunden, erst dann erscheint der Knopf.
-  const loesung = seite.getByRole("button", { name: "Lösung anzeigen" });
-  await loesung.waitFor({ timeout: 15_000 });
-  expect(await hoehe(seite)).toBeLessThanOrEqual(800);
-  // Das Rad ist der Blickfang: groß, aber ohne seitliches Scrollen. Gemessen am Behälter, denn das Rad selbst ist
-  // gedreht und sein Rahmen damit größer als die Scheibe.
-  const rad = await seite
-    .getByRole("img", { name: "Rad" })
-    .locator("..")
-    .boundingBox();
-  // Mit der Aktionsspalte etwa 400 px wie im Mock (Entscheidung vom 2026-12-22, Plan Aufgabe 6).
-  expect(rad!.width).toBeGreaterThanOrEqual(380);
+  for (const name of namen) await tisch.zeigt(name, 0);
+  await passtOhneScrollen(tisch.seite);
+  const liste = tisch.seite.getByLabel("Spielstand").getByRole("list");
   expect(
-    await seite.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(1280);
-  await loesung.click();
-  await seite.getByRole("button", { name: "Nächste Runde" }).waitFor();
-  expect(await hoehe(seite)).toBeLessThanOrEqual(800);
+    await liste.evaluate((e) => e.scrollHeight - e.clientHeight),
+  ).toBeLessThanOrEqual(0);
+  for (const name of namen)
+    await expect(tisch.spieler(name)).toBeInViewport({ ratio: 1 });
 });
 
-test("Abschnitt zur Runde bleibt in jedem Zustand gleich groß", async ({
+// Fester Zufall: Alle bekommen dieselbe Karte, das Rad steht immer auf „Jahr ±3“, nach fünf Runden haben alle Bingo.
+test("drei Gewinner: alle Karten ganz sichtbar über dem Knopf", async ({
   browser,
 }) => {
+  test.setTimeout(90_000);
+  const fest = () => void (Math.random = () => 0.999);
   const tisch = await Tisch.eroeffnen(browser);
-  const seite = tisch.seite;
-  await seite.setViewportSize({ width: 1280, height: 800 });
-  await Spieler.beitreten(browser, tisch.code, "Anna");
+  await tisch.seite.setViewportSize({ width: 1280, height: 720 });
+  const spieler: Spieler[] = [];
+  for (const name of ["Anna", "Ben", "Cem"]) {
+    const s = await Spieler.beitreten(browser, tisch.code, name);
+    await s.seite.evaluate(fest);
+    spieler.push(s);
+  }
+  await tisch.seite.evaluate(fest);
   await tisch.demoStarten();
-  const runde = seite.getByRole("region", { name: "Runde" });
-  const groesse = async () => {
-    const box = (await runde.boundingBox())!;
-    return `${Math.round(box.width)}×${Math.round(box.height)}`;
-  };
-  const groessen = [await groesse()];
-  await seite.getByRole("button", { name: "Rad drehen" }).click();
-  groessen.push(await groesse());
-  const loesung = seite.getByRole("button", { name: "Lösung anzeigen" });
-  await loesung.waitFor({ timeout: 15_000 });
-  groessen.push(await groesse());
-  await loesung.click();
-  await seite.getByRole("button", { name: "Nächste Runde" }).waitFor();
-  groessen.push(await groesse());
-  expect(new Set(groessen).size).toBe(1);
+  for (let runde = 0; runde < 5; runde++) {
+    const kategorie = await tisch.drehen();
+    await Promise.all(spieler.map((s) => s.abhaken(kategorie)));
+  }
+  await tisch.bingo().waitFor();
+  const knopf = (await tisch.seite
+    .getByRole("button", { name: "Neues Spiel" })
+    .boundingBox())!;
+  for (const { name } of spieler) {
+    const karte = tisch.seite.getByRole("img", { name: `Karte von ${name}` });
+    const box = (await karte.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(knopf.y);
+    expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
+    expect(box.width).toBeGreaterThanOrEqual(150);
+  }
+  await passtOhneScrollen(tisch.seite);
 });
 
 test("Tisch scrollt am Handy nicht seitlich", async ({ browser }) => {
@@ -136,20 +310,6 @@ for (const [breite, hoch] of [
   });
 }
 
-// Startseite, Modus, Ort, Lobby und Playlist (Plan 2026-12-21-redesign-plattenseite). Spotify ist nachgebaut, damit
-// die Playlists ohne echte Anmeldung erscheinen.
-const playlists = [
-  "80er Party",
-  "Indie Abend mit einem ziemlich langen Namen für die Kachel im Raster",
-  "Rock Hymnen",
-].map((name, i) => ({
-  id: `p${i}`,
-  name,
-  owner: { id: "dj" },
-  items: { total: 30 },
-  images: null,
-}));
-
 for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
@@ -161,22 +321,7 @@ for (const [breite, hoch] of [
       viewport: { width: breite, height: hoch },
     });
     const seite = await kontext.newPage();
-    await seite.route("https://api.spotify.com/v1/me", (r) =>
-      r.fulfill({ json: { id: "dj" } }),
-    );
-    await seite.route("https://api.spotify.com/v1/me/playlists**", (r) =>
-      r.fulfill({ json: { items: playlists, next: null } }),
-    );
-    await seite.addInitScript(() =>
-      localStorage.setItem(
-        "musik-app:spotify-token",
-        JSON.stringify({
-          accessToken: "a1",
-          refreshToken: "r1",
-          ablauf: Date.now() + 3_600_000,
-        }),
-      ),
-    );
+    await spotifyNachbauen(seite);
     const breiteDerSeite = () =>
       seite.evaluate(() => document.documentElement.scrollWidth);
     // Jeder Screen hat genau eine Hauptaktion (Plan 2026-12-22-redesign-aktionsspalte).
@@ -278,9 +423,7 @@ for (const [breite, hoch] of [
     await seite.getByRole("button", { name: "Rad drehen" }).waitFor();
     expect(await hauptKnoepfe()).toBe(1);
     // Auch im Spiel nennt die Kopfzeile den Raum, Nachzügler finden den Code ohne Aufklappen.
-    await expect(seite.locator("header")).toContainText(
-      /Raum [A-Z]{4} · Klassisch · Am Tisch/,
-    );
+    await expect(seite.locator("header")).toContainText(/Raum [A-Z]{4}/);
     await kontext.close();
   });
 }

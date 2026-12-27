@@ -1,3 +1,4 @@
+import Haken from "@/app/ui/haken";
 import type { Playlist } from "@/lib/spotify/playlists";
 
 // Was gespielt wird: eine Playlist, die Demo oder noch nichts.
@@ -23,15 +24,7 @@ function Zeile({
       <span>
         <b>{name}</b> <small>{zusatz}</small>
       </span>
-      <svg
-        viewBox="0 0 28 22"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4"
-        aria-hidden
-      >
-        <path d="M3 11l8 8L25 3" />
-      </svg>
+      <Haken />
     </label>
   );
 }

@@ -35,11 +35,10 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
   });
 
   // Beide sehen dieselbe Lösung.
-  // Im Abschnitt „Runde“: Am Tisch des DJs ist „Was jetzt?“ ebenfalls eine Überschrift.
   const loesung = (await dj.seite
-    .getByRole("region", { name: "Runde" })
+    .getByRole("region", { name: "Tisch" })
     .getByRole("heading", { level: 2 })
-    .textContent())!;
+    .getAttribute("aria-label"))!;
   await expect(
     anna.seite
       .getByRole("region", { name: "Runde" })
@@ -77,9 +76,7 @@ test("Online-Raum: Notizen erst in der Auflösung", async ({ browser }) => {
     anna.seite.getByRole("textbox", { name: "Notizen" }),
   ).toBeVisible();
   await anna.notieren("Queen-Notiz");
-  await dj.seite
-    .getByRole("textbox", { name: "Notizen" })
-    .fill("Bohemian-Notiz");
+  await dj.seite.getByRole("textbox", { name: "Notiz" }).fill("Bohemian-Notiz");
 
   await dj.zeigtNotiert("Anna", true);
   await dj.zeigtNotiert("Ben", false);

@@ -2,12 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Inhalt, Rahmen } from "@/app/ui/aktionsspalte";
 import DjName from "@/app/ui/dj-name";
 import Fuss, { HauptAktion } from "@/app/ui/fuss";
 import Meldung from "@/app/ui/meldung";
 import PlaylistAuswahl, { type Wahl } from "@/app/ui/playlist-auswahl";
-import RaumKopf from "@/app/ui/raum-kopf";
 import RaumMenue from "@/app/ui/raum-menue";
 import RaumSeite from "@/app/ui/raum-seite";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
@@ -44,7 +42,6 @@ import {
   gueltigesToken,
 } from "@/lib/spotify/sitzung";
 import { darfPlaylistAnlegen, type Token } from "@/lib/spotify/token";
-import type { SpielModus } from "@/lib/spiel";
 import type { Song } from "@/lib/song";
 import { SONGLISTE } from "@/lib/songliste";
 import { supabaseKonfiguriert } from "@/lib/supabase";
@@ -55,11 +52,6 @@ const UNERREICHBAR =
   "Spotify ist gerade nicht erreichbar. Verbindung prüfen und die Seite neu laden.";
 const OHNE_CLIENT_ID =
   "Spotify ist hier nicht eingerichtet, nur die Demo. Lokal: NEXT_PUBLIC_SPOTIFY_CLIENT_ID in .env.local eintragen.";
-
-const MODUS_NAME: Record<SpielModus, string> = {
-  normal: "Klassisch",
-  buzzer: "Buzzer",
-};
 
 // So heißt der DJ im Online-Raum, bis er sich umbenennt.
 const DJ_NAME = "DJ";
@@ -521,47 +513,34 @@ export default function Start({
     );
   }
 
-  // null: Es läuft kein Spiel. Noch die alte Ansicht, der neue Tisch folgt in Aufgabe 7 des Plans.
+  // null: Es läuft kein Spiel.
   function spielAnsicht(raum?: TischRaumStand) {
     if (!spiel) return null;
-    const modus = tischRaum ? tischRaumModus(tischRaum) : undefined;
     return (
-      <Rahmen
-        kontext={
-          tischRaum &&
-          modus &&
-          `Raum ${tischRaum.code} · ${MODUS_NAME[modus]} · ${tischRaum.dj !== undefined ? "Online" : "Am Tisch"}`
+      <SpielAnsicht
+        songs={spiel.songs}
+        abspieler={spiel.abspieler}
+        onJahrKorrigiert={spiel.demo ? undefined : korrekturSpeichern}
+        modus={tischRaum ? tischRaumModus(tischRaum) : undefined}
+        raum={
+          raum && kanal && tischRaum
+            ? {
+                kanal,
+                onStand: setStand,
+                dj: tischRaum.dj,
+                code: tischRaum.code,
+                spieler: raum.spieler,
+                staende: raum.staende,
+                fehler: raum.fehler,
+              }
+            : undefined
         }
-      >
-        <Inhalt>
-          <button
-            className="self-end text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
-            onClick={() => window.confirm("Spiel beenden?") && spielBeenden()}
-          >
-            {spiel.demo ? "Demo beenden" : "Andere Playlist"}
-          </button>
-          <SpielAnsicht
-            songs={spiel.songs}
-            sofort
-            abspieler={spiel.abspieler}
-            onJahrKorrigiert={spiel.demo ? undefined : korrekturSpeichern}
-            raum={
-              kanal
-                ? { kanal, onStand: setStand, dj: tischRaum?.dj }
-                : undefined
-            }
-            modus={modus}
-          />
-        </Inhalt>
-        {raum && tischRaum && (
-          <RaumKopf
-            code={tischRaum.code}
-            spieler={raum.spieler}
-            fehler={raum.fehler}
-            onSchliessen={() => raumSchliessen(raum)}
-          />
-        )}
-      </Rahmen>
+        beenden={{
+          text: spiel.demo ? "Demo beenden" : "Andere Playlist",
+          onKlick: () => window.confirm("Spiel beenden?") && spielBeenden(),
+        }}
+        onSchliessen={raum && (() => raumSchliessen(raum))}
+      />
     );
   }
 }

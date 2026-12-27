@@ -43,7 +43,6 @@ function aufloesen(
     <SpielAnsicht
       songs={[song]}
       zufall={() => 0}
-      sofort
       onJahrKorrigiert={onJahrKorrigiert}
     />,
   );
@@ -59,25 +58,6 @@ test("die Auflösung zeigt das Cover", () => {
   expect(cover.getAttribute("src")).toBe(bohemian.cover);
 });
 
-test("bei Bingo bleibt das Cover sichtbar", () => {
-  // Mit Zufall 0,999 ist die letzte Zeile der Karte ganz „Jahr ±3“, und das Rad wählt immer „Jahr ±3“.
-  const songs = [1, 2, 3, 4, 5].map((n) => ({
-    ...bohemian,
-    id: `t${n}`,
-    titel: `Song ${n}`,
-  }));
-  render(<SpielAnsicht songs={songs} zufall={() => 0.999} sofort />);
-  for (let runde = 0; runde < 5; runde++) {
-    drehen(runde === 0 ? "Rad drehen" : "Nächste Runde");
-    klick("Lösung anzeigen");
-    fireEvent.click(
-      screen.getAllByRole("button", { name: /^Feld / })[20 + runde],
-    );
-  }
-  expect(screen.getByRole("heading", { name: "Bingo!" })).toBeDefined();
-  expect(tisch().getByRole("img", { name: /^Cover von / })).toBeDefined();
-});
-
 function jahrEintragen(wert: string) {
   klick("Jahr korrigieren");
   fireEvent.change(tisch().getByRole("spinbutton", { name: "Jahr" }), {
@@ -89,11 +69,10 @@ function jahrEintragen(wert: string) {
 test("Jahr korrigieren zeigt sofort das neue Jahr und meldet es", () => {
   const onJahrKorrigiert = vi.fn();
   aufloesen(onJahrKorrigiert);
-  expect(tisch().getByText("2011")).toBeDefined();
+  expect(tisch().getByText(/Queen, 2011/)).toBeDefined();
   jahrEintragen("1975");
   expect(onJahrKorrigiert).toHaveBeenCalledWith("t1", 1975);
-  expect(tisch().getByText("1975")).toBeDefined();
-  expect(tisch().getByText("1970er")).toBeDefined();
+  expect(tisch().getByText(/Queen, 1975/)).toBeDefined();
   expect(tisch().queryByRole("spinbutton", { name: "Jahr" })).toBeNull();
 });
 
@@ -102,17 +81,16 @@ test("ein ungültiges Jahr wird nicht gespeichert", () => {
   aufloesen(onJahrKorrigiert);
   jahrEintragen("75");
   expect(onJahrKorrigiert).not.toHaveBeenCalled();
-  expect(tisch().getByText("2011")).toBeDefined();
+  expect(tisch().getByText(/Queen, 2011/)).toBeDefined();
 });
 
 test("nach Von vorn kommt der Song mit dem korrigierten Jahr wieder", () => {
   aufloesen(vi.fn());
   jahrEintragen("1975");
-  klick("Von vorn");
-  drehen("Nächste Runde");
+  drehen("Von vorn");
   klick("Lösung anzeigen");
-  expect(tisch().getByText("1975")).toBeDefined();
-  expect(tisch().queryByText("2011")).toBeNull();
+  expect(tisch().getByText(/Queen, 1975/)).toBeDefined();
+  expect(tisch().queryByText(/2011/)).toBeNull();
 });
 
 test("in der Demo gibt es kein Jahr korrigieren", () => {
@@ -127,7 +105,6 @@ test("ein offenes, nicht gespeichertes Feld ist in der nächsten Runde wieder zu
     <SpielAnsicht
       songs={[bohemian, { ...bohemian, id: "t2", titel: "Anderer Song" }]}
       zufall={() => 0}
-      sofort
       onJahrKorrigiert={vi.fn()}
     />,
   );

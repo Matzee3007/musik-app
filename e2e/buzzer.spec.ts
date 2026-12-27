@@ -31,7 +31,7 @@ test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und ha
       .getByRole("button", { name: /^BUZZERN/ })
       .click({ timeout: 15_000 });
     await expect(
-      dj.seite.getByText(`${spieler.name} buzzert und spricht.`),
+      dj.seite.getByRole("heading", { name: spieler.name, exact: true }),
     ).toBeVisible();
     await expect
       .poll(() =>

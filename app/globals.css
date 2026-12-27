@@ -28,22 +28,3 @@ body {
   background: var(--color-grund);
   color: var(--color-licht);
 }
-
-/* Musikspur am Tisch: Fortschritt des Ausschnitts. Die Wellenlinie bewegt app/ui/musikspur.tsx. */
-@keyframes musikspur-fortschritt {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.musikspur-fortschritt {
-  width: 0;
-  animation: musikspur-fortschritt linear forwards;
-}
-
-.musikspur-steht .musikspur-fortschritt {
-  animation-play-state: paused;
-}

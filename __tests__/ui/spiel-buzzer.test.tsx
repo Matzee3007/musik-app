@@ -78,10 +78,16 @@ function spielen() {
     <SpielAnsicht
       songs={SONGLISTE.slice(0, 5)}
       zufall={() => 0}
-      sofort
       modus="buzzer"
       abspieler={abspieler as unknown as Abspieler}
-      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand }}
+      raum={{
+        kanal: raum.oeffnen("ABCD", "t"),
+        onStand,
+        code: "ABCD",
+        spieler: [],
+        staende: {},
+        fehler: null,
+      }}
     />,
   );
   klick("Rad drehen");
@@ -137,7 +143,9 @@ test("nach der richtigen Antwort läuft Weiterhören ohne Ende", async () => {
   await vergehen(60_000);
   expect(abspieler.pausieren).toHaveBeenCalledTimes(pausen);
   expect(stand()).toMatchObject({ phase: "aufgeloest", gewinner: "Mia" });
-  expect(screen.getByText("Mia lag richtig.")).toBeDefined();
+  expect(
+    screen.getByText("Mia hat zuerst gebuzzert und lag richtig."),
+  ).toBeDefined();
 });
 
 test("während der Antwort und nach 30 Sekunden lässt sich der Song nicht starten", async () => {
@@ -161,7 +169,7 @@ test("Nochmal nach dem Anhalten spielt nur die restliche Zeit", async () => {
   const { stand } = spielen();
   radSteht();
   await vergehen(10_000);
-  klick("Anhalten");
+  klick("Pause");
   klick("Nochmal");
   await vergehen(19_000);
   expect(stand()).toMatchObject({ phase: "laeuft" });
@@ -192,11 +200,11 @@ test("Anhalten und Nochmal zählen die angebrochene Sekunde mit", async () => {
   const { stand } = spielen();
   radSteht();
   await vergehen(2_900);
-  klick("Anhalten");
+  klick("Pause");
   expect(stand()).toMatchObject({ spielzeitMs: 2_900 });
   klick("Nochmal");
   await vergehen(2_900);
-  klick("Anhalten");
+  klick("Pause");
   klick("Nochmal");
   await vergehen(24_100);
   expect(stand()).toMatchObject({ phase: "laeuft" });
@@ -242,7 +250,9 @@ test("nach der Auflösung hakt nur der Gewinner ab, ohne Gewinner niemand", asyn
   await act(async () =>
     pruefungen[0].resolve({ urteil: "richtig", transkript: "ja" }),
   );
-  expect(screen.getByText(/^Mia hakt ein Feld .+ ab\.$/)).toBeDefined();
+  expect(
+    screen.getByText("Mia hat zuerst gebuzzert und lag richtig."),
+  ).toBeDefined();
   expect(screen.queryByText(/Wer richtig lag|Richtig\? Hake/)).toBeNull();
 });
 
@@ -275,8 +285,30 @@ test("nach einer falschen Antwort bleibt die Lösung verborgen, ein anderer darf
   await act(async () =>
     pruefungen[0].resolve({ urteil: "falsch", transkript: "nein" }),
   );
-  expect(screen.getByText("Titel und Interpret noch verdeckt")).toBeDefined();
-  expect(screen.queryByText(/^Lösung ·/)).toBeNull();
+  expect(screen.queryByRole("img", { name: /^Cover/ })).toBeNull();
+  for (const { titel, interpret } of SONGLISTE.slice(0, 5)) {
+    expect(document.body.textContent).not.toContain(titel);
+    expect(document.body.textContent).not.toContain(interpret);
+  }
   await buzzern("Ben");
   expect(stand()).toMatchObject({ phase: "antwort", antworter: "Ben" });
+});
+
+test("strittig: Die Gruppe entscheidet am Tisch, die Lösung geht trotzdem", async () => {
+  const { stand, buzzern } = spielen();
+  radSteht();
+  await buzzern("Mia");
+  expect(screen.getByRole("heading", { name: "Mia" })).toBeDefined();
+  expect(screen.getByText("buzzert und spricht.")).toBeDefined();
+  klick("Aufnahme da");
+  await act(async () =>
+    pruefungen[0].resolve({ urteil: "strittig", transkript: "Kwien" }),
+  );
+  expect(screen.getByText("War die Antwort richtig?")).toBeDefined();
+  expect(
+    screen.getByText("Die Gruppe entscheidet. Erkannt: „Kwien“"),
+  ).toBeDefined();
+  expect(screen.getByRole("button", { name: "Lösung anzeigen" })).toBeDefined();
+  klick("Richtig");
+  expect(stand()).toMatchObject({ phase: "aufgeloest", gewinner: "Mia" });
 });

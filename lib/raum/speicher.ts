@@ -8,7 +8,6 @@ const HANDY = "musik-app:handy-raum";
 const GERAET = "musik-app:geraet";
 const KARTE = "musik-app:handy-karte";
 const NOTIZEN = "musik-app:notizen";
-const RAUM_SICHTBAR = "musik-app:raum-sichtbar";
 const LAUTSTAERKE = "musik-app:lautstaerke";
 
 // dj ist der Name des DJs im Online-Raum (ADR 0008), lokal fehlt er. modus ist der gewählte Spielmodus (ADR 0013),
@@ -34,10 +33,8 @@ export function tischRaumSpeichern(raum: TischRaum): void {
   localStorage.setItem(TISCH, JSON.stringify(raum));
 }
 
-// Ein neuer Raum beginnt sichtbar, sonst fehlt den Freunden beim nächsten Spieleabend der QR-Code.
 export function tischRaumLoeschen(): void {
   localStorage.removeItem(TISCH);
-  localStorage.removeItem(RAUM_SICHTBAR);
 }
 
 // Raum und Karte am Handy liegen in beiden Speichern: Der sessionStorage hält sie je Tab über Neuladen, damit
@@ -105,17 +102,6 @@ export function lautstaerke(): number {
 
 export function lautstaerkeSpeichern(wert: number): void {
   localStorage.setItem(LAUTSTAERKE, String(wert));
-}
-
-// Am Tisch: Code, QR-Code und Spieler bleiben so, wie der DJ sie zuletzt gestellt hat, auch über ein Neuladen hinweg.
-// Ohne gespeicherte Wahl gilt standard (am Handy zugeklappt, Plan 2026-12-21-redesign-plattenseite).
-export function raumSichtbar(standard = true): boolean {
-  const wert = localStorage.getItem(RAUM_SICHTBAR);
-  return wert === null ? standard : wert !== "aus";
-}
-
-export function raumSichtbarSpeichern(an: boolean): void {
-  localStorage.setItem(RAUM_SICHTBAR, an ? "an" : "aus");
 }
 
 export function tabSchluessel(): string {

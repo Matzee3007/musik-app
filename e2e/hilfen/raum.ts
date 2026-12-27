@@ -53,7 +53,7 @@ export async function raumEroeffnen(
   return code!;
 }
 
-// Der Tisch schließt den Raum über das Menü der Raum-Seite.
+// Der Tisch schließt den Raum über das Menü, auf der Raum-Seite und im Spiel.
 export async function raumSchliessen(seite: Page) {
   seite.once("dialog", (dialog) => dialog.accept());
   await seite.getByRole("button", { name: "Menü" }).click();
@@ -83,10 +83,8 @@ export class Tisch {
 
   // Dreht das Rad, wartet auf den Stillstand und zeigt die Lösung. Liefert den Namen der Kategorie.
   async drehen(): Promise<string> {
-    const vonVorn = this.seite.getByRole("button", { name: "Von vorn" });
-    if (await vonVorn.isVisible()) await vonVorn.click();
     await this.seite
-      .getByRole("button", { name: /^(Rad drehen|Nächste Runde)$/ })
+      .getByRole("button", { name: /^(Rad drehen|Nächste Runde|Von vorn)$/ })
       .click();
     // Das Rad dreht 4 Sekunden, erst dann erscheint der Knopf.
     await this.seite
@@ -95,20 +93,17 @@ export class Tisch {
     return (await this.seite.getByRole("status").textContent())!;
   }
 
-  // Am Handy beginnt die Schublade im Spiel zugeklappt (Plan 2026-12-21-redesign-plattenseite), dann erst aufklappen.
-  private async schubladeOeffnen() {
-    const zeigen = this.seite.getByRole("button", {
-      name: /^Raum [A-Z]{4} zeigen$/,
-    });
-    if (await zeigen.isVisible()) await zeigen.click();
+  // Zeile eines Spielers im Spielstand, lokal in der rechten Spalte, online über der eigenen Karte.
+  spieler(name: string) {
+    return this.seite
+      .getByLabel("Spielstand")
+      .getByRole("listitem")
+      .filter({ hasText: new RegExp(`^${name}(?![a-zäöüß])`) });
   }
 
-  // Verbundene Spieler stehen normal in der Leiste, gegangene ausgegraut.
+  // Verbundene Spieler stehen normal im Spielstand, gegangene ausgegraut.
   async zeigtVerbunden(name: string, verbunden: boolean) {
-    await this.schubladeOeffnen();
-    const eintrag = this.seite.getByRole("listitem").filter({
-      hasText: new RegExp(`^${name}( \\d+)?$`),
-    });
+    const eintrag = this.spieler(name);
     if (verbunden) {
       await expect(eintrag).not.toHaveAttribute("aria-disabled", {
         timeout: 30_000,
@@ -120,17 +115,15 @@ export class Tisch {
     }
   }
 
-  // Die Leiste zeigt "Anna 3" für verbundene Spieler mit Stand im laufenden Spiel.
+  // Der Spielstand zeigt je Spieler die Zahl seiner Felder im laufenden Spiel.
   async zeigt(name: string, abgehakt: number) {
-    await this.schubladeOeffnen();
     await expect(
-      this.seite.getByText(`${name} ${abgehakt}`, { exact: true }),
+      this.spieler(name).getByText(String(abgehakt), { exact: true }),
     ).toBeVisible();
   }
 
-  // Online vor der Auflösung: Stift im Kärtchen (Plan 2026-12-25-notizen-in-der-aufloesung).
+  // Online vor der Auflösung: Stift im Spielstand (Plan 2026-12-25-notizen-in-der-aufloesung).
   async zeigtNotiert(name: string, notiert: boolean) {
-    await this.schubladeOeffnen();
     const stift = this.seite.getByRole("img", { name: `${name} hat notiert` });
     if (notiert) await expect(stift).toBeVisible();
     else await expect(stift).toHaveCount(0);
