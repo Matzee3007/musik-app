@@ -58,6 +58,9 @@ export function vergleichstext(text: string): string {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    // "P!nk" und "Pink", "A$AP" und "ASAP".
+    .replace(/(?<=\p{L})!(?=\p{L})/gu, "i")
+    .replace(/(?<=\p{L})\$|\$(?=\p{L})/gu, "s")
     .match(/[\p{L}\p{N}]+/gu);
   return woerter ? ` ${woerter.join(" ")} ` : "";
 }

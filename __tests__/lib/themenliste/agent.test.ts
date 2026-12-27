@@ -483,3 +483,30 @@ test("bei einem Interpreten gilt ein Zeitraum nur, wenn der DJ einen nennt", asy
     bis: 2019,
   });
 });
+
+// Funde aus dem Review von PR 150.
+test.each([
+  ["Drakes Klassiker", "Drake", { von: 1950, bis: 2000 }, {}],
+  ["AC/DC Klassiker", "ACDC", {}, {}],
+  ["acdc", "AC/DC", {}, {}],
+  ["Pink Klassiker", "P!nk", {}, {}],
+  ["50 Cent Klassiker", "50 Cent", { von: 1950, bis: 2000 }, {}],
+  [
+    "Eminem der Nullerjahre",
+    "Eminem",
+    { von: 2000, bis: 2009 },
+    { von: 2000, bis: 2009 },
+  ],
+  ["Queen bis 2000", "Queen", { bis: 2000 }, { bis: 2000 }],
+])(
+  "%s: %s gilt als genannt, der Zeitraum stimmt",
+  async (thema, name, zeit, erwartet) => {
+    const { chat } = modell(ruf({ interpreten: [name], ...zeit }));
+    const { filter } = await themengespraech({
+      thema,
+      katalog: songs(40, { jahr: 2000, interpreten: [name] }),
+      chat,
+    }).vorschlagen();
+    expect(filter).toEqual({ interpreten: [name], ...erwartet });
+  },
+);

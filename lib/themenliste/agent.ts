@@ -92,18 +92,22 @@ const LISTEN: Partial<Record<string, RegExp>> = {
 // Der DJ sieht die Suche. Nennt die KI von sich aus Interpreten, verrät sie Lösungen (ADR 0007). Ein Teil des Namens
 // genügt: „Grönemeyer“ für Herbert Grönemeyer.
 function genannt(name: string, gesagt: string): boolean {
-  const text = vergleichstext(gesagt);
-  const woerter = vergleichstext(name).trim().split(" ");
+  const worte = (text: string) => vergleichstext(text).trim().split(" ");
+  // Auch im Genitiv: „Drakes Klassiker“.
+  const text = worte(gesagt).flatMap((w) => [w, w.replace(/s$/, "")]);
+  const teile = worte(name);
   return (
-    text.includes(` ${woerter.join("")} `) ||
-    woerter.some(
-      (w) =>
-        !["the", "die", "der", "and"].includes(w) && text.includes(` ${w} `),
+    teile.some(
+      (w) => !["the", "die", "der", "and"].includes(w) && text.includes(w),
+    ) ||
+    // „AC/DC“ und „ACDC“: benachbarte Wörter zusammen verglichen.
+    worte(gesagt).some((_, i, alle) =>
+      [1, 2, 3, 4].some(
+        (n) => alle.slice(i, i + n).join("") === teile.join(""),
+      ),
     )
   );
 }
-
-const ZEITANGABE = /\d|ziger|früh|spät|neu|alt/i;
 
 // Das Modell kann alles Mögliche schicken. Liefert den geprüften Filter oder als Text, was falsch ist.
 function filterPruefen(
@@ -143,10 +147,14 @@ function filterPruefen(
     return `${fremd} nennt der DJ nicht. Suche ohne interpreten.`;
   }
   // „Klassiker“ macht das Modell trotz Anweisung zu 1950 bis 2000, dann fehlte Drake ganz.
-  if (interpreten && !ZEITANGABE.test(gesagt)) {
+  if (
+    interpreten &&
+    bis === 2000 &&
+    (von ?? 1950) === 1950 &&
+    !gesagt.includes("2000")
+  ) {
     delete filter.von;
     delete filter.bis;
-    return filter;
   }
   if (von && bis && von > bis)
     return "Der Zeitraum ist ungültig: von liegt nach bis.";
