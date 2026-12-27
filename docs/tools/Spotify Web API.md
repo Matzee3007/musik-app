@@ -83,6 +83,10 @@ npm run dev                   # startet auf http://127.0.0.1:3000
   Ursache: Die Playlist gehörte nicht dem DJ, Spotify schickte in der Playlist-Liste trotzdem `items` mit, also zeigte
   die App sie an. Die Ansicht zeigte außerdem nur Fehler von MusicBrainz. Lösung: Filter nach `owner.id` (aus
   `GET /v1/me`) oder `collaborative`, Spotify-Fehler beim Laden als Meldung (Plan A, Aufgabe 4).
+- **`404` beim Abspielen, „Spotify findet diesen Tisch nicht“** (2026-12-27, Live-Seite, Spiel mit einer neuen
+  KI-Playlist, eine ältere Playlist lief). Vermutete Ursache: Das Gerät im Browser war bei Spotify nicht mehr angemeldet.
+  Dazu merkte sich die App nur die erste `device_id`. Lösung: Es gilt die `device_id` des letzten `ready`. Bei 404
+  versucht die App es nach einer Sekunde neu, danach verbindet sie das Gerät neu.
 
 ## Playlists anlegen (Themenliste)
 
