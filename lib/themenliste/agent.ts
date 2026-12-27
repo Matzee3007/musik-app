@@ -290,6 +290,32 @@ export function themengespraech(p: {
   };
 }
 
+// Verlangt die Suche nur Künstler und höchstens einen Zeitraum? Dann kann auch die Spotify-Suche sie beantworten.
+export function nurKuenstler(filter: Suchfilter): boolean {
+  const { genres, laender, sprachen } = filter;
+  return (
+    !!filter.interpreten?.length &&
+    !hat(filter, TITELWOERTER) &&
+    [genres, laender, sprachen].every((werte) => !werte?.length)
+  );
+}
+
+// Hat der Songkatalog zu einem der genannten Künstler zu wenige Songs? Dann hilft die Spotify-Suche. Je Künstler gezählt,
+// sonst bestünde „Queen und Grönemeyer“ fast nur aus Queen.
+export function kuenstlerFehlt(
+  katalog: readonly KatalogSong[],
+  filter: Suchfilter,
+): boolean {
+  return (
+    nurKuenstler(filter) &&
+    filter.interpreten!.some(
+      (name) =>
+        songsSuchen(katalog, { ...filter, interpreten: [name] }).length <
+        MINDESTENS,
+    )
+  );
+}
+
 const GENRE_NAMEN: Record<Genre, string> = {
   rock: "Rock",
   pop: "Pop",

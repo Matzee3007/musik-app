@@ -71,6 +71,21 @@ const namensform = (name: string) =>
     .replace(/^ (the|die) (?=.)/, " ")
     .replace(/ /g, "");
 
+// „Grönemeyer“ meint Herbert Grönemeyer, „Drake“ aber nicht Nick Drake, wenn es Drake selbst gibt.
+export function interpretenMitNamen(
+  name: string,
+  alle: Iterable<string>,
+): string[] {
+  const interpreten = [...alle];
+  const form = namensform(name);
+  const gleich = interpreten.filter((i) => namensform(i) === form);
+  return gleich.length > 0
+    ? gleich
+    : interpreten.filter((i) =>
+        vergleichstext(i).endsWith(vergleichstext(name) || "-"),
+      );
+}
+
 export function songsSuchen(
   katalog: readonly KatalogSong[],
   filter: Suchfilter,
@@ -84,16 +99,9 @@ export function songsSuchen(
     .filter((w) => w !== "");
   const alle = new Set(katalog.flatMap((s) => s.interpreten));
   const namen = new Set(
-    (filter.interpreten ?? []).flatMap((name) => {
-      const form = namensform(name);
-      const gleich = [...alle].filter((i) => namensform(i) === form);
-      // „Grönemeyer“ meint Herbert Grönemeyer, „Drake“ aber nicht Nick Drake, denn Drake gibt es selbst.
-      return gleich.length > 0
-        ? gleich
-        : [...alle].filter((i) =>
-            vergleichstext(i).endsWith(vergleichstext(name) || "-"),
-          );
-    }),
+    (filter.interpreten ?? []).flatMap((name) =>
+      interpretenMitNamen(name, alle),
+    ),
   );
   // Viele Popsongs tragen auch Hip-Hop oder Rock als Genre. Wer ein Genre sucht, bekommt zuerst Songs, deren Interpret
   // dafür steht, und darin die ohne weitere Genres.

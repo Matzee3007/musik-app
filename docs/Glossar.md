@@ -68,6 +68,7 @@ _Nicht verwenden_: Themenrunde (eine Runde ist ein einzelner Song)
 
 **Songkatalog**:
 Die mit der App ausgelieferte Sammlung bekannter Songs aus Wikidata, aus der der Agent eine Themenliste zusammenstellt.
+Hat er zu einem Künstler zu wenige Songs, kommen sie aus der Spotify-Suche.
 _Nicht verwenden_: Datenbank, Bibliothek
 
 **Demo**:

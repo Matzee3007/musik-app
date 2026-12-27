@@ -7,8 +7,10 @@ import Meldung from "@/app/ui/meldung";
 import { SpotifyFehler, type Umgebung } from "@/lib/spotify/abruf";
 import { playlistErstellen, songsSetzen } from "@/lib/spotify/playlist-anlegen";
 import type { Playlist } from "@/lib/spotify/playlists";
+import { kuenstlerSongs } from "@/lib/spotify/kuenstler-suche";
 import { songSuchen } from "@/lib/spotify/song-suche";
 import {
+  kuenstlerFehlt,
   suchText,
   themengespraech,
   type Themengespraech,
@@ -20,11 +22,12 @@ import {
   songsSuchen,
   type KatalogSong,
 } from "@/lib/themenliste/katalog";
-import { MINDESTENS } from "@/lib/themenliste/liste";
+import { HOECHSTENS, MINDESTENS } from "@/lib/themenliste/liste";
 import { ollamaChat, type Chat } from "@/lib/themenliste/ollama";
 
 const BEISPIELE = [
   "Rock der 80er",
+  "Best of Queen",
   "Songs über Regen",
   "Hip-Hop",
   "All Time Klassiker",
@@ -34,7 +37,10 @@ type Zustand =
   | { art: "eingabe" }
   // knapp: Der Agent bessert gerade nach.
   | { art: "sucht"; knapp: boolean }
-  | { art: "vorschlag"; vorschlag: Vorschlag }
+  // Im Songkatalog sind zu wenige Songs des Künstlers.
+  | { art: "sucht-spotify" }
+  // trackIds: schon bei Spotify gefunden, statt der Songs aus dem Songkatalog.
+  | { art: "vorschlag"; vorschlag: Vorschlag; trackIds?: string[] }
   | { art: "zu-wenige"; titel: string; grund: string }
   | { art: "auffuellen"; gefunden: number; ziel: number }
   | { art: "speichern" }
@@ -153,7 +159,9 @@ export default function ThemenlisteAnsicht({
       if (!gilt()) return;
       if (rueckmeldung) geaendert.current = true;
       setAenderung("");
-      if (vorschlag.art === "liste") {
+      if (kuenstlerFehlt(katalog.current, vorschlag.filter)) {
+        await beiSpotifySuchen(vorschlag);
+      } else if (vorschlag.art === "liste") {
         setZustand({ art: "vorschlag", vorschlag });
       } else {
         const text = suchText(vorschlag.filter);
@@ -170,6 +178,41 @@ export default function ThemenlisteAnsicht({
       fehlerZeigen(fehler, () => suchen(rueckmeldung));
     }
   }
+
+  async function beiSpotifySuchen(vorschlag: Vorschlag) {
+    const nr = ++lauf.current;
+    const gilt = () => lauf.current === nr;
+    setZustand({ art: "sucht-spotify" });
+    const { interpreten = [], von, bis } = vorschlag.filter;
+    try {
+      const trackIds = await kuenstlerSongs(
+        { namen: interpreten, von, bis },
+        tokenHolen,
+        umgebung,
+        () => !gilt(),
+      );
+      if (!trackIds || !gilt()) return;
+      if (trackIds.length < MINDESTENS) {
+        zuWenigeBeiSpotify(vorschlag, trackIds.length);
+      } else {
+        setZustand({ art: "vorschlag", vorschlag, trackIds });
+      }
+    } catch (fehler) {
+      if (!gilt()) return;
+      fehlerZeigen(fehler, () => beiSpotifySuchen(vorschlag));
+    }
+  }
+
+  function zuWenigeBeiSpotify(vorschlag: Vorschlag, anzahl: number) {
+    setZustand({
+      art: "zu-wenige",
+      titel: suchText(vorschlag.filter),
+      grund: `Nur ${songs(anzahl)} bei Spotify, mindestens ${MINDESTENS} sind nötig`,
+    });
+  }
+
+  const playlistName = (vorschlag: Vorschlag) =>
+    geaendert.current ? suchText(vorschlag.filter) : thema.trim();
 
   async function anlegen(vorschlag: Vorschlag) {
     const nr = ++lauf.current;
@@ -197,16 +240,11 @@ export default function ThemenlisteAnsicht({
       });
       if (!ergebnis) return;
       const { trackIds } = ergebnis;
-      const text = suchText(vorschlag.filter);
       if (trackIds.length < MINDESTENS) {
-        setZustand({
-          art: "zu-wenige",
-          titel: text,
-          grund: `Nur ${songs(trackIds.length)} bei Spotify, mindestens ${MINDESTENS} sind nötig`,
-        });
+        zuWenigeBeiSpotify(vorschlag, trackIds.length);
         return;
       }
-      await speichern(geaendert.current ? text : thema.trim(), trackIds);
+      await speichern(playlistName(vorschlag), trackIds);
     } catch (fehler) {
       if (!gilt()) return;
       fehlerZeigen(fehler, () => anlegen(vorschlag));
@@ -298,7 +336,8 @@ export default function ThemenlisteAnsicht({
             ))}
           </div>
           <p className="leise">
-            Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.
+            Es klappt mit Künstler, Genre, Zeit, Land, Sprache und Wörtern im
+            Titel.
           </p>
         </>,
         zurueck,
@@ -325,17 +364,33 @@ export default function ThemenlisteAnsicht({
         />,
         <HauptAktion disabled>Passt</HauptAktion>,
       );
+    case "sucht-spotify":
+      return teile(
+        <>
+          <h3 className="d">{thema}</h3>
+          <p>
+            Im Songkatalog sind zu wenige Songs. Die App sucht weitere direkt
+            bei Spotify.
+          </p>
+        </>,
+        abbrechen,
+        <Fortschritt text="Spotify wird gefragt" wert={<Sekunden />} />,
+        <HauptAktion disabled>Passt</HauptAktion>,
+      );
     case "vorschlag": {
-      const { vorschlag } = zustand;
-      const anzahl = vorschlag.songs.length;
+      const { vorschlag, trackIds } = zustand;
+      const anzahl = trackIds?.length ?? vorschlag.songs.length;
+      const treffer = trackIds?.length ?? vorschlag.treffer;
       return teile(
         <>
           <h3 className="d">{suchText(vorschlag.filter)}</h3>
-          <p className="zahl">{songs(vorschlag.treffer)}</p>
+          <p className="zahl">{songs(treffer)}</p>
           <p>
-            {anzahl === vorschlag.treffer
-              ? "Alle kommen in die Liste."
-              : `Die ${anzahl} bekanntesten kommen in die Liste.`}
+            {anzahl < treffer
+              ? `Die ${anzahl} bekanntesten kommen in die Liste.`
+              : trackIds && anzahl === HOECHSTENS
+                ? `Mehr als ${HOECHSTENS} kommen nicht in die Liste.`
+                : "Alle kommen in die Liste."}
           </p>
           <div className="aendern">
             {aenderungsFeld("z. B. nur aus Großbritannien")}
@@ -357,7 +412,15 @@ export default function ThemenlisteAnsicht({
           Mit „Passt“ entsteht eine öffentliche Playlist in deinem
           Spotify-Konto. Die Titel bleiben geheim.
         </p>,
-        <HauptAktion onClick={() => anlegen(vorschlag)}>Passt</HauptAktion>,
+        <HauptAktion
+          onClick={() =>
+            trackIds
+              ? speichern(playlistName(vorschlag), trackIds)
+              : anlegen(vorschlag)
+          }
+        >
+          Passt
+        </HauptAktion>,
       );
     }
     case "zu-wenige":

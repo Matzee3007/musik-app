@@ -43,9 +43,11 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   zählen mit, es bleiben bis zu 100 Songs, und die Grenze von fünf Songs je Interpret gilt dann nicht. Der Code nimmt
   nur Interpreten an, die der DJ selbst nennt, sonst verriete die angezeigte Suche Lösungen (ADR 0007). Einen Zeitraum
   gibt es dabei nur, wenn der DJ einen nennt.
-- **Hat der Songkatalog zu einem Künstler unter 30 Songs, sollen weitere aus der Spotify-Suche kommen** (Entscheidung
-  des Entwicklers vom 2026-12-27, noch nicht gebaut). Bis dahin meldet die App „zu wenige“. Nur 243 Interpreten haben
-  im Katalog mindestens 30 Songs.
+- **Hat der Songkatalog zu einem Künstler unter 30 Songs, kommen die Songs aus der Spotify-Suche** (Entscheidung des
+  Entwicklers vom 2026-12-27). Nur 243 Interpreten haben im Katalog mindestens 30 Songs. Das gilt für Künstler allein
+  oder mit Zeitraum, bei mehreren genügt es, wenn einer zu wenige hat, sie wechseln sich dann ab. Dann stammen alle Songs der Playlist von Spotify, in dessen Reihenfolge, mit höchstens 40 Anfragen.
+  Der Zeitraum richtet sich nach dem Album, alte Songs auf einem neuen Best-of können also dabei sein. Im Spiel gilt
+  weiter das Jahr aus MusicBrainz. Die KI erfährt von den Treffern nichts.
 - **Fehlt ein Song bei Spotify, rückt der nächste Treffer nach** (Entscheidung des Entwicklers vom 2026-12-26). Bleiben
   danach unter 30 Songs, entsteht keine Playlist, und der DJ ändert das Thema. In einer Stichprobe fand Spotify 184 von
   192 Songs aus fünf Themen.

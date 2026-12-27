@@ -47,15 +47,25 @@ function modell(...suchen: object[]) {
 function netz(p: {
   songs?: number;
   bekannt?: number;
-  stoerung?: (pfad: string) => Response | Promise<Response> | undefined;
+  stoerung?: (
+    pfad: string,
+  ) => Response | Promise<Response | undefined> | undefined;
+  // Was die Suche nach einem Künstler liefert.
+  kuenstler?: object[];
 }) {
-  const { songs = 120, bekannt = Infinity, stoerung } = p;
+  const { songs = 120, bekannt = Infinity, stoerung, kuenstler } = p;
   return vi.fn<Abruf>(async (adresse, init) => {
     const url = new URL(adresse, "http://127.0.0.1:3000");
     const pfad = `${init?.method ?? "GET"} ${url.pathname}`;
     const gestoert = await stoerung?.(pfad);
     if (gestoert) return gestoert;
     if (url.pathname === "/songkatalog.json") return antwort(katalog(songs));
+    if (url.pathname === "/v1/search" && kuenstler) {
+      const offset = Number(url.searchParams.get("offset"));
+      return antwort({
+        tracks: { items: kuenstler.slice(offset, offset + 10) },
+      });
+    }
     if (url.pathname === "/v1/search") {
       const nr = Number(
         /Geheimtitel (\d+)/.exec(url.searchParams.get("q")!)![1],
@@ -451,4 +461,112 @@ test("Abbrechen und Verlassen beenden die laufende Anfrage ans Modell", async ()
   expect(signale[1].aborted).toBe(false);
   cleanup();
   expect(signale[1].aborted).toBe(true);
+});
+
+// Hat der Songkatalog zu wenige Songs eines Künstlers, kommen sie aus der Spotify-Suche.
+function kuenstlerNetz(anzahl: number, bremse?: () => Response | undefined) {
+  return netz({
+    songs: 5,
+    stoerung: async (pfad) =>
+      pfad === "GET /v1/search" ? bremse?.() : undefined,
+    kuenstler: Array.from({ length: anzahl }, (_, i) => ({
+      id: `k${i}`,
+      name: `Geheimlied ${i}`,
+      artists: [{ name: "Grönemeyer" }],
+    })),
+  });
+}
+const GROENEMEYER = { interpreten: ["Grönemeyer"] };
+
+test("fehlen Songs eines Künstlers im Katalog, kommen sie von Spotify, geheim und ohne die KI", async () => {
+  const abruf = kuenstlerNetz(40);
+  const { chat, gesehen } = modell(GROENEMEYER);
+  zeigen(chat, abruf);
+  suchen("Grönemeyer Hits");
+  expect(
+    await screen.findByRole("heading", { name: "Songs von Grönemeyer" }),
+  ).toBeDefined();
+  expect(screen.getByText("40 Songs")).toBeDefined();
+  expect(screen.getByText("Alle kommen in die Liste.")).toBeDefined();
+  nichtsVerraten();
+  const gesucht = aufrufe(abruf, "GET", "/v1/search").length;
+  klick("Passt");
+  await fertig(40);
+  expect(aufrufe(abruf, "GET", "/v1/search")).toHaveLength(gesucht);
+  const [, init] = aufrufe(abruf, "PUT", "/items")[0];
+  expect(JSON.parse(init!.body as string).uris).toEqual(
+    Array.from({ length: 40 }, (_, i) => `spotify:track:k${i}`),
+  );
+  nichtsVerraten();
+  expect(gesehen.join()).not.toMatch(/Geheim/);
+});
+
+test("reicht auch Spotify nicht, steht dessen Zahl da, eine Rückmeldung sucht neu", async () => {
+  const abruf = kuenstlerNetz(12);
+  const { chat, gesehen } = modell(GROENEMEYER, { ...GROENEMEYER, von: 2000 });
+  zeigen(chat, abruf);
+  suchen("Grönemeyer Hits");
+  expect(
+    await screen.findByText(
+      "Nur 12 Songs bei Spotify, mindestens 30 sind nötig",
+    ),
+  ).toBeDefined();
+  tippen("Was soll sich ändern?", "ab 2000");
+  klick("Neu suchen");
+  await waitFor(() =>
+    expect(
+      aufrufe(abruf, "GET", "/v1/search").some(([url]) =>
+        url.includes("year%3A2000"),
+      ),
+    ).toBe(true),
+  );
+  expect(gesehen.join()).not.toMatch(/Nur 12 Songs/);
+});
+
+test("bremst Spotify die Künstlersuche, fragt ein neuer Versuch nur Spotify, nicht die KI", async () => {
+  let voll = true;
+  const abruf = kuenstlerNetz(40, () =>
+    voll ? antwort({ error: { reason: "QUOTA_EXCEEDED" } }, 429) : undefined,
+  );
+  const { chat } = modell(GROENEMEYER);
+  zeigen(chat, abruf);
+  suchen("Grönemeyer Hits");
+  await screen.findByText(/Spotify nimmt gerade keine Anfragen mehr an/);
+  const gefragt = chat.mock.calls.length;
+  voll = false;
+  klick("Nochmal versuchen");
+  expect(await screen.findByText("40 Songs")).toBeDefined();
+  expect(chat).toHaveBeenCalledTimes(gefragt);
+});
+
+test("nach dem Abbrechen der Künstlersuche ändert die späte Antwort nichts mehr", async () => {
+  const spaet = Promise.withResolvers<undefined>();
+  const abruf = netz({
+    songs: 5,
+    kuenstler: [],
+    stoerung: (pfad) =>
+      pfad === "GET /v1/search" ? (spaet.promise as never) : undefined,
+  });
+  zeigen(modell(GROENEMEYER).chat, abruf);
+  suchen("Grönemeyer Hits");
+  await screen.findByText("Spotify wird gefragt");
+  klick("Abbrechen");
+  await act(async () => spaet.resolve(undefined));
+  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+});
+
+test("reicht nur einer von zwei Künstlern im Katalog, kommen beide von Spotify", async () => {
+  const abruf = kuenstlerNetz(100);
+  const katalogZwei = Array.from({ length: 40 }, (_, i) =>
+    song({ id: `Z${i}`, interpreten: ["Queen"] }),
+  );
+  abruf.mockImplementationOnce(async () => antwort(katalogZwei));
+  zeigen(modell({ interpreten: ["Queen", "Grönemeyer"] }).chat, abruf);
+  suchen("Queen und Grönemeyer");
+  expect(
+    await screen.findByText("Mehr als 100 kommen nicht in die Liste."),
+  ).toBeDefined();
+  expect(
+    aufrufe(abruf, "GET", "/v1/search").some(([url]) => url.includes("Queen")),
+  ).toBe(true);
 });

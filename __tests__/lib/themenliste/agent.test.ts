@@ -1,11 +1,17 @@
 import { expect, test } from "vitest";
 import { song } from "../../hilfen/katalog-song";
 import {
+  kuenstlerFehlt,
+  nurKuenstler,
   suchText,
   themengespraech,
   vorschlagText,
 } from "@/lib/themenliste/agent";
-import { GENRES, type KatalogSong } from "@/lib/themenliste/katalog";
+import {
+  GENRES,
+  type KatalogSong,
+  type Suchfilter,
+} from "@/lib/themenliste/katalog";
 import type { Chat, Nachricht } from "@/lib/themenliste/ollama";
 
 // Songs mit eigenem Interpreten, damit die Grenze je Interpret nicht greift.
@@ -510,3 +516,29 @@ test.each([
     expect(filter).toEqual({ interpreten: [name], ...erwartet });
   },
 );
+
+test.each([
+  [{ interpreten: ["Drake"] }, true],
+  [{ interpreten: ["Drake"], von: 2019, laender: undefined }, true],
+  [{ interpreten: ["Drake"], genres: ["hiphop" as const] }, false],
+  [{ interpreten: ["Drake"], laender: ["CA"] }, false],
+  [{ interpreten: ["Drake"], sprachen: ["en"] }, false],
+  [{ interpreten: ["Drake"], titelwoerter_deutsch: ["Liebe"] }, false],
+  [{ von: 2019 }, false],
+  [{}, false],
+])("nurKuenstler: %o ergibt %s", (filter, erwartet) => {
+  expect(nurKuenstler(filter)).toBe(erwartet);
+});
+
+test("hat einer der genannten Künstler zu wenige Songs, fehlt er, auch wenn es zusammen reicht", () => {
+  const katalog = [
+    ...songs(60, { jahr: 1985, interpreten: ["Queen"] }),
+    ...songs(40, { jahr: 2010, interpreten: ["Eminem"] }),
+    ...songs(5, { jahr: 1986, interpreten: ["Herbert Grönemeyer"] }),
+  ];
+  const fehlt = (filter: Suchfilter) => kuenstlerFehlt(katalog, filter);
+  expect(fehlt({ interpreten: ["Queen", "Grönemeyer"] })).toBe(true);
+  expect(fehlt({ interpreten: ["Queen", "Eminem"] })).toBe(false);
+  expect(fehlt({ interpreten: ["Queen", "Eminem"], von: 2000 })).toBe(true);
+  expect(fehlt({ interpreten: ["Grönemeyer"], genres: ["pop"] })).toBe(false);
+});
