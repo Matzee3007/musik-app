@@ -117,7 +117,8 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Realtime, Deployment auf Vercel. Dazu Spieler-Bots für Browser-Tests (abgeschlossen 2026-10-22, PRs #21 bis #33)
 - [ ] **Phase 4 – Eigene Ideen:** Online-Modus ([[0008-online-modus-mit-ton-vom-dj|ADR 0008]]), Buzzer-Modus
   ([[0011-buzzer-modus-mit-lokaler-ki|ADR 0011]]), Themenliste mit lokalem Agenten
-  ([[0017-themenliste-mit-lokalem-agenten|ADR 0017]], nach dem Redesign: online eine Anleitung für Ollama), Scoreboard über einen Spieleabend, weitere Kategorien, Tisch
+  ([[0017-themenliste-mit-lokalem-agenten|ADR 0017]], nach dem Redesign: online eine Anleitung für Ollama), Redesign
+  „Spielshow“ ([[0019-gestaltung-spielshow|ADR 0019]]), Scoreboard über einen Spieleabend, weitere Kategorien, Tisch
   ganz am Handy.
   Aus Phase 3 verschoben: Songs und Erscheinungsjahre in Supabase, Stechen, Bingo-Erkennung abschaltbar,
   Kategorie und Lösung auch auf dem Handy, Playwright in der CI, Tisch macht nach dem Neuladen im Spiel weiter

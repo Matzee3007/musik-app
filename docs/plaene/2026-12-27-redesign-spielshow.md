@@ -293,12 +293,18 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 
 ### Aufgabe 9: Aufräumen, Abgleich, Abnahme
 
-- [ ] **Schritt 1: `aktionsspalte.tsx` und ungenutzte Bausteine, Tokens und Schriften entfernen**
+- [x] **Schritt 1: `aktionsspalte.tsx` und ungenutzte Bausteine, Tokens und Schriften entfernen**
   (`grep -rn aktionsspalte app __tests__` findet nichts mehr)
 - [ ] **Schritt 2: `npx playwright test --repeat-each=3` grün,** auch der Spieleabend in WebKit
-- [ ] **Schritt 3: Screenshots aller Ansichten neben den Mock legen** (1512×830, 2560×1300, 390×800), Abweichungen
+- [x] **Schritt 3: Screenshots aller Ansichten neben den Mock legen** (1512×830, 2560×1300, 390×800), Abweichungen
   beheben oder hier notieren
-- [ ] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
+- [x] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
 - [ ] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
 - [ ] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
   (Safari oder Chrome), eine Runde online mit zwei Geräten, erst danach mergen
+
+> Stand 2026-12-27: Entfernt sind `aktionsspalte.tsx` und `knopf.tsx` mit ihren Tests (die Grenze von 80 Zeichen prüft
+> jetzt `themenliste-ansicht.test.tsx`), Anton, Space Mono und die alten Farben. Abweichung von den Vorgaben: Die Farben
+> stehen als CSS-Variablen in `app/studio.css`, nicht als Tailwind-Tokens in `globals.css`. Die Rückkehr von Spotify
+> (`rueckruf.tsx`) hat den Rahmen der Handy-Ansichten bekommen, der Mock zeigt sie nicht. Der Abgleich mit dem Mock
+> ergab keine weiteren Abweichungen.

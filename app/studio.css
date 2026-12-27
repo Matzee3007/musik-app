@@ -855,10 +855,6 @@ button {
     transform: scale(0.94);
   }
 }
-.endstand {
-  font-size: 1.375rem;
-  font-weight: 500;
-}
 .siegkarte .zelle.treffer {
   color: var(--auf-eigen);
 }

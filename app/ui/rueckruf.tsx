@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Handy, { HandyFeld } from "@/app/ui/handy";
+import Meldung from "@/app/ui/meldung";
 import { eroeffnenAbholen } from "@/lib/raum/spielart";
 import { clientId } from "@/lib/spotify/konfig";
 import { anmeldungAbschliessen } from "@/lib/spotify/sitzung";
@@ -27,16 +29,26 @@ export default function Rueckruf({ onFertig }: { onFertig: () => void }) {
       });
   }, [onFertig]);
 
-  if (!fehler) return <p>Anmeldung läuft …</p>;
+  if (!fehler) {
+    return (
+      <Handy>
+        <HandyFeld titel="Anmeldung läuft" art="aus">
+          Gleich geht es zu deinen Playlists.
+        </HandyFeld>
+      </Handy>
+    );
+  }
   return (
-    <div className="flex flex-col items-center gap-4">
-      <p className="text-signal">{fehler}</p>
-      <Link
-        className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
-        href="/"
-      >
-        Zur Startseite
-      </Link>
-    </div>
+    <Handy>
+      <HandyFeld titel="Das hat nicht geklappt" art="aus">
+        Auf der Startseite kannst du es noch einmal versuchen.
+      </HandyFeld>
+      <Meldung>{fehler}</Meldung>
+      <div className="beitritt">
+        <Link className="link" href="/">
+          Zur Startseite
+        </Link>
+      </div>
+    </Handy>
   );
 }

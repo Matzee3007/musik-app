@@ -28,7 +28,12 @@ test("zeigt „Anmeldung abgebrochen“ und einen Weg zurück", async () => {
   window.history.replaceState({}, "", "/callback?error=access_denied");
   const onFertig = vi.fn();
   render(<Rueckruf onFertig={onFertig} />);
-  expect(await screen.findByText(/Anmeldung abgebrochen/)).toBeDefined();
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /Anmeldung abgebrochen/,
+  );
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Das hat nicht geklappt" }),
+  ).toBeDefined();
   expect(
     screen.getByRole("link", { name: "Zur Startseite" }).getAttribute("href"),
   ).toBe("/");
@@ -53,7 +58,9 @@ test("tauscht den Code auch im StrictMode nur einmal und meldet fertig", async (
       <Rueckruf onFertig={onFertig} />
     </StrictMode>,
   );
-  expect(screen.getByText("Anmeldung läuft …")).toBeDefined();
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Anmeldung läuft" }),
+  ).toBeDefined();
   await waitFor(() => expect(onFertig).toHaveBeenCalledTimes(1));
   expect(abruf).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(/ungültig/)).toBeNull();

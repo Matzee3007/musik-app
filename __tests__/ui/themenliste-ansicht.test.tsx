@@ -266,7 +266,8 @@ test("Abbrechen während der Suche bei Spotify legt keine Playlist an", async ()
   nichtsVerraten();
   klick("Abbrechen");
   await act(async () => weiter());
-  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+  const feld = screen.getByLabelText<HTMLInputElement>("Dein Thema");
+  expect(feld.maxLength).toBe(80);
   expect(aufrufe(abruf, "GET", "/search")).toHaveLength(10);
   expect(aufrufe(abruf, "POST", "/me/playlists")).toHaveLength(0);
 });
