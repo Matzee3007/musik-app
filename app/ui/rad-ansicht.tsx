@@ -31,9 +31,12 @@ const KURVE = `linear(${Array.from({ length: 61 }, (_, i) => weg(i / 60).toFixed
 export default function RadAnsicht({
   runde,
   onStillstand,
+  links = false,
 }: {
   runde: Runde | null;
-  onStillstand: () => void;
+  onStillstand?: () => void;
+  // Startseite: Das Rad steht am rechten Rand, der Zeiger links (am Handy unten).
+  links?: boolean;
 }) {
   return (
     <div
@@ -46,7 +49,7 @@ export default function RadAnsicht({
       <div className="fassung" />
       <div className="felder">
         <div
-          className="scheibe"
+          className={links ? "scheibe links" : "scheibe"}
           style={{
             transform: `rotate(${runde ? radWinkel(runde.nummer, runde.kategorie.id) : 0}deg)`,
             transition: runde ? `transform 4.4s ${KURVE}` : "none",
@@ -55,7 +58,7 @@ export default function RadAnsicht({
       </div>
       <div className="lichtrad" />
       <div className="nabe3d" />
-      <div className="zeiger" />
+      <div className={links ? "zeiger links" : "zeiger"} />
     </div>
   );
 }

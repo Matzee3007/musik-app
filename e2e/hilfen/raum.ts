@@ -28,25 +28,21 @@ export async function alleSchliessen() {
   await Promise.all(kontexte.splice(0).map((k) => k.close()));
 }
 
-// Der Raum entsteht erst nach Modus und Ort (ADR 0013): Startseite, Demo, Modus, Am Tisch oder Online mit Namen.
-// Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert den Code aus der Lobby.
+// Startseite: Modus und Ort wählen, Demo eröffnen (ADR 0019). Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert
+// den Code aus der Lobby.
 export async function raumEroeffnen(
   seite: Page,
   dj?: string,
-  modus = "Klassisch",
+  modus = "Klassisches Bingo",
 ): Promise<string> {
   await seite.goto("/");
-  await seite.getByRole("button", { name: "Demo starten" }).click();
-  const weiter = seite.getByRole("button", { name: /^Weiter/ });
-  await seite.getByRole("button", { name: new RegExp(`^${modus}`) }).click();
-  await weiter.click();
-  if (dj === undefined) {
-    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
-  } else {
-    await seite.getByRole("button", { name: /^Online/ }).click();
-    await seite.getByLabel("Dein Name").fill(dj);
-  }
-  await weiter.click();
+  await seite.getByRole("radio", { name: new RegExp(`^${modus}`) }).check();
+  await seite
+    .getByRole("radio", {
+      name: dj === undefined ? /^Lokaler Modus/ : /^Online-Modus/,
+    })
+    .check();
+  await seite.getByRole("button", { name: "Demo ohne Spotify" }).click();
   const code = await seite.getByText(/^[A-Z]{4}$/).textContent();
   expect(code).toMatch(/^[A-Z]{4}$/);
   return code!;

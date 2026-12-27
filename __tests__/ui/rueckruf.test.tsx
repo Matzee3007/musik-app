@@ -3,6 +3,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { antwort } from "../hilfen/antwort";
 import Rueckruf from "@/app/ui/rueckruf";
+import {
+  eroeffnenAbholen,
+  eroeffnenVormerken,
+  spielartLaden,
+  spielartSpeichern,
+} from "@/lib/raum/spielart";
 import { anmeldungStarten } from "@/lib/spotify/sitzung";
 
 afterEach(() => {
@@ -17,6 +23,8 @@ afterEach(() => {
 test("zeigt „Anmeldung abgebrochen“ und einen Weg zurück", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   await anmeldungStarten("abc");
+  spielartSpeichern({ modus: "buzzer", online: true });
+  eroeffnenVormerken();
   window.history.replaceState({}, "", "/callback?error=access_denied");
   const onFertig = vi.fn();
   render(<Rueckruf onFertig={onFertig} />);
@@ -25,6 +33,9 @@ test("zeigt „Anmeldung abgebrochen“ und einen Weg zurück", async () => {
     screen.getByRole("link", { name: "Zur Startseite" }).getAttribute("href"),
   ).toBe("/");
   expect(onFertig).not.toHaveBeenCalled();
+  // Kein Raum beim nächsten Start, die Wahl bleibt.
+  expect(eroeffnenAbholen()).toBe(false);
+  expect(spielartLaden()).toEqual({ modus: "buzzer", online: true });
 });
 
 test("tauscht den Code auch im StrictMode nur einmal und meldet fertig", async () => {

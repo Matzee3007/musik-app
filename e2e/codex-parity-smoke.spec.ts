@@ -11,16 +11,15 @@ test.describe("Startseite ohne Anmeldung", () => {
     await expect(page).toHaveTitle("Musik-Bingo");
     await expect(
       page.getByRole("heading", {
-        level: 2,
-        name: "Hör hin. Rate. Hak ab.",
+        level: 1,
+        name: "Bingo mit euren Songs",
       }),
     ).toBeVisible();
 
-    // 3. Prüfe, dass Anmelden und Demo sichtbar sind.
-    for (const name of ["Mit Spotify anmelden", "Demo starten"]) {
-      const aktion = page.getByRole("button", { name });
-      await expect(aktion).toBeVisible();
-    }
+    // 3. Prüfe, dass die Demo sichtbar ist.
+    await expect(
+      page.getByRole("button", { name: "Demo ohne Spotify" }),
+    ).toBeVisible();
 
     // 4. Prüfe den passenden Zustand ohne oder mit Supabase-Konfiguration.
     const ohneSupabase = page.getByText(
@@ -28,11 +27,16 @@ test.describe("Startseite ohne Anmeldung", () => {
     );
     if (await ohneSupabase.isVisible()) {
       await expect(
-        page.getByRole("button", { name: "Beitreten" }),
-      ).toBeDisabled();
+        page.getByRole("button", { name: "Mit Spotify anmelden" }),
+      ).toBeVisible();
+      await expect(page.getByRole("button", { name: "Beitreten" })).toHaveCount(
+        0,
+      );
     } else {
+      await expect(
+        page.getByRole("button", { name: "Mit Spotify eröffnen" }),
+      ).toBeVisible();
       const raumCode = page.getByRole("textbox", { name: "Raum-Code" });
-      await expect(raumCode).toBeVisible();
       await expect(raumCode).toHaveValue("");
       await expect(
         page.getByRole("button", { name: "Beitreten" }),

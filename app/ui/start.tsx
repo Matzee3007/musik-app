@@ -12,12 +12,11 @@ import {
   Spalte,
   TextKnopf,
 } from "@/app/ui/aktionsspalte";
-import Buehne from "@/app/ui/buehne";
-import ModusWahl, { MODUS_NAME } from "@/app/ui/modus-wahl";
-import OrtWahl from "@/app/ui/ort-wahl";
+import Meldung from "@/app/ui/meldung";
 import PlaylistAuswahl from "@/app/ui/playlist-auswahl";
 import RaumKopf from "@/app/ui/raum-kopf";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
+import Startseite from "@/app/ui/startseite";
 import ThemenlisteAnsicht from "@/app/ui/themenliste-ansicht";
 import TonTeilen from "@/app/ui/ton-teilen";
 import VorbereitenAnsicht, { ZURUECK_LINK } from "@/app/ui/vorbereiten-ansicht";
@@ -31,6 +30,14 @@ import {
   tischRaumSpeichern,
   type TischRaum,
 } from "@/lib/raum/speicher";
+import {
+  eroeffnenAbholen,
+  eroeffnenVormerken,
+  spielartLaden,
+  spielartSpeichern,
+  STANDARD_SPIELART,
+  type Spielart,
+} from "@/lib/raum/spielart";
 import { SpotifyFehler } from "@/lib/spotify/abruf";
 import { clientId } from "@/lib/spotify/konfig";
 import { eigenePlaylists, type Playlist } from "@/lib/spotify/playlists";
@@ -44,6 +51,31 @@ import type { SpielModus } from "@/lib/spiel";
 import { SONGLISTE } from "@/lib/songliste";
 import { supabaseKonfiguriert } from "@/lib/supabase";
 import { themenlisteVerfuegbar } from "@/lib/themenliste/verfuegbar";
+
+const UNERREICHBAR =
+  "Spotify ist gerade nicht erreichbar. Verbindung prüfen und die Seite neu laden.";
+const OHNE_CLIENT_ID =
+  "Spotify ist hier nicht eingerichtet, nur die Demo. Lokal: NEXT_PUBLIC_SPOTIFY_CLIENT_ID in .env.local eintragen.";
+
+const MODUS_NAME: Record<SpielModus, string> = {
+  normal: "Klassisch",
+  buzzer: "Buzzer",
+};
+
+// So heißt der DJ im Online-Raum, bis er sich umbenennt.
+const DJ_NAME = "DJ";
+
+// Legt einen neuen Raum an und speichert ihn, damit er ein Neuladen übersteht. Mit dj ist er online (ADR 0008).
+function raumAnlegen({ modus, online }: Spielart): TischRaum {
+  const raum: TischRaum = {
+    code: neuerRaumCode(),
+    bekannt: [],
+    modus,
+    ...(online && { dj: DJ_NAME }),
+  };
+  tischRaumSpeichern(raum);
+  return raum;
+}
 
 export default function Start({
   kanalOeffnen = supabaseRaumKanal,
@@ -65,9 +97,10 @@ export default function Start({
   const [themenlisteOffen, setThemenlisteOffen] = useState(false);
   // Eben erstellte Themenlisten: Bei Spotify stehen sie verzögert in der Liste, hier sofort und vorn.
   const [erstellt, setErstellt] = useState<Playlist[]>([]);
-  // Erst der Modus, dann der Ort, dann entsteht der Raum (ADR 0013). null: noch nicht gewählt oder im offenen Raum
-  // gerade beim Ändern.
-  const [modus, setModus] = useState<SpielModus | null>(null);
+  // Die Wahl auf der Startseite (ADR 0019).
+  const [spielart, setSpielart] = useState<Spielart>(STANDARD_SPIELART);
+  // Der DJ ändert die Wahl, während sein Raum offen bleibt.
+  const [aufStartseite, setAufStartseite] = useState(false);
   // Im Raum: false zeigt die Lobby, true Playlist oder Spiel.
   const [weiter, setWeiter] = useState(false);
   // Wie das Token erst im Effekt gelesen: undefined heißt noch nicht gelesen.
@@ -83,17 +116,25 @@ export default function Start({
     // Den Raum unabhängig vom Token lesen: Die Bühne braucht keins und soll nicht auf Spotify warten. Wie das Token
     // über ein Promise, denn direkt im Effekt Zustand setzen verbietet react-hooks/set-state-in-effect.
     // Ein gespeicherter Raum bringt seinen Modus mit und öffnet die Lobby.
-    Promise.resolve(tischRaumLaden()).then((raum) => {
-      setTischRaum(raum);
-      if (raum) setModus(tischRaumModus(raum));
-    });
+    Promise.resolve([tischRaumLaden(), spielartLaden()] as const).then(
+      ([raum, wahl]) => {
+        setTischRaum(raum);
+        setSpielart(wahl);
+      },
+    );
     (id ? gueltigesToken(id) : Promise.resolve(null))
       .catch((fehler) => {
         console.error(fehler);
         setUnerreichbar(true);
         return null;
       })
-      .then(setToken);
+      .then((neu) => {
+        setToken(neu);
+        // Zurück von Spotify: Der Raum, den der DJ vor der Anmeldung eröffnen wollte. Ein offener Raum geht vor.
+        if (eroeffnenAbholen() && neu && !tischRaumLaden()) {
+          setTischRaum(raumAnlegen(spielartLaden()));
+        }
+      });
   }, [id]);
 
   useEffect(() => {
@@ -126,26 +167,39 @@ export default function Start({
 
   if (tischRaum === undefined) return null;
 
-  // Mit dj ein Online-Raum (ADR 0008), ohne ein lokaler. Der Modus steht im Raum, damit er ein Neuladen übersteht.
-  function eroeffnen(gewaehlt: SpielModus, dj?: string) {
-    const raum: TischRaum = {
-      code: neuerRaumCode(),
-      bekannt: [],
-      modus: gewaehlt,
-      ...(dj !== undefined && { dj }),
-    };
-    tischRaumSpeichern(raum);
-    setTischRaum(raum);
+  function waehlen(neu: Spielart) {
+    setSpielart(neu);
+    spielartSpeichern(neu);
+  }
+
+  function eroeffnen() {
+    setTischRaum(raumAnlegen(spielart));
     setWeiter(false);
   }
 
-  // Im offenen Raum ändert die Wahl nur den Modus, Raum und Code bleiben.
-  function modusAendern(neu: SpielModus) {
-    setModus(neu);
-    if (!tischRaum) return;
-    const raum = { ...tischRaum, modus: neu };
-    tischRaumSpeichern(raum);
-    setTischRaum(raum);
+  function eroeffnenKlick() {
+    if (token) return eroeffnen();
+    if (supabase) eroeffnenVormerken();
+    anmelden();
+  }
+
+  // Im offenen Raum beginnt die Startseite mit Modus und Ort des Raums.
+  function wahlAendern(raum: TischRaum) {
+    waehlen({ modus: tischRaumModus(raum), online: raum.dj !== undefined });
+    setAufStartseite(true);
+  }
+
+  // Modus und Ort können sich ändern, Code und Spieler bleiben. Die Spieler ergänzt der RaumKopf im Speicher.
+  function zurueckInRaum(raum: TischRaum) {
+    const { dj = DJ_NAME, ...rest } = tischRaumLaden() ?? raum;
+    const neu: TischRaum = {
+      ...rest,
+      modus: spielart.modus,
+      ...(spielart.online && { dj }),
+    };
+    tischRaumSpeichern(neu);
+    setTischRaum(neu);
+    setAufStartseite(false);
   }
 
   async function anmelden() {
@@ -171,7 +225,6 @@ export default function Start({
     setErstellt([]);
     setThemenlisteOffen(false);
     setWeiter(false);
-    if (!tischRaum) setModus(null);
   }
 
   // Angemeldet führt Demo beenden zur Playlist, sonst zurück in die Lobby oder ohne Raum auf die Startseite.
@@ -179,87 +232,55 @@ export default function Start({
     setDemo(false);
     if (token) return;
     setWeiter(false);
-    if (!tischRaum) setModus(null);
   }
 
   const unerreichbarHinweis = unerreichbar && (
-    <p className="max-w-sm text-sm text-licht/70">
-      Spotify ist gerade nicht erreichbar. Verbindung prüfen und die Seite neu
-      laden.
-    </p>
+    <p className="max-w-sm text-sm text-licht/70">{UNERREICHBAR}</p>
   );
 
   const ohneClientIdHinweis = !id && (
-    <p className="max-w-sm text-sm text-licht/70">
-      Spotify ist hier nicht eingerichtet, nur die Demo. Lokal:
-      NEXT_PUBLIC_SPOTIFY_CLIENT_ID in .env.local eintragen.
-    </p>
+    <p className="max-w-sm text-sm text-licht/70">{OHNE_CLIENT_ID}</p>
   );
 
-  // Ohne Raum: Startseite, dann Modus und Ort. Ohne Supabase gibt es keinen Raum, dann gleich Playlist oder Demo.
+  const startseite = (raum?: TischRaum) => (
+    <Startseite
+      spielart={supabase ? spielart : null}
+      onSpielart={waehlen}
+      offenerRaum={raum?.code}
+      angemeldet={!!token}
+      anmeldenAus={!id}
+      themenlisteGeht={themenlisteGeht}
+      onEroeffnen={eroeffnenKlick}
+      onZurueckInRaum={() => raum && zurueckInRaum(raum)}
+      onDemo={() => {
+        setDemo(true);
+        if (supabase) eroeffnen();
+      }}
+      onBeitreten={(c) => router.push(`/raum/${c}`)}
+      hinweis={
+        !id ? (
+          <Meldung>{OHNE_CLIENT_ID}</Meldung>
+        ) : (
+          unerreichbar && <Meldung>{UNERREICHBAR}</Meldung>
+        )
+      }
+    />
+  );
+
   if (!tischRaum || !kanal) {
-    if (!token && !demo) {
-      // Ohne Supabase wartet die Startseite auf das Token, sonst blitzte sie vor den Playlists auf.
-      if (!supabase && token === undefined) return null;
-      return (
-        <Buehne
-          supabase={supabase}
-          anmeldenAus={!id}
-          hinweis={ohneClientIdHinweis || unerreichbarHinweis}
-          onAnmelden={anmelden}
-          onDemo={() => setDemo(true)}
-          onBeitreten={(c) => router.push(`/raum/${c}`)}
-        />
-      );
-    }
-    let inhalt: React.ReactNode;
-    if (!supabase) inhalt = ablauf();
-    else if (!modus)
-      inhalt = (
-        <ModusWahl
-          zurueck={token ? "Abmelden" : "Demo beenden"}
-          onWaehlen={setModus}
-          onZurueck={token ? abmeldenKlick : demoBeenden}
-        />
-      );
-    else
-      inhalt = (
-        <OrtWahl
-          modus={modus}
-          onTisch={() => eroeffnen(modus)}
-          onOnline={(dj) => eroeffnen(modus, dj)}
-          onModusAendern={() => setModus(null)}
-        />
-      );
-    if (!supabase) return <Rahmen>{inhalt}</Rahmen>;
-    return (
-      <Rahmen
-        kontext={modus ? `Neuer Raum · ${MODUS_NAME[modus]}` : "Neuer Raum"}
-      >
-        {inhalt}
-      </Rahmen>
-    );
+    if (supabase) return startseite();
+    // Ohne Supabase gibt es keinen Raum: nach dem Anmelden gleich die Playlists, sonst die Demo. Die Startseite wartet
+    // auf das Token, sonst blitzte sie vor den Playlists auf.
+    if (token || demo) return <Rahmen>{ablauf()}</Rahmen>;
+    return token === undefined ? null : startseite();
   }
 
   if (token === undefined) return null;
   const raumOffen = tischRaum;
+  const modus = tischRaumModus(raumOffen);
 
-  // Die Lobby, bis der DJ angemeldet ist oder die Demo läuft und weiter wählt. Beim Ändern des Modus (modus null)
-  // steht die Modus-Wahl neben der Schublade.
-  const inLobby = modus !== null && (!weiter || (!token && !demo));
-
-  let inhalt: React.ReactNode = null;
-  if (!modus) {
-    inhalt = (
-      <ModusWahl
-        zurueck="Zurück"
-        onWaehlen={modusAendern}
-        onZurueck={() => setModus(tischRaumModus(raumOffen))}
-      />
-    );
-  } else if (!inLobby) {
-    inhalt = ablauf();
-  }
+  // Die Lobby, bis der DJ angemeldet ist oder die Demo läuft und weiter wählt.
+  const inLobby = !weiter || (!token && !demo);
 
   const lobbyAktion = inLobby && (
     <>
@@ -289,41 +310,48 @@ export default function Start({
 
   // Im Raum setzt der Rahmen die Kopfzeile, die Screens liefern Spalte und Inhalt. Der RaumKopf steht immer als
   // zweites Kind an derselben Stelle, damit der Kanal beim Wechsel von Lobby, Playlist und Spiel verbunden bleibt.
-  const aktuellerModus = modus ?? tischRaumModus(raumOffen);
   const ort = raumOffen.dj !== undefined ? "Online" : "Am Tisch";
+  // Auf der Startseite bleibt der Raum versteckt eingehängt, sonst verlören die Handys den Tisch.
   return (
-    <Rahmen
-      kontext={`Raum ${raumOffen.code} · ${MODUS_NAME[aktuellerModus]} · ${ort}`}
-    >
-      {inhalt}
-      <RaumKopf
-        key="raum"
-        code={raumOffen.code}
-        kanal={kanal}
-        stand={stand}
-        dj={raumOffen.dj}
-        ansicht={inLobby ? "lobby" : "schublade"}
-        aktion={lobbyAktion}
-        onGeschlossen={() => {
-          setTischRaum(null);
-          setStand(null);
-          setModus(null);
-          setWeiter(false);
-          setGewaehlt(null);
-          setThemenlisteOffen(false);
-        }}
-      />
-      {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
-      {!inLobby && raumOffen.dj !== undefined && (
-        <div className="px-5 pb-6 md:col-start-1 md:px-7">
-          <TonTeilen kanal={kanal} />
-        </div>
-      )}
-    </Rahmen>
+    <>
+      {aufStartseite && startseite(raumOffen)}
+      <div
+        hidden={aufStartseite}
+        className={aufStartseite ? undefined : "contents"}
+      >
+        <Rahmen
+          kontext={`Raum ${raumOffen.code} · ${MODUS_NAME[modus]} · ${ort}`}
+        >
+          {!inLobby && ablauf(modus)}
+          <RaumKopf
+            key="raum"
+            code={raumOffen.code}
+            kanal={kanal}
+            stand={stand}
+            dj={raumOffen.dj}
+            ansicht={inLobby ? "lobby" : "schublade"}
+            aktion={lobbyAktion}
+            onGeschlossen={() => {
+              setTischRaum(null);
+              setStand(null);
+              setWeiter(false);
+              setGewaehlt(null);
+              setThemenlisteOffen(false);
+            }}
+          />
+          {/* Online hört jeder den Song im eigenen Browser (ADR 0008). In der Lobby gibt es noch keinen Ton. */}
+          {!inLobby && raumOffen.dj !== undefined && (
+            <div className="px-5 pb-6 md:col-start-1 md:px-7">
+              <TonTeilen kanal={kanal} />
+            </div>
+          )}
+        </Rahmen>
+      </div>
+    </>
   );
 
   // Playlist, Vorbereiten und Demo, im Raum nach der Lobby, ohne Supabase gleich nach dem Anmelden.
-  function ablauf() {
+  function ablauf(modus?: SpielModus) {
     const raum = kanal
       ? { kanal, onStand: setStand, dj: tischRaum?.dj }
       : undefined;
@@ -342,7 +370,7 @@ export default function Start({
             songs={SONGLISTE}
             raum={raum}
             sofort={raum !== undefined}
-            modus={modus ?? undefined}
+            modus={modus}
           />
         </Inhalt>
       );
@@ -354,7 +382,7 @@ export default function Start({
           accessToken={token.accessToken}
           onZurueck={() => setGewaehlt(null)}
           raum={raum}
-          modus={modus ?? undefined}
+          modus={modus}
         />
       );
     }
@@ -405,7 +433,7 @@ export default function Start({
           ]
         }
         hinweis={unerreichbarHinweis}
-        onModusAendern={raum ? () => setModus(null) : undefined}
+        onModusAendern={tischRaum ? () => wahlAendern(tischRaum) : undefined}
         onThemenliste={
           themenlisteGeht ? () => setThemenlisteOffen(true) : undefined
         }

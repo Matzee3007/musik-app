@@ -7,14 +7,14 @@ test.afterEach(alleSchliessen);
 test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", async ({
   browser,
 }) => {
-  const dj = await Tisch.eroeffnen(browser, "Matthias");
+  const dj = await Tisch.eroeffnen(browser, "DJ");
   await dj.demoStarten();
 
   // Den Namen des DJs nimmt niemand sonst, auch nicht kleingeschrieben.
   const fremd = await browser.newContext();
   const versuch = await fremd.newPage();
   await versuch.goto(`/raum/${dj.code}`);
-  await versuch.getByLabel("Dein Name").fill("matthias");
+  await versuch.getByLabel("Dein Name").fill("dj");
   await versuch.getByRole("button", { name: "Beitreten" }).click();
   await expect(versuch.getByText("Name schon vergeben")).toBeVisible();
   await fremd.close();
@@ -63,7 +63,7 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
 // Notizen in der Auflösung (Plan 2026-12-25-notizen-in-der-aufloesung): Vor „Lösung anzeigen“ geht kein Text durch den
 // Raum, danach sehen alle die Notizen aller.
 test("Online-Raum: Notizen erst in der Auflösung", async ({ browser }) => {
-  const dj = await Tisch.eroeffnen(browser, "Matthias");
+  const dj = await Tisch.eroeffnen(browser, "DJ");
   await dj.demoStarten();
   const anna = await Spieler.beitreten(browser, dj.code, "Anna");
   const ben = await Spieler.beitreten(browser, dj.code, "Ben");

@@ -184,7 +184,7 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
 - Nutzt: `Spielart` und Funktionen aus Aufgabe 2, `RadAnsicht` und `Studio` aus Aufgabe 4
 - Liefert: `Startseite({ spielart, onSpielart, offenerRaum?, angemeldet, themenlisteGeht, onEroeffnen, onZurueckInRaum, onDemo, onBeitreten, hinweis? })`
 
-- [ ] **Schritt 1: Tests:**
+- [x] **Schritt 1: Tests:**
   - „Online-Modus“ und „Buzzer-Modus“ wählen, dann „Mit Spotify eröffnen“: `spielartLaden()` gibt `{ modus: "buzzer", online: true }`, die Anmeldung startet.
   - Start mit gültigem Token und Vormerkung: Ein Raum mit diesem Modus und Ort entsteht. Ohne Vormerkung entsteht keiner.
   - Rückkehr mit `?error=access_denied`: kein Raum, die Wahl steht noch auf der Startseite.
@@ -192,10 +192,14 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
   - Offener Raum: Der Knopf heißt „Zurück in den Raum“, der Code bleibt bei geändertem Modus gleich.
   - `themenlisteGeht: false`: Der Text nennt nur eigene Playlists, nicht die Themenliste.
   - Ohne Supabase: keine Wahl von Modus und Ort, kein Raum-Code-Feld, wie bisher.
-- [ ] **Schritt 2: Umsetzen.** Bricht die Anmeldung ab, löscht `rueckruf.tsx` die Vormerkung über `eroeffnenAbholen()`.
-- [ ] **Schritt 3: Browser-Test** ohne seitliches Scrollen bei 390, 1280×720, 1512×830 und 2560×1300. Bei 1280×720 darf
+- [x] **Schritt 2: Umsetzen.** Bricht die Anmeldung ab, löscht `rueckruf.tsx` die Vormerkung über `eroeffnenAbholen()`.
+- [x] **Schritt 3: Browser-Test** ohne seitliches Scrollen bei 390, 1280×720, 1512×830 und 2560×1300. Bei 1280×720 darf
   die Seite auch nicht nach unten scrollen (im Mock 8 px zu hoch).
-- [ ] **Schritt 4: `bash checks.sh` grün, committen** · „Choose mode and place on the start page“
+- [x] **Schritt 4: `bash checks.sh` grün, committen** · „Choose mode and place on the start page“
+
+> Umgesetzt am 2026-12-27. `Startseite` bekommt zusätzlich `anmeldenAus`, und `spielart` ist ohne Supabase `null`. Solange
+> der DJ auf der Startseite die Wahl ändert, bleibt der Raum versteckt eingehängt und verbunden. Folgt in Aufgabe 6: der
+> Name des DJs im Online-Raum (bis dahin fest „DJ“) und die Zahl der Spieler neben „Raum … bleibt offen.“
 
 ### Aufgabe 6: Raum mit Playlists auf einer Seite
 

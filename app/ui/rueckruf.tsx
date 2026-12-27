@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { eroeffnenAbholen } from "@/lib/raum/spielart";
 import { clientId } from "@/lib/spotify/konfig";
 import { anmeldungAbschliessen } from "@/lib/spotify/sitzung";
 
@@ -19,7 +20,11 @@ export default function Rueckruf({ onFertig }: { onFertig: () => void }) {
       clientId() ?? "",
     )
       .then(onFertig)
-      .catch((e: Error) => setFehler(e.message));
+      .catch((e: Error) => {
+        // Ohne Anmeldung kein Raum, die Wahl auf der Startseite bleibt gemerkt.
+        eroeffnenAbholen();
+        setFehler(e.message);
+      });
   }, [onFertig]);
 
   if (!fehler) return <p>Anmeldung läuft …</p>;

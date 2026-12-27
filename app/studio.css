@@ -34,6 +34,7 @@
     450 1.125rem/1.45 var(--font-hanken),
     sans-serif;
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: auto;
 }
 
 .d {
@@ -130,6 +131,21 @@
 .licht :is([data-licht="neutral"], [data-licht="bingo"], [data-licht="start"]) {
   --c: 2 76 42;
   --a: 0.95;
+  /* Heller Kern hinter Rad und Siegerkarte, dort steht kein Text. */
+  --kern:
+    rgb(11 90 54 / calc(var(--k) * 1)) 0%,
+    rgb(11 90 54 / calc(var(--k) * 0.97)) 8.3%,
+    rgb(11 90 54 / calc(var(--k) * 0.887)) 16.7%,
+    rgb(11 90 54 / calc(var(--k) * 0.766)) 25%,
+    rgb(11 90 54 / calc(var(--k) * 0.62)) 33.3%,
+    rgb(11 90 54 / calc(var(--k) * 0.474)) 41.7%,
+    rgb(11 90 54 / calc(var(--k) * 0.34)) 50%,
+    rgb(11 90 54 / calc(var(--k) * 0.228)) 58.3%,
+    rgb(11 90 54 / calc(var(--k) * 0.14)) 66.7%,
+    rgb(11 90 54 / calc(var(--k) * 0.08)) 75%,
+    rgb(11 90 54 / calc(var(--k) * 0.04)) 83.3%,
+    rgb(11 90 54 / calc(var(--k) * 0.014)) 91.7%,
+    rgb(11 90 54 / calc(var(--k) * 0)) 100%;
 }
 .licht [data-licht="neutral"] {
   --a: 0.76;
@@ -138,13 +154,17 @@
     radial-gradient(72% 15% at 30% 100%, var(--kegel-boden));
 }
 .licht [data-licht="bingo"] {
+  --k: 0.55;
   background:
+    radial-gradient(30% 52% at 76% 47%, var(--kern)),
     radial-gradient(58% 80% at 76% 44%, var(--kegel)),
     radial-gradient(60% 90% at 12% 20%, var(--kegel)),
     radial-gradient(90% 20% at 50% 100%, var(--kegel-boden));
 }
 .licht [data-licht="start"] {
+  --k: 0.8;
   background:
+    radial-gradient(37% 74% at 82% 50%, var(--kern)),
     radial-gradient(66% 92% at 40% 42%, var(--kegel)),
     radial-gradient(60% 40% at 6% 104%, var(--kegel-boden));
 }
@@ -170,6 +190,16 @@
     background:
       radial-gradient(140% 48% at 50% 10%, var(--kegel)),
       radial-gradient(120% 34% at 50% 112%, var(--kegel-boden));
+  }
+  .licht [data-licht="bingo"] {
+    background: radial-gradient(140% 70% at 50% 0%, var(--kegel));
+  }
+  .licht [data-licht="start"] {
+    --k: 0.5;
+    background:
+      radial-gradient(70% 22% at 50% 4%, var(--kern)),
+      radial-gradient(140% 60% at 50% 30%, var(--kegel)),
+      radial-gradient(120% 40% at 50% 104%, var(--kegel-boden));
   }
 }
 
@@ -208,6 +238,8 @@
 }
 .scheibe.links {
   background-image: url("/rad/felder-links.webp");
+  /* Das erste Feld steht am Zeiger. */
+  rotate: 180deg;
 }
 .rad > .lichtrad {
   background-image: url("/rad/licht.webp");
@@ -224,6 +256,10 @@
 @media (max-width: 900px) {
   .rad > .zeiger.links {
     transform: rotate(90deg);
+  }
+  .scheibe.links {
+    background-image: url("/rad/felder.webp");
+    rotate: 90deg;
   }
 }
 
@@ -1597,6 +1633,25 @@ button {
     0 0 3.125rem -0.5rem var(--k);
 }
 
+/* ---------- Meldung: heller Streifen mit Warndreieck ---------- */
+.meldung {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem 0.625rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--hell);
+  color: var(--tinte);
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.meldung svg {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 @media (min-width: 1400px) {
   .einstieg {
     width: 37.5rem;
@@ -1642,6 +1697,9 @@ button {
   .einstieg h1 + p {
     font-size: 1.125rem;
     margin-top: 0.5rem;
+  }
+  .eroeffnen {
+    order: 1;
   }
   .start .einstieg > .mit {
     position: static;

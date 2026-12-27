@@ -154,20 +154,12 @@ for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Startseite, Modus, Ort, Lobby und Playlist bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
+  test(`Lobby und Playlist bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
       viewport: { width: breite, height: hoch },
     });
-    // Die Startseite auf einer eigenen Seite ohne Token, die zweite meldet sich gleich an.
-    const start = await kontext.newPage();
-    await start.goto("/");
-    await start.getByRole("button", { name: "Demo starten" }).waitFor();
-    expect(
-      await start.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(breite);
-    await start.close();
     const seite = await kontext.newPage();
     await seite.route("https://api.spotify.com/v1/me", (r) =>
       r.fulfill({ json: { id: "dj" } }),
@@ -190,19 +182,7 @@ for (const [breite, hoch] of [
     // Jeder Screen hat genau eine Hauptaktion (Plan 2026-12-22-redesign-aktionsspalte).
     const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
     await seite.goto("/");
-    // Angemeldet kommt zuerst die Modus-Wahl, dann der Ort, die Lobby und die Playlists (ADR 0013).
-    const klassisch = seite.getByRole("button", { name: /^Klassisch/ });
-    await klassisch.waitFor();
-    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-    expect(await hauptKnoepfe()).toBe(1);
-    const weiter = seite.getByRole("button", { name: /^Weiter/ });
-    await klassisch.click();
-    await weiter.click();
-    await seite.getByRole("button", { name: /^Online/ }).click();
-    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-    expect(await hauptKnoepfe()).toBe(1);
-    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
-    await weiter.click();
+    await seite.getByRole("button", { name: "Raum eröffnen" }).click();
     const playlistWaehlen = seite.getByRole("button", {
       name: "Playlist wählen",
     });
@@ -219,6 +199,35 @@ for (const [breite, hoch] of [
     );
     expect(zeilen).toBeLessThanOrEqual(2);
     await kontext.close();
+  });
+}
+
+// Startseite (ADR 0019): MacBook, 16:9-Monitor und kleiner Laptop ohne Scrollen, am Handy nur nach unten.
+for (const [width, height] of [
+  [390, 844],
+  [1280, 720],
+  [1512, 830],
+  [2560, 1300],
+]) {
+  test(`Startseite passt bei ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Demo ohne Spotify" }).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const groesse = await page.evaluate(() => ({
+      breite: document.documentElement.scrollWidth,
+      hoehe: document.documentElement.scrollHeight,
+      // Läge die Seite in .start, wäre ein Überstand abgeschnitten statt gescrollt.
+      inhalt: Math.max(
+        ...[...document.querySelectorAll(".einstieg > *")].map(
+          (e) => e.getBoundingClientRect().bottom + window.scrollY,
+        ),
+      ),
+    }));
+    expect(groesse.breite).toBeLessThanOrEqual(width);
+    expect(groesse.inhalt).toBeLessThanOrEqual(groesse.hoehe);
+    if (width > 900) expect(groesse.hoehe).toBeLessThanOrEqual(height);
+    expect(await page.locator(".haupt-knopf:visible").count()).toBe(1);
   });
 }
 
