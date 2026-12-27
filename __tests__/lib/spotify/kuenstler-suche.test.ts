@@ -138,3 +138,36 @@ test("nach dem Abbrechen kommt null und keine weitere Anfrage", async () => {
   expect(await ids).toBeNull();
   expect(abruf.mock.calls.length).toBeLessThanOrEqual(1);
 });
+
+// Funde aus Review und Plan-Prüfung von PR 154.
+test("die Fassung ganz ohne Zusatz geht auch vor Remaster", async () => {
+  const { ids } = suche({
+    Queen: [
+      track("1", "Innuendo - Remastered 2011", "Queen"),
+      track("2", "Innuendo (Live)", "Queen"),
+      track("3", "Innuendo", "Queen"),
+      track("4", "Innuendo - Remix", "Queen"),
+    ],
+  });
+  expect(await ids).toEqual(["3"]);
+});
+
+test("ein Duett in zwei Fassungen steht einmal da, gleiche Titel verschiedener Künstler beide", async () => {
+  const { ids } = suche({
+    Eminem: [
+      track("album", "Duett", "Eminem", "Rihanna"),
+      track("e", "Stay", "Eminem"),
+    ],
+    Rihanna: [
+      track("single", "Duett", "Eminem", "Rihanna"),
+      track("r", "Stay", "Rihanna"),
+    ],
+  });
+  expect(await ids).toEqual(["album", "e", "r"]);
+});
+
+test("nach 100 Songs folgt keine Anfrage mehr", async () => {
+  const { ids, abruf } = suche({ Queen: viele(150, "Queen") });
+  expect(await ids).toHaveLength(100);
+  expect(abruf).toHaveBeenCalledTimes(10);
+});

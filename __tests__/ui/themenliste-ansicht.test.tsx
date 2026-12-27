@@ -554,3 +554,19 @@ test("nach dem Abbrechen der Künstlersuche ändert die späte Antwort nichts me
   await act(async () => spaet.resolve(undefined));
   expect(screen.getByLabelText("Dein Thema")).toBeDefined();
 });
+
+test("reicht nur einer von zwei Künstlern im Katalog, kommen beide von Spotify", async () => {
+  const abruf = kuenstlerNetz(100);
+  const katalogZwei = Array.from({ length: 40 }, (_, i) =>
+    song({ id: `Z${i}`, interpreten: ["Queen"] }),
+  );
+  abruf.mockImplementationOnce(async () => antwort(katalogZwei));
+  zeigen(modell({ interpreten: ["Queen", "Grönemeyer"] }).chat, abruf);
+  suchen("Queen und Grönemeyer");
+  expect(
+    await screen.findByText("Mehr als 100 kommen nicht in die Liste."),
+  ).toBeDefined();
+  expect(
+    aufrufe(abruf, "GET", "/v1/search").some(([url]) => url.includes("Queen")),
+  ).toBe(true);
+});

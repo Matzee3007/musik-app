@@ -10,7 +10,7 @@ import type { Playlist } from "@/lib/spotify/playlists";
 import { kuenstlerSongs } from "@/lib/spotify/kuenstler-suche";
 import { songSuchen } from "@/lib/spotify/song-suche";
 import {
-  nurKuenstler,
+  kuenstlerFehlt,
   suchText,
   themengespraech,
   type Themengespraech,
@@ -22,7 +22,7 @@ import {
   songsSuchen,
   type KatalogSong,
 } from "@/lib/themenliste/katalog";
-import { MINDESTENS } from "@/lib/themenliste/liste";
+import { HOECHSTENS, MINDESTENS } from "@/lib/themenliste/liste";
 import { ollamaChat, type Chat } from "@/lib/themenliste/ollama";
 
 const BEISPIELE = [
@@ -159,10 +159,10 @@ export default function ThemenlisteAnsicht({
       if (!gilt()) return;
       if (rueckmeldung) geaendert.current = true;
       setAenderung("");
-      if (vorschlag.art === "liste") {
-        setZustand({ art: "vorschlag", vorschlag });
-      } else if (nurKuenstler(vorschlag.filter)) {
+      if (kuenstlerFehlt(katalog.current, vorschlag.filter)) {
         await beiSpotifySuchen(vorschlag);
+      } else if (vorschlag.art === "liste") {
+        setZustand({ art: "vorschlag", vorschlag });
       } else {
         const text = suchText(vorschlag.filter);
         setZustand({
@@ -386,9 +386,11 @@ export default function ThemenlisteAnsicht({
           <h3 className="d">{suchText(vorschlag.filter)}</h3>
           <p className="zahl">{songs(treffer)}</p>
           <p>
-            {anzahl === treffer
-              ? "Alle kommen in die Liste."
-              : `Die ${anzahl} bekanntesten kommen in die Liste.`}
+            {anzahl < treffer
+              ? `Die ${anzahl} bekanntesten kommen in die Liste.`
+              : trackIds && anzahl === HOECHSTENS
+                ? `Mehr als ${HOECHSTENS} kommen nicht in die Liste.`
+                : "Alle kommen in die Liste."}
           </p>
           <div className="aendern">
             {aenderungsFeld("z. B. nur aus Großbritannien")}

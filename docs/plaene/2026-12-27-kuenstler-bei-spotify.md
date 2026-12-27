@@ -30,7 +30,7 @@ viele verschiedene Songs die Suche liefert. Trägt, wenn mindestens drei von vie
 - Der DJ sieht weder Titel noch andere Künstler (ADR 0007).
 - Weiter mindestens 30 und höchstens 100 Songs, Gastauftritte zählen mit.
 - Höchstens 20 Suchanfragen je Künstler und 40 je Playlist, 100 ms Pause dazwischen.
-- `lib/themenliste/` importiert `lib/spotify/` nicht, die Suche kommt als Parameter in die Ansicht.
+- `lib/themenliste/` importiert aus `lib/spotify/` nur Typen, die Ansicht verbindet beide.
 
 ## Prüf-Schwerpunkte
 
@@ -53,7 +53,7 @@ viele verschiedene Songs die Suche liefert. Trägt, wenn mindestens drei von vie
 ### Aufgabe 1: Songs eines Künstlers bei Spotify finden
 
 **Dateien:** neu `lib/spotify/kuenstler-suche.ts`, ändern `lib/spotify/song-suche.ts` (Vergleich der Titel nutzbar machen),
-`lib/themenliste/katalog.ts` (`namensform` exportieren), Test `__tests__/lib/spotify/kuenstler-suche.test.ts`
+`lib/themenliste/katalog.ts` (`interpretenMitNamen` herauslösen), Test `__tests__/lib/spotify/kuenstler-suche.test.ts`
 
 **Liefert:** `kuenstlerSongs(p: { namen: string[]; von?: number; bis?: number }, tokenHolen: () => Promise<string>,
 umgebung?: Umgebung, abgebrochen?: () => boolean): Promise<string[] | null>`, Track-IDs, `null` nach Abbruch
@@ -85,3 +85,7 @@ umgebung?: Umgebung, abgebrochen?: () => boolean): Promise<string[] | null>`, Tr
   um „Best of Queen“ ergänzen, Hinweissatz „Es klappt mit Künstler, Genre, …“
 - [ ] `plan-pruefer`, `/code-review low`, CI grün, mergen
 - [ ] **Abnahme durch den Entwickler** auf der Live-Seite: „Travis Scott Lieder ab 2019“ und „Grönemeyer Hits“
+
+> [!note] Abweichungen
+> Aufgabe 1 und 2 kamen in einem Commit. `plan-pruefer` und `/code-review low 154` (2026-12-27): alle Funde behoben. Bei
+> mehreren Künstlern zählt die Grenze von 30 Songs je Künstler, sonst bestünde „Queen und Grönemeyer“ fast nur aus Queen.
