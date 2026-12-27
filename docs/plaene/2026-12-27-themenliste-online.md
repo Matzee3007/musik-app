@@ -1,6 +1,6 @@
 ---
 titel: "Plan: KI-Playlists auf der Live-Seite"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-27
 tags: [plan, themenliste, ki, ollama]
 ---
@@ -126,7 +126,7 @@ ist. Die Startseite nennt Themenlisten immer.
 - [x] Playwright: Anleitung in jedem Zustand bei 1280×720, 1512×830 und 2560×1300 ohne Scrollen, mit nachgebautem Ollama
 - [x] Freigabe am eigenen Port prüfen: eigene Adresse 200, `https://example.com` 403
 - [x] Doku anpassen, `plan-pruefer`, `/code-review medium` (Zugriff aufs lokale Netz), Funde durchgehen
-- [ ] CI grün, mergen, dann **Abnahme durch den Entwickler** auf der Live-Seite in Chrome: Info-Knopf, Einrichtung,
+- [x] CI grün, mergen, dann **Abnahme durch den Entwickler** auf der Live-Seite in Chrome: Info-Knopf, Einrichtung,
   eine fertige Playlist. Erst nach dem Merge möglich, weil Vorschauen keine Spotify-Anmeldung haben.
 
 > [!note] Abweichungen
@@ -136,3 +136,7 @@ ist. Die Startseite nennt Themenlisten immer.
 > nur unter https erscheint, sein Hinweis ist kürzer als der bei „Keine Verbindung“.
 >
 > `plan-pruefer` und `/code-review medium 149` (2026-12-27): alle Funde behoben, die sechs des Reviews je mit Test.
+>
+> **Abnahme (2026-12-27):** Der Entwickler hat auf der Live-Seite KI-Playlists erstellt und gespielt. Dabei gefunden und
+> behoben: Künstler wurden ignoriert (PR 150), der Grund für fehlenden Ton blieb verborgen (PR 151), das zweite Spiel auf
+> derselben Seite blieb stumm (PR 152 und 153). Offen bleibt Windows, dort hat es niemand getestet.
