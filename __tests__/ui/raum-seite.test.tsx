@@ -192,10 +192,13 @@ test("ohne Playlists ein Hinweis, solange geladen wird keiner", () => {
   expect(screen.queryByText(hinweis)).toBeNull();
 });
 
-test("„Themenliste erstellen“ steht getrennt vor den Playlists, aber nur, wenn Themenlisten hier gehen", () => {
+test("„KI-generierte Playlist erstellen“ steht mit Info-Knopf getrennt vor den Playlists, aber nur angemeldet", () => {
   const onThemenliste = vi.fn();
-  auswahl({ onThemenliste });
-  const knopf = screen.getByRole("button", { name: /Themenliste erstellen/ });
+  const onKiInfo = vi.fn();
+  auswahl({ onThemenliste, onKiInfo });
+  const knopf = screen.getByRole("button", {
+    name: /^KI-generierte Playlist erstellen.*lokales KI-Modell benötigt$/,
+  });
   const playlists = screen.getByRole("group", { name: "Playlist" });
   expect(playlists.contains(knopf)).toBe(false);
   expect(
@@ -203,7 +206,11 @@ test("„Themenliste erstellen“ steht getrennt vor den Playlists, aber nur, we
   ).toBeTruthy();
   fireEvent.click(knopf);
   expect(onThemenliste).toHaveBeenCalledOnce();
+  fireEvent.click(
+    screen.getByRole("button", { name: "So nutzt du eine lokale KI" }),
+  );
+  expect(onKiInfo).toHaveBeenCalledOnce();
   cleanup();
   auswahl();
-  expect(screen.queryByRole("button", { name: /Themenliste/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /KI/ })).toBeNull();
 });

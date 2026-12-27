@@ -9,12 +9,12 @@ test("ollamaChat schickt Modell, Nachrichten und Werkzeuge", async () => {
   const nachricht = { role: "assistant", content: "Hallo" };
   const abruf = vi.fn<Abruf>(async () => antwort({ message: nachricht }));
   const werkzeuge = [{ type: "function" }];
-  expect(await ollamaChat(abruf)(FRAGE, werkzeuge)).toEqual(nachricht);
+  expect(await ollamaChat("abc", abruf)(FRAGE, werkzeuge)).toEqual(nachricht);
   const [url, init] = abruf.mock.calls[0];
   expect(url).toBe("http://127.0.0.1:11434/api/chat");
   expect(init?.method).toBe("POST");
   expect(JSON.parse(init?.body as string)).toEqual({
-    model: "qwen3.5:9b",
+    model: "abc",
     messages: FRAGE,
     tools: werkzeuge,
     stream: false,
@@ -24,7 +24,9 @@ test("ollamaChat schickt Modell, Nachrichten und Werkzeuge", async () => {
 });
 
 async function meldung(abruf: Abruf): Promise<string> {
-  const fehler = await ollamaChat(abruf)(FRAGE, []).catch((f: unknown) => f);
+  const fehler = await ollamaChat("abc", abruf)(FRAGE, []).catch(
+    (f: unknown) => f,
+  );
   expect(fehler).toBeInstanceOf(OllamaFehler);
   return (fehler as OllamaFehler).message;
 }
@@ -40,7 +42,7 @@ test("sagt, was hilft, wenn Ollama nicht läuft", async () => {
 test("nennt den Befehl, wenn das Modell fehlt", async () => {
   expect(
     await meldung(async () => antwort({ error: "model not found" }, 404)),
-  ).toBe("Das Modell fehlt. Lade es mit: ollama pull qwen3.5:9b");
+  ).toBe("Das Modell fehlt. Lade es mit: ollama pull abc");
 });
 
 test("meldet, wenn Ollama zu lange braucht", async () => {
@@ -56,7 +58,7 @@ test("ein Abbruch beendet auch die Anfrage an Ollama", async () => {
     antwort({ message: { role: "assistant", content: "" } }),
   );
   const abbruch = new AbortController();
-  await ollamaChat(abruf)(FRAGE, [], abbruch.signal);
+  await ollamaChat("abc", abruf)(FRAGE, [], abbruch.signal);
   const signal = abruf.mock.calls[0][1]?.signal;
   expect(signal?.aborted).toBe(false);
   abbruch.abort();

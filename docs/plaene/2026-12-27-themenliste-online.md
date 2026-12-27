@@ -21,7 +21,8 @@ sich die Wahl. Der Eintrag in der Playlist-Auswahl steht immer da und führt zum
 **Versuch:** trägt in Chrome. Am 2026-12-27 rief die Live-Seite in Chrome 159 mit erteiltem Recht
 `http://127.0.0.1:<port>/api/tags` eines Ollama ab, das mit `OLLAMA_ORIGINS=https://musik-bingo.vercel.app` lief
 (Status 200). Ohne Recht oder ohne Freigabe kam `TypeError: Failed to fetch`, die beiden Fälle sehen gleich aus. WebKit
-27.2 (Playwright) lud ohne Nachfrage nicht. Nicht probiert: `/api/chat` von dort und Windows.
+27.2 (Playwright) lud ohne Nachfrage nicht. `/api/chat` mit
+Werkzeugaufruf klappte von dort ebenfalls (Status 200, 23 s). Nicht probiert: Windows.
 
 ## Feste Vorgaben
 
@@ -79,11 +80,11 @@ und sein Test, `scripts/themenliste.ts`.
 - `modellWaehlen(modelle: string[]): string` (gemerktes, wenn vorhanden, sonst das erste)
 - `ollamaChat(modell: string, abruf?: Abruf): Chat`, die Konstante `MODELL` entfällt
 
-- [ ] Tests: `["completion","tools"]` zählt, `["completion"]` nicht, nur unpassende ergeben `modell-fehlt`; `TypeError`,
+- [x] Tests: `["completion","tools"]` zählt, `["completion"]` nicht, nur unpassende ergeben `modell-fehlt`; `TypeError`,
   Zeitlimit und Status 403 ergeben `keine-verbindung`; gelöschtes gemerktes Modell ergibt das erste → rot
-- [ ] Tests: `ollamaChat("abc")` schickt `model: "abc"`, bei 404 „Das Modell fehlt. Lade es mit: ollama pull abc“ → rot
-- [ ] Umsetzen; das Terminal-Skript nimmt das erste passende Modell → grün
-- [ ] `bash checks.sh`, Commit „Let DJ use any Ollama model with tools“
+- [x] Tests: `ollamaChat("abc")` schickt `model: "abc"`, bei 404 „Das Modell fehlt. Lade es mit: ollama pull abc“ → rot
+- [x] Umsetzen; das Terminal-Skript nimmt das erste passende Modell → grün
+- [x] `bash checks.sh`, Commit „Let DJ use any Ollama model with tools“
 
 ### Aufgabe 3: Anleitung
 
@@ -94,12 +95,12 @@ und sein Test, `scripts/themenliste.ts`.
 `KiAnleitung({ start?: KiStand, onWeiter: () => void, onZurueck: () => void, zeigen, pruefen? })`. `start` zeigt gleich
 die passende Meldung.
 
-- [ ] Tests: vor dem Klick keine Prüfung; „Verbindung prüfen“ führt je Stand zu „Nochmal prüfen“ mit Meldung oder zu
+- [x] Tests: vor dem Klick keine Prüfung; „Verbindung prüfen“ führt je Stand zu „Nochmal prüfen“ mit Meldung oder zu
   „Thema eingeben“ mit Modellauswahl; eine andere Wahl wird gemerkt; Mac/Windows wechselt `launchctl setenv` und
   `setx`, der Befehl enthält `window.location.origin`; „Kopieren“ kopiert ihn; in anderen Browsern als Chrome, Edge
   und Co. steht der Hinweis → rot
-- [ ] Umsetzen nach Mock → grün
-- [ ] `bash checks.sh`, Commit „Add setup guide for local AI“
+- [x] Umsetzen nach Mock → grün
+- [x] `bash checks.sh`, Commit „Add setup guide for local AI“
 
 ### Aufgabe 4: Eintrag mit Info-Knopf
 
@@ -111,19 +112,23 @@ die passende Meldung.
 **Schnittstellen:** `PlaylistAuswahl` bekommt `onThemenliste?` und `onKiInfo?`, beide gesetzt, sobald der DJ angemeldet
 ist. Die Startseite nennt Themenlisten immer.
 
-- [ ] Tests: Der Eintrag steht auch ohne Ollama da, und vor dem Klick geht keine Anfrage an Port 11434; Klick mit
+- [x] Tests: Der Eintrag steht auch ohne Ollama da, und vor dem Klick geht keine Anfrage an Port 11434; Klick mit
   erreichbarer KI führt zu „Dein Thema“, ohne zur Anleitung mit Meldung; auf der Live-Seite ohne gemerktes Modell
   zuerst zur Anleitung ohne Anfrage; das „i“ mit Namen „So nutzt du eine lokale KI“ öffnet immer die Anleitung → rot
-- [ ] Umsetzen, Hinweis beim Überfahren und bei Tastaturfokus wie im Mock → grün
-- [ ] `bash checks.sh`, Commit „Open AI playlists from every room page“
+- [x] Umsetzen, Hinweis beim Überfahren und bei Tastaturfokus wie im Mock → grün
+- [x] `bash checks.sh`, Commit „Open AI playlists from every room page“
 
 ### Aufgabe 5: Browser-Tests, Doku, Abnahme
 
 **Dateien:** `e2e/design.spec.ts`, ADR 0017, `docs/tools/Ollama.md`, `docs/tools/Wikidata.md`, `docs/Glossar.md`,
 `docs/Projektvision.md`, `CLAUDE.md` (Repo-Struktur), README.
 
-- [ ] Playwright: Anleitung in jedem Zustand bei 1280×720, 1512×830 und 2560×1300 ohne Scrollen, mit nachgebautem Ollama
-- [ ] Freigabe am eigenen Port prüfen: eigene Adresse 200, `https://example.com` 403
+- [x] Playwright: Anleitung in jedem Zustand bei 1280×720, 1512×830 und 2560×1300 ohne Scrollen, mit nachgebautem Ollama
+- [x] Freigabe am eigenen Port prüfen: eigene Adresse 200, `https://example.com` 403
 - [ ] Doku anpassen, `plan-pruefer`, `/code-review medium` (Zugriff aufs lokale Netz), Funde durchgehen
 - [ ] CI grün, mergen, dann **Abnahme durch den Entwickler** auf der Live-Seite in Chrome: Info-Knopf, Einrichtung,
   eine fertige Playlist. Erst nach dem Merge möglich, weil Vorschauen keine Spotify-Anmeldung haben.
+
+> [!note] Abweichungen
+> Aufgabe 2 bis 4 kamen in einem Commit, weil die Modellwahl, die Anleitung und der Eintrag einander brauchen.
+> `katalogLaden` liegt jetzt in `lib/themenliste/katalog.ts`, `verfuegbar.ts` ist entfallen.

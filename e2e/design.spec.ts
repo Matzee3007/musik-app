@@ -135,6 +135,82 @@ for (const [width, height] of [
   });
 }
 
+// Ollama ist nachgebaut, damit der Test ohne lokale KI läuft und jeden Zustand der Anleitung zeigt (ADR 0017).
+for (const [width, height] of [
+  [1280, 720],
+  [1512, 830],
+  [2560, 1300],
+]) {
+  test(`Anleitung für die lokale KI passt bei ${width}×${height} in jedem Zustand`, async ({
+    browser,
+  }) => {
+    const kontext = await browser.newContext({ viewport: { width, height } });
+    const seite = await kontext.newPage();
+    let modelle: object[] | null = null;
+    let gefragt = 0;
+    await seite.route("http://127.0.0.1:11434/api/tags", (r) => {
+      gefragt++;
+      return modelle ? r.fulfill({ json: { models: modelle } }) : r.abort();
+    });
+    await spotifyNachbauen(seite);
+    await seite.goto("/");
+    await seite.getByRole("button", { name: "Raum eröffnen" }).click();
+    await seite.getByText("Rock Hymnen").waitFor();
+    expect(gefragt).toBe(0);
+
+    const info = seite.getByRole("button", {
+      name: "So nutzt du eine lokale KI",
+    });
+    const tipp = seite.locator(".tipp");
+    await expect(tipp).toBeHidden();
+    await info.hover();
+    await expect(tipp).toBeInViewport({ ratio: 1 });
+    await info.click();
+
+    const passt = async (name: string) => {
+      await passtOhneScrollen(seite);
+      const innen = await seite.locator(".anleitung").evaluate((e) => {
+        const unten = e.getBoundingClientRect().bottom;
+        const letzter = e.querySelector("li:last-child")!;
+        return {
+          ueber: e.scrollHeight - e.clientHeight,
+          rest: unten - letzter.getBoundingClientRect().bottom,
+        };
+      });
+      expect(innen.ueber, name).toBeLessThanOrEqual(0);
+      expect(innen.rest, name).toBeGreaterThanOrEqual(0);
+    };
+    const meldung = seite.locator(".meldung");
+    for (const rechner of ["Windows", "Mac"]) {
+      await seite.getByRole("radio", { name: rechner }).check();
+      await passt(`offen ${rechner}`);
+    }
+    await seite.getByRole("button", { name: "Verbindung prüfen" }).click();
+    await expect(meldung).toHaveText(/^Keine Verbindung/);
+    await passt("keine Verbindung");
+    modelle = [{ name: "klein", capabilities: ["completion"] }];
+    await seite.getByRole("button", { name: "Nochmal prüfen" }).click();
+    await expect(meldung).toHaveText(/kein Modell mit „tools“/);
+    await passt("Modell fehlt");
+    modelle = [{ name: "abc:9b", capabilities: ["tools"] }];
+    await seite.getByRole("button", { name: "Nochmal prüfen" }).click();
+    await expect(seite.getByLabel("KI-Modell")).toHaveValue("abc:9b");
+    await passt("bereit");
+    // Mit der Tastatur: Unten links liegt lokal das Symbol von Next.js über dem Link.
+    await seite
+      .getByRole("button", { name: "Zurück zu den Playlists" })
+      .press("Enter");
+    await seite
+      .getByRole("button", { name: /^KI-generierte Playlist erstellen/ })
+      .click();
+    // Die nachgebaute Anmeldung hat das Recht für Playlists nicht, bis hierher reicht der Test.
+    await seite
+      .getByText("Die App braucht einmalig dein Okay, Playlists anzulegen.")
+      .waitFor();
+    await kontext.close();
+  });
+}
+
 // Zufall fest: 0,999 dreht immer „Jahr ±3“, 0 immer „Titel“. Die Demo-Songs bekommen den längsten Fall vom nachgebauten
 // Spotify, damit die Tafel ihn wirklich einpassen muss.
 const TITEL_40 = "Donaudampfschifffahrt im Winter vor Wien";

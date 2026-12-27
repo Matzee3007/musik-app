@@ -1,6 +1,8 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { antwort } from "../../hilfen/antwort";
 import { song } from "../../hilfen/katalog-song";
-import { songsSuchen } from "@/lib/themenliste/katalog";
+import type { Abruf } from "@/lib/spotify/abruf";
+import { katalogLaden, songsSuchen } from "@/lib/themenliste/katalog";
 
 test("verschiedene Filter gelten gemeinsam, Werte in einem Filter als ODER", () => {
   const a = song({ id: "a", laender: ["DE"], jahr: 1994 });
@@ -76,4 +78,14 @@ test("Songs, deren Interpret für das Genre steht, kommen zuerst", () => {
     madonna,
   ]);
   expect(songsSuchen(katalog, {})).toEqual(katalog);
+});
+
+test("katalogLaden liefert die Songs aus der Datei der Seite, sonst eine Meldung", async () => {
+  const songs = [song({ id: "Q1" })];
+  const abruf = vi.fn<Abruf>(async () => antwort(songs));
+  expect(await katalogLaden(abruf)).toEqual(songs);
+  expect(abruf).toHaveBeenCalledWith("/songkatalog.json");
+  await expect(katalogLaden(async () => antwort({}, 404))).rejects.toThrow(
+    "Der Songkatalog ließ sich nicht laden. Versuch es nochmal.",
+  );
 });

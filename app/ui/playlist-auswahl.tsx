@@ -36,20 +36,22 @@ export default function PlaylistAuswahl({
   gewaehlt,
   demoSongs,
   onThemenliste,
+  onKiInfo,
   onWaehlen,
 }: {
   playlists: Playlist[] | null;
   gewaehlt: Wahl;
   demoSongs: number;
-  // Nur auf dem Rechner mit Songkatalog und Ollama (ADR 0017), sonst fehlt der Eintrag.
+  // Nur mit Spotify-Anmeldung, sonst fehlt der Eintrag. onKiInfo öffnet die Anleitung für die lokale KI (ADR 0017).
   onThemenliste?: () => void;
+  onKiInfo?: () => void;
   onWaehlen: (wahl: Playlist | "demo") => void;
 }) {
   return (
     <>
       {" "}
       {onThemenliste && (
-        <div className="liste einzeln">
+        <div className="liste einzeln mitinfo">
           <button type="button" className="neuliste" onClick={onThemenliste}>
             <span className="plus">
               <svg
@@ -63,7 +65,29 @@ export default function PlaylistAuswahl({
               </svg>
             </span>
             <span>
-              <b>Themenliste erstellen</b> <small>z. B. „Rock der 80er“</small>
+              <b>KI-generierte Playlist erstellen</b>{" "}
+              <small>lokales KI-Modell benötigt</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="neben info"
+            aria-label="So nutzt du eine lokale KI"
+            onClick={onKiInfo}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M12 11v6M12 7v.1" />
+            </svg>
+            <span className="tipp" aria-hidden>
+              So nutzt du eine lokale KI
             </span>
           </button>
         </div>

@@ -88,6 +88,7 @@ function zeigen(chat: Chat, abruf: Abruf) {
   };
   render(
     <ThemenlisteAnsicht
+      modell="abc"
       tokenHolen={async () => "a1"}
       chat={chat}
       zeigen={(teile) => (

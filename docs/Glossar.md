@@ -63,10 +63,11 @@ Songs, die sich nicht abspielen lassen (Podcast-Folgen, lokale Dateien), werden 
 **Themenliste**:
 Eine Songliste für ein ganzes Spiel, die ein KI-Agent zu einem Thema des DJs zusammenstellt; der DJ wählt sie anstelle
 einer eigenen Playlist.
+In der App heißt sie „KI-generierte Playlist“.
 _Nicht verwenden_: Themenrunde (eine Runde ist ein einzelner Song)
 
 **Songkatalog**:
-Die lokal gespeicherte Sammlung bekannter Songs aus Wikidata, aus der der Agent eine Themenliste zusammenstellt.
+Die mit der App ausgelieferte Sammlung bekannter Songs aus Wikidata, aus der der Agent eine Themenliste zusammenstellt.
 _Nicht verwenden_: Datenbank, Bibliothek
 
 **Demo**:

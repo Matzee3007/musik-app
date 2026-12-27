@@ -39,7 +39,6 @@ export default function Startseite({
   offenerRaum,
   angemeldet,
   anmeldenAus,
-  themenlisteGeht,
   onEroeffnen,
   onZurueckInRaum,
   onDemo,
@@ -53,7 +52,6 @@ export default function Startseite({
   offenerRaum?: { code: string; da: number };
   angemeldet: boolean;
   anmeldenAus: boolean;
-  themenlisteGeht: boolean;
   onEroeffnen: () => void;
   onZurueckInRaum: () => void;
   onDemo: () => void;
@@ -123,10 +121,8 @@ export default function Startseite({
                 </>
               )}
               <p className="songs">
-                <b>Songs:</b>{" "}
-                {themenlisteGeht
-                  ? "eigene Spotify-Playlists oder eine Themenliste zu einem Thema wie „Rock der 80er“."
-                  : "eigene Spotify-Playlists."}
+                <b>Songs:</b> eigene Spotify-Playlists oder eine KI-generierte
+                zu einem Thema wie „Rock der 80er“.
               </p>
               {hinweis}
               <div className="los">

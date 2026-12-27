@@ -1,7 +1,6 @@
 // Ein Aufruf an das lokale Modell in Ollama (ADR 0017). Nichts davon verlässt den Rechner.
 import type { Abruf } from "@/lib/spotify/abruf";
 
-export const MODELL = "qwen3.5:9b";
 const ADRESSE = "http://127.0.0.1:11434/api/chat";
 const TIMEOUT_S = 120;
 
@@ -24,7 +23,7 @@ export type Chat = (
 // Die Meldung ist für den DJ gedacht und sagt, was hilft.
 export class OllamaFehler extends Error {}
 
-export function ollamaChat(abruf: Abruf = fetch): Chat {
+export function ollamaChat(modell: string, abruf: Abruf = fetch): Chat {
   return async (nachrichten, werkzeuge, signal) => {
     const zeitlimit = AbortSignal.timeout(TIMEOUT_S * 1000);
     let antwort: Response;
@@ -32,7 +31,7 @@ export function ollamaChat(abruf: Abruf = fetch): Chat {
       antwort = await abruf(ADRESSE, {
         method: "POST",
         body: JSON.stringify({
-          model: MODELL,
+          model: modell,
           messages: nachrichten,
           tools: werkzeuge,
           stream: false,
@@ -51,7 +50,7 @@ export function ollamaChat(abruf: Abruf = fetch): Chat {
     }
     if (antwort.status === 404) {
       throw new OllamaFehler(
-        `Das Modell fehlt. Lade es mit: ollama pull ${MODELL}`,
+        `Das Modell fehlt. Lade es mit: ollama pull ${modell}`,
       );
     }
     if (!antwort.ok) {

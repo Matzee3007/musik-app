@@ -43,16 +43,14 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   192 Songs aus fünf Themen.
 - Code legt die Themenliste als **Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
-- Der DJ startet in der Playlist-Auswahl mit „Themenliste erstellen“. Der Eintrag erscheint nur, wenn die App auf dem
-  Mac läuft und Ollama erreichbar ist.
-- **Online führt „Themenliste erstellen“ zu einer Anleitung** (Entscheidung des Entwicklers vom 2026-12-27, noch nicht
-  gebaut, folgt nach dem Redesign): Dort steht, dass die Themenliste ein lokales KI-Modell braucht und wie man Ollama
-  einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner. Die Seite bekommt vorher einen Mock.
-- **Die Live-Seite spricht dafür direkt mit dem Ollama des DJs** (Entscheidung des Entwicklers vom 2026-12-27, noch
-  nicht gebaut): Der DJ gibt sie einmal mit `OLLAMA_ORIGINS=https://musik-bingo.vercel.app` frei, nur diese Adresse und
+- Der DJ startet in der Playlist-Auswahl. Der Eintrag steht dort, sobald er angemeldet ist, und führt zum Thema, wenn
+  Ollama erreichbar ist, sonst zur Anleitung (geändert am 2026-12-27, vorher nur auf dem Mac mit laufendem Ollama).
+- **Online führt „Themenliste erstellen“ zu einer Anleitung** (Entscheidung des Entwicklers vom 2026-12-27): Dort steht, dass die Themenliste ein lokales KI-Modell braucht und wie man Ollama
+  einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner.
+- **Die Live-Seite spricht dafür direkt mit dem Ollama des DJs** (Entscheidung des Entwicklers vom 2026-12-27): Der DJ gibt sie einmal mit `OLLAMA_ORIGINS=https://musik-bingo.vercel.app` frei, nur diese Adresse und
   nie `*`. Der Songkatalog geht mit online (Wikidata, frei nutzbar). Die Anleitung empfiehlt Chrome, weil Safari
   Zugriffe auf `http://127.0.0.1` von einer https-Seite je nach Version sperrt.
-- **Info-Knopf und freies Modell** (Entscheidung des Entwicklers vom 2026-12-27, noch nicht gebaut): Die Anleitung
+- **Info-Knopf und freies Modell** (Entscheidung des Entwicklers vom 2026-12-27): Die Anleitung
   (Variante B im Mock `docs/plaene/2026-12-27-themenliste-online/mock.html`) öffnet sich über ein „i“ neben dem Eintrag.
   Sie schreibt kein Modell vor, jedes Modell mit dem Kennzeichen „tools“ geht. Der Eintrag heißt „KI-generierte
   Playlist erstellen“, darunter „lokales KI-Modell benötigt“.

@@ -15,10 +15,13 @@ import {
   type Vorschlag,
 } from "@/lib/themenliste/agent";
 import { auffuellen } from "@/lib/themenliste/auffuellen";
-import { songsSuchen, type KatalogSong } from "@/lib/themenliste/katalog";
+import {
+  katalogLaden,
+  songsSuchen,
+  type KatalogSong,
+} from "@/lib/themenliste/katalog";
 import { MINDESTENS } from "@/lib/themenliste/liste";
 import { ollamaChat, type Chat } from "@/lib/themenliste/ollama";
-import { katalogLaden } from "@/lib/themenliste/verfuegbar";
 
 const BEISPIELE = [
   "Rock der 80er",
@@ -53,6 +56,7 @@ function meldung(fehler: unknown): string {
 // dann sucht Code die Songs bei Spotify. Titel und Interpreten erscheinen nie, der DJ spielt mit (ADR 0007).
 // Modell und Spotify starten nur aus Klicks: Effekte führt React im Dev-Modus doppelt aus.
 export default function ThemenlisteAnsicht({
+  modell,
   tokenHolen,
   onGespeichert,
   onFertig,
@@ -62,6 +66,8 @@ export default function ThemenlisteAnsicht({
   chat,
   umgebung,
 }: {
+  // Das Modell in Ollama, das der DJ gewählt hat.
+  modell: string;
   tokenHolen: () => Promise<string>;
   // Sobald die Playlist bei Spotify steht, auch wenn diese Ansicht schon zu ist.
   onGespeichert: (playlist: Playlist) => void;
@@ -131,7 +137,7 @@ export default function ThemenlisteAnsicht({
         const neues = themengespraech({
           thema: thema.trim(),
           katalog: katalog.current,
-          chat: chat ?? ollamaChat(),
+          chat: chat ?? ollamaChat(modell),
           onVersuch: (_, anzahl) => {
             if (gespraech.current === neues && anzahl < MINDESTENS) {
               setZustand({ art: "sucht", knapp: true });
@@ -238,7 +244,7 @@ export default function ThemenlisteAnsicht({
     zeigen({
       regie: (
         <>
-          <h2>Themenliste erstellen</h2>
+          <h2>KI-generierte Playlist erstellen</h2>
           {innen}
           <div className="wege">{wege}</div>
         </>
