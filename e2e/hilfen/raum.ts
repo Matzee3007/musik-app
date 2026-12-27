@@ -28,28 +28,36 @@ export async function alleSchliessen() {
   await Promise.all(kontexte.splice(0).map((k) => k.close()));
 }
 
-// Der Raum entsteht erst nach Modus und Ort (ADR 0013): Startseite, Demo, Modus, Am Tisch oder Online mit Namen.
-// Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert den Code aus der Lobby.
+// Startseite: Modus und Ort wählen, Demo eröffnen (ADR 0019). Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert
+// den Code von der Raum-Seite.
 export async function raumEroeffnen(
   seite: Page,
   dj?: string,
-  modus = "Klassisch",
+  modus = "Klassisches Bingo",
 ): Promise<string> {
   await seite.goto("/");
-  await seite.getByRole("button", { name: "Demo starten" }).click();
-  const weiter = seite.getByRole("button", { name: /^Weiter/ });
-  await seite.getByRole("button", { name: new RegExp(`^${modus}`) }).click();
-  await weiter.click();
-  if (dj === undefined) {
-    await seite.getByRole("button", { name: /^Am Tisch/ }).click();
-  } else {
-    await seite.getByRole("button", { name: /^Online/ }).click();
-    await seite.getByLabel("Dein Name").fill(dj);
+  await seite.getByRole("radio", { name: new RegExp(`^${modus}`) }).check();
+  await seite
+    .getByRole("radio", {
+      name: dj === undefined ? /^Lokaler Modus/ : /^Online-Modus/,
+    })
+    .check();
+  await seite.getByRole("button", { name: "Demo ohne Spotify" }).click();
+  if (dj !== undefined) {
+    const name = seite.getByLabel("Dein Name");
+    await name.fill(dj);
+    await name.blur();
   }
-  await weiter.click();
   const code = await seite.getByText(/^[A-Z]{4}$/).textContent();
   expect(code).toMatch(/^[A-Z]{4}$/);
   return code!;
+}
+
+// Der Tisch schließt den Raum über das Menü, auf der Raum-Seite und im Spiel.
+export async function raumSchliessen(seite: Page) {
+  seite.once("dialog", (dialog) => dialog.accept());
+  await seite.getByRole("button", { name: "Menü" }).click();
+  await seite.getByRole("button", { name: "Raum schließen" }).click();
 }
 
 export class Tisch {
@@ -69,17 +77,14 @@ export class Tisch {
     return tisch;
   }
 
-  // In der Lobby der Demo heißt der Knopf "Spiel starten".
   async demoStarten() {
     await this.seite.getByRole("button", { name: "Spiel starten" }).click();
   }
 
   // Dreht das Rad, wartet auf den Stillstand und zeigt die Lösung. Liefert den Namen der Kategorie.
   async drehen(): Promise<string> {
-    const vonVorn = this.seite.getByRole("button", { name: "Von vorn" });
-    if (await vonVorn.isVisible()) await vonVorn.click();
     await this.seite
-      .getByRole("button", { name: /^(Rad drehen|Nächste Runde)$/ })
+      .getByRole("button", { name: /^(Rad drehen|Nächste Runde|Von vorn)$/ })
       .click();
     // Das Rad dreht 4 Sekunden, erst dann erscheint der Knopf.
     await this.seite
@@ -88,20 +93,17 @@ export class Tisch {
     return (await this.seite.getByRole("status").textContent())!;
   }
 
-  // Am Handy beginnt die Schublade im Spiel zugeklappt (Plan 2026-12-21-redesign-plattenseite), dann erst aufklappen.
-  private async schubladeOeffnen() {
-    const zeigen = this.seite.getByRole("button", {
-      name: /^Raum [A-Z]{4} zeigen$/,
-    });
-    if (await zeigen.isVisible()) await zeigen.click();
+  // Zeile eines Spielers im Spielstand, lokal in der rechten Spalte, online über der eigenen Karte.
+  spieler(name: string) {
+    return this.seite
+      .getByLabel("Spielstand")
+      .getByRole("listitem")
+      .filter({ hasText: new RegExp(`^${name}(?![a-zäöüß])`) });
   }
 
-  // Verbundene Spieler stehen normal in der Leiste, gegangene ausgegraut.
+  // Verbundene Spieler stehen normal im Spielstand, gegangene ausgegraut.
   async zeigtVerbunden(name: string, verbunden: boolean) {
-    await this.schubladeOeffnen();
-    const eintrag = this.seite.getByRole("listitem").filter({
-      hasText: new RegExp(`^${name}( \\d+)?$`),
-    });
+    const eintrag = this.spieler(name);
     if (verbunden) {
       await expect(eintrag).not.toHaveAttribute("aria-disabled", {
         timeout: 30_000,
@@ -113,17 +115,15 @@ export class Tisch {
     }
   }
 
-  // Die Leiste zeigt "Anna 3" für verbundene Spieler mit Stand im laufenden Spiel.
+  // Der Spielstand zeigt je Spieler die Zahl seiner Felder im laufenden Spiel.
   async zeigt(name: string, abgehakt: number) {
-    await this.schubladeOeffnen();
     await expect(
-      this.seite.getByText(`${name} ${abgehakt}`, { exact: true }),
+      this.spieler(name).getByText(String(abgehakt), { exact: true }),
     ).toBeVisible();
   }
 
-  // Online vor der Auflösung: Stift im Kärtchen (Plan 2026-12-25-notizen-in-der-aufloesung).
+  // Online vor der Auflösung: Stift im Spielstand (Plan 2026-12-25-notizen-in-der-aufloesung).
   async zeigtNotiert(name: string, notiert: boolean) {
-    await this.schubladeOeffnen();
     const stift = this.seite.getByRole("img", { name: `${name} hat notiert` });
     if (notiert) await expect(stift).toBeVisible();
     else await expect(stift).toHaveCount(0);
@@ -173,10 +173,19 @@ export class Spieler {
     await seite.goto(`/raum/${code}`);
     await seite.getByLabel("Dein Name").fill(name);
     await seite.getByRole("button", { name: "Beitreten" }).click();
-    await expect(
-      seite.getByText(`Du bist im Raum ${code} als ${name}.`),
-    ).toBeVisible();
+    await spieler.istDrin();
     return spieler;
+  }
+
+  // Beigetreten: Die Frage nach dem Namen ist weg, stattdessen steht der Spieler im Kopf (Handy) oder im Spielstand.
+  async istDrin() {
+    await expect(this.seite.getByLabel("Dein Name")).toHaveCount(0);
+    await expect(
+      this.seite
+        .locator(".hkopf")
+        .getByText(this.name, { exact: true })
+        .or(this.seite.getByLabel("Spielstand").getByText(/^Du\b/)),
+    ).toBeVisible();
   }
 
   felder() {
@@ -188,7 +197,7 @@ export class Spieler {
   }
 
   async notieren(text: string) {
-    await this.seite.getByRole("textbox", { name: "Notizen" }).fill(text);
+    await this.seite.getByRole("textbox", { name: "Notiz" }).fill(text);
   }
 
   notizen() {

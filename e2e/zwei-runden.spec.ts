@@ -34,7 +34,7 @@ test("nach dem Abhaken in Runde 1 ist in Runde 2 wieder ein Feld frei", async ({
   await runde(tisch, "Rad drehen");
   await expect(freieFelder(anna).first()).toBeVisible();
   await freieFelder(anna).first().click();
-  await expect(tisch.getByText("Anna 1", { exact: true })).toBeVisible();
+  await expect(tisch.getByLabel("Spielstand")).toContainText(/Anna\D*1/);
 
   await runde(tisch, "Nächste Runde");
   await expect(tisch.getByText("Runde 2")).toBeVisible();

@@ -187,3 +187,15 @@ test("Online verrät die Tisch-Nachricht vor der Auflösung nichts vom Song", ()
   );
   expect(text).not.toMatch(/geheim|1987/i);
 });
+
+test("istTischStand nimmt dreht nur als true oder gar nicht", () => {
+  const stand = { spiel: "s1", runde: null, bingo: [] };
+  expect(istTischStand({ ...stand, dreht: true })).toBe(true);
+  expect(istTischStand(stand)).toBe(true);
+  expect(istTischStand({ ...stand, dreht: "ja" })).toBe(false);
+});
+
+test("tischStand sagt nur dann dreht, wenn sich das Rad dreht", () => {
+  expect(tischStand("s1", null, [], false, null, true).dreht).toBe(true);
+  expect(tischStand("s1", null, [])).not.toHaveProperty("dreht");
+});

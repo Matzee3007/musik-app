@@ -32,7 +32,9 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
 
   const anna = await (await browser.newContext()).newPage();
   await beitreten(anna, code!, "Anna");
-  await expect(anna.getByText("Warte auf das Spiel …")).toBeVisible();
+  await expect(
+    anna.getByRole("heading", { name: "Warte auf das Spiel" }),
+  ).toBeVisible();
 
   await tisch.getByRole("button", { name: "Spiel starten" }).click();
   await expect(felder(anna)).toHaveCount(25);
@@ -45,7 +47,7 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
     .click({ timeout: 15_000 });
   await expect(freieFelder(anna)).toHaveCount(5);
   await freieFelder(anna).first().click();
-  await expect(tisch.getByText("Anna 1", { exact: true })).toBeVisible();
+  await expect(tisch.getByLabel("Spielstand")).toContainText(/Anna\D*1/);
 
   await anna.reload();
   await expect(abgehakteFelder(anna)).toHaveCount(1);
@@ -54,5 +56,5 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
   const ben = await (await browser.newContext()).newPage();
   await beitreten(ben, code!, "Ben");
   await expect(felder(ben)).toHaveCount(25);
-  await expect(tisch.getByText("Ben 0", { exact: true })).toBeVisible();
+  await expect(tisch.getByLabel("Spielstand")).toContainText(/Ben\D*0/);
 });

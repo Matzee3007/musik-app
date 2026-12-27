@@ -1,0 +1,2655 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Mock Musik-Bingo, Ergänzung zu Studio 9</title>
+    <!-- Wegwerf-Entwurf mit Beispieldaten. Ergänzt mock-studio9.html um die fehlenden Ansichten (Plan 2026-12-27, Aufgabe 3).
+         Aufruf: ?s=<ansicht>, dazu &fest=1 (ohne Bewegung), &k=0..4 (Kategorie), &test=lang (acht Spieler), &leiste=0 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Hanken+Grotesk:wght@400..800&display=block"
+    />
+    <style>
+      /* ========== Aus mock-studio9.html uebernommen ========== */
+      @media (min-width: 901px) {
+        html {
+          font-size: max(16px, min(100vw / 94.5, 100dvh / 51.875));
+        }
+      }
+      :root {
+        --eigen: #1b7f4f;
+      }
+      body {
+        --auf-eigen: oklch(
+          from var(--eigen) clamp(0, (0.62 - l) * 1000, 1) 0 0
+        );
+      }
+      body {
+        --grund: #15181a;
+        --hell: #f5f8f9;
+        --neben: #b4bfc4;
+        --linie: rgba(225, 240, 248, 0.13);
+        --rand: #7f8c92;
+        --stein: #2d3438;
+        --stein2: #21272a;
+        --kante: #090b0c;
+        --tinte: #0f1315;
+        --titel: #27c882;
+        --interpret: #ff5fa8;
+        --jahrzehnt: #ffda3a;
+        --jahr: #4aa3ff;
+        --jahr3: #ff5a4a;
+        --text: "Hanken Grotesk";
+        --radius: 0.3125rem;
+      }
+      body {
+        --l-titel: #00a564;
+        --l-interpret: #e3147c;
+        --l-jahrzehnt: #c99a00;
+        --l-jahr: #1268ff;
+        --l-jahr3: #f0201c;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        color-scheme: dark;
+        background: #15120f;
+      }
+      body {
+        background: var(--grund);
+        color: var(--hell);
+        font:
+          450 1.125rem/1.45 var(--text),
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        --leiste: 3rem;
+        overflow-x: hidden;
+      }
+      body.ohne {
+        --leiste: 0px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      [data-f="1"] {
+        --anzeige: "Barlow Semi Condensed";
+        --d-w: 700;
+        --d-s: 100%;
+        --d-l: -0.014em;
+        --d-g: 0.98;
+      }
+      .d {
+        font-family: var(--anzeige), sans-serif;
+        font-weight: var(--d-w);
+      }
+      .d {
+        font-stretch: var(--d-s);
+        letter-spacing: var(--d-l);
+      }
+      h2,
+      legend {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      :focus-visible {
+        outline: 0.1875rem solid var(--hell);
+        outline-offset: 0.25rem;
+      }
+      #leiste {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        gap: 1px;
+        padding: 0 0.625rem;
+        overflow-x: auto;
+        background: #d9d9d9;
+        color: #1c1c1c;
+        font:
+          0.84375rem/1 system-ui,
+          sans-serif;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+      #leiste button {
+        border: 0;
+        background: none;
+        padding: 0.5625rem 0.4375rem;
+        border-radius: 0.25rem;
+      }
+      #leiste button[aria-pressed="true"] {
+        background: #1c1c1c;
+        color: #fff;
+      }
+      #leiste button:disabled {
+        color: #767676;
+        cursor: default;
+      }
+      #leiste i {
+        width: 1px;
+        height: 1.375rem;
+        background: #999;
+        margin: 0 0.4375rem;
+        flex: none;
+      }
+      #leiste span {
+        padding: 0 0.25rem;
+      }
+      #leiste :focus-visible {
+        outline-color: #1c1c1c;
+        outline-offset: 0;
+      }
+      .ohne #leiste {
+        display: none;
+      }
+      #licht {
+        position: fixed;
+        inset: var(--leiste) 0 0 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      #licht div {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.55s ease-out;
+      }
+      #licht.wandert div {
+        transition-duration: 0.22s;
+      }
+      #licht .korn {
+        opacity: 0.05;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .6 .6 .6 0 -.6'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      #licht .boden {
+        opacity: 1;
+        top: auto;
+        height: 14.375rem;
+        background: linear-gradient(
+          transparent,
+          rgba(0, 0, 0, 0.2) 40%,
+          rgba(0, 0, 0, 0.42) 75%
+        );
+      }
+      @media (max-width: 900px) {
+        #licht .boden {
+          display: none;
+        }
+      }
+      #app {
+        position: relative;
+      }
+      .haupt,
+      .neben {
+        height: 3.75rem;
+        padding: 0 1.75rem;
+        border-radius: var(--radius);
+        font-weight: 700;
+        font-size: 1.25rem;
+        white-space: nowrap;
+        border: 0;
+      }
+      .haupt {
+        color: var(--auf-eigen);
+        transition:
+          transform 0.12s,
+          opacity 0.2s;
+        position: relative;
+      }
+      .haupt {
+        background: linear-gradient(
+          color-mix(in oklab, var(--eigen) 90%, #fff),
+          var(--eigen)
+        );
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.6) inset,
+          0 0.3125rem 0 color-mix(in oklab, var(--eigen) 55%, #000),
+          0 0.375rem 0 1px #07090a,
+          0 1.125rem 1.75rem -0.5rem rgba(0, 0, 0, 0.7);
+      }
+      .nah .haupt:not(:disabled) {
+        outline: 0.1875rem solid var(--hell);
+        outline-offset: 0.1875rem;
+      }
+      .nah .haupt:focus-visible {
+        outline-width: 0.375rem;
+      }
+      .haupt:hover {
+        transform: translateY(-1px);
+      }
+      .haupt:active,
+      .neben:active {
+        transform: scale(0.95);
+      }
+      .haupt:disabled,
+      .haupt:disabled {
+        background: var(--stein2);
+        color: var(--neben);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+        cursor: default;
+        transform: none;
+      }
+      .neben {
+        background: linear-gradient(var(--stein), var(--stein2));
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.14) inset,
+          0 0 0 1px var(--kante),
+          0 0.5rem 1.125rem -0.5rem rgba(0, 0, 0, 0.6);
+      }
+      .neben:hover,
+      .klein:hover {
+        filter: brightness(1.18);
+      }
+      .klein {
+        height: 3rem;
+        padding: 0 1rem;
+        border: 0;
+        border-radius: var(--radius);
+        background: none;
+        font-size: 1.25rem;
+        font-weight: 650;
+      }
+      .link {
+        border: 0;
+        background: none;
+        padding: 0.75rem 0;
+        font-weight: 650;
+        text-decoration: underline;
+        text-underline-offset: 0.3125rem;
+        text-decoration-thickness: 1px;
+      }
+      .link:hover {
+        text-decoration-thickness: 0.125rem;
+      }
+      .seite {
+        height: calc(100dvh - var(--leiste));
+        overflow: clip;
+        min-height: 37.5rem;
+        padding: 0 3rem;
+        display: grid;
+        grid-template-rows: 4.5rem minmax(0, 1fr) 7rem;
+        position: relative;
+      }
+      .raster {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 1.5rem;
+      }
+      .kopf {
+        align-items: center;
+      }
+      .marke {
+        white-space: nowrap;
+        grid-column: span 3;
+        font-size: 1.625rem;
+      }
+      .runde {
+        grid-column: span 5;
+        font-size: 1.375rem;
+        font-weight: 600;
+      }
+      .rechts {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 4;
+      }
+      .rechts p {
+        font-size: 1.375rem;
+        color: var(--neben);
+      }
+      .rechts p b {
+        color: var(--hell);
+        font-size: 1.625rem;
+        margin-left: 0.375rem;
+        letter-spacing: 0.02em !important;
+      }
+      .rechts .klein {
+        margin-right: -1rem;
+      }
+      .menue {
+        position: absolute;
+        right: 0;
+        top: 3.75rem;
+        width: 16.5rem;
+        padding: 0.5rem;
+        background: var(--stein);
+        border-radius: var(--radius);
+        display: grid;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.14) inset,
+          0 1.5rem 3.75rem rgba(0, 0, 0, 0.7);
+      }
+      .menue .klein {
+        text-align: left;
+        margin: 0;
+      }
+      .menue .klein:hover {
+        background: var(--stein2);
+      }
+      .fuss {
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+      .links {
+        grid-column: span 8;
+        display: flex;
+        align-items: center;
+        gap: 1.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .aktion {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+      }
+      .aktion .haupt {
+        width: 100%;
+        height: 4.5rem;
+        font-size: 1.625rem;
+      }
+      .buehne {
+        grid-column: span 8;
+        position: relative;
+        container-type: size;
+        min-width: 0;
+      }
+      .lage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s,
+          visibility 0.3s;
+      }
+      .spiel[data-s="raten"] .raten,
+      .spiel[data-s="loesung"] .loesung {
+        opacity: 1;
+        visibility: visible;
+      }
+      .gross {
+        line-height: 1;
+      }
+      .raten p {
+        font-size: 2.5rem;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+      }
+      .raten p + p {
+        font-size: 1.75rem;
+        font-weight: 450;
+        letter-spacing: 0;
+        margin-top: 0.5rem;
+      }
+      .loesung .kat {
+        font-size: 2.75rem;
+        line-height: 1.1;
+      }
+      .song {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+        font-size: 2rem;
+        line-height: 1.2;
+      }
+      .song b {
+        display: block;
+        font-size: 2.5rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+      .cover {
+        width: 6.5rem;
+        height: 6.5rem;
+        flex: none;
+        border-radius: 0.25rem;
+        box-shadow: 0 0.875rem 1.875rem -0.375rem rgba(0, 0, 0, 0.65);
+      }
+      .tu {
+        font-size: 1.625rem;
+        margin-top: 1.75rem;
+        font-weight: 500;
+      }
+      .buehne {
+        background: #0b0d0e;
+        border-radius: 0.5rem;
+        box-shadow:
+          0 0 0 1px #050607,
+          0 0 0 0.5625rem #22282b,
+          0 -1px 0 0.625rem #4b555a,
+          0 0 0 0.625rem #0a0c0d,
+          0 2.5rem 4.375rem -0.625rem rgba(0, 0, 0, 0.85);
+      }
+      .schirm {
+        display: none;
+      }
+      .schirm {
+        display: block;
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: 0.25rem;
+      }
+      .schirm > i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: calc(100% / 6 + 1px);
+        left: calc(var(--i) * 100% / 6);
+        background:
+          linear-gradient(
+              100deg,
+              rgba(255, 255, 255, 0.22),
+              rgba(255, 255, 255, 0) 62%
+            )
+            calc(var(--i) * 20%) 0/600% 100%,
+          linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.08) 38%,
+            transparent
+          ),
+          var(--k);
+        transform: translateY(-101%);
+        transition: transform 0.5s cubic-bezier(0.7, 0, 0.15, 1);
+        transition-delay: calc(var(--i) * 38ms);
+      }
+      .spiel[data-s="raten"] .schirm > i {
+        transform: none;
+      }
+      .spiel[data-s="loesung"] .schirm > i {
+        transform: translateY(-79%);
+      }
+      .schirm::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.2) 0 1px,
+            rgba(255, 255, 255, 0.12) 1px 0.125rem,
+            transparent 0.125rem calc(100% / 6)
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.18) 0 1px,
+            rgba(255, 255, 255, 0.1) 1px 0.125rem,
+            transparent 0.125rem 25%
+          );
+        transition: opacity 0.2s;
+      }
+      .spiel:not([data-s="drehen"]) .schirm::before,
+      .an .schirm::before {
+        opacity: 0;
+      }
+      .schirm::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background:
+          repeating-linear-gradient(
+              90deg,
+              rgba(0, 0, 0, 0.34) 0 1px,
+              rgba(255, 255, 255, 0.2) 1px 0.125rem,
+              transparent 0.125rem calc(100% / 6)
+            )
+            0 0/100% 0.875rem no-repeat,
+          repeating-linear-gradient(
+              90deg,
+              rgba(0, 0, 0, 0.34) 0 1px,
+              rgba(255, 255, 255, 0.2) 1px 0.125rem,
+              transparent 0.125rem calc(100% / 6)
+            )
+            0 100%/100% 0.875rem no-repeat,
+          linear-gradient(
+            rgba(255, 255, 255, 0.08),
+            transparent 30%,
+            rgba(0, 0, 0, 0.05)
+          );
+        box-shadow: 0 0 2.25rem rgba(0, 0, 0, 0.2) inset;
+      }
+      .lage {
+        padding: 2.25rem 2.5rem;
+      }
+      .raten {
+        color: var(--tinte);
+      }
+      .raten p + p {
+        font-weight: 600;
+      }
+      .loesung .kat {
+        color: var(--tinte);
+        line-height: 1;
+        margin-top: calc(10.5cqh - 2.25rem - 0.5em);
+        font-size: 4rem;
+      }
+      .stand {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .stand h2 + p {
+        color: var(--neben);
+      }
+      .stand ol {
+        list-style: none;
+        padding: 0;
+        margin-top: 0.75rem;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-auto-rows: minmax(0, 1fr);
+      }
+      .stand li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1.25rem;
+        border-top: 1px solid var(--linie);
+      }
+      .mini {
+        display: block;
+        height: 5.5rem;
+        width: 5.5rem;
+      }
+      .acht .mini {
+        height: 3.25rem;
+        width: 3.25rem;
+      }
+      .stand li div b {
+        display: block;
+        font-size: 1.875rem;
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      .stand li small {
+        display: block;
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 650;
+      }
+      .acht li div b {
+        font-size: 1.5625rem;
+      }
+      .stand li > .d {
+        font-size: 3.75rem;
+        line-height: 1;
+      }
+      .acht li > .d {
+        font-size: 2.625rem;
+      }
+      .mini .leer {
+        fill: rgba(255, 255, 255, 0.13);
+      }
+      .mini .voll {
+        fill: var(--neben);
+      }
+      .knapp .mini .voll {
+        fill: var(--hell);
+      }
+      .mini .fehlt {
+        fill: none;
+        stroke: var(--hell);
+        stroke-width: 2.4;
+      }
+      .stand ol {
+        gap: 0.375rem;
+      }
+      .stand li {
+        border: 0;
+        padding: 0 1.125rem 0 0.875rem;
+        border-radius: 0.3125rem;
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.08) inset,
+          0 0 0 1px #0a0c0d;
+      }
+      .stand .knapp {
+        background: linear-gradient(#333c41, #283034);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.2) inset,
+          0 0 0 1px #0a0c0d;
+      }
+      .mini {
+        height: 5rem;
+        width: 5rem;
+      }
+      .acht .mini {
+        height: 2.875rem;
+        width: 2.875rem;
+      }
+      .sieg {
+        grid-column: span 6;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-bottom: 1rem;
+      }
+      .sieg h1 {
+        font-size: 13rem;
+        line-height: 0.9;
+        margin-left: -0.03em;
+      }
+      .sieg h1 {
+        font-size: calc(14.75rem * var(--d-g));
+        line-height: 0.85;
+      }
+      .sieg .wer {
+        font-size: 6rem;
+        line-height: 1;
+        margin-top: 1.25rem;
+      }
+      .sieg p {
+        font-size: 1.875rem;
+        margin-top: 1.25rem;
+        font-weight: 500;
+      }
+      .zelle {
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: calc(var(--radius) * 0.72);
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3125rem;
+        text-align: center;
+        cursor: default;
+        position: relative;
+        color: var(--hell);
+        background: linear-gradient(var(--stein), var(--stein2));
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.16) inset,
+          0 -0.1875rem 0 rgba(0, 0, 0, 0.34) inset,
+          0 0.25rem 0.5rem -0.125rem rgba(0, 0, 0, 0.55);
+      }
+      .zelle.treffer {
+        color: var(--tinte);
+        font-weight: 750;
+        font-size: 1.1875rem;
+        cursor: pointer;
+        background:
+          linear-gradient(
+            rgba(255, 255, 255, 0.26),
+            rgba(255, 255, 255, 0) 46%,
+            rgba(0, 0, 0, 0.1)
+          ),
+          var(--k);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.6) inset,
+          0 -0.25rem 0 rgba(0, 0, 0, 0.26) inset,
+          0 0.5rem 1rem -0.25rem rgba(0, 0, 0, 0.6);
+      }
+      .zelle.treffer {
+        cursor: default;
+      }
+      .zelle.zu {
+        font-size: 1rem;
+        color: var(--neben);
+        background: var(--kante);
+        box-shadow:
+          0 0.1875rem 0.4375rem rgba(0, 0, 0, 0.9) inset,
+          0 1px 0 rgba(255, 255, 255, 0.13);
+      }
+      .zelle svg {
+        width: 2rem;
+        height: 1.5625rem;
+        color: var(--hell);
+      }
+      .treffer svg {
+        color: inherit !important;
+      }
+      .zelle:focus-visible {
+        outline: 0.1875rem solid var(--hell);
+        outline-offset: 0.125rem;
+        z-index: 2;
+      }
+      .handy {
+        position: relative;
+        height: calc(100dvh - var(--leiste));
+        max-height: 52.75rem;
+        max-width: 24.375rem;
+        margin: 0 auto;
+        padding: 0 1rem 1rem;
+        display: flex;
+        flex-direction: column;
+      }
+      .hkopf {
+        flex: none;
+        height: 2.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 1rem;
+        font-weight: 650;
+      }
+      .hfeld {
+        flex: none;
+        padding: 0.25rem 0 0.375rem;
+      }
+      .hfeld h1 {
+        font-size: 3.75rem;
+        line-height: 1;
+      }
+      .hfeld p {
+        font-size: 1.1875rem;
+        line-height: 1.3;
+        font-weight: 600;
+        margin-top: 0.375rem;
+      }
+      .hfeld {
+        padding: 0.875rem 1rem 0.875rem;
+        color: var(--tinte);
+        border-radius: 0.375rem;
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(rgba(255, 255, 255, 0.18), transparent 60%), var(--k);
+        box-shadow:
+          0 0 0 1px #050607,
+          0 0 0 0.3125rem #22282b,
+          0 -1px 0 0.375rem #4b555a,
+          0 1rem 1.875rem -0.375rem rgba(0, 0, 0, 0.7);
+      }
+      .hfeld h1 {
+        font-size: 3.25rem;
+      }
+      .hfeld p {
+        margin-top: 0.25rem;
+      }
+      .karte {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 0.4375rem;
+        margin: 0.875rem 0 0.75rem;
+      }
+      .notiz {
+        flex: none;
+      }
+      .notiz label {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 0.375rem;
+      }
+      .notiz textarea {
+        display: block;
+        width: 100%;
+        height: 4.25rem;
+        resize: none;
+        border: 0;
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.42);
+        box-shadow:
+          0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+          0 0 0 1px var(--rand);
+        padding: 0.5rem 0.875rem;
+        font-size: 1.125rem;
+        line-height: 1.625rem;
+      }
+      @media (max-width: 500px) {
+        .handy {
+          max-width: none;
+          max-height: none;
+        }
+      }
+      .lied {
+        width: 22.5rem;
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+      .lied p {
+        display: flex;
+        justify-content: space-between;
+      }
+      .lied p span + span {
+        color: var(--neben);
+        font-weight: 500;
+      }
+      .balken {
+        height: 0.625rem;
+        border-radius: 0.1875rem;
+        margin-top: 0.625rem;
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow:
+          0 1px 0.1875rem rgba(0, 0, 0, 0.7) inset,
+          0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      .balken div {
+        height: 100%;
+        background: var(--hell);
+        transform-origin: 0 50%;
+      }
+      .laut {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+      }
+      input[type="range"] {
+        accent-color: var(--hell);
+        width: 9.375rem;
+        height: 1.75rem;
+        cursor: pointer;
+      }
+      .gleich {
+        font-size: 1.375rem;
+        font-weight: 600;
+      }
+      .an .schirm {
+        background:
+          radial-gradient(
+            90% 75% at 26% 0%,
+            color-mix(in srgb, var(--glut) 62%, transparent),
+            transparent
+          ),
+          radial-gradient(
+            80% 42% at 50% 108%,
+            color-mix(in srgb, var(--glut) 42%, transparent),
+            transparent
+          ),
+          #0b0d0e;
+      }
+      .lade {
+        position: absolute;
+        inset: 0;
+        padding: 2.25rem 2.5rem 2.125rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .lade .oben {
+        display: flex;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+      .lade .was {
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+      .lade .code {
+        font-size: calc(12.875rem * var(--d-g));
+        line-height: 0.96;
+        margin-left: -0.02em;
+      }
+      .lade .wie {
+        font-size: 1.625rem;
+        line-height: 1.3;
+        font-weight: 500;
+        margin-top: 1.25rem;
+        max-width: 22em;
+      }
+      .qr {
+        width: 11.875rem;
+        height: 11.875rem;
+        flex: none;
+        border-radius: 0.375rem;
+        background: #fff;
+        box-shadow: 0 1.25rem 2.5rem -0.625rem rgba(0, 0, 0, 0.8);
+      }
+      .da {
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        padding-top: 0.875rem;
+      }
+      .da h2 {
+        color: var(--neben);
+      }
+      .da ul {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 2.125rem;
+        font-size: 2.875rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        min-height: 3.625rem;
+      }
+      .acht-da ul {
+        font-size: 2.125rem;
+      }
+      .regie {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+      .art {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 1.375rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .art .link {
+        padding: 0.25rem 0;
+        font-size: 1.25rem;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        min-width: 0;
+        flex: none;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: 0.4375rem;
+        font-size: 1.3125rem;
+      }
+      label:has(input[type="radio"]:focus-visible) {
+        outline: 0.1875rem solid var(--hell);
+        outline-offset: 0.125rem;
+      }
+      .feld label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 0.375rem;
+      }
+      .feld input,
+      .notizfeld input {
+        width: 100%;
+        min-width: 0;
+        height: 2.875rem;
+        border: 0;
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.45);
+        box-shadow:
+          0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+          0 0 0 1px var(--rand);
+        padding: 0 0.875rem;
+        font-size: 1.1875rem;
+        font-weight: 550;
+      }
+      .liste {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .liste > div {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rand) transparent;
+      }
+      .liste :is(label, .neuliste, .thema) {
+        position: relative;
+        display: grid;
+        grid-template-columns: 3.75rem 1fr 1.25rem;
+        gap: 0.75rem;
+        align-items: center;
+        width: 100%;
+        min-height: 4.75rem;
+        padding: 0.5rem 0.625rem 0.5rem 0.5rem;
+        border: 0;
+        border-radius: var(--radius);
+        cursor: pointer;
+        line-height: 1.25;
+        text-align: left;
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+      .liste > div > * {
+        flex: none;
+      }
+      .neuliste[hidden] {
+        display: none !important;
+      }
+      .liste :is(label:has(:focus-visible), .neuliste:focus-visible) {
+        outline-offset: -0.1875rem;
+      }
+      .liste :is(label, .neuliste):hover {
+        filter: brightness(1.15);
+      }
+      .liste label:has(:checked) {
+        background: linear-gradient(#4b585f, #354046);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset;
+      }
+      .liste input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .liste .bild,
+      .plus {
+        width: 3.75rem;
+        height: 3.75rem;
+        border-radius: 0.25rem;
+        box-shadow: 0 0.375rem 0.875rem -0.25rem rgba(0, 0, 0, 0.6);
+      }
+      .plus {
+        display: grid;
+        place-items: center;
+        background: var(--stein);
+        color: var(--hell);
+      }
+      .liste b {
+        display: block;
+        font-size: 1.1875rem;
+        font-weight: 700;
+      }
+      .liste label > span {
+        padding: 0.1875rem 0;
+      }
+      .liste small {
+        font-size: 1.125rem;
+        color: var(--neben);
+      }
+      .liste label:has(:checked) small {
+        color: var(--hell);
+      }
+      .liste label > svg:last-child {
+        width: 1.25rem;
+        opacity: 0;
+      }
+      .liste :checked ~ svg:last-child {
+        opacity: 1;
+      }
+      .eigene {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .reihe {
+        list-style: none;
+        height: 3.75rem;
+        flex: none;
+        padding: 0.25rem 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 0 0.875rem;
+        line-height: 1.625rem;
+        color: var(--neben);
+        overflow: hidden;
+        border-radius: 0.3125rem;
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.08) inset,
+          0 0 0 1px #0a0c0d;
+      }
+      .reihe b {
+        color: var(--hell);
+        font-weight: 750;
+      }
+      .reihe .knapp {
+        color: var(--hell);
+        font-weight: 700;
+      }
+      .eigene h2 {
+        flex: none;
+        font-size: 1.3125rem;
+        line-height: 1.625rem;
+        height: 1.625rem;
+        margin: 0.625rem 0 0.5rem;
+        white-space: nowrap;
+      }
+      .eigene .karte {
+        flex: 1;
+        min-height: 21.5rem;
+        gap: 0.375rem;
+        margin: 0;
+      }
+      .eigene .zelle {
+        min-height: 4rem;
+        font-size: 1.125rem;
+        line-height: 1.08;
+      }
+      .eigene .zelle.zu {
+        gap: 0.1875rem;
+        font-size: 1.0625rem;
+      }
+      .eigene .zelle svg {
+        width: 1.5rem;
+        height: 1.1875rem;
+      }
+      .notizfeld {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin-top: 0.625rem;
+        font-weight: 700;
+      }
+      .notizfeld input:read-only {
+        color: var(--neben);
+        box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset;
+      }
+      .aktion .stand-text {
+        min-height: 4.5rem;
+        display: flex;
+        align-items: center;
+        font-size: 1.375rem;
+        line-height: 1.3;
+        font-weight: 650;
+      }
+      @media (min-width: 1400px) {
+        .sieg h1 {
+          font-size: calc(16.75rem * var(--d-g));
+        }
+      }
+      @media (max-height: 740px) and (min-width: 901px) {
+        .seite {
+          grid-template-rows: 4rem minmax(0, 1fr) 6rem;
+        }
+        legend {
+          margin-bottom: 0.25rem;
+        }
+        .lage {
+          padding: 1.5rem 2.5rem;
+        }
+        .song {
+          margin-top: 0.625rem;
+        }
+        .cover {
+          width: 5rem;
+          height: 5rem;
+        }
+        .tu {
+          margin-top: 0.875rem;
+        }
+        .mini {
+          width: 4rem;
+          height: 4rem;
+        }
+        .acht .mini {
+          width: 2.5rem;
+          height: 2.5rem;
+        }
+        .acht li small {
+          display: none;
+        }
+        .sieg h1 {
+          font-size: calc(11.25rem * var(--d-g));
+        }
+        .lade {
+          padding: 1.5rem 2.5rem 1.375rem;
+        }
+        .lade .code {
+          font-size: calc(9.125rem * var(--d-g));
+        }
+        .qr {
+          width: 9.375rem;
+          height: 9.375rem;
+        }
+        .lade .wie {
+          margin-top: 0.875rem;
+        }
+        .regie {
+          gap: 0.625rem;
+        }
+        .feld label {
+          margin-bottom: 0.25rem;
+        }
+        .on .cover {
+          width: 3.5rem;
+          height: 3.5rem;
+        }
+        .on .song {
+          margin-top: 0.5rem;
+          font-size: 1.375rem;
+        }
+        .on .song b {
+          font-size: 1.6875rem;
+        }
+        .eigene h2 {
+          margin: 0.25rem 0 0.25rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      /* ========== Ab hier neu: Bausteine der ergaenzten Ansichten ========== */
+      #leiste {
+        scrollbar-width: none;
+      }
+      .schirm {
+        pointer-events: none;
+      } /* sein Glanz liegt ueber "Jahr korrigieren" */
+      #leiste button {
+        flex: none;
+      }
+      .links .neben,
+      .links .lied {
+        flex: none;
+      }
+      .links > p {
+        font-weight: 500;
+        line-height: 1.35;
+        max-width: 27rem;
+      }
+      .an .links > p:only-child {
+        max-width: 46rem;
+      }
+      .on .links {
+        gap: 1.25rem;
+      }
+      .on .links .lied {
+        width: 17rem;
+      }
+
+      /* Meldung: hell statt rot, weil alle Signalfarben schon Kategorien sind */
+      .meldung {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem 0.625rem 0.75rem;
+        border-radius: var(--radius);
+        background: var(--hell);
+        color: var(--tinte);
+        font-size: 1.25rem;
+        line-height: 1.3;
+        font-weight: 650;
+        letter-spacing: 0;
+      }
+      .meldung svg,
+      .unsicher svg {
+        flex: none;
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      .lage .meldung {
+        width: fit-content;
+        margin-top: 1.25rem;
+      }
+      .links .meldung {
+        max-width: 40rem;
+      }
+      .handy .meldung {
+        flex: none;
+        font-size: 1.0625rem;
+        margin-top: 0.875rem;
+      }
+
+      /* Buzzer: Name gross, darunter der Satz dazu */
+      .buzz .zeile {
+        font-size: 2.5rem;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        margin-top: 0.75rem;
+      }
+      .buzz .zeile + p {
+        font-size: 1.625rem;
+        font-weight: 500;
+        line-height: 1.3;
+        margin-top: 0.5rem;
+      }
+      .paar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      .paar .neben {
+        height: 4.5rem;
+        font-size: 1.625rem;
+        padding: 0;
+      }
+
+      /* Aufloesung: Jahr pruefen */
+      .song .pruefen {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem 1.25rem;
+        font-size: 1.25rem;
+        margin-left: auto;
+      }
+      .unsicher {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+      }
+      .pruefen form {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+      }
+      .pruefen input {
+        width: 6.5rem;
+        height: 3.25rem;
+        border: 0;
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.45);
+        box-shadow: 0 0 0 0.125rem var(--rand);
+        padding: 0 0 0 0.875rem;
+        font-size: 1.375rem;
+        font-weight: 700;
+        appearance: textfield;
+      }
+      .pruefen .neben {
+        height: 3.25rem;
+        padding: 0 1.125rem;
+      }
+
+      /* Menue im Spiel */
+      .rechts .klein:only-of-type {
+        margin-left: auto;
+      }
+      .menue {
+        width: 21rem;
+      }
+      .menue .klein {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        margin-right: 0;
+      }
+      .menue hr {
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        margin: 0.5rem 1rem;
+      }
+      .menue fieldset {
+        padding: 0.625rem 1rem 0.75rem;
+      }
+      .menue legend {
+        font-size: 1.25rem;
+        font-weight: 650;
+        letter-spacing: 0;
+        float: left;
+        width: 100%;
+      }
+      .menue p {
+        padding: 0 1rem 0.5rem;
+        font-size: 1.125rem;
+        line-height: 1.35;
+      }
+      .dauer {
+        clear: both;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr) 1.5fr;
+        gap: 0.25rem;
+      }
+      .dauer label {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 2.75rem;
+        border-radius: 0.25rem;
+        background: var(--kante);
+        color: var(--neben);
+        font-size: 1.1875rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .dauer input {
+        position: absolute;
+        opacity: 0;
+      }
+      .dauer label:has(:checked) {
+        background: var(--hell);
+        color: var(--tinte);
+      }
+
+      /* Aufgeklappt aus dem Menue: ersetzt rechts den Spielstand */
+      .auf > header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 3rem;
+      }
+      .auf .klein {
+        margin-right: -1rem;
+      }
+      .stand.auf ol {
+        grid-auto-rows: auto;
+        align-content: start;
+        overflow-y: auto;
+        margin-top: 0.5rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rand) transparent;
+      }
+      .stand.auf li {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 0.625rem 0.875rem;
+        align-items: start;
+      }
+      .auf time {
+        color: var(--neben);
+        padding-top: 0.1875rem;
+      }
+      .stand.auf li div b {
+        font-size: 1.3125rem;
+      }
+      .stand.auf li small {
+        font-weight: 500;
+      }
+      .auf li .kate {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.125rem;
+        color: var(--neben);
+      }
+      .auf .kate i {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 0.125rem;
+        background: var(--k);
+      }
+      .grossqr {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 0.5rem;
+      }
+      .grossqr .qr {
+        width: min(100%, 23.5rem, 100dvh - 24rem);
+        height: auto;
+        aspect-ratio: 1;
+      }
+      .grossqr p {
+        font-size: 1.375rem;
+        line-height: 1.35;
+        font-weight: 500;
+      }
+
+      /* Raum: Themenliste */
+      .themaseite {
+        gap: 1rem;
+      }
+      .themaseite .d {
+        font-size: 3rem;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+      }
+      .themaseite .zahl {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .themaseite p {
+        font-size: 1.25rem;
+        line-height: 1.4;
+      }
+      .themaseite .leise {
+        color: #dbe4e8;
+        font-size: 1.125rem;
+      }
+      .themaseite .zahl + p {
+        margin-top: -0.625rem;
+      }
+      .themaseite h2 {
+        font-size: 1.3125rem;
+      }
+      .bsp {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .bsp .neben,
+      .aendern .neben {
+        height: 3rem;
+        padding: 0 1rem;
+        font-size: 1.125rem;
+      }
+      .aendern {
+        display: grid;
+        gap: 0.5rem;
+        justify-items: start;
+      }
+      .aendern .feld {
+        width: 100%;
+      }
+      .aendern .feld input {
+        height: 3rem;
+      }
+      .wege {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+      }
+      .wege .link {
+        padding: 0.5rem 0;
+      }
+      .sucht .balken div {
+        width: 35%;
+        animation: sucht 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes sucht {
+        to {
+          transform: translateX(186%);
+        }
+      }
+
+      /* Handy */
+      .handy .haupt {
+        width: 100%;
+        flex: none;
+      }
+      .hfeld.aus {
+        color: var(--hell);
+        background:
+          radial-gradient(
+            90% 120% at 26% 0%,
+            color-mix(in srgb, var(--glut) 62%, transparent),
+            transparent
+          ),
+          #0b0d0e;
+      }
+      .hfeld.sieg {
+        display: block;
+        color: var(--auf-eigen);
+        --k: var(--eigen);
+      }
+      .hfeld.sieg h1 {
+        margin: 0;
+        font-size: 4.5rem;
+        line-height: 1.12;
+      }
+      .hfeld.klein-h h1 {
+        font-size: 2.75rem;
+        text-wrap: balance;
+      }
+      .hfeld.klein-h p {
+        margin-top: 0.5rem;
+      }
+      .beitritt .link {
+        align-self: flex-start;
+      }
+      .beitritt {
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+        margin-top: 1.375rem;
+      }
+      .beitritt .feld input {
+        height: 3.5rem;
+        font-size: 1.375rem;
+      }
+      .beitritt .haupt {
+        height: 4.25rem;
+        font-size: 1.5rem;
+      }
+      .beitritt p {
+        line-height: 1.45;
+        color: #dbe4e8;
+      }
+      .beitritt .meldung {
+        margin: 0;
+        color: var(--tinte);
+      }
+      .nzeile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 2.75rem;
+        flex: none;
+      }
+      .nzeile label {
+        margin: 0 !important;
+        font-weight: 650;
+      }
+      .nzeile .link {
+        padding: 0.5rem 0;
+        margin-left: auto;
+      }
+      .handy .karte:has(+ .notiz) {
+        margin-bottom: 0.25rem;
+      }
+      .handy .treffer {
+        --k: var(--eigen) !important;
+        color: var(--auf-eigen);
+        font-size: 1rem;
+        cursor: default;
+      }
+      .ohne-n .zelle {
+        font-size: 1.0625rem;
+      }
+      .leerkarte .zelle {
+        opacity: 0.45;
+      }
+      .zeit {
+        flex: none;
+        margin-bottom: 0.875rem;
+      }
+      .zeit p {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.125rem;
+        font-weight: 650;
+      }
+      .zeit .balken {
+        margin-top: 0.4375rem;
+      }
+      .handy .buzzer {
+        height: 7rem;
+        margin-bottom: 0.375rem;
+        display: grid;
+        align-content: center;
+        gap: 0.25rem;
+        white-space: normal;
+      }
+      .buzzer .d {
+        font-size: 2.75rem;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .buzzer .lang {
+        font-size: 2.25rem;
+      }
+      .karte:has(~ .buzzer) .zelle {
+        gap: 0.125rem;
+      }
+      .karte:has(~ .buzzer) .zelle svg {
+        flex: none;
+        width: 1.5rem;
+        height: 1.1875rem;
+      }
+      .buzzer small {
+        font-size: 1.0625rem;
+        line-height: 1.2;
+        font-weight: 600;
+      }
+      .laut input {
+        width: 8rem;
+      }
+      @media (max-height: 740px) and (min-width: 901px) {
+        .buzz .zeile {
+          font-size: 2rem;
+        }
+        .buzz .zeile + p {
+          font-size: 1.375rem;
+        }
+        .lage .meldung {
+          margin-top: 0.75rem;
+        }
+        .themaseite {
+          gap: 0.75rem;
+        }
+        .themaseite .d {
+          font-size: 2.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-f="1">
+    <nav id="leiste" aria-label="Umschalter des Mocks"></nav>
+    <div id="licht" aria-hidden="true"></div>
+    <div id="app"></div>
+    <script>
+      const q = new URLSearchParams(location.search),
+        $ = (x, w = document) => w.querySelector(x),
+        fest = q.has("fest"),
+        lang = q.get("test") === "lang",
+        ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches,
+        eigen = "#1b7f4f",
+        lichtfarbe = "#0b5a36";
+      if (q.get("leiste") === "0") document.body.classList.add("ohne");
+
+      /* ---------- Alle Ansichten: Name fuer ?s=, Beschriftung, Kategorie (0 bis 4) ---------- */
+      const GRUPPEN = {
+        Handy: [
+          ["handy-beitritt", "Beitritt", 0],
+          ["handy-warten", "Warten", 0],
+          ["handy-raten", "Raten", 2],
+          ["handy-ohne-notizen", "Ohne Notizen", 2],
+          ["handy-bingo", "Bingo", 0],
+          ["handy-getrennt", "Tisch getrennt", 2],
+          ["handy-kein-tisch", "Kein Tisch", 0],
+        ],
+        "Buzzer am Tisch": [
+          ["tisch-buzzer-offen", "Offen", 0],
+          ["tisch-buzzer-antwort", "Anna antwortet", 0],
+          ["tisch-buzzer-gruppe", "Gruppe entscheidet", 0],
+          ["tisch-buzzer-vorbei", "30 Sekunden vorbei", 0],
+          ["tisch-buzzer-mikrofon", "Mikrofon fehlt", 0],
+        ],
+        "Buzzer am Handy": [
+          ["handy-buzzer-offen", "Offen", 0],
+          ["handy-buzzer-du", "Du antwortest", 0],
+          ["handy-buzzer-antwort", "Anna antwortet", 0],
+          ["handy-buzzer-gruppe", "Gruppe entscheidet", 0],
+          ["handy-buzzer-vorbei", "30 Sekunden vorbei", 0],
+          ["handy-buzzer-mikrofon", "Mikrofon fehlt", 0],
+        ],
+        Raum: [
+          ["raum-vorbereiten", "Vorbereiten", 0],
+          ["raum-bereit", "Bereit", 0],
+          ["raum-fehler", "Fehler", 0],
+          ["raum-thema", "Thema", 0],
+          ["raum-thema-suche", "Suche", 0],
+          ["raum-thema-ergebnis", "Ergebnis", 0],
+          ["raum-thema-anlegen", "Anlegen", 0],
+          ["raum-thema-fertig", "Fertig", 0],
+          ["raum-abmelden", "Abmelden", 0],
+        ],
+        Auflösung: [
+          ["loesung-unsicher", "Jahr unsicher", 4],
+          ["loesung-korrigieren", "Jahr korrigieren", 4],
+          ["loesung-alle", "Alle Songs gespielt", 0],
+        ],
+        Menü: [
+          ["menue", "Menü offen", 4],
+          ["menue-songs", "Gespielte Songs", 4],
+          ["menue-qr", "QR-Code", 4],
+        ],
+        Online: [
+          ["ton-teilen", "DJ: Ton teilen", 3],
+          ["ton-fehler", "DJ: kein Ton dabei", 3],
+          ["ton-geteilt", "DJ: Ton geteilt", 3],
+          ["ton-wartet", "Spieler: noch kein Ton", 3],
+          ["ton-an", "Spieler: Ton an", 3],
+          ["ton-laeuft", "Spieler: Ton läuft", 3],
+        ],
+      };
+      const ALLE = Object.values(GRUPPEN).flat();
+      let sicht = ALLE.some((a) => a[0] === q.get("s"))
+          ? q.get("s")
+          : ALLE[0][0],
+        kat = 0,
+        jahr = null, // korrigiertes Jahr aus "Jahr korrigieren"
+        thema = "Rock der 80er",
+        uhr;
+      const wahl = { liste: "Rock der 90er" },
+        djSicht = () => /^ton-(teilen|fehler|geteilt)/.test(sicht),
+        ich = () => (djSicht() ? "Dana" : "Anna"),
+        online = () => sicht.startsWith("ton-");
+
+      /* ---------- Aus mock-studio9.html uebernommen: Daten, Karten, Licht, Cover, QR, Einpassen ---------- */
+      const KAT = [
+        ["Jahr ±3", "jahr3"],
+        ["Titel", "titel"],
+        ["Interpret", "interpret"],
+        ["Jahrzehnt", "jahrzehnt"],
+        ["Jahr", "jahr"],
+      ];
+      const FRAGEN = [
+        "In welchem Jahr erschien der Song?",
+        "Wie heißt der Song?",
+        "Wer singt oder spielt das?",
+        "Aus welchem Jahrzehnt ist der Song?",
+        "In welchem Jahr erschien der Song?",
+      ];
+      const K = (i) => `--k:var(--${KAT[i][1]})`;
+      /* ---------- Karten: Der Spielstand zeigt, was jedem noch fehlt ---------- */
+      const LINIEN = [0, 1, 2, 3, 4]
+        .flatMap((i) => [
+          [0, 1, 2, 3, 4].map((j) => i * 5 + j),
+          [0, 1, 2, 3, 4].map((j) => j * 5 + i),
+        ])
+        .concat([
+          [0, 6, 12, 18, 24],
+          [4, 8, 12, 16, 20],
+        ]);
+      const SPIELER = [
+        ["Cem", [3, 10, 11, 13, 14, 18, 22]],
+        ["Anna", [1, 5, 12, 13, 17, 21]],
+        ["Dana", [0, 6, 9, 18, 23]],
+        ...(lang ? [["Finn", [2, 7, 8, 15, 21]]] : []),
+        ["Ben", [4, 7, 15, 19]],
+        ...(lang
+          ? [
+              ["Gül", [1, 10, 12, 24]],
+              ["Hannah", [6, 13, 20]],
+              ["Emil", [3, 16]],
+            ]
+          : []),
+      ];
+      const KARTEN = {
+        Cem: "TJZ3IZIJTJIJ3TZ3TZIJTZI3J",
+        Anna: "ZJTI3IJTZ3J3JITIZTTZZ33IJ",
+        Dana: "JTZ3IIZJT33ITJZT3IZJZJ3IT",
+      };
+      const VOLL = {
+          3: "Jahr ±3",
+          T: "Titel",
+          I: "Interpret",
+          Z: "Jahrzehnt",
+          J: "Jahr",
+        },
+        NAME = {
+          3: "Jahr<br>±3",
+          T: "Titel",
+          I: "Inter-<br>pret",
+          Z: "Jahr-<br>zehnt",
+          J: "Jahr",
+        },
+        NR = { 3: 0, T: 1, I: 2, Z: 3, J: 4 };
+      const beste = (zu) =>
+        LINIEN.map((l) => l.filter((i) => !zu.includes(i))).sort(
+          (x, y) => x.length - y.length,
+        )[0];
+      const HAKEN = `<svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M3 11l8 8L25 3"/></svg>`;
+      const mini = (zu) => {
+        const f = beste(zu);
+        return `<svg class="mini" viewBox="0 0 98 98" aria-hidden="true">${Array.from(
+          { length: 25 },
+          (_, i) => {
+            const x = (i % 5) * 20,
+              y = ((i / 5) | 0) * 20;
+            return f.length === 1 && f[0] === i
+              ? `<rect class="fehlt" x="${x + 1.2}" y="${y + 1.2}" width="15.6" height="15.6" rx="1"/>`
+              : `<rect class="${zu.includes(i) ? "voll" : "leer"}" x="${x}" y="${y}" width="18" height="18" rx="1.5"/>`;
+          },
+        ).join("")}</svg>`;
+      };
+      const spielstand = () =>
+        `<aside class="stand ${SPIELER.length > 5 ? "acht" : ""}"><h2>Spielstand</h2><p>Abgehakte Felder</p><ol>${SPIELER.map(
+          ([n, zu]) => {
+            const knapp = beste(zu).length === 1;
+            return `<li class="${knapp ? "knapp" : ""}">${mini(zu)}<div><b>${n}</b>${knapp ? "<small>Noch ein Feld</small>" : ""}</div><span class="d">${zu.length}</span></li>`;
+          },
+        ).join("")}</ol></aside>`;
+
+      const reihe = (sieg) =>
+        SPIELER.map(([n, zu]) => {
+          const knapp = beste(zu).length === 1;
+          return `<li class="${knapp ? "knapp" : ""}">${n === ich() ? "Du" : n} <b>${knapp && sieg ? 8 : zu.length}</b>${knapp ? (sieg ? ", Bingo" : ", noch 1 Feld") : ""}</li>`;
+        }).join("");
+      const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const lum = (c) => {
+        const [r, g, b] = c
+          .map((x) => x / 255)
+          .map((x) =>
+            x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      // Weicher Lichtkegel: Glockenkurve in zwoelf Stufen, damit keine Kante sichtbar wird
+      const kegel = (c, ort, groesse, a) =>
+        `radial-gradient(${groesse} at ${ort},${Array.from(
+          { length: 13 },
+          (_, i) => {
+            const x = i / 12;
+            return `rgba(${c},${((a * (Math.exp(-4.2 * x * x) - Math.exp(-4.2))) / (1 - Math.exp(-4.2))).toFixed(4)}) ${(x * 100).toFixed(1)}%`;
+          },
+        ).join(",")})`;
+      // Jede Farbe bekommt so viel Deckkraft, dass sie hoechstens die Zielhelligkeit erreicht: weisse Schrift bleibt lesbar
+      function staerke(c, ziel) {
+        const g = hex(
+          getComputedStyle(document.body).getPropertyValue("--grund").trim(),
+        );
+        let a = 0;
+        while (a < 0.95 && lum(c.map((x, i) => g[i] + (x - g[i]) * a)) < ziel)
+          a += 0.01;
+        return a;
+      }
+      function lichtBauen() {
+        const cs = getComputedStyle(document.body),
+          eng = innerWidth < 900;
+        const ebene = KAT.map(([, f]) => {
+          const c = hex(cs.getPropertyValue("--l-" + f).trim());
+          const a = staerke(c, 0.13);
+          return eng
+            ? `${kegel(c, "50% 10%", "140% 48%", a)},${kegel(c, "50% 112%", "120% 34%", a * 0.4)}`
+            : `${kegel(c, "35% 46%", "72% 92%", a)},${kegel(c, "35% 100%", "70% 26%", a * 0.6)},${kegel(c, "100% 50%", "34% 90%", a * 0.25)}`;
+        });
+        // Eigene Farbe: gesaettigt, damit sie als Licht strahlt. Ebene 5 Vorbereiten, 6 Bingo, 7 Start
+        const e = hex(lichtfarbe),
+          m = Math.min(...e) * 0.85,
+          satt = e.map((x) => Math.round((x - m) * 0.94)),
+          warm = e[0] > e[1] && e[1] > e[2] && e[1] / e[0] > 0.45;
+        // Orange und Gelb werden auf Dunkel braun. Glut wird beim Abdunkeln roeter: Gruenanteil zurueck, dazu ein heller Kern dort, wo kein Text steht
+        if (warm) satt[1] = Math.round(satt[1] * 0.72);
+        const a = staerke(satt, 0.15),
+          kern = warm ? [255, 150, 40] : e;
+        document.documentElement.style.setProperty("--glut", `rgb(${satt})`);
+        const vor = `${kegel(satt, "34% -14%", "80% 78%", a * 0.8)},${kegel(satt, "30% 100%", "72% 15%", a * 0.35)}`;
+        const sieg = eng
+          ? kegel(satt, "50% 0%", "140% 70%", a)
+          : `${kegel(kern, "76% 47%", "30% 52%", 0.55)},${kegel(satt, "76% 44%", "58% 80%", a)},${kegel(satt, "12% 20%", "60% 90%", a * 0.8)},${kegel(satt, "50% 100%", "90% 20%", a * 0.7)}`;
+        const auf = eng
+          ? `${kegel(kern, "50% 4%", "70% 22%", 0.5)},${kegel(satt, "50% 30%", "140% 60%", a)},${kegel(satt, "50% 104%", "120% 40%", a * 0.4)}`
+          : `${kegel(kern, "82% 50%", "37% 74%", 0.8)},${kegel(satt, "40% 42%", "66% 92%", a)},${kegel(satt, "6% 104%", "60% 40%", a * 0.4)}`;
+        $("#licht").innerHTML =
+          [...ebene, vor, sieg, auf]
+            .map((b) => `<div style="background:${b}"></div>`)
+            .join("") + `<div class="boden"></div><div class="korn"></div>`;
+      }
+      let anIst = -1;
+      function licht(i, wandert) {
+        // 0 bis 4 Kategorie, 5 neutral, 6 Bingo
+        $("#licht").classList.toggle("wandert", !!wandert);
+        if (i === anIst) return;
+        anIst = i;
+        $("#licht")
+          .querySelectorAll("div:not(.korn,.boden)")
+          .forEach((d, j) => (d.style.opacity = j === i ? 1 : 0));
+      }
+
+      const cover = (n, x = "cover") => {
+        const F = [
+          ["#d8c7a8", "#7d3b2a", "#2c2a33"],
+          ["#9fb9b2", "#28484c", "#e2b04e"],
+          ["#e6d9cf", "#b04a63", "#38222e"],
+          ["#c9d3dc", "#31557a", "#e58a4a"],
+          ["#2f4a43", "#d9b36a", "#a8432f"],
+          ["#e3c9b0", "#5a3a5c", "#d0683c"],
+          ["#22303f", "#c9d6da", "#7f2f3a"],
+        ][n];
+        return `<svg class="${x}" viewBox="0 0 56 56" role="img" aria-label="Cover, Platzhalter"><path fill="${F[0]}" d="M0 0h56v56H0z"/>${["<circle cx='28' cy='34' r='17' fill='A'/><path fill='B' d='M0 40h56v16H0z'/>", "<path fill='A' d='M0 56L30 10l26 46z'/><circle cx='42' cy='15' r='7' fill='B'/>", "<path fill='A' d='M0 0h28v56H0z'/><circle cx='28' cy='28' r='13' fill='B'/>", "<path fill='A' d='M0 36c14-16 28 10 56-8v28H0z'/><circle cx='17' cy='16' r='8' fill='B'/>"][n % 4].replaceAll("'A'", `"${F[1]}"`).replaceAll("'B'", `"${F[2]}"`).replaceAll("'", '"')}</svg>`;
+      };
+      const LISTEN = [
+        ["Rock der 90er", 84],
+        ["Deutschpop quer durch die Jahre", 120],
+        ["Achtziger zum Mitsingen", 96],
+        ["Silvester mit allen", 143],
+        ["Autofahrt nach Italien", 61],
+        ["Filmmusik", 58],
+        ["Eurodance", 72],
+      ];
+      function qr() {
+        let z = 7,
+          a = "";
+        const n = 25,
+          ecke = (x, y) =>
+            (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            z = (z * 1103515245 + 12345) % 2147483648;
+            if (!ecke(x, y) && z / 2147483648 > 0.52) a += `M${x} ${y}h1v1h-1z`;
+          }
+        for (const [x, y] of [
+          [0, 0],
+          [18, 0],
+          [0, 18],
+        ])
+          a += `M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5zM${x + 2} ${y + 2}h3v3h-3z`;
+        return `<svg class="qr" viewBox="-2 -2 29 29" role="img" aria-label="QR-Code, Platzhalter"><path d="${a}" fill="#111" shape-rendering="crispEdges"/></svg>`;
+      }
+      const PLUS = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>`;
+      const listen = () =>
+        LISTEN.map(
+          ([n, z], i) =>
+            `<label><input type="radio" name="liste" value="${n}" ${wahl.liste === n ? "checked" : ""}>${cover(i % 7, "bild")}<span><b>${n}</b><small>${z} Songs</small></span>${HAKEN}</label>`,
+        ).join("");
+      function einpassen() {
+        document.querySelectorAll("[data-fit]").forEach((e) => {
+          const f = e.closest(".buehne"),
+            l = getComputedStyle(e.closest(".lage")),
+            b = f.clientWidth - 2 * parseFloat(l.paddingLeft),
+            zeilen = +e.dataset.fit,
+            frage = e.closest(".raten"),
+            H = f.clientHeight;
+          const block = e.parentElement,
+            platz = H * 0.79 - parseFloat(l.paddingBottom) - 16; // Loesung: der Block bleibt unter dem Farbband
+          const em =
+            parseFloat(getComputedStyle(document.documentElement).fontSize) /
+            16;
+          let g = Math.min((frage ? 280 : 190) * em, H * (frage ? 0.46 : 0.34));
+          const deckel = zeilen > 1 ? H * 0.4 : 1e4;
+          e.style.whiteSpace = zeilen === 1 ? "nowrap" : "normal";
+          e.style.width = zeilen === 1 ? "max-content" : b + "px";
+          e.style.lineHeight = zeilen > 1 ? 1.02 : "";
+          for (; g > 24; g--) {
+            e.style.fontSize = g + "px";
+            if (
+              e.offsetWidth <= b + 1 &&
+              e.scrollWidth <= b + 1 &&
+              e.offsetHeight <= Math.min(deckel, g * zeilen * 1.2 + 4) &&
+              (frage || block.offsetHeight <= platz)
+            )
+              break;
+          }
+        });
+      }
+
+      const spielerVon = (n) => SPIELER.find((x) => x[0] === n);
+
+      /* ---------- Neue Bausteine ---------- */
+      const WARN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.6v.1"/></svg>`;
+      const meldung = (t) =>
+        `<div class="meldung" role="alert">${WARN}<span>${t}</span></div>`;
+      const kopf = (m) =>
+        `<header class="kopf raster"><div class="marke d">Musik-Bingo</div>${m}</header>`;
+      const haupt = (t, zu = "", x = "") =>
+        `<button class="haupt" ${zu ? `data-zu="${zu}"` : ""} ${x}>${t}</button>`;
+      const neben = (t, zu = "", x = "") =>
+        `<button class="neben" ${zu ? `data-zu="${zu}"` : ""} ${x}>${t}</button>`;
+      const link = (t, zu) =>
+        `<button class="link" data-zu="${zu}">${t}</button>`;
+      const lied = (text, zeit, anteil, x = "") =>
+        `<div class="lied ${x}"><p><span id="ltext">${text}</span><span id="lzeit">${zeit}</span></p><div class="balken" role="progressbar" aria-label="${text}"><div style="transform:${x === "sucht" ? "none" : `scaleX(${anteil})`}"></div></div></div>`;
+      const fuss = (links, aktion) =>
+        `<footer class="fuss raster"><div class="links">${links}</div><div class="aktion">${aktion}</div></footer>`;
+      const fugen = () =>
+        `<div class="schirm">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join("")}</div>`;
+
+      /* Eine Karte. voll: Nummern der vollen Reihe, leer: noch ohne Kategorien */
+      const zellen = (wer, { zu = spielerVon(wer)[1], voll = [], leer } = {}) =>
+        [...KARTEN[wer]]
+          .map((k, i) =>
+            leer
+              ? `<div class="zelle"></div>`
+              : `<div class="zelle ${voll.includes(i) ? "treffer" : zu.includes(i) ? "zu" : ""}" style="--i:${i}" aria-label="${VOLL[k]}${zu.includes(i) ? ", abgehakt" : ""}">${zu.includes(i) ? HAKEN : ""}<span>${NAME[k]}</span></div>`,
+          )
+          .join("");
+
+      /* ---------- Handy ---------- */
+      const handy = (innen, wer = "Anna", x = "") =>
+        `<div class="handy ${x}" style="${K(kat)}"><header class="hkopf"><span>${wer || "Musik-Bingo"}</span><span>Raum QTSA</span></header>${innen}</div>`;
+      const hfeld = (h, p, x = "") =>
+        `<section class="hfeld ${x}"><h1 class="d">${h}</h1><p role="status">${p}</p></section>`;
+      const karte = (wer, o) =>
+        `<div class="karte ${o?.leer ? "leerkarte" : ""}" role="group" aria-label="Deine Karte">${zellen(wer, o)}</div>`;
+      const notiz = `<div class="notiz"><div class="nzeile"><label for="n">Notiz</label>${link("Notizen aus", "handy-ohne-notizen")}</div><textarea id="n" spellcheck="false">Oasis oder Blur?</textarea></div>`;
+
+      function handySicht() {
+        const name = KAT[kat][0],
+          rate = "Hör zu und rate.";
+        const buzz = (satz, knopf, hinweis, o = {}) =>
+          handy(
+            `${hfeld(name, satz)}${o.meldung ? meldung(o.meldung) : ""}${karte(o.wer || "Anna")}${o.meldung ? "" : `<div class="zeit"><p><span>${o.laeuft ? "Song läuft" : o.zeit ? "Song beendet" : "Song angehalten"}</span><span id="lzeit">${o.zeit || "00:14"} von 00:30</span></p><div class="balken"><div style="transform:scaleX(${o.zeit ? 1 : 14 / 30})"></div></div></div>`}<button class="haupt buzzer" ${o.zu ? `data-zu="${o.zu}"` : "disabled"}><span class="d ${knopf.length > 8 ? "lang" : ""}">${knopf}</span><small>${hinweis}</small></button>`,
+            o.wer,
+          );
+        return {
+          "handy-beitritt": () =>
+            handy(
+              `${hfeld("Hör hin. Rate. Hak ab.", "Gib deinen Namen ein. Die anderen sehen ihn am Tisch.", "aus klein-h")}<form class="beitritt"><div class="feld"><label for="name">Dein Name</label><input id="name" maxlength="12" autocomplete="off" value="Anna"></div><div id="nm"></div><button class="haupt">Beitreten</button><p>Am Tisch läuft ein Song, ein Rad wählt die Kategorie. Wer richtig liegt, hakt auf diesem Handy ein Feld ab. Fünf in einer Reihe: Bingo.</p></form>`,
+              "",
+            ),
+          "handy-warten": () =>
+            handy(
+              `${hfeld("Warte auf das Spiel", "Du bist im Raum QTSA als Anna. Deine Karte kommt, sobald das Spiel beginnt.", "aus klein-h")}${karte("Anna", { leer: true })}`,
+            ),
+          "handy-raten": () => handy(hfeld(name, rate) + karte("Anna") + notiz),
+          "handy-ohne-notizen": () =>
+            handy(
+              `${hfeld(name, rate)}${karte("Anna")}<div class="nzeile">${link("Notizen an", "handy-raten")}</div>`,
+              "Anna",
+              "ohne-n",
+            ),
+          "handy-bingo": () =>
+            handy(
+              hfeld(
+                "Bingo!",
+                "Fünf in einer Reihe. Der DJ startet das nächste Spiel.",
+                "sieg",
+              ) +
+                karte("Anna", {
+                  zu: [1, 5, 6, 11, 12, 13, 16, 17, 21],
+                  voll: [1, 6, 11, 16, 21],
+                }),
+              "Anna",
+              "ohne-n",
+            ),
+          "handy-getrennt": () =>
+            handy(
+              hfeld(name, rate) +
+                meldung("Der Tisch ist gerade nicht verbunden.") +
+                karte("Anna") +
+                notiz,
+            ),
+          "handy-kein-tisch": () =>
+            handy(
+              `${hfeld("Kein Tisch da", "Sobald der Tisch verbunden ist, geht es hier weiter.", "aus klein-h")}${meldung("Kein Tisch mit dem Code QTSA. Code prüfen.")}<div class="beitritt">${link("Zur Startseite", "handy-kein-tisch")}</div>`,
+              "",
+            ),
+          "handy-buzzer-offen": () =>
+            buzz(
+              "Hör zu. Wer zuerst buzzert, antwortet.",
+              "Buzzern",
+              "Antwort ins Mikrofon sagen",
+              {
+                laeuft: true,
+                zu: "handy-buzzer-du",
+              },
+            ),
+          "handy-buzzer-du": () =>
+            buzz(
+              "Du bist dran. Sag deine Antwort.",
+              "Antwort beenden",
+              "Mikrofon an, die Gruppe hört mit",
+              {
+                zu: "handy-buzzer-gruppe",
+              },
+            ),
+          "handy-buzzer-antwort": () =>
+            buzz("Hör zu, was Anna sagt.", "Buzzern", "Anna ist dran", {
+              wer: "Cem",
+            }),
+          "handy-buzzer-gruppe": () =>
+            buzz(
+              "Die Gruppe entscheidet über die Antwort.",
+              "Buzzern",
+              "Buzzer geschlossen",
+            ),
+          "handy-buzzer-vorbei": () =>
+            buzz(
+              "Song beendet. Der DJ kann die Lösung zeigen.",
+              "Buzzern",
+              "Buzzer geschlossen",
+              {
+                zeit: "00:30",
+              },
+            ),
+          "handy-buzzer-mikrofon": () =>
+            buzz("Du bist dran.", "Buzzern", "Buzzer geschlossen", {
+              meldung:
+                "Mikrofon nicht verfügbar. Der DJ kann die Lösung zeigen.",
+            }),
+        }[sicht]();
+      }
+
+      /* ---------- Tisch ---------- */
+      const DAUER = [
+        ["15", "15 Sekunden"],
+        ["30", "30 Sekunden"],
+        ["45", "45 Sekunden"],
+        ["60", "60 Sekunden"],
+        ["ganz", "ganzer Song"],
+      ];
+      const spielMenue = (offen) =>
+        `<div class="rechts"><p>Raum <b class="d">QTSA</b></p><button class="klein" id="mknopf" aria-expanded="${offen}">Menü</button><div class="menue" ${offen ? "" : "hidden"}>${online() && !djSicht() ? `<button class="klein">Raum verlassen</button>` : `<button class="klein" data-zu="menue-songs">Gespielte Songs</button><button class="klein" ${online() ? "" : `data-zu="menue-qr"`}>${online() ? "Link kopieren" : "QR-Code zeigen"}</button><fieldset><legend>Länge des Ausschnitts</legend><div class="dauer">${DAUER.map(([w, n]) => `<label><input type="radio" name="dauer" value="${w}" aria-label="${n}" ${w === "30" ? "checked" : ""}><span>${w === "ganz" ? "ganz" : `${w} s`}</span></label>`).join("")}</div></fieldset><hr><button class="klein" data-frage="Spiel beenden?">Andere Playlist</button><button class="klein" data-frage="Raum schließen?">Raum schließen</button>`}</div></div>`;
+      const GESPIELT = [
+        ["21:34", "Smells Like Teen Spirit", "Nirvana, 1991", 3],
+        ["21:31", "Zombie", "The Cranberries, 1994", 2],
+        ["21:27", "Losing My Religion", "R.E.M., 1991", 0],
+        ["21:24", "Creep", "Radiohead, 1992", 1],
+        ["21:20", "Black Hole Sun", "Soundgarden, 1994", 4],
+        ["21:17", "Basket Case", "Green Day, 1994", 2],
+      ];
+      const auf = (titel, innen) =>
+        `<aside class="stand auf"><header><h2>${titel}</h2><button class="klein" data-schliessen>Schließen</button></header>${innen}</aside>`;
+      const songliste = () =>
+        auf(
+          "Gespielte Songs",
+          `<ol tabindex="0" aria-label="Gespielte Songs, neueste zuerst">${GESPIELT.map(([z, t, i, k]) => `<li><time>${z}</time><div><b>${t}</b><small>${i}</small><span class="kate" style="${K(k)}"><i></i>${KAT[k][0]}</span></div></li>`).join("")}</ol>`,
+        );
+      const grossQr = () =>
+        auf(
+          "Mitspielen",
+          `<div class="grossqr">${qr()}<p>QR-Code mit dem Handy scannen oder auf musik-bingo.vercel.app den Code QTSA eingeben.</p></div>`,
+        );
+
+      function tisch() {
+        const raten = (mehr = "") =>
+          `<div class="lage raten"><h1 class="gross d" data-fit="1">${KAT[kat][0]}</h1><div><p>${FRAGEN[kat]}</p>${mehr || (kat ? "" : "<p>Drei Jahre daneben zählen noch.</p>")}</div></div>`;
+        const band = (gross, unten) =>
+          `<div class="lage loesung"><div class="kat d">${KAT[kat][0]}</div><div><div class="gross d" data-fit="1">${gross}</div>${unten}</div></div>`;
+        const buzz = (gross, zeile, mehr = "") =>
+          band(
+            gross,
+            `<div class="buzz"><p class="zeile">${zeile}</p>${mehr}</div>`,
+          );
+        const j = jahr || 1995,
+          antwort = kat === 4 ? `${j}` : `${j - 3} bis ${j + 3}`;
+        const loesung = (pruefen, unten) =>
+          band(
+            antwort,
+            `<div class="song">${cover(0)}<p><b>Wonderwall</b>Oasis, ${j}</p><div class="pruefen">${pruefen}</div></div><p class="tu">${unten}</p>`,
+          );
+        const korrigieren = link("Jahr korrigieren", "loesung-korrigieren"),
+          abhaken = "Richtig? Hake am Handy ein Feld ab.";
+        const urteil = `<div class="paar">${haupt("Richtig", "loesung-unsicher")}${neben("Falsch", "tisch-buzzer-offen")}</div>`,
+          zeigen = haupt("Lösung anzeigen", "loesung-unsicher"),
+          steht = lied("Song angehalten", "00:14 von 00:30", 14 / 30),
+          laeuft = lied("Song läuft", "0:14 von 0:30", 14 / 30),
+          pause = neben("Pause", "", "data-pause"),
+          weiter = neben("Weiterhören", "", "data-pause"),
+          zeigenNeben = neben("Lösung anzeigen", "loesung-unsicher");
+        const lautstaerke = (t) =>
+          `<p>${t}</p><label class="laut"><span>Lautstärke</span><input type="range" min="0" max="100" value="70"></label>`;
+        const wartet = `<p class="stand-text" role="status">Der DJ zeigt gleich die Lösung.</p>`;
+        // [Zustand der Tafel, Inhalt der Tafel, unten links, unten rechts, rechte Spalte]
+        const [s, tafel, links, aktion, rechts] = {
+          "tisch-buzzer-offen": () => [
+            "raten",
+            raten("<p>Wer zuerst am Handy buzzert, antwortet laut.</p>"),
+            lied("Song läuft", "00:14 von 00:30", 14 / 30) + pause,
+            zeigen,
+          ],
+          "tisch-buzzer-antwort": () => [
+            "loesung",
+            buzz("Anna", "buzzert und spricht."),
+            steht,
+            zeigen,
+          ],
+          "tisch-buzzer-gruppe": () => [
+            "loesung",
+            buzz(
+              "Anna",
+              "War die Antwort richtig?",
+              "<p>Die Gruppe entscheidet. Erkannt: „Ende der Neunziger“</p>",
+            ),
+            steht + zeigenNeben,
+            urteil,
+          ],
+          "tisch-buzzer-vorbei": () => [
+            "loesung",
+            buzz("30 Sekunden", "sind vorbei. Zeig jetzt die Lösung."),
+            lied("Song beendet", "00:30 von 00:30", 1),
+            zeigen,
+          ],
+          "tisch-buzzer-mikrofon": () => [
+            "loesung",
+            buzz(
+              "Anna",
+              "War die Antwort richtig?",
+              meldung("Von Anna kommt kein Ton an. Die Gruppe entscheidet."),
+            ),
+            steht + zeigenNeben,
+            urteil,
+          ],
+          "loesung-unsicher": () => [
+            "loesung",
+            loesung(
+              (jahr
+                ? ""
+                : `<span class="unsicher">${WARN}Jahr unsicher</span>`) +
+                korrigieren,
+              abhaken,
+            ),
+            lied("Song angehalten", "0:14 von 0:30", 14 / 30) + weiter,
+            haupt("Nächste Runde", "@drehen"),
+          ],
+          "loesung-korrigieren": () => [
+            "loesung",
+            loesung(
+              `<form class="jahr"><label for="jahr">Jahr</label><input id="jahr" type="number" inputmode="numeric" value="${j}">${neben("Speichern")}</form>`,
+              abhaken,
+            ),
+            lied("Song angehalten", "0:14 von 0:30", 14 / 30) + weiter,
+            haupt("Nächste Runde", "@drehen"),
+          ],
+          "loesung-alle": () => [
+            "loesung",
+            loesung(korrigieren, abhaken),
+            weiter +
+              `<p><b>Alle Songs gespielt.</b> Von vorn mischt sie neu, die Karten bleiben.</p>`,
+            haupt("Von vorn", "@drehen"),
+          ],
+          menue: () => ["raten", raten(), laeuft + pause, zeigen],
+          "menue-songs": () => [
+            "raten",
+            raten(),
+            laeuft + pause,
+            zeigen,
+            songliste(),
+          ],
+          "menue-qr": () => [
+            "raten",
+            raten(),
+            laeuft + pause,
+            zeigen,
+            grossQr(),
+          ],
+          "ton-teilen": () => [
+            "raten",
+            raten(),
+            laeuft +
+              pause +
+              neben("Ton teilen", "ton-geteilt") +
+              "<p>Die anderen hören noch nichts.</p>",
+            zeigen,
+          ],
+          "ton-fehler": () => [
+            "raten",
+            raten(
+              meldung(
+                "Kein Ton dabei. Beim Teilen „Tab-Audio teilen“ anhaken.",
+              ),
+            ),
+            laeuft +
+              pause +
+              neben("Ton teilen", "ton-geteilt") +
+              "<p>Die anderen hören noch nichts.</p>",
+            zeigen,
+          ],
+          "ton-geteilt": () => [
+            "raten",
+            raten(),
+            laeuft +
+              pause +
+              neben("Teilen beenden", "ton-teilen") +
+              "<p>Ton wird geteilt, 3 verbunden.</p>",
+            zeigen,
+          ],
+          "ton-wartet": () => [
+            "raten",
+            raten(),
+            laeuft + lautstaerke("Ton vom DJ: noch nicht geteilt"),
+            wartet,
+          ],
+          "ton-an": () => [
+            "raten",
+            raten(),
+            laeuft + lautstaerke("Ton vom DJ ist da"),
+            haupt("Ton an", "ton-laeuft"),
+          ],
+          "ton-laeuft": () => [
+            "raten",
+            raten(),
+            laeuft + lautstaerke("Ton vom DJ läuft"),
+            wartet,
+          ],
+        }[sicht]();
+        const eigene = () =>
+          `<aside class="eigene"><ul class="reihe" aria-label="Abgehakte Felder">${reihe()}</ul><h2>Deine Karte</h2><div class="karte" role="group" aria-label="Deine Karte">${zellen(ich())}</div><div class="notizfeld"><label for="no">Notiz</label><input id="no" autocomplete="off" value="90er"></div></aside>`;
+        return `<div class="seite spiel ${online() ? "on" : ""}" data-s="${s}" style="${K(kat)}">${kopf(`<div class="runde">Runde ${sicht === "loesung-alle" ? 84 : 7}${online() ? `<span style="margin-left:1.25rem;color:var(--neben)">${djSicht() ? "Du bist DJ" : "Dana ist DJ"}</span>` : ""}</div>${spielMenue(sicht === "menue")}`)}<main class="raster"><section class="buehne" aria-live="polite">${fugen()}${tafel}</section>${rechts || (online() ? eigene() : spielstand())}</main>${fuss(links, aktion)}</div>`;
+      }
+
+      /* ---------- Raum ---------- */
+      const anzahl = () => LISTEN.find((l) => l[0] === wahl.liste)[1];
+      function raum() {
+        const starten = (x) => haupt("Spiel starten", x ? "" : "@drehen", x),
+          t = thema.replace(/[<>&"]/g, "");
+        const playlists = () =>
+          `<p class="art"><span>Lokal, klassisches Bingo</span><button class="link" aria-label="Spielart und Ort ändern">Ändern</button></p><fieldset class="liste"><legend>Playlist</legend><div tabindex="-1"><button class="neuliste" data-zu="raum-thema"><span class="plus">${PLUS}</span><span><b>Themenliste erstellen</b><small>z. B. „Rock der 80er“</small></span></button>${listen()}</div></fieldset>`;
+        const themen = (innen, wege) =>
+          `<h2>Themenliste erstellen</h2>${innen}<div class="wege">${wege}</div>`;
+        const zurueck = link("Zurück zu den Playlists", "raum-bereit"),
+          abbrechen = link("Abbrechen", "raum-thema");
+        const [rechts, links, aktion] = {
+          "raum-vorbereiten": () => [
+            playlists(),
+            lied("Jahre gesucht", `12 von ${anzahl()}`, 12 / anzahl()) +
+              "<p>Das dauert etwas, beim nächsten Mal geht es schneller.</p>",
+            starten("disabled"),
+          ],
+          "raum-bereit": () => [
+            playlists(),
+            `<p><b>${anzahl()} Songs bereit.</b><br>3 Songs mit unsicherem Jahr. Prüfe sie bei der Auflösung.</p>`,
+            starten(),
+          ],
+          "raum-fehler": () => [
+            playlists(),
+            meldung(
+              "Keine Verbindung. Prüfe das Internet und versuch es nochmal.",
+            ),
+            haupt("Nochmal versuchen", "raum-vorbereiten"),
+          ],
+          "raum-thema": () => [
+            themen(
+              `<div class="feld"><label for="thema">Dein Thema</label><input id="thema" autocomplete="off" placeholder="z. B. Rock der 80er" value="${t}"></div><p><b>Zum Beispiel</b></p><div class="bsp">${["Rock der 80er", "Songs über Regen", "Hip-Hop", "All Time Klassiker"].map((b) => neben(b, "", "data-bsp")).join("")}</div><p class="leise">Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.</p>`,
+              zurueck,
+            ),
+            "<p>Aus dem Thema entsteht eine Themenliste mit höchstens 100 Songs.</p>",
+            haupt("Songs suchen", "raum-thema-suche"),
+          ],
+          "raum-thema-suche": () => [
+            themen(
+              `<p class="d">${t}</p><p>Das dauert meist nur ein paar Sekunden.</p>`,
+              abbrechen,
+            ),
+            lied("Songs werden gesucht", "4 s", 0, "sucht"),
+            haupt("Passt", "", "disabled"),
+          ],
+          "raum-thema-ergebnis": () => [
+            themen(
+              `<p class="d">Rock, 1980 bis 1989</p><p class="zahl">312 Songs</p><p>Die 100 bekanntesten kommen in die Liste.</p><div class="aendern"><div class="feld"><label for="aend">Was soll sich ändern?</label><input id="aend" autocomplete="off" placeholder="z. B. nur aus Großbritannien"></div>${neben("Neu suchen", "raum-thema-suche", "disabled")}</div>`,
+              link("Anderes Thema", "raum-thema") + zurueck,
+            ),
+            "<p>Mit „Passt“ entsteht eine öffentliche Playlist in deinem Spotify-Konto. Die Titel bleiben geheim.</p>",
+            haupt("Passt", "raum-thema-anlegen"),
+          ],
+          "raum-thema-anlegen": () => [
+            themen(
+              `<p class="d">${t}</p><p>Die Songs werden bei Spotify gesucht, dann entsteht die Playlist.</p>`,
+              abbrechen,
+            ),
+            lied("Bei Spotify gefunden", "62 von 100", 0.62),
+            haupt("Songs vorbereiten", "", "disabled"),
+          ],
+          "raum-thema-fertig": () => [
+            themen(
+              `<p class="d">${t}</p><p class="zahl">100 Songs</p><p>in deiner neuen Playlist</p><p>Schau dir die Playlist in Spotify nicht an, sonst kennst du die Lösungen.</p>`,
+              "",
+            ),
+            "<p>Deine Themenliste ist fertig. Als Nächstes werden ihre Songs vorbereitet.</p>",
+            haupt("Songs vorbereiten", "raum-vorbereiten"),
+          ],
+        }[sicht === "raum-abmelden" ? "raum-bereit" : sicht]();
+        const offen = sicht === "raum-abmelden",
+          da = lang
+            ? ["Anna", "Ben", "Cem", "Dana", "Emil", "Finn", "Gül", "Hannah"]
+            : ["Anna", "Ben", "Cem", "Dana"];
+        return `<div class="seite an">${kopf(`<div class="runde">Neues Spiel</div><div class="rechts"><button class="klein" id="mknopf" aria-expanded="${offen}">Menü</button><div class="menue" ${offen ? "" : "hidden"}><button class="klein">Von Spotify abmelden</button><p>Der Raum bleibt offen.</p><hr><button class="klein" data-frage="Raum schließen?">Raum schließen</button></div></div>`)}<main class="raster"><section class="buehne"><div class="schirm"></div><div class="lade ${lang ? "acht-da" : ""}"><div><div class="oben"><div><div class="was">Raum-Code</div><div class="code d">QTSA</div></div>${qr()}</div><p class="wie">QR-Code mit dem Handy scannen oder auf musik-bingo.vercel.app den Code eingeben.</p></div><div class="da"><h2>${da.length} sind da</h2><ul>${da.map((n) => `<li>${n}</li>`).join("")}</ul></div></div></section><div class="regie ${sicht.startsWith("raum-thema") ? "themaseite" : ""}">${rechts}</div></main>${fuss(links, aktion)}</div>`;
+      }
+
+      /* ---------- Ablauf ---------- */
+      function zeigen() {
+        clearInterval(uhr);
+        kat = q.has("k") ? +q.get("k") : ALLE.find((a) => a[0] === sicht)[2];
+        anIst = -1;
+        lichtBauen();
+        const amHandy = sicht.startsWith("handy"),
+          imRaum = sicht.startsWith("raum");
+        $("#app").innerHTML = (amHandy ? handySicht : imRaum ? raum : tisch)();
+        // Liegt die Kategorie nah an der eigenen Farbe (Titel), trennt ein weisser Rand den Knopf
+        $(".spiel, .handy")?.classList.toggle("nah", kat === 1);
+        licht(
+          sicht === "handy-bingo"
+            ? 6
+            : imRaum || /beitritt|warten|kein-tisch/.test(sicht)
+              ? 5
+              : kat,
+        );
+        leiste();
+        einpassen();
+        scrollTo(0, 0);
+        if (!fest) bewegen();
+      }
+      // Ohne ?fest laufen Zeit und Fortschritt mit
+      function bewegen() {
+        if (sicht === "raum-vorbereiten" || sicht === "raum-thema-anlegen") {
+          const [n, ziel, dann] =
+            sicht === "raum-vorbereiten"
+              ? [12, anzahl(), "raum-bereit"]
+              : [62, 100, "raum-thema-fertig"];
+          let i = n;
+          uhr = setInterval(() => {
+            i++;
+            if (i > ziel) return gehe(dann);
+            $("#lzeit").textContent = `${i} von ${ziel}`;
+            $(".lied .balken div").style.transform = `scaleX(${i / ziel})`;
+          }, 160);
+        } else if (sicht === "raum-thema-suche") {
+          let i = 0;
+          $("#lzeit").textContent = "0 s";
+          uhr = setInterval(() => {
+            i++;
+            if (i > 4) return gehe("raum-thema-ergebnis");
+            $("#lzeit").textContent = `${i} s`;
+          }, 1000);
+        } else if (
+          /^Song läuft/.test($("#ltext")?.textContent || "") ||
+          sicht === "handy-buzzer-offen"
+        ) {
+          const vor = $("#lzeit").textContent.startsWith("00") ? "00" : "0";
+          let i = 14;
+          uhr = setInterval(() => {
+            if ($("[data-pause]")?.dataset.pause === "steht") return;
+            i++;
+            $("#lzeit").textContent = `${vor}:${i} von ${vor}:30`;
+            $(".balken div").style.transform = `scaleX(${i / 30})`;
+            if (i < 30) return;
+            clearInterval(uhr);
+            if (sicht.includes("buzzer"))
+              gehe(sicht.replace("offen", "vorbei"));
+          }, 1000);
+        }
+      }
+      function gehe(zu) {
+        if (zu.startsWith("@")) {
+          // Diese Ansichten stehen schon im ersten Mock
+          location.href = `mock-studio9.html?s=${zu.slice(1)}`;
+          return;
+        }
+        if (
+          sicht === "raum-thema-fertig" &&
+          !LISTEN.some((l) => l[0] === thema)
+        ) {
+          LISTEN.unshift([thema.replace(/[<>&"]/g, ""), 100]);
+          wahl.liste = LISTEN[0][0];
+        }
+        sicht = zu;
+        q.set("s", zu);
+        try {
+          history.replaceState(null, "", "?" + q);
+        } catch {}
+        zeigen();
+      }
+      function leiste() {
+        const meine = Object.keys(GRUPPEN).find((g) =>
+          GRUPPEN[g].some((a) => a[0] === sicht),
+        );
+        const k = (zu, an, n) =>
+          `<button data-zu="${zu}" aria-pressed="${an}">${n}</button>`;
+        $("#leiste").innerHTML =
+          Object.entries(GRUPPEN)
+            .map(([g, a]) => k(a[0][0], g === meine, g))
+            .join("") +
+          "<i></i>" +
+          GRUPPEN[meine].map(([w, n]) => k(w, w === sicht, n)).join("");
+        const an = [
+          ...document.querySelectorAll("#leiste [aria-pressed=true]"),
+        ].pop();
+        $("#leiste").scrollLeft = Math.max(
+          0,
+          an.offsetLeft + an.offsetWidth + 24 - innerWidth,
+        );
+      }
+      document.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (e.target.matches(".jahr")) {
+          const n = +$("#jahr").value;
+          if (!Number.isInteger(n) || n < 1900 || n > new Date().getFullYear())
+            return;
+          jahr = n;
+          return gehe("loesung-unsicher");
+        }
+        const n = $("#name").value.trim();
+        if (["ben", "cem", "dana"].includes(n.toLowerCase()))
+          $("#nm").innerHTML = meldung("Name schon vergeben");
+        else if (n) gehe("handy-warten");
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "name") $("#nm").innerHTML = "";
+        if (e.target.id === "name")
+          $(".haupt").disabled = !e.target.value.trim();
+        if (e.target.id === "thema") {
+          thema = e.target.value.trim();
+          $(".haupt").disabled = !thema;
+        }
+        if (e.target.id === "aend")
+          $(".aendern .neben").disabled = !e.target.value.trim();
+        if (e.target.name === "liste") {
+          wahl.liste = e.target.value;
+          gehe("raum-vorbereiten");
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button"),
+          m = $(".menue");
+        if (
+          b?.id === "mknopf" ||
+          (m && !m.hidden && !e.target.closest(".menue"))
+        ) {
+          m.hidden = !m.hidden;
+          $("#mknopf").setAttribute("aria-expanded", !m.hidden);
+        }
+        if (!b) return;
+        const d = b.dataset;
+        if (d.frage) return void confirm(d.frage);
+        if ("schliessen" in d) {
+          gehe("menue");
+          m && $("#mknopf").click();
+          return;
+        }
+        if ("bsp" in d) {
+          $("#thema").value = thema = b.textContent;
+          $(".haupt").disabled = false;
+          return;
+        }
+        if ("pause" in d) {
+          const steht = b.textContent === "Pause";
+          b.textContent = steht ? "Weiterhören" : "Pause";
+          d.pause = steht ? "steht" : "";
+          $("#ltext") &&
+            ($("#ltext").textContent = steht
+              ? "Song angehalten"
+              : "Song läuft");
+          return;
+        }
+        if (d.zu) {
+          if (b.closest("#leiste")) jahr = null;
+          gehe(d.zu);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        const m = $(".menue");
+        if (e.key === "Escape" && m && !m.hidden) $("#mknopf").click();
+      });
+      addEventListener("resize", () => {
+        lichtBauen();
+        const i = anIst;
+        anIst = -1;
+        licht(i);
+        einpassen();
+      });
+      zeigen();
+      Promise.all(
+        ["Barlow Semi Condensed", "Hanken Grotesk"].map((f) =>
+          document.fonts.load(`700 40px "${f}"`),
+        ),
+      ).then(einpassen);
+    </script>
+  </body>
+</html>

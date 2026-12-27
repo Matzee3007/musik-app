@@ -18,7 +18,7 @@ test.afterEach(alleSchliessen);
 test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und hakt allein ab", async ({
   browser,
 }) => {
-  const dj = await Tisch.eroeffnen(browser, "Matthias", "Buzzer");
+  const dj = await Tisch.eroeffnen(browser, "Matthias", "Buzzer-Modus");
   await dj.seite.route(/huggingface\.co/, (route) => route.abort());
   await dj.demoStarten();
   const anna = await Spieler.beitreten(browser, dj.code, "Anna");
@@ -28,10 +28,10 @@ test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und ha
   // Buzzern, warten, bis beim DJ wirklich Ton ankommt, Antwort beenden.
   async function antworten(spieler: Spieler) {
     await spieler.seite
-      .getByRole("button", { name: /^BUZZERN/ })
+      .getByRole("button", { name: /^Buzzern/ })
       .click({ timeout: 15_000 });
     await expect(
-      dj.seite.getByText(`${spieler.name} buzzert und spricht.`),
+      dj.seite.getByRole("heading", { name: spieler.name, exact: true }),
     ).toBeVisible();
     await expect
       .poll(() =>
@@ -61,7 +61,7 @@ test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und ha
   await dj.seite.getByRole("button", { name: "Richtig", exact: true }).click();
 
   await expect(
-    anna.seite.getByText("Ben lag richtig und hakt ein Feld ab."),
+    anna.seite.getByText("Ben darf ein Feld abhaken."),
   ).toBeVisible();
   expect(anna.mitlesen()).toContain('"song"');
   await expect(anna.freieFelder()).toHaveCount(0);

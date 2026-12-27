@@ -9,8 +9,9 @@ import {
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
+import type { Karte } from "@/lib/karte";
 import type { RaumNachricht } from "@/lib/raum/kanal";
-import type { TischStand } from "@/lib/raum/stand";
+import type { SpielerStaende, TischStand } from "@/lib/raum/stand";
 import { SONGLISTE } from "@/lib/songliste";
 import type { Abspieler } from "@/lib/spotify/player";
 
@@ -18,6 +19,9 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// Was die Spielansicht sonst vom Raum weiß (useTischRaum).
+const RAUM = { code: "ABCD", spieler: [], staende: {}, fehler: null };
 
 function klick(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
@@ -43,10 +47,9 @@ function spielen(
     <SpielAnsicht
       songs={SONGLISTE.slice(0, 5)}
       zufall={zufall}
-      sofort
       abspieler={abspieler}
       onJahrKorrigiert={onJahrKorrigiert}
-      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand, dj }}
+      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand, dj, ...RAUM }}
     />,
   );
   const stand = () => onStand.mock.lastCall![0]!;
@@ -91,9 +94,8 @@ test("der Raum spielt im vorher gewählten Buzzer-Modus, am Tisch gibt es keinen
     <SpielAnsicht
       songs={SONGLISTE.slice(0, 5)}
       zufall={() => 0}
-      sofort
       modus="buzzer"
-      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand }}
+      raum={{ kanal: raum.oeffnen("ABCD", "t"), onStand, ...RAUM }}
     />,
   );
 
@@ -186,7 +188,7 @@ test("eine Jahreskorrektur meldet keinen neuen Stand", () => {
 test("ohne Raum braucht das Spiel keine Kennung, auch ohne crypto.randomUUID", () => {
   // Browser bieten randomUUID nur auf sicheren Seiten, nicht unter http im Heimnetz.
   vi.stubGlobal("crypto", {});
-  render(<SpielAnsicht songs={SONGLISTE.slice(0, 5)} sofort />);
+  render(<SpielAnsicht songs={SONGLISTE.slice(0, 5)} />);
   expect(screen.getByRole("region", { name: "Karte" })).toBeDefined();
 });
 
@@ -199,9 +201,9 @@ test("online: Karte des DJs am Tisch, Stand mit online und nach der Auflösung m
   klick("Lösung anzeigen");
   // Zufall 0: Kategorie Titel, die Lösung ist der Titel des Songs.
   expect(stand().runde?.song?.titel).toBe(
-    within(screen.getByRole("region", { name: "Runde" })).getByRole("heading", {
-      level: 2,
-    }).textContent,
+    within(screen.getByRole("region", { name: "Tisch" }))
+      .getByRole("heading", { level: 2 })
+      .getAttribute("aria-label"),
   );
 });
 
@@ -250,7 +252,7 @@ test("online: nach dem Bingo des DJs lässt sich nichts zurücknehmen", () => {
 test("DJ notiert online und sieht die Liste", () => {
   const { raum } = spielen(undefined, undefined, "Matthias");
   drehen("Rad drehen");
-  fireEvent.change(screen.getByLabelText("Notizen"), {
+  fireEvent.change(screen.getByLabelText("Notiz"), {
     target: { value: "Bohemian" },
   });
   expect(JSON.stringify(raum.gesendet)).not.toContain("Bohemian");
@@ -266,13 +268,203 @@ test("DJ notiert online und sieht die Liste", () => {
   });
   const liste = screen.getByRole("region", { name: "Notizen der Runde" });
   expect(within(liste).getByText("Bohemian")).toBeDefined();
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").readOnly).toBe(
-    true,
+  expect(screen.getByLabelText<HTMLInputElement>("Notiz").readOnly).toBe(true);
+});
+
+// Die Online-Spieler sehen den DJ im Spielstand und bei Bingo seine volle Reihe (Plan 2026-12-27, Aufgabe 8).
+test("online meldet der DJ seinen Stand wie ein Spieler, lokal nicht", () => {
+  const { raum } = spielen(undefined, undefined, "Matthias");
+  const staende = () =>
+    raum.gesendet.flatMap((n) => (n.art === "spieler" ? [n] : []));
+  expect(staende().at(-1)).toMatchObject({
+    name: "Matthias",
+    stand: { abgehakt: 0, bingo: false },
+  });
+  drehen("Rad drehen");
+  fireEvent.change(screen.getByLabelText("Notiz"), {
+    target: { value: "Queen" },
+  });
+  expect(staende().at(-1)!.stand.notiert).toBe(1);
+  klick("Lösung anzeigen");
+  fireEvent.click(screen.getAllByRole("button", { name: "Feld Titel" })[0]);
+  expect(staende().at(-1)!.stand.abgehakt).toBe(1);
+  expect(staende().at(-1)!.stand.karte).toHaveLength(25);
+  raum.gesendet.length = 0;
+  act(() => raum.nachrichtSchicken({ art: "anfrage" }));
+  expect(staende()).toHaveLength(1);
+  cleanup();
+  expect(spielen().raum.gesendet.filter((n) => n.art === "spieler")).toEqual(
+    [],
   );
 });
 
 test("DJ hat lokal keine Notizfläche", () => {
   spielen();
   drehen("Rad drehen");
-  expect(screen.queryByLabelText("Notizen")).toBeNull();
+  expect(screen.queryByLabelText("Notiz")).toBeNull();
+});
+
+// Karte mit voller dritter Zeile.
+const SIEG: Karte = Array.from({ length: 25 }, (_, i) => ({
+  kategorie: "titel" as const,
+  abgehakt: (i >= 10 && i < 15) || i === 3,
+}));
+
+function bingoMitStaenden(karten: Record<string, Karte | undefined>) {
+  const raum = nachgebauterRaum();
+  const onStand = vi.fn<(stand: TischStand | null) => void>();
+  const kanal = raum.oeffnen("ABCD", "t");
+  const namen = Object.keys(karten);
+  const ansicht = (staende: SpielerStaende) => (
+    <SpielAnsicht
+      songs={SONGLISTE.slice(0, 5)}
+      zufall={() => 0}
+      raum={{
+        kanal,
+        onStand,
+        ...RAUM,
+        staende,
+        spieler: namen.map((name) => ({
+          name,
+          verbunden: true,
+          abgehakt: null,
+          notiert: false,
+        })),
+      }}
+    />
+  );
+  const { rerender } = render(ansicht({}));
+  const spiel = onStand.mock.lastCall![0]!.spiel;
+  const stand = (karte?: Karte) => ({
+    spiel,
+    abgehakt: 6,
+    bingo: true,
+    ...(karte && { karte }),
+  });
+  rerender(
+    ansicht(
+      Object.fromEntries(namen.map((name) => [name, stand(karten[name])])),
+    ),
+  );
+  for (const name of namen) {
+    act(() =>
+      raum.nachrichtSchicken({
+        art: "spieler",
+        name,
+        stand: stand(karten[name]),
+      }),
+    );
+  }
+}
+
+test("Bingo: Die Karte des Gewinners zeigt die volle Reihe hervorgehoben", () => {
+  bingoMitStaenden({ Anna: SIEG });
+  const karte = screen.getByRole("img", { name: "Karte von Anna" });
+  expect(karte.children).toHaveLength(25);
+  expect(
+    [...karte.children].flatMap((feld, i) =>
+      feld.classList.contains("treffer") ? [i] : [],
+    ),
+  ).toEqual([10, 11, 12, 13, 14]);
+});
+
+// In der Runde des Bingos dürfen andere noch abhaken und auch gewinnen, dafür müssen sie die Lösung sehen (ADR 0002).
+test("bei Bingo bleiben Lösung und Song am Tisch stehen", () => {
+  const { raum, stand } = spielen();
+  drehen("Rad drehen");
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  const loesung = within(
+    screen.getByRole("group", { name: "Lösung der Runde" }),
+  );
+  expect(loesung.getByText("Johnny B. Goode")).toBeDefined();
+  expect(loesung.getByText(/Chuck Berry, 1958/)).toBeDefined();
+  expect(
+    loesung.getByText("Auch richtig? Hake am Handy noch ein Feld ab."),
+  ).toBeDefined();
+});
+
+test("online bleiben bei Bingo auch die Notizen aller stehen", () => {
+  const { raum, stand } = spielen(undefined, undefined, "Matthias");
+  drehen("Rad drehen");
+  fireEvent.change(screen.getByLabelText("Notiz"), {
+    target: { value: "Bohemian" },
+  });
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  const loesung = within(
+    screen.getByRole("group", { name: "Lösung der Runde" }),
+  );
+  expect(loesung.getByText(/Chuck Berry, 1958/)).toBeDefined();
+  expect(loesung.getByText("Bohemian")).toBeDefined();
+  expect(
+    screen.getByText("Lagst du auch richtig? Tippe ein Feld."),
+  ).toBeDefined();
+});
+
+test("lokal erfahren die Handys, solange sich das Rad dreht", () => {
+  const { stand } = spielen();
+  klick("Rad drehen");
+  expect(stand()).toMatchObject({ dreht: true, runde: { nummer: 1 } });
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+  expect(stand()).not.toHaveProperty("dreht");
+  klick("Lösung anzeigen");
+  klick("Nächste Runde");
+  expect(stand()).toMatchObject({ dreht: true, runde: { nummer: 2 } });
+});
+
+test("mehrere Gewinner stehen alle da, ohne Karte nur der Name", () => {
+  bingoMitStaenden({ Anna: SIEG, Ben: SIEG, Cem: undefined });
+  expect(
+    screen.getByRole("heading", { name: "Bingo! Anna, Ben, Cem" }),
+  ).toBeDefined();
+  expect(screen.getByRole("img", { name: "Karte von Anna" })).toBeDefined();
+  expect(screen.getByRole("img", { name: "Karte von Ben" })).toBeDefined();
+  expect(screen.queryByRole("img", { name: "Karte von Cem" })).toBeNull();
+});
+
+test("im Menü steht lokal der QR-Code, online der Link", () => {
+  spielen();
+  klick("Menü");
+  expect(screen.queryByRole("button", { name: "Link kopieren" })).toBeNull();
+  klick("QR-Code zeigen");
+  expect(screen.getByTitle("QR-Code für Raum ABCD")).toBeDefined();
+  klick("Schließen");
+  expect(
+    screen.getByRole("complementary", { name: "Spielstand" }),
+  ).toBeDefined();
+  cleanup();
+  spielen(undefined, undefined, "Matthias");
+  klick("Menü");
+  expect(screen.getByRole("button", { name: "Link kopieren" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "QR-Code zeigen" })).toBeNull();
+});
+
+// Funde aus dem Review von PR 148.
+test("online: Nach dem Wiederbeitritt bekommen die Spieler den Stand des DJs", () => {
+  const { raum } = spielen(undefined, undefined, "Matthias");
+  raum.gesendet.length = 0;
+  act(() => raum.verbundenMelden());
+  expect(raum.gesendet).toContainEqual(
+    expect.objectContaining({ art: "spieler", name: "Matthias" }),
+  );
+});
+
+test("bei Bingo lässt sich das Jahr noch korrigieren", () => {
+  const korrigiert = vi.fn();
+  const { raum, stand } = spielen(undefined, korrigiert);
+  drehen("Rad drehen");
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  klick("Jahr korrigieren");
+  fireEvent.change(screen.getByLabelText("Jahr"), {
+    target: { value: "1980" },
+  });
+  klick("Speichern");
+  expect(korrigiert).toHaveBeenCalledWith(expect.any(String), 1980);
+  expect(
+    within(screen.getByRole("group", { name: "Lösung der Runde" })).getByText(
+      /1980/,
+    ),
+  ).toBeDefined();
 });

@@ -28,6 +28,7 @@ export function nachgebauterRaum() {
     gesendet,
     angemeldet,
     stoerung: null as string | null,
+    getrennt: false,
   };
 
   const kanal: RaumKanal = {
@@ -52,7 +53,9 @@ export function nachgebauterRaum() {
       verbundenRueckrufe.add(rueckruf);
       return () => verbundenRueckrufe.delete(rueckruf);
     },
-    trennen() {},
+    trennen() {
+      raum.getrennt = true;
+    },
   };
 
   return raum;

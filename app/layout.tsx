@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import { Anton, DM_Sans, Space_Mono } from "next/font/google";
+import { Barlow_Semi_Condensed, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./studio.css";
 
-// DM Sans für den Text, Anton für große Anzeigen (Code, Kategorie, Überschriften), Space Mono für Zeitstempel und
-// Codes (docs/adr/0015-gestaltung-aktionsspalte.md). DM Sans ist variabel, Anton und Space Mono brauchen Gewichte.
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
-const anton = Anton({
-  weight: "400",
-  variable: "--font-anton",
+// Hanken Grotesk für den Text, Barlow Semi Condensed für große Zeilen (docs/adr/0019-gestaltung-spielshow.md).
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
 });
-const spaceMono = Space_Mono({
-  weight: ["400", "700"],
-  variable: "--font-space-mono",
+const barlow = Barlow_Semi_Condensed({
+  weight: "700",
+  variable: "--font-barlow",
   subsets: ["latin"],
 });
 
@@ -25,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de"
-      className={`${dmSans.variable} ${anton.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${hanken.variable} ${barlow.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

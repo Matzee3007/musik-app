@@ -17,11 +17,11 @@ So läuft eine Runde (Vorbild: Seite B „Experten“ des Originals, Begriffe im
 1. Der DJ dreht am Tisch das Rad. Es wählt zufällig eine Kategorie: **Titel**, **Interpret**, **Jahrzehnt**,
    **genaues Erscheinungsjahr** oder **Jahr ±3**. Jede Kategorie hat eine eigene Farbe.
 2. Ein zufälliger Song aus einer Spotify-Playlist läuft, nur ein Ausschnitt (Standard 30 Sekunden wie die Vorschau
-   des Originals) oder ganz. Das lässt sich vor und während des Spiels einstellen. Der Tisch zeigt dazu eine
-   animierte Musikspur, die nach dem Ausschnitt stehen bleibt.
+   des Originals) oder ganz. Das lässt sich vor und während des Spiels einstellen. Der Tisch zeigt dazu die
+   vergangene Zeit mit einem Balken, der nach dem Ausschnitt stehen bleibt.
 3. Jeder schreibt seine Antwort in die Notizfläche auf dem Handy oder auf Papier, ohne Zeitlimit.
-4. Der DJ drückt „Lösung anzeigen“: Das Bild dreht sich um und zeigt groß die Lösung der Kategorie, daneben Titel,
-   Interpret, Jahr und Jahrzehnt (ab Phase 2 mit Cover; seit ADR 0015 in der Spalte „Was jetzt?“).
+4. Der DJ drückt „Lösung anzeigen“: Die Tafel zeigt groß die Lösung der Kategorie, darunter Titel,
+   Interpret, Jahr und Cover ([[0019-gestaltung-spielshow|ADR 0019]]).
 5. Jeder prüft selbst ([[0002-spieler-pruefen-selbst|ADR 0002]]). Wer richtig liegt, hakt auf seiner Karte ein
    freies Feld in der Farbe der Kategorie nach eigener Wahl ab. Abhaken lässt sich nach einer Rückfrage jederzeit
    zurücknehmen, das Feld ist dann wieder frei.
@@ -89,7 +89,8 @@ Begründung und Alternativen: [[projects/musik-app/docs/adr/0001-stack|ADR 0001]
    Spotify-Konto. Eine private Spotify-App erlaubt höchstens 5 freigeschaltete Konten.
 2. **Spiellogik als reine Funktionen, testgetrieben:** Rad, Karte, Songauswahl und Bingo-Erkennung hängen
    weder an React noch an Spotify oder Supabase.
-3. **Kategorien sind Daten, nicht Code.** Eine neue Kategorie braucht Name, Farbe und Lösung (welche Angabe zum Song sie zeigt), keinen Umbau.
+3. **Kategorien sind Daten, nicht Code.** Eine neue Kategorie braucht Name, Farbe und Lösung (welche Angabe zum Song sie zeigt), keinen Umbau. Einschränkung seit
+   [[0019-gestaltung-spielshow|ADR 0019]]: Das Bild des Rads muss dafür neu gerendert werden.
 4. **Das Erscheinungsjahr kommt nicht nur von Spotify.** Es kommt aus MusicBrainz (über den ISRC des Songs, das
    früheste Datum ohne Live-Versionen und Remixe), der DJ kann es korrigieren. Es wird je Playlist einmal
    ermittelt und gespeichert.
@@ -117,7 +118,8 @@ abgeschlossen (Regel „Phasenwechsel“ in der globalen `CLAUDE.md`).
   Realtime, Deployment auf Vercel. Dazu Spieler-Bots für Browser-Tests (abgeschlossen 2026-10-22, PRs #21 bis #33)
 - [ ] **Phase 4 – Eigene Ideen:** Online-Modus ([[0008-online-modus-mit-ton-vom-dj|ADR 0008]]), Buzzer-Modus
   ([[0011-buzzer-modus-mit-lokaler-ki|ADR 0011]]), Themenliste mit lokalem Agenten
-  ([[0017-themenliste-mit-lokalem-agenten|ADR 0017]]), Scoreboard über einen Spieleabend, weitere Kategorien, Tisch
+  ([[0017-themenliste-mit-lokalem-agenten|ADR 0017]], nach dem Redesign: online eine Anleitung für Ollama), Redesign
+  „Spielshow“ ([[0019-gestaltung-spielshow|ADR 0019]]), Scoreboard über einen Spieleabend, weitere Kategorien, Tisch
   ganz am Handy.
   Aus Phase 3 verschoben: Songs und Erscheinungsjahre in Supabase, Stechen, Bingo-Erkennung abschaltbar,
   Kategorie und Lösung auch auf dem Handy, Playwright in der CI, Tisch macht nach dem Neuladen im Spiel weiter
@@ -166,8 +168,7 @@ B [[2026-10-19-vorbereiten|Vorbereiten und Erscheinungsjahr]], C [[2026-10-19-ab
   entfallen, weil sie dem mitspielenden DJ die Lösungen verrät ([[0007-keine-songliste-vor-dem-spiel|ADR 0007]]).
 - **Ausschnitt:** ab Songanfang, 15, 30 (Standard), 45 oder 60 Sekunden oder ganz, jederzeit einstellbar, gilt ab dem
   nächsten Song. Am Ende pausiert die Musik, Knöpfe „Nochmal“ und „Weiterhören“.
-- **Musikspur:** animierte Wellenlinie in der Farbe der gedrehten Kategorie und ein Fortschrittsbalken (Phase 4,
-  vorher Equalizer-Balken). Keine echte Wellenform, die Audio-Analyse von Spotify gibt es für neue Apps nicht mehr. Das Cover erst in der Auflösung.
+- **Musikspur:** Fortschrittsbalken mit Zeit (seit ADR 0019, vorher Wellenlinie, davor Equalizer-Balken). Keine echte Wellenform, die Audio-Analyse von Spotify gibt es für neue Apps nicht mehr. Das Cover erst in der Auflösung.
 - **Demo:** Die feste Songliste aus Phase 1 bleibt als Spiel ohne Anmeldung und ohne Musik.
 - **Fertig, wenn:** am Laptop ein komplettes Spiel mit eigener Playlist bis zum Bingo läuft, mit Musik, richtigen
   und einmal korrigierten Erscheinungsjahren, Musikspur und Cover. Die Auswahl des Erscheinungsjahrs ist eine reine

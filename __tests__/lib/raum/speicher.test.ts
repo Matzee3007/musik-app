@@ -10,8 +10,6 @@ import {
   lautstaerkeSpeichern,
   notizenAn,
   notizenSpeichern,
-  raumSichtbar,
-  raumSichtbarSpeichern,
   tabSchluessel,
   tischRaumLaden,
   tischRaumLoeschen,
@@ -130,27 +128,6 @@ test("zwei Tabs behalten nach dem Neuladen jeder Raum und Karte", () => {
   tabWechseln({});
   expect(handyRaumLaden("ABCD")?.name).toBe("Ben");
   expect(handyKarteLaden()).toEqual(karteB);
-});
-
-test("Raum ist sichtbar, bis er ausgeblendet wird, und bleibt es über ein Neuladen", () => {
-  expect(raumSichtbar()).toBe(true);
-  raumSichtbarSpeichern(false);
-  expect(raumSichtbar()).toBe(false);
-  raumSichtbarSpeichern(true);
-  expect(raumSichtbar()).toBe(true);
-});
-
-test("ohne gespeicherte Wahl gilt der Standard, eine Wahl geht vor", () => {
-  expect(raumSichtbar(false)).toBe(false);
-  raumSichtbarSpeichern(true);
-  expect(raumSichtbar(false)).toBe(true);
-});
-
-test("Schließen des Raums vergisst, dass er ausgeblendet war", () => {
-  tischRaumSpeichern({ code: "ABCD", bekannt: [] });
-  raumSichtbarSpeichern(false);
-  tischRaumLoeschen();
-  expect(raumSichtbar()).toBe(true);
 });
 
 test("lautstaerke ist 1, bis ein Wert gespeichert ist, kaputte Werte zählen nicht", () => {

@@ -66,6 +66,7 @@ test("hält das Mikrofon bei der StrictMode-Wiederholung des Effects aktiv", () 
         spieler="Anna"
         strom={strom}
         empfaenger={[]}
+        art="neben"
         aufnehmen
       />
     </StrictMode>,
@@ -97,10 +98,11 @@ test("Antwort beenden meldet dem DJ das Ende", async () => {
       spieler="Anna"
       strom={stummerStrom()}
       empfaenger={["dj"]}
+      art="handy"
     />,
   );
   await ruhe();
-  fireEvent.click(screen.getByRole("button", { name: "Antwort beenden" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Antwort beenden/ }));
   expect(raum.gesendet.at(-1)).toMatchObject({
     art: "buzzer-ton",
     signal: { art: "ende", von: "t", spieler: "Anna" },
@@ -123,6 +125,7 @@ test("ein neuer Mitspieler unterbricht die laufende Antwort nicht", async () => 
       spieler="Anna"
       strom={strom}
       empfaenger={empfaenger}
+      art="haupt"
     />
   );
   const { rerender } = render(ansicht(["dj"]));

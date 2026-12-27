@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import Knopf from "@/app/ui/knopf";
+import { HauptAktion } from "@/app/ui/fuss";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import {
   lautstaerke,
@@ -12,16 +12,26 @@ import { tonEmpfangen } from "@/lib/raum/ton";
 
 type Zustand = "wartet" | "laeuft" | "blockiert";
 
+export type TonEmpfangStand = {
+  // Was der Ton gerade macht, mit Regler für die Lautstärke.
+  regler: React.ReactNode;
+  // „Ton an“, nur wenn der Browser erst einen Klick verlangt: als Hauptaktion oder neben einer anderen.
+  knopf?: { haupt: React.ReactNode; neben: React.ReactNode };
+};
+
 // Im Online-Raum (ADR 0008): spielt beim Spieler den Ton, den der DJ teilt, mit eigener Lautstärke. Der Ton läuft über
 // Web Audio (Quelle → Verstärker → Lautsprecher): Safari auf dem iPhone ignoriert audio.volume. Chrome gibt den Ton
 // einer WebRTC-Verbindung aber nur an Web Audio weiter, wenn er auch in einem <audio> läuft, das bleibt deshalb da,
-// stumm, sonst klänge der Ton doppelt.
+// stumm, sonst klänge der Ton doppelt. Regler und Knopf setzt die Ansicht darin, der Empfang läuft hier weiter, auch
+// zwischen zwei Spielen.
 export default function TonEmpfang({
   kanal,
+  children,
   empfangen = tonEmpfangen,
   kontextNeu = () => new AudioContext(),
 }: {
   kanal: RaumKanal;
+  children: (stand: TonEmpfangStand) => React.ReactNode;
   // Für Tests: Empfang ohne WebRTC, Web Audio ohne Lautsprecher.
   empfangen?: typeof tonEmpfangen;
   kontextNeu?: () => AudioContext;
@@ -83,35 +93,49 @@ export default function TonEmpfang({
   }, [kanal, empfangen]);
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-licht/70">
+    <>
       <audio ref={audio} />
-      <span>
-        {zustand === "wartet"
-          ? "Ton vom DJ: noch nicht geteilt"
-          : zustand === "laeuft"
-            ? "Ton vom DJ läuft"
-            : "Ton vom DJ ist da"}
-      </span>
-      {zustand === "blockiert" && (
-        <Knopf art="neben" onClick={starten}>
-          Ton einschalten
-        </Knopf>
-      )}
-      <input
-        type="range"
-        aria-label="Lautstärke"
-        min="0"
-        max="1"
-        step="0.05"
-        value={laut}
-        onChange={(e) => {
-          const wert = Number(e.target.value);
-          lautstaerkeSpeichern(wert);
-          setLaut(wert);
-          if (verstaerker.current) verstaerker.current.gain.value = wert;
-        }}
-        className="accent-akzent"
-      />
-    </div>
+      {children({
+        regler: (
+          <>
+            <p>
+              {zustand === "wartet"
+                ? "Ton vom DJ: noch nicht geteilt"
+                : zustand === "laeuft"
+                  ? "Ton vom DJ läuft"
+                  : "Ton vom DJ ist da"}
+            </p>
+            <label className="laut">
+              <span>Lautstärke</span>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={laut}
+                onChange={(e) => {
+                  const wert = Number(e.target.value);
+                  lautstaerkeSpeichern(wert);
+                  setLaut(wert);
+                  if (verstaerker.current)
+                    verstaerker.current.gain.value = wert;
+                }}
+              />
+            </label>
+          </>
+        ),
+        knopf:
+          zustand === "blockiert"
+            ? {
+                haupt: <HauptAktion onClick={starten}>Ton an</HauptAktion>,
+                neben: (
+                  <button type="button" className="neben" onClick={starten}>
+                    Ton an
+                  </button>
+                ),
+              }
+            : undefined,
+      })}
+    </>
   );
 }

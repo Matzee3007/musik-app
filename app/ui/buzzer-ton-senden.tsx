@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import Knopf from "@/app/ui/knopf";
+import BuzzerKnopf from "@/app/ui/buzzer-knopf";
+import { HauptAktion } from "@/app/ui/fuss";
 import { antwortTonSenden } from "@/lib/raum/antwort-ton";
 import type { RaumKanal } from "@/lib/raum/kanal";
 
@@ -11,6 +12,7 @@ export default function BuzzerTonSenden({
   spieler,
   strom,
   empfaenger,
+  art,
   aufnehmen = false,
   onAudio,
 }: {
@@ -19,6 +21,8 @@ export default function BuzzerTonSenden({
   spieler: string;
   strom: MediaStream;
   empfaenger: readonly string[];
+  // Wo der Knopf steht: großer Buzzer am Handy, Hauptaktion beim Online-Spieler, beim DJ neben seinen anderen Knöpfen.
+  art: "handy" | "haupt" | "neben";
   aufnehmen?: boolean;
   onAudio?: (audio: Blob) => void;
 }) {
@@ -68,14 +72,28 @@ export default function BuzzerTonSenden({
     sendenBeenden.current?.();
   }
 
-  return (
-    <div className="grid w-full max-w-sm gap-2 text-center">
-      <p role="status" className="text-sm text-licht/70">
-        {aktiv
-          ? "Mikrofon an · die Gruppe hört mit"
-          : "Antwort gesendet · KI prüft"}
-      </p>
-      {aktiv && <Knopf onClick={antwortBeenden}>Antwort beenden</Knopf>}
-    </div>
+  if (art === "handy") {
+    return aktiv ? (
+      <BuzzerKnopf
+        text="Antwort beenden"
+        hinweis="Mikrofon an, die Gruppe hört mit"
+        onClick={antwortBeenden}
+      />
+    ) : (
+      <BuzzerKnopf hinweis={GESENDET} disabled />
+    );
+  }
+  if (!aktiv) return <p className="stand-text">{GESENDET}</p>;
+  return art === "haupt" ? (
+    <HauptAktion onClick={antwortBeenden}>Antwort beenden</HauptAktion>
+  ) : (
+    <>
+      <button type="button" className="neben" onClick={antwortBeenden}>
+        Antwort beenden
+      </button>
+      <p>Mikrofon an, die Gruppe hört mit.</p>
+    </>
   );
 }
+
+const GESENDET = "Antwort gesendet, die KI prüft";

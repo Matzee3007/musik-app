@@ -51,13 +51,16 @@ Begründung und Alternativen: `docs/adr/0001-stack.md`.
 ## Repo-Struktur
 
 ```
-app/              Next.js App Router: layout.tsx, page.tsx, globals.css, raum/[code]/ (Handy), ui/ (Ansichten),
+app/              Next.js App Router: layout.tsx, page.tsx, globals.css, studio.css (Gestaltung „Spielshow“, ADR 0019),
+                  raum/[code]/ (Handy), ui/ (Ansichten),
                   callback/ (Rückkehr von der Spotify-Anmeldung), api/erscheinungsjahr/ (MusicBrainz über den Server),
                   api/songkatalog/ (Songkatalog für die Themenliste, nur lokal)
 lib/              Spiellogik als reine Funktionen: Rad, Karte, Bingo, Songliste, Spielzüge (spiel.ts);
                   raum/ für Räume (Code, Spieler, Speicher, Kanal über Supabase Realtime),
                   spotify/ für Anmeldung (PKCE), Playlists (lesen, anlegen), Songsuche und Abspielen,
                   themenliste/ für Songkatalog, Suche und Agent mit Ollama (ADR 0017)
+public/rad/       Bildebenen des Rads, in Blender gerendert. Neue Kategorie oder Farbe: neu rendern mit
+                  docs/plaene/2026-12-26-redesign-spielshow/rad3d/
 __tests__/        Vitest-Tests, lib/ für die Spiellogik, hilfen/ für Testhilfen und Nachbauten
 e2e/              Playwright-Tests im Browser gegen das echte Supabase, hilfen/ mit den Bots Tisch und Spieler
 specs/            Testpläne der Playwright-Agents (.claude/agents/playwright-test-*.md)
@@ -99,12 +102,13 @@ gh pr checks <nr>          # CI-Ergebnis eines PRs (GitHub Actions)
 Nach Änderungen per Shell (Heredoc, Python, `sed`) `npx prettier --write <dateien>` ausführen: Der Prettier-Hook
 (Paket `web-ts` aus dem Ecosystem) greift nur bei Edit und Write.
 
-Änderungen an `app/globals.css` übernimmt ein laufender `npm run dev` nicht: Server neu starten, bevor Screenshots oder
+Änderungen an `app/globals.css` und `app/studio.css` übernimmt ein laufender `npm run dev` nicht: Server neu starten, bevor Screenshots oder
 `npm run e2e` laufen.
 
 Vor jedem Commit, der etwas anderes als `*.md` ändert: `bash checks.sh` muss mit Exit-Code 0 durchlaufen. Commits nur
 mit Markdown (Doku, `CLAUDE.md`, Skills, Agents) brauchen das nicht, `checks.sh` prüft kein Markdown (`.prettierignore`).
-Vor jedem Merge: `gh pr checks <nr>` muss grün sein (privates Repo mit GitHub Free, daher kein Branch-Schutz).
+Vor jedem Merge: `gh pr checks <nr>` muss grün sein, der Branch-Schutz auf `main` erzwingt das.
+Das Repo ist öffentlich: keine Schlüssel und keine persönlichen Daten committen, auch nicht in `docs/`.
 
 Production: `https://musik-bingo.vercel.app`, jeder Merge in `main` erneuert sie, jeder PR bekommt eine Vorschau.
 Spotify-Anmeldung nur unter dieser Adresse und lokal, Vorschauen zeigen nur die Demo (`docs/tools/Vercel.md`).

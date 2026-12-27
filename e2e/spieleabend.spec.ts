@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { alleSchliessen, Spieler, Tisch } from "./hilfen/raum";
+import { alleSchliessen, raumSchliessen, Spieler, Tisch } from "./hilfen/raum";
 
 test.afterEach(alleSchliessen);
 
@@ -19,11 +19,15 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
       const zahl = await s.abhaken(kategorie);
       if (zahl !== null) zahlen.set(s, zahl);
     }
+    // Mit Bingo weicht der Spielstand der Karte des Gewinners.
+    for (const s of spieler) if (await s.hatBingo()) return;
     for (const s of spieler) await tisch.zeigt(s.name, zahlen.get(s) ?? 0);
   }
 
   await test.step("Spiel starten", async () => {
-    await expect(anna.seite.getByText("Warte auf das Spiel …")).toBeVisible();
+    await expect(
+      anna.seite.getByRole("heading", { name: "Warte auf das Spiel" }),
+    ).toBeVisible();
     await tisch.demoStarten();
     for (const s of spieler) {
       await expect(s.felder()).toHaveCount(25);
@@ -33,7 +37,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Runde 1: Notizen, abhaken, zurücknehmen", async () => {
     const kategorie = await tisch.drehen();
-    await anna.seite.getByLabel("Notizen").fill("Queen?");
+    await anna.seite.getByLabel("Notiz").fill("Queen?");
     await anna.abhaken(kategorie);
     await tisch.zeigt("Anna", 1);
     anna.seite.once("dialog", (dialog) => dialog.accept());
@@ -45,7 +49,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Runde 2: Notizfläche leer, Anna lädt neu", async () => {
     const kategorie = await tisch.drehen();
-    await expect(anna.seite.getByLabel("Notizen")).toHaveValue("");
+    await expect(anna.seite.getByLabel("Notiz")).toHaveValue("");
     await anna.seite.reload();
     await expect(anna.abgehakteFelder()).toHaveCount(zahlen.get(anna)!);
     await alleHakenAb(kategorie);
@@ -87,7 +91,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Bingo am Tisch und auf allen Handys", async () => {
     for (const s of gewinner) {
-      await expect(tisch.bingo()).toContainText(s.name);
+      await expect(tisch.bingo()).toHaveAccessibleName(new RegExp(s.name));
       await expect(
         s.seite.getByRole("heading", { name: "Bingo!", exact: true }),
       ).toBeVisible();
@@ -96,12 +100,12 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     for (const s of spieler.filter((s) => !gewinner.includes(s))) {
       await expect(
         s.seite.getByRole("heading", { name: /^Bingo! / }),
-      ).toContainText(gewinner[0].name);
+      ).toHaveAccessibleName(new RegExp(gewinner[0].name));
     }
     await expect(
       tisch.seite.getByRole("button", { name: "Nächste Runde" }),
     ).toHaveCount(0);
-    // Mit Bingo ist der Abschnitt der Runde am höchsten: Auch dann passt der Tisch ohne Scrollen auf den Laptop.
+    // Auch mit der Karte des Gewinners passt der Tisch ohne Scrollen auf den Laptop.
     await tisch.seite.setViewportSize({ width: 1280, height: 800 });
     expect(
       await tisch.seite.evaluate(() => document.documentElement.scrollHeight),
@@ -121,10 +125,11 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     await expect(
       tisch.seite.getByText("Keine Verbindung zum Raum."),
     ).toHaveCount(0);
-    tisch.seite.once("dialog", (dialog) => dialog.accept());
-    await tisch.seite.getByRole("button", { name: "Raum schließen" }).click();
+    await raumSchliessen(tisch.seite);
     for (const s of spieler) {
-      await expect(s.seite.getByText("Raum geschlossen")).toBeVisible();
+      await expect(
+        s.seite.getByRole("heading", { name: "Raum geschlossen" }),
+      ).toBeVisible();
     }
   });
 

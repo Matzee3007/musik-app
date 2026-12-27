@@ -3,6 +3,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { antwort } from "../hilfen/antwort";
 import Rueckruf from "@/app/ui/rueckruf";
+import {
+  eroeffnenAbholen,
+  eroeffnenVormerken,
+  spielartLaden,
+  spielartSpeichern,
+} from "@/lib/raum/spielart";
 import { anmeldungStarten } from "@/lib/spotify/sitzung";
 
 afterEach(() => {
@@ -17,14 +23,24 @@ afterEach(() => {
 test("zeigt „Anmeldung abgebrochen“ und einen Weg zurück", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   await anmeldungStarten("abc");
+  spielartSpeichern({ modus: "buzzer", online: true });
+  eroeffnenVormerken();
   window.history.replaceState({}, "", "/callback?error=access_denied");
   const onFertig = vi.fn();
   render(<Rueckruf onFertig={onFertig} />);
-  expect(await screen.findByText(/Anmeldung abgebrochen/)).toBeDefined();
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /Anmeldung abgebrochen/,
+  );
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Das hat nicht geklappt" }),
+  ).toBeDefined();
   expect(
     screen.getByRole("link", { name: "Zur Startseite" }).getAttribute("href"),
   ).toBe("/");
   expect(onFertig).not.toHaveBeenCalled();
+  // Kein Raum beim nächsten Start, die Wahl bleibt.
+  expect(eroeffnenAbholen()).toBe(false);
+  expect(spielartLaden()).toEqual({ modus: "buzzer", online: true });
 });
 
 test("tauscht den Code auch im StrictMode nur einmal und meldet fertig", async () => {
@@ -42,7 +58,9 @@ test("tauscht den Code auch im StrictMode nur einmal und meldet fertig", async (
       <Rueckruf onFertig={onFertig} />
     </StrictMode>,
   );
-  expect(screen.getByText("Anmeldung läuft …")).toBeDefined();
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Anmeldung läuft" }),
+  ).toBeDefined();
   await waitFor(() => expect(onFertig).toHaveBeenCalledTimes(1));
   expect(abruf).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(/ungültig/)).toBeNull();

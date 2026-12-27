@@ -45,9 +45,12 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
 - Der DJ startet in der Playlist-Auswahl mit „Themenliste erstellen“. Der Eintrag erscheint nur, wenn die App auf dem
   Mac läuft und Ollama erreichbar ist.
+- **Online führt „Themenliste erstellen“ zu einer Anleitung** (Entscheidung des Entwicklers vom 2026-12-27, noch nicht
+  gebaut, folgt nach dem Redesign): Dort steht, dass die Themenliste ein lokales KI-Modell braucht und wie man Ollama
+  einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner. Die Seite bekommt vorher einen Mock.
 - Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
 - **Ablauf in der App** (Entscheidung des Entwicklers vom 2026-12-26): „Themenliste erstellen“ ist ein Eintrag in der
-  Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte, rechts stehen Filter
+  Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte (seit ADR 0019 in der rechten Spalte), rechts stehen Filter
   und Trefferzahl. Grundlage ist Variante A im Mock
   `docs/plaene/2026-12-26-themenliste-erstellen/mock.html?v=a`, das Feld links kommt aus Variante C.
 - Die Playlist ist **öffentlich, aber unverlinkt** (Entscheidung des Entwicklers vom 2026-12-26). Die App verlangt
@@ -63,6 +66,9 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   gehen kaum und der Lerneffekt über Agenten entfällt. Verworfen.
 - **Claude API:** stärkere Modelle und von jedem Rechner nutzbar, aber Kosten je Liste und ein geheimer Schlüssel auf
   dem Server. Verworfen.
+- **Online mit KI-Abo über Kopieren und Einfügen** (die App gibt den Text für ChatGPT oder Claude, die Antwort mit der
+  Suche kommt zurück in die App) oder **mit eigenem API-Schlüssel:** am 2026-12-27 vorgelegt, der Entwickler wählte die
+  Anleitung für Ollama. Verworfen.
 - **Songs aus dem Wissen des Modells:** am 2026-12-25 mit `qwen3.5:9b` gemessen. „Deutschpop der 90er“ ergab einen
   bestätigten Song und 26 abgelehnte, „Songs über Regen“ 54 echte, von denen nur zwei Regen im Titel tragen. Mit
   Suche in Wikidata waren es 28 und 60 (59 mit „Rain“ oder „Regen“ im Titel). Verworfen.

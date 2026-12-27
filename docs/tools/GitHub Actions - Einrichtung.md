@@ -46,10 +46,13 @@ Drei Einstellungen sichern den Workflow ab:
 
 ## Regeln
 
-- **Vor jedem Merge `gh pr checks <nr>`: Die CI muss grün sein.** Das Repo ist privat und läuft mit GitHub Free.
-  Dort gibt es keinen Branch-Schutz, GitHub verbietet einen Merge bei roter CI also nicht von selbst.
-- Private Repos haben bei GitHub Free ein Kontingent an Freiminuten pro Monat (Stand: 2000 Minuten). Verbrauch unter
-  GitHub → Settings → Billing. Bei rund 2 Minuten pro Lauf reicht das weit.
+- **Vor jedem Merge `gh pr checks <nr>`: Die CI muss grün sein.** Das Repo ist öffentlich (bestätigt am 2026-12-27,
+  angelegt war es privat). Seit dem 2026-12-27 schützt GitHub `main`: Ein Merge geht nur, wenn die Prüfung `check`
+  grün ist, das gilt auch für den Besitzer. Direkte Pushes ohne grüne Prüfung, Force-Push und Löschen sind gesperrt.
+  Wird der Job in `ci.yml` umbenannt, muss der Name auch in GitHub → Settings → Branches geändert werden, sonst wartet
+  jeder PR für immer.
+- **Secret Scanning und Push Protection** sind seit dem 2026-12-27 an: GitHub hält einen Push mit einem bekannten
+  Schlüssel auf. Dann den Schlüssel aus dem Commit nehmen, nicht die Sperre umgehen.
 
 ## Befehle
 

@@ -39,7 +39,15 @@ function zeigen(teilen: () => Promise<MediaStream>) {
       kanal={nachgebauterRaum().oeffnen("ABCD", "t")}
       teilen={teilen}
       senden={senden}
-    />,
+    >
+      {({ knopf, text, hinweis }) => (
+        <>
+          {knopf}
+          <p>{text}</p>
+          {hinweis && <p role="alert">{hinweis}</p>}
+        </>
+      )}
+    </TonTeilen>,
   );
   return {
     senden,
@@ -58,6 +66,7 @@ async function klick(name: string) {
 test("Ton teilen startet das Senden und zeigt die Zahl der Verbundenen", async () => {
   const { strom, bild } = nachgebauterStrom();
   const { senden, anzahl } = zeigen(async () => strom);
+  expect(screen.getByText("Die anderen hören noch nichts.")).toBeDefined();
   await klick("Ton teilen");
   expect(senden).toHaveBeenCalledWith(
     expect.anything(),
@@ -66,9 +75,9 @@ test("Ton teilen startet das Senden und zeigt die Zahl der Verbundenen", async (
     expect.any(Function),
   );
   expect(bild.stop).toHaveBeenCalled();
-  expect(screen.getByText("Ton wird geteilt · 0 verbunden")).toBeDefined();
+  expect(screen.getByText("Ton wird geteilt, 0 verbunden.")).toBeDefined();
   anzahl(2);
-  expect(screen.getByText("Ton wird geteilt · 2 verbunden")).toBeDefined();
+  expect(screen.getByText("Ton wird geteilt, 2 verbunden.")).toBeDefined();
 });
 
 test("Teilen beenden stoppt die Tonspur und das Senden", async () => {

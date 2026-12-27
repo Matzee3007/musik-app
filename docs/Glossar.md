@@ -100,6 +100,10 @@ _Nicht verwenden_: Mitspieler, User
 **Buzzer**:
 Ein Knopf oder Tastensignal, mit dem ein Spieler einen Antwortversuch beansprucht.
 
+**Tafel**:
+Die große Anzeige links am Tisch und bei jedem im Online-Modus: Rad, Kategorie, Lösung oder Sieger.
+_Nicht verwenden_: Bühne, Bildschirm
+
 ## Karte und Kategorien
 
 **Erscheinungsjahr**:
@@ -116,8 +120,12 @@ anders.
 _Nicht verwenden_: Scorecard, Bingo-Karte (im Code)
 
 **Feld**:
-Ein Kästchen der Karte in der Farbe einer Kategorie; wer in einer Runde richtig liegt, hakt ein freies Feld dieser
-Kategorie nach eigener Wahl ab.
+Ein Kästchen der Karte mit dem Namen einer Kategorie; wer in einer Runde richtig liegt, hakt ein freies Feld dieser
+Kategorie nach eigener Wahl ab. In der Farbe der Kategorie leuchtet es, solange es abgehakt werden darf.
+
+**Spielstand**:
+Die Liste aller Spieler mit der Zahl ihrer abgehakten Felder, meiste zuerst.
+_Nicht verwenden_: Scoreboard (die Wertung über einen ganzen Spieleabend)
 
 **Notizfläche**:
 Ein Textfeld auf dem Handy des Spielers, in das er seine Antwort tippt; es leert sich bei jeder neuen Runde und lässt

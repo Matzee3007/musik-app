@@ -1,6 +1,6 @@
 ---
 titel: "Plan: Redesign Spielshow"
-status: aktiv
+status: abgeschlossen
 erstellt: 2026-12-27
 tags: [plan, design, oberflaeche, ablauf]
 ---
@@ -130,7 +130,7 @@ Im Mock fehlen Ansichten und Bedienelemente, die es in der App gibt. Kein Code i
 
 **Dateien:** Neu `docs/plaene/2026-12-26-redesign-spielshow/mock-ergaenzung.html`
 
-- [ ] **Schritt 1: Mock mit dem Agent `mock-bauer`**, gleicher Stil, 1512×830, 2560×1300 und 390×800:
+- [x] **Schritt 1: Mock mit dem Agent `mock-bauer`**, gleicher Stil, 1512×830, 2560×1300 und 390×800:
   - Handy: Beitritt mit Namen, Warten auf das Spiel, Raten, „Notizen aus“, Bingo, Tisch nicht verbunden
   - Buzzer am Tisch und am Handy: offen, jemand antwortet, Gruppe entscheidet (Richtig, Falsch), 30 Sekunden vorbei,
     Mikrofon fehlt
@@ -138,8 +138,13 @@ Im Mock fehlen Ansichten und Bedienelemente, die es in der App gibt. Kein Code i
   - Auflösung am Tisch: „Jahr unsicher“, „Jahr korrigieren“, „Alle Songs gespielt“ mit „Von vorn“
   - Menü im Spiel: Gespielte Songs, QR-Code zeigen, Länge des Ausschnitts, Andere Playlist, Raum schließen
   - Online: „Ton teilen“ beim DJ, „Ton an“ beim Spieler
-- [ ] **Schritt 2: Freigabe des Entwicklers abwarten**, Änderungswünsche hier notieren
-- [ ] **Schritt 3: Committen** · „Add mock for remaining screens“
+- [x] **Schritt 2: Freigabe des Entwicklers abwarten**, Änderungswünsche hier notieren
+- [x] **Schritt 3: Committen** · „Add mock for remaining screens“
+
+> Freigegeben am 2026-12-27 (`mock-ergaenzung.html`). Entscheidungen des Entwicklers: Im Buzzer-Modus hat das Handy kein
+> Notizfeld. Fehlt das Mikrofon, sagt auch das Handy, dass die Gruppe entscheidet. Zeitangaben überall kurz („0:14 von
+> 0:30“). Fehlermeldungen sind ein heller Streifen mit Warndreieck, weil Rot eine Kategorie ist. Der Glanz der Tafel
+> braucht `pointer-events: none`, sonst ist „Jahr korrigieren“ nicht anklickbar.
 
 ### Aufgabe 4: Grundlage und Rad
 
@@ -152,17 +157,23 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
 - Liefert: `radWinkel(nummer: number, id: KategorieId): number`, `RadAnsicht({ runde, onStillstand, links? })`
   (`links`: Zeiger links wie auf der Startseite)
 
-- [ ] **Schritt 1: Test für `radWinkel`:** Zeiger rechts, Felder liegen im Bild gegen den Uhrzeigersinn in der
+- [x] **Schritt 1: Test für `radWinkel`:** Zeiger rechts, Felder liegen im Bild gegen den Uhrzeigersinn in der
   Reihenfolge Jahr ±3, Titel, Interpret, Jahrzehnt, Jahr, wie in `rad_modern.py` (`NAMEN`). Für jede Kategorie gilt
   `radWinkel(n, id) mod 360` = 0, 72, 144, 216, 288 in der im Browser geprüften Drehrichtung, und Runde n+1 liegt mindestens
   1440 Grad weiter als Runde n.
-- [ ] **Schritt 2: Browser-Test „Rad verrückt nichts“** bei 1512×830 und 2560×1300 mit sichtbaren Scrollleisten
+- [x] **Schritt 2: Browser-Test „Rad verrückt nichts“** bei 1512×830 und 2560×1300 mit sichtbaren Scrollleisten
   (`launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] }`): In jedem Bild einer Drehung bleiben
   `document.documentElement.scrollHeight` und die Lage der Bühne gleich. Ohne `overflow: clip` muss er rot sein.
-- [ ] **Schritt 3: Umsetzen** nach dem Mock. `transitionend` meldet weiter den Stillstand, das Rad bleibt immer
+- [x] **Schritt 3: Umsetzen** nach dem Mock. `transitionend` meldet weiter den Stillstand, das Rad bleibt immer
   eingehängt (Kommentar in `tisch.tsx`). Die Reihenfolge der Felder im Bild steht als Konstante neben `radWinkel`.
-- [ ] **Schritt 4: Prüfen,** dass für jede der fünf Kategorien das Feld am Zeiger zum Namen passt (Screenshots ansehen)
-- [ ] **Schritt 5: `bash checks.sh` und `npx playwright test e2e/design.spec.ts` grün, committen** · „Add studio frame and rendered wheel“
+- [x] **Schritt 4: Prüfen,** dass für jede der fünf Kategorien das Feld am Zeiger zum Namen passt (Screenshots ansehen)
+- [x] **Schritt 5: `bash checks.sh` und `npx playwright test e2e/design.spec.ts` grün, committen** · „Add studio frame and rendered wheel“
+
+> Umgesetzt am 2026-12-27. Abweichungen, beide ohne Folgen für das Aussehen: Die Gestaltung steht als Klassen aus dem
+> Mock in `app/studio.css` statt als Tailwind-Klassen, so bleibt sie gleich dem freigegebenen Mock. `Studio` bekommt nur
+> `licht` und `children`, Kopf und Fuß setzt jede Ansicht selbst. Das Rad schneidet sich selbst rund zu.
+> Offen: `e2e/rad.spec.ts` blieb in der Gegenprobe ohne Zuschnitt grün, weil das Rad im alten Layout weit vom Seitenrand
+> steht. Die Gegenprobe gehört deshalb zu Aufgabe 7.
 
 ### Aufgabe 5: Startseite
 
@@ -173,7 +184,7 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
 - Nutzt: `Spielart` und Funktionen aus Aufgabe 2, `RadAnsicht` und `Studio` aus Aufgabe 4
 - Liefert: `Startseite({ spielart, onSpielart, offenerRaum?, angemeldet, themenlisteGeht, onEroeffnen, onZurueckInRaum, onDemo, onBeitreten, hinweis? })`
 
-- [ ] **Schritt 1: Tests:**
+- [x] **Schritt 1: Tests:**
   - „Online-Modus“ und „Buzzer-Modus“ wählen, dann „Mit Spotify eröffnen“: `spielartLaden()` gibt `{ modus: "buzzer", online: true }`, die Anmeldung startet.
   - Start mit gültigem Token und Vormerkung: Ein Raum mit diesem Modus und Ort entsteht. Ohne Vormerkung entsteht keiner.
   - Rückkehr mit `?error=access_denied`: kein Raum, die Wahl steht noch auf der Startseite.
@@ -181,10 +192,14 @@ Test: `__tests__/ui/rad-ansicht.test.ts`, `e2e/design.spec.ts`
   - Offener Raum: Der Knopf heißt „Zurück in den Raum“, der Code bleibt bei geändertem Modus gleich.
   - `themenlisteGeht: false`: Der Text nennt nur eigene Playlists, nicht die Themenliste.
   - Ohne Supabase: keine Wahl von Modus und Ort, kein Raum-Code-Feld, wie bisher.
-- [ ] **Schritt 2: Umsetzen.** Bricht die Anmeldung ab, löscht `rueckruf.tsx` die Vormerkung über `eroeffnenAbholen()`.
-- [ ] **Schritt 3: Browser-Test** ohne seitliches Scrollen bei 390, 1280×720, 1512×830 und 2560×1300. Bei 1280×720 darf
+- [x] **Schritt 2: Umsetzen.** Bricht die Anmeldung ab, löscht `rueckruf.tsx` die Vormerkung über `eroeffnenAbholen()`.
+- [x] **Schritt 3: Browser-Test** ohne seitliches Scrollen bei 390, 1280×720, 1512×830 und 2560×1300. Bei 1280×720 darf
   die Seite auch nicht nach unten scrollen (im Mock 8 px zu hoch).
-- [ ] **Schritt 4: `bash checks.sh` grün, committen** · „Choose mode and place on the start page“
+- [x] **Schritt 4: `bash checks.sh` grün, committen** · „Choose mode and place on the start page“
+
+> Umgesetzt am 2026-12-27. `Startseite` bekommt zusätzlich `anmeldenAus`, und `spielart` ist ohne Supabase `null`. Solange
+> der DJ auf der Startseite die Wahl ändert, bleibt der Raum versteckt eingehängt und verbunden. Folgt in Aufgabe 6: der
+> Name des DJs im Online-Raum (bis dahin fest „DJ“) und die Zahl der Spieler neben „Raum … bleibt offen.“
 
 ### Aufgabe 6: Raum mit Playlists auf einer Seite
 
@@ -197,18 +212,26 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 - Liefert: `useTischRaum({ code, kanal, stand, dj }): { spieler, staende: SpielerStaende, verbunden, fehler, schliessen(): Promise<boolean> }`,
   aufgerufen in einer Komponente, die von der Raum-Seite bis zum Spielende eingehängt bleibt
 
-- [ ] **Schritt 1: `raum-kopf.test.tsx` auf den Hook umziehen,** Verhalten unverändert: eine Anmeldung in Presence, Stand
+- [x] **Schritt 1: `raum-kopf.test.tsx` auf den Hook umziehen,** Verhalten unverändert: eine Anmeldung in Presence, Stand
   auf Anfrage, „geschlossen“ vor dem Trennen, bekannte Spieler bleiben nach dem Neuladen
-- [ ] **Schritt 2: Tests für die Raum-Seite:**
+- [x] **Schritt 2: Tests für die Raum-Seite:**
   - Playlist wählen und „Spiel starten“: Vorbereiten läuft auf derselben Seite, danach beginnt das Spiel.
   - „Spiel starten“ ist ohne gewählte Playlist gesperrt, in der Demo sofort frei.
   - Online: Das Feld „Dein Name“ beginnt mit „DJ“, meldet erst beim Verlassen einen neuen Namen und nimmt keinen
     leeren an.
   - Ein gespeicherter Raum der alten Fassung (`{ code, bekannt }`) öffnet klassisch und lokal.
-- [ ] **Schritt 3: Umsetzen** nach Mock und Aufgabe 3. Das Aktivieren des Players bleibt direkt im Klick auf „Spiel
+- [x] **Schritt 3: Umsetzen** nach Mock und Aufgabe 3. Das Aktivieren des Players bleibt direkt im Klick auf „Spiel
   starten“, sonst lässt der Browser keinen Ton zu: Vorbereitet wird deshalb schon beim Wählen der Playlist.
-- [ ] **Schritt 4: `bash checks.sh` und `npx playwright test e2e/raum.spec.ts --repeat-each=3` grün, committen** ·
+- [x] **Schritt 4: `bash checks.sh` und `npx playwright test e2e/raum.spec.ts --repeat-each=3` grün, committen** ·
   „Combine room and playlists on one page“
+
+> Umgesetzt am 2026-12-27. Abweichungen: `raum-kopf.tsx` bleibt bis Aufgabe 7 als reine Darstellung der Schublade im
+> alten Spiel und fällt dort weg. `vorbereiten-ansicht.tsx` heißt jetzt `vorbereiten.tsx` und füllt nur die Fußleiste.
+> Zusätzlich zum Mock steht „Demo“ als letzter Eintrag in der Playlist-Liste, und die Raum-Seite hat ein Handy-Layout.
+> Auf Wunsch des Entwicklers steht der Modus umrahmt unter „Modus“, und „Themenliste erstellen“ steht getrennt vor den
+> Playlists.
+> Unter Last lief `spiel-musik.test.tsx` („ganzer Song: keine Pause“, 10 Minuten künstliche Zeit) zweimal in die Grenze
+> von 5 Sekunden, der Code dahinter ist unverändert. In Aufgabe 7 mit der neuen Musikspur ansehen.
 
 ### Aufgabe 7: Tisch im Spiel
 
@@ -220,18 +243,28 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 - Liefert: `Spielstand({ spieler: { name: string; stand?: SpielerStand }[], zeile?: boolean })`, meiste Felder zuerst,
   bei Gleichstand nach Namen
 
-- [ ] **Schritt 1: Tests:**
+- [x] **Schritt 1: Tests:**
   - Spielstand: Reihenfolge Cem 7, Anna 6, Ben 4; „Noch ein Feld“ nur bei `fehlendeFelder === 1`; ohne `karte` keine
     Mini-Karte, aber Name und Zahl.
   - „Nächste Runde“ startet Runde und Drehung mit einem Klick.
   - Bingo: Die Karte des Gewinners zeigt die volle Reihe hervorgehoben; mehrere Gewinner stehen alle da; ohne `karte`
     nur der Name.
   - Buzzer in der Auflösung: „Anna hat zuerst gebuzzert und lag richtig.“ und keine Notizen.
-- [ ] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3. Vor dem ersten Drehen heißt der Hauptknopf „Rad drehen“.
-- [ ] **Schritt 3: Browser-Test** „Lösung ganz lesbar“: „1992 bis 1998“ und ein Titel mit 40 Zeichen bei 1280×800,
+- [x] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3. Vor dem ersten Drehen heißt der Hauptknopf „Rad drehen“.
+- [x] **Schritt 3: Browser-Test** „Lösung ganz lesbar“: „1992 bis 1998“ und ein Titel mit 40 Zeichen bei 1280×800,
   1512×830, 2560×1300 (`scrollWidth <= clientWidth`), dazu acht Spieler bei 1280×720 ohne Scrollen
-- [ ] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
+- [x] **Schritt 4: Gegenprobe zum Rad:** `overflow: clip` an `.felder` und `.seite` ausbauen, `e2e/rad.spec.ts` muss rot
+  werden, danach wieder einbauen
+- [x] **Schritt 5: `bash checks.sh`, `npx playwright test e2e/design.spec.ts e2e/spiel.spec.ts` grün, committen** ·
   „Rebuild table view as game show stage“
+
+> Umgesetzt am 2026-12-27. Abweichungen: Den alten Tisch gibt es bis Aufgabe 8 noch als `zuschauer-tisch.tsx` für
+> Online-Spieler, auf das Zuschauen gekürzt. Neu sind auch `spiel-menue.tsx`, `spielkarte.tsx`, `gross.tsx` (Schrift
+> einpassen, Ziffernwalzen), `spalte-offen.tsx`, `feld-name.tsx` und `haken.tsx`; `raum-kopf.tsx` und `welle.ts` sind weg.
+> Nicht im Mock: „Nochmal“ neben „Weiterhören“, „Schließen“ über Songs und QR-Code, ein Handy-Layout für den Tisch und
+> mehrere Gewinner (ihre Karten nebeneinander mit Namen). „Von vorn“ mischt und dreht mit einem Klick, bei Bingo steht
+> statt des Covers die Karte des Gewinners, das Jahrzehnt steht nicht mehr eigens beim Song (alles wie im Mock).
+> Gegenprobe zum Rad: Ohne `overflow: clip` ist `rad.spec.ts` in beiden Größen rot, mit wieder grün.
 
 ### Aufgabe 8: Handy und Online
 
@@ -239,23 +272,50 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 `buzzer-knopf.tsx`, `ton-empfang.tsx`, `ton-teilen.tsx`. Test: `__tests__/ui/handy-*.test.tsx`, `karte-ansicht.test.tsx`,
 `e2e/online.spec.ts`, `e2e/buzzer.spec.ts`
 
-- [ ] **Schritt 1: Tests anpassen:** Karte online in jeder Phase sichtbar (Drehen, Raten, Lösung, Bingo); nur freie
+- [x] **Schritt 1: Tests anpassen:** Karte online in jeder Phase sichtbar (Drehen, Raten, Lösung, Bingo); nur freie
   Felder der Kategorie leuchten nach der Auflösung; nach dem Abhaken steht „Nochmal tippen nimmt es zurück.“, die
   Rückfrage `window.confirm` beim Zurücknehmen bleibt.
-- [ ] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3
-- [ ] **Schritt 3: Browser-Test** Handy bei 360×780 und 390×800: Kategorie, Karte und Notiz ohne Scrollen, jedes Wort
+- [x] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3
+- [x] **Schritt 3: Browser-Test** Handy bei 360×780 und 390×800: Kategorie, Karte und Notiz ohne Scrollen, jedes Wort
   in den Feldern ganz lesbar
-- [ ] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/online.spec.ts e2e/buzzer.spec.ts --repeat-each=3` grün,
+- [x] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/online.spec.ts e2e/buzzer.spec.ts --repeat-each=3` grün,
   committen** · „Rebuild phone and online views“
+
+> Umgesetzt am 2026-12-27. Abweichungen: `karte-ansicht.tsx` und `zuschauer-tisch.tsx` sind weg, ihre Tests stehen in
+> `spielkarte.test.tsx` und `handy-spiel.test.tsx`. Neu sind `tafel.tsx` (die Tafel für DJ und Online-Spieler),
+> `eigene-karte.tsx`, `handy.tsx`, `handy-lokal.tsx`, `handy-online.tsx` und `use-stand-melden.ts`. Online meldet auch
+> der DJ seinen Stand mit der vorhandenen Nachricht „spieler“, damit er bei allen im Spielstand steht.
+> Anders als im Mock: Online-Spieler sehen die Songzeit nur im Buzzer-Modus, im klassischen Modus steht sie nicht in den
+> Nachrichten. Beim DJ steht „Esc“ im Knopf „Buzzern“, und der Text neben „Ton teilen“ entfällt im Buzzer-Modus und bei
+> angehaltenem Song (Platz bei 1280 Pixeln). Ohne eigenen Namen fehlt „DJ ist DJ“. Die Legende der Kategorien am Handy
+> entfällt. Nicht im Mock: „Gleich geht es los“, „Das Rad dreht sich“, „Du bist draußen“ und „Raum geschlossen“.
+> Online am Handy muss man scrollen, die Größen im Plan gelten für den lokalen Modus.
 
 ### Aufgabe 9: Aufräumen, Abgleich, Abnahme
 
-- [ ] **Schritt 1: `aktionsspalte.tsx` und ungenutzte Bausteine, Tokens und Schriften entfernen**
+- [x] **Schritt 1: `aktionsspalte.tsx` und ungenutzte Bausteine, Tokens und Schriften entfernen**
   (`grep -rn aktionsspalte app __tests__` findet nichts mehr)
-- [ ] **Schritt 2: `npx playwright test --repeat-each=3` grün,** auch der Spieleabend in WebKit
-- [ ] **Schritt 3: Screenshots aller Ansichten neben den Mock legen** (1512×830, 2560×1300, 390×800), Abweichungen
+- [x] **Schritt 2: `npx playwright test --repeat-each=3` grün,** auch der Spieleabend in WebKit
+- [x] **Schritt 3: Screenshots aller Ansichten neben den Mock legen** (1512×830, 2560×1300, 390×800), Abweichungen
   beheben oder hier notieren
-- [ ] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
-- [ ] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
-- [ ] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
+- [x] **Schritt 4: Doku:** `CLAUDE.md` (Ordner `public/rad/`), Projektvision, `docs/Glossar.md`
+- [x] **Schritt 5: Agent `plan-pruefer`,** dann `/code-review medium <PR>`
+- [x] **Schritt 6: Abnahme durch den Entwickler** auf der lokalen App mit Spotify: eine Runde lokal mit echtem Handy
   (Safari oder Chrome), eine Runde online mit zwei Geräten, erst danach mergen
+
+> Stand 2026-12-27: Entfernt sind `aktionsspalte.tsx` und `knopf.tsx` mit ihren Tests (die Grenze von 80 Zeichen prüft
+> jetzt `themenliste-ansicht.test.tsx`), Anton, Space Mono und die alten Farben. Abweichung von den Vorgaben: Die Farben
+> stehen als CSS-Variablen in `app/studio.css`, nicht als Tailwind-Tokens in `globals.css`. Die Rückkehr von Spotify
+> (`rueckruf.tsx`) hat den Rahmen der Handy-Ansichten bekommen, der Mock zeigt sie nicht. Der Abgleich mit dem Mock
+> ergab keine weiteren Abweichungen.
+>
+> Nach dem `plan-pruefer` (2026-12-27) ergänzt, Entscheidungen des Entwicklers: Bei Bingo bleibt die Lösung klein unter
+> dem Sieger stehen, online mit den Notizen (der Mock zeigt nur den Sieger). „Notizen aus“ gilt online nicht mehr
+> (ADR 0016 angepasst). Lokal wartet das Handy mit der Kategorie, bis das Rad steht. Dazu ein Test für bekannte Spieler
+> nach dem Neuladen, das Plus-Zeichen in `rem` und die Fehlermeldung beim DJ-Namen im hellen Streifen.
+>
+> `/code-review medium 148` (2026-12-27): zehn Funde, alle behoben und je mit einem Test belegt. „Spiel starten“ wartet
+> jetzt auf die Verbindung zu Spotify, höchstens zehn Sekunden. Bei Bingo lässt sich auch das Jahr noch korrigieren.
+>
+> Vom Entwickler abgenommen am 2026-12-27. Seine Entscheidung dazu: Die Zahl eines getrennten Spielers bleibt im
+> Spielstand stehen (ADR 0006 angepasst).

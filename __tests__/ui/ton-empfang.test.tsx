@@ -71,7 +71,14 @@ function zeigen(blockiert = false) {
       kanal={nachgebauterRaum().oeffnen("ABCD", "a")}
       empfangen={empfangen}
       kontextNeu={() => kontext.k as unknown as AudioContext}
-    />,
+    >
+      {({ regler, knopf }) => (
+        <>
+          {regler}
+          {knopf?.haupt}
+        </>
+      )}
+    </TonEmpfang>,
   );
   const audio = container.querySelector("audio")!;
   const ankommend = {} as MediaStream;
@@ -99,16 +106,16 @@ test("mit Strom: Ton läuft über die Lautstärke, das audio-Element stumm", asy
   expect(screen.getByText("Ton vom DJ läuft")).toBeDefined();
 });
 
-test("blockiert der Browser, startet Ton einschalten das Abspielen", async () => {
+test("blockiert der Browser, startet „Ton an“ das Abspielen", async () => {
   const { strom, k } = zeigen(true);
   await strom();
   expect(screen.getByText("Ton vom DJ ist da")).toBeDefined();
   k.blockiert = false;
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Ton einschalten" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ton an" }));
   });
   expect(screen.getByText("Ton vom DJ läuft")).toBeDefined();
-  expect(screen.queryByRole("button", { name: "Ton einschalten" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Ton an" })).toBeNull();
 });
 
 // Fund aus dem Review von PR #66: audio.volume wirkt auf dem iPhone nicht, deshalb die Lautstärke über Web Audio.

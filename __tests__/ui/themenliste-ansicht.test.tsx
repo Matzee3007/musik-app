@@ -90,6 +90,12 @@ function zeigen(chat: Chat, abruf: Abruf) {
     <ThemenlisteAnsicht
       tokenHolen={async () => "a1"}
       chat={chat}
+      zeigen={(teile) => (
+        <>
+          {teile.regie}
+          {teile.fuss}
+        </>
+      )}
       umgebung={{ abruf, warten: async () => {} }}
       {...handler}
     />,
@@ -114,6 +120,10 @@ const aufrufe = (
   abruf.mock.calls.filter(
     ([url, init]) => (init?.method ?? "GET") === method && url.includes(teil),
   );
+async function fertig(anzahl: number) {
+  await screen.findByText("in deiner neuen Playlist");
+  expect(screen.getByText(`${anzahl} Songs`)).toBeDefined();
+}
 const nichtsVerraten = () =>
   expect(document.body.textContent).not.toMatch(/Geheim/);
 
@@ -139,9 +149,7 @@ test("vom Thema über den Vorschlag zur Playlist, ohne je einen Song zu zeigen",
   nichtsVerraten();
 
   klick(/Passt/);
-  expect(
-    await screen.findByText("100 Songs in deiner neuen Playlist"),
-  ).toBeDefined();
+  await fertig(100);
   nichtsVerraten();
   const [[, erstellt]] = aufrufe(abruf, "POST", "/me/playlists");
   expect(JSON.parse(erstellt?.body as string).name).toBe("Rock der 80er");
@@ -184,7 +192,7 @@ test("eine Rückmeldung ändert die Suche, die Playlist heißt danach wie die Su
   expect(screen.getByText("Alle kommen in die Liste.")).toBeDefined();
   expect(gesehen.at(-1)).toContain("Rückmeldung des DJs: Nur die 80er");
   klick(/Passt/);
-  await screen.findByText("60 Songs in deiner neuen Playlist");
+  await fertig(60);
   const [[, erstellt]] = aufrufe(abruf, "POST", "/me/playlists");
   expect(JSON.parse(erstellt?.body as string).name).toBe("Rock, 1980 bis 1989");
   // Auch nach Spotify erfährt das Modell nichts daraus.
@@ -222,7 +230,7 @@ test("mit 29 Songs bei Spotify entsteht keine Playlist, mit 30 schon", async () 
   suchen("Rock");
   await screen.findByText("40 Songs");
   klick(/Passt/);
-  await screen.findByText("30 Songs in deiner neuen Playlist");
+  await fertig(30);
 });
 
 test("nach dem Abbrechen der Suche ändert die späte Antwort nichts mehr", async () => {
@@ -254,13 +262,12 @@ test("Abbrechen während der Suche bei Spotify legt keine Playlist an", async ()
   suchen("Rock");
   await screen.findByText("120 Songs");
   klick(/Passt/);
-  expect(
-    await screen.findByText("9 von 100 Songs bei Spotify gefunden"),
-  ).toBeDefined();
+  expect(await screen.findByText("9 von 100")).toBeDefined();
   nichtsVerraten();
   klick("Abbrechen");
   await act(async () => weiter());
-  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+  const feld = screen.getByLabelText<HTMLInputElement>("Dein Thema");
+  expect(feld.maxLength).toBe(80);
   expect(aufrufe(abruf, "GET", "/search")).toHaveLength(10);
   expect(aufrufe(abruf, "POST", "/me/playlists")).toHaveLength(0);
 });
@@ -278,7 +285,7 @@ test("scheitert das Füllen, nutzt ein neuer Versuch dieselbe Playlist", async (
   expect(await screen.findByText("Spotify antwortet mit 500")).toBeDefined();
   nichtsVerraten();
   klick(/Nochmal versuchen/);
-  await screen.findByText("100 Songs in deiner neuen Playlist");
+  await fertig(100);
   expect(aufrufe(abruf, "POST", "/me/playlists")).toHaveLength(1);
   expect(aufrufe(abruf, "PUT", "/playlists/neueliste/items")).toHaveLength(2);
 });
@@ -303,7 +310,7 @@ test("nach einem Netzfehler fragt ein neuer Versuch gefundene Songs nicht nochma
     ),
   ).toBeDefined();
   klick(/Nochmal versuchen/);
-  await screen.findByText("100 Songs in deiner neuen Playlist");
+  await fertig(100);
   expect(aufrufe(abruf, "GET", "/search")).toHaveLength(101);
 });
 
@@ -347,7 +354,7 @@ test("ein Beispiel füllt das Feld, Zurück führt zu den Playlists", () => {
   expect(screen.getByLabelText<HTMLInputElement>("Dein Thema").value).toBe(
     "Songs über Regen",
   );
-  klick("← Zurück zu den Playlists");
+  klick("Zurück zu den Playlists");
   expect(onZurueck).toHaveBeenCalledTimes(1);
 });
 
@@ -407,9 +414,7 @@ test("auch beim Nachbessern, Abbrechen und Anlegen bleiben die Songs geheim", as
   nichtsVerraten();
   await waitFor(() => expect(aufrufe(abruf, "PUT", "/items")).toHaveLength(1));
   await act(async () => gefuellt());
-  expect(
-    await screen.findByText("100 Songs in deiner neuen Playlist"),
-  ).toBeDefined();
+  await fertig(100);
 });
 
 test.each(["GET /v1/search", "PUT /v1/playlists/neueliste/items"])(
