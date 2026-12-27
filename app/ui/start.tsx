@@ -35,7 +35,7 @@ import {
 } from "@/lib/raum/spielart";
 import { SpotifyFehler } from "@/lib/spotify/abruf";
 import { clientId } from "@/lib/spotify/konfig";
-import type { Abspieler } from "@/lib/spotify/player";
+import { geraetAbmelden, type Abspieler } from "@/lib/spotify/player";
 import { eigenePlaylists, type Playlist } from "@/lib/spotify/playlists";
 import {
   abmelden,
@@ -260,6 +260,7 @@ export default function Start({
 
   function abmeldenKlick() {
     abmelden();
+    geraetAbmelden();
     setToken(null);
     setPlaylists(null);
     setErstellt([]);
