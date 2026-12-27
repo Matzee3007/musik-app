@@ -124,6 +124,21 @@ test("zeigt verbundene Spieler und graut gegangene aus", async () => {
   expect(tischRaumLaden()).toEqual({ code: "ABCD", bekannt: ["Anna", "Ben"] });
 });
 
+test("nach dem Neuladen stehen bekannte Spieler noch da, auch wenn sie gerade weg sind", async () => {
+  const raum = nachgebauterRaum();
+  tischRaumSpeichern({ code: "ABCD", bekannt: ["Anna"] });
+  render(
+    <Probe
+      code="ABCD"
+      kanal={raum.oeffnen("ABCD", "t")}
+      stand={null}
+      onGeschlossen={() => {}}
+    />,
+  );
+  await waitFor(() => expect(raum.angemeldet).toHaveLength(1));
+  expect(screen.getByText("Anna").getAttribute("aria-disabled")).toBe("true");
+});
+
 test("Raum schließen sagt es allen und löscht den Raum", async () => {
   const onGeschlossen = vi.fn();
   const raum = kopf(nachgebauterRaum(), onGeschlossen);

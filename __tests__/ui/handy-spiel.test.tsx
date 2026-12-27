@@ -110,6 +110,24 @@ test("Handy sagt, was dran ist: erst raten, nach der Auflösung abhaken", () => 
   expect(oben()).toEqual(["Titel", "Nochmal tippen nimmt es zurück."]);
 });
 
+test("solange sich das Rad am Tisch dreht, verrät das Handy die Kategorie nicht", () => {
+  const { neu } = spielen({ ...runde3, dreht: true });
+  expect(oben()).toEqual(["Das Rad dreht sich", "Schau auf den Tisch."]);
+  neu(runde3);
+  expect(oben()).toEqual(["Titel", "Hör zu und rate."]);
+});
+
+test("beim Bingo eines anderen darf man in dieser Runde noch abhaken", () => {
+  spielen({ ...aufgeloest, bingo: ["Ben"] });
+  expect(oben()[1]).toBe(
+    "Ben hat fünf in einer Reihe. Lagst du auch richtig? Tippe ein Feld.",
+  );
+  fireEvent.click(freieFelder()[0]);
+  expect(oben()[1]).toBe(
+    "Ben hat fünf in einer Reihe. Der DJ startet das nächste Spiel.",
+  );
+});
+
 test("vor der ersten Runde liegt die Karte schon da", () => {
   spielen({ ...runde3, runde: null });
   expect(oben()[0]).toBe("Gleich geht es los");
@@ -511,6 +529,10 @@ test("online: Bingo eines anderen steht am Tisch", () => {
   spielen({ ...onlineAufgeloest, bingo: ["Matthias"] });
   expect(
     screen.getByRole("heading", { name: "Bingo! Matthias" }),
+  ).toBeDefined();
+  expect(screen.getByRole("group", { name: "Lösung der Runde" })).toBeDefined();
+  expect(
+    screen.getByText("Lagst du auch richtig? Tippe ein Feld."),
   ).toBeDefined();
 });
 

@@ -11,7 +11,7 @@ test("Grund, Text und Schrift der Spielshow", async ({ page }) => {
   await page.goto("/");
   const body = page.locator("body");
   await expect(body).toHaveCSS("background-color", "rgb(21, 24, 26)");
-  await expect(body).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(body).toHaveCSS("color", "rgb(245, 248, 249)");
   expect(await body.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(
     /Hanken Grotesk/,
   );

@@ -1,5 +1,5 @@
 import BuzzerKnopf from "@/app/ui/buzzer-knopf";
-import { kartenSatz } from "@/app/ui/eigene-karte";
+import { AUCH_RICHTIG, kartenSatz } from "@/app/ui/eigene-karte";
 import Fortschritt from "@/app/ui/fortschritt";
 import Handy, { HandyFeld } from "@/app/ui/handy";
 import Meldung from "@/app/ui/meldung";
@@ -19,7 +19,7 @@ function buzzerText(
 ): [satz: string, hinweis: string] {
   switch (buzzer.phase) {
     case "rad":
-      return ["Schau auf den Tisch.", "Gleich geht es los"];
+      return ["", "Gleich geht es los"];
     case "laeuft":
       return [
         "Hör zu. Wer zuerst buzzert, antwortet.",
@@ -103,9 +103,9 @@ export default function HandyLokal({
   const buzzer = stand.buzzer;
   const eigenes = bingoLinie(karte.karte) !== null;
   const bingo = eigenes || stand.bingo.length > 0;
-  // Im Buzzer-Modus kommt die Kategorie erst, wenn das Rad steht.
+  // Die Kategorie kommt erst, wenn das Rad am Tisch steht.
   const kategorie =
-    runde && buzzer?.phase !== "rad"
+    runde && !stand.dreht && buzzer?.phase !== "rad"
       ? KATEGORIEN.find((k) => k.id === runde.kategorie)!
       : null;
   const buzzerOffen = !bingo && buzzer && runde && !runde.aufgeloest;
@@ -123,7 +123,9 @@ export default function HandyLokal({
       {eigenes
         ? "Fünf in einer Reihe."
         : `${new Intl.ListFormat("de").format(stand.bingo)} ${stand.bingo.length > 1 ? "haben" : "hat"} fünf in einer Reihe.`}{" "}
-      Der DJ startet das nächste Spiel.
+      {karte.karte.some((_, i) => karte.frei(i))
+        ? AUCH_RICHTIG
+        : "Der DJ startet das nächste Spiel."}
     </HandyFeld>
   ) : !runde ? (
     <HandyFeld titel="Gleich geht es los" art="aus">
@@ -131,7 +133,7 @@ export default function HandyLokal({
     </HandyFeld>
   ) : !kategorie ? (
     <HandyFeld titel="Das Rad dreht sich" art="aus">
-      {satz}
+      Schau auf den Tisch.
     </HandyFeld>
   ) : (
     <HandyFeld titel={kategorie.name}>

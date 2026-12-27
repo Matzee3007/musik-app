@@ -192,6 +192,13 @@ export default function Tafel({
           {sieger?.stand?.karte && (
             <VolleReihe name={sieger.name} karte={sieger.stand.karte} />
           )}
+          {aufgeloest && (
+            <Rueckblick runde={runde!}>
+              {notizen && notizen.length > 0 && (
+                <NotizenListe notizen={notizen} />
+              )}
+            </Rueckblick>
+          )}
         </div>
       )}
     </section>
@@ -218,6 +225,38 @@ export function Sieg({ gewinner }: { gewinner: readonly string[] }) {
         </div>
       )}
     </>
+  );
+}
+
+// Die Lösung klein unter dem Sieger: Andere dürfen in dieser Runde noch abhaken und prüfen dafür ihre Antwort (ADR 0002).
+export function Rueckblick({
+  runde: { song, kategorie },
+  children,
+}: {
+  runde: Runde;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="rueckblick" role="group" aria-label="Lösung der Runde">
+      <div
+        className="antwort"
+        style={{ "--k": kategorie.farbe } as React.CSSProperties}
+      >
+        <span>{kategorie.name}</span>
+        <p>
+          <b>
+            {/* Bei Titel und Interpret steht die Lösung schon in der Zeile. */}
+            {["titel", "interpret"].includes(kategorie.id)
+              ? song.titel
+              : kategorie.loesung(song)}
+          </b>{" "}
+          {["titel", "interpret"].includes(kategorie.id)
+            ? `${song.interpret}, ${song.jahr}`
+            : `${song.titel} von ${song.interpret}, ${song.jahr}`}
+        </p>
+      </div>
+      {children}
+    </div>
   );
 }
 

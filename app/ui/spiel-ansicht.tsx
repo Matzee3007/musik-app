@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import EigeneKarte, { kartenSatz } from "@/app/ui/eigene-karte";
+import EigeneKarte, { AUCH_RICHTIG, kartenSatz } from "@/app/ui/eigene-karte";
 import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
 import SpalteOffen from "@/app/ui/spalte-offen";
 import SpielMenue from "@/app/ui/spiel-menue";
@@ -155,6 +155,8 @@ export default function SpielAnsicht({
   const [ausschnitt, setAusschnitt] = useState<Ausschnitt>(STANDARD_AUSSCHNITT);
   // Beendet den Ausschnitt: Song pausieren, Musikspur anhalten.
   const zeitgeber = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Das Rad dreht sich. Lokal zeigen die Handys die Kategorie erst, wenn es steht.
+  const [dreht, setDreht] = useState(false);
   // Nummer des letzten Starts. Ein später Fehler eines Befehls von einem älteren Start zählt nicht mehr.
   const startNr = useRef(0);
   // Der DJ hat angehalten, oder die Musik hört auf. Kommt ein Befehl zum Abspielen erst danach bei Spotify an,
@@ -281,7 +283,8 @@ export default function SpielAnsicht({
     return Math.max(0, BUZZER_SPIELZEIT_MS - buzzer.spielzeitMs);
   }
 
-  function songStarten() {
+  function radSteht() {
+    setDreht(false);
     setSpiel((aktuell) =>
       aktuell.buzzer
         ? { ...aktuell, buzzer: buzzerOeffnen(aktuell.buzzer) }
@@ -319,6 +322,7 @@ export default function SpielAnsicht({
   function radDrehen(von = spiel) {
     kiVerwerfen();
     setSpiel(rundeStarten(von, zufall));
+    setDreht(true);
     if (musik?.laeuft) musikAnhalten();
     neuerStart();
   }
@@ -585,12 +589,19 @@ export default function SpielAnsicht({
   useEffect(() => {
     // Lokal ändert eine Jahreskorrektur die Runde, aber nicht, was die Handys sehen: dann nichts melden. Online
     // sehen die Spieler das korrigierte Jahr, der Stand geht neu raus.
-    const stand = tischStand(spielId, runde, alleBingo, online, spiel.buzzer);
+    const stand = tischStand(
+      spielId,
+      runde,
+      alleBingo,
+      online,
+      spiel.buzzer,
+      dreht && !online && !spiel.buzzer,
+    );
     const text = JSON.stringify(stand);
     if (text === gemeldet.current) return;
     gemeldet.current = text;
     standMelden(stand);
-  }, [spielId, runde, alleBingo, online, spiel.buzzer]);
+  }, [spielId, runde, alleBingo, online, spiel.buzzer, dreht]);
 
   // Verschwindet die Spielansicht (z. B. Spotify-Anmeldung abgelaufen), gibt es für die Handys kein Spiel mehr.
   useEffect(
@@ -701,7 +712,7 @@ export default function SpielAnsicht({
       onLoesungAnzeigen={loesungZeigen}
       onVonVorn={() => radDrehen(stapelNeuMischen(spiel, spielSongs, zufall))}
       onNeuesSpiel={neuesSpiel}
-      onRadSteht={songStarten}
+      onRadSteht={radSteht}
       onJahrKorrigieren={onJahrKorrigiert && jahrKorrigiert}
       onBuzzer={() => void djBuzzerVersuch()}
       onGruppeEntscheidet={gruppeEntscheidetUeberAntwort}
@@ -753,7 +764,9 @@ export default function SpielAnsicht({
                     buzzer: spiel.buzzer,
                     ich: dj,
                   })
-                : "Deine Karte"
+                : imRaumBingo && spiel.karte.some((_, i) => frei(i))
+                  ? AUCH_RICHTIG
+                  : "Deine Karte"
             }
             karte={spiel.karte}
             frei={frei}

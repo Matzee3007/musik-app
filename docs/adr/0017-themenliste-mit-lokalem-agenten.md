@@ -50,7 +50,7 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner. Die Seite bekommt vorher einen Mock.
 - Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
 - **Ablauf in der App** (Entscheidung des Entwicklers vom 2026-12-26): „Themenliste erstellen“ ist ein Eintrag in der
-  Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte, rechts stehen Filter
+  Playlist-Auswahl und führt auf eigene Seiten. Das Eingabefeld steht links in der Aktionsspalte (seit ADR 0019 in der rechten Spalte), rechts stehen Filter
   und Trefferzahl. Grundlage ist Variante A im Mock
   `docs/plaene/2026-12-26-themenliste-erstellen/mock.html?v=a`, das Feld links kommt aus Variante C.
 - Die Playlist ist **öffentlich, aber unverlinkt** (Entscheidung des Entwicklers vom 2026-12-26). Die App verlangt

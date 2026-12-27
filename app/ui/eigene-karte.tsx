@@ -5,6 +5,9 @@ import Spielstand, { type SpielerZeile } from "@/app/ui/spielstand";
 import type { BuzzerStand } from "@/lib/buzzer";
 import { NOTIZ_LAENGE } from "@/lib/raum/notizen";
 
+// In der Runde eines Bingos dürfen die anderen noch abhaken und auch gewinnen.
+export const AUCH_RICHTIG = "Lagst du auch richtig? Tippe ein Feld.";
+
 // Was der Spieler nach der Auflösung mit seiner Karte tun kann. Mit Buzzer hakt nur der Gewinner ab (ADR 0011).
 export function kartenSatz({
   abgehakt,

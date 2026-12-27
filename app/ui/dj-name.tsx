@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Meldung from "@/app/ui/meldung";
 import { nameLesen } from "@/lib/raum/spieler";
 
 // Name des DJs im Online-Raum. Er geht erst beim Verlassen des Felds an alle: Supabase erlaubt je Gerät nur 5
@@ -39,7 +40,7 @@ export default function DjName({
         onBlur={uebernehmen}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       />
-      {fehler && <p role="alert">Name schon vergeben</p>}
+      {fehler && <Meldung>Name schon vergeben</Meldung>}
     </div>
   );
 }

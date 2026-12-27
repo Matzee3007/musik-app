@@ -7,7 +7,12 @@ import Musikspur from "@/app/ui/musikspur";
 import Siegerkarte from "@/app/ui/siegerkarte";
 import { Dahinter, type SpielerZeile } from "@/app/ui/spielstand";
 import Studio from "@/app/ui/studio";
-import Tafel, { Sieg, useTafel, type KiMeldung } from "@/app/ui/tafel";
+import Tafel, {
+  Rueckblick,
+  Sieg,
+  useTafel,
+  type KiMeldung,
+} from "@/app/ui/tafel";
 import type { TonTeilenStand } from "@/app/ui/ton-teilen";
 import { BUZZER_SPIELZEIT_MS, type BuzzerStand } from "@/lib/buzzer";
 import type { Karte } from "@/lib/karte";
@@ -124,6 +129,14 @@ export default function Tisch({
             <section className="sieg anim" aria-label="Bingo">
               <Sieg gewinner={gewinner} />
               {runde && <p>Fünf in einer Reihe in Runde {runde.nummer}.</p>}
+              {aufgeloest && (
+                <Rueckblick runde={runde!}>
+                  {/* Mit Buzzer hakt nur der Gewinner ab. */}
+                  {mitRaum && !buzzer && (
+                    <p>Auch richtig? Hake am Handy noch ein Feld ab.</p>
+                  )}
+                </Rueckblick>
+              )}
             </section>
             {spalteOffen ||
               (mitRaum ? <Siegerkarten karten={karten} /> : spalte)}
@@ -209,11 +222,9 @@ export default function Tisch({
         </button>
       )}
       {online && offen && buzzer?.phase === "laeuft" && (
-        <>
-          <button type="button" className="neben" onClick={onBuzzer}>
-            Buzzern <small>Esc</small>
-          </button>
-        </>
+        <button type="button" className="neben" onClick={onBuzzer}>
+          Buzzern <small>Esc</small>
+        </button>
       )}
       {!bingo && ton && (
         <>

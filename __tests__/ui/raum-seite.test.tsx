@@ -95,6 +95,7 @@ test("DJ-Name: meldet erst beim Verlassen, nur neue, gültige und freie Namen", 
   eintragen("   ");
   expect(feld.value).toBe("DJ");
   eintragen("anna");
+  expect(screen.getByRole("alert").className).toBe("meldung");
   expect(screen.getByText("Name schon vergeben")).toBeDefined();
   expect(onName).not.toHaveBeenCalled();
   eintragen(" Dana ");

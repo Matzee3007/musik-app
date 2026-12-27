@@ -22,7 +22,7 @@ for (const [width, height] of [
     const lagen = await tisch.seite.evaluate(async () => {
       const rad = document.querySelector('[aria-label="Rad"]')!;
       const gesehen = new Set<string>();
-      const ende = performance.now() + 4000;
+      const ende = performance.now() + 5000;
       while (performance.now() < ende) {
         await new Promise(requestAnimationFrame);
         const { scrollHeight, scrollWidth } = document.documentElement;

@@ -308,3 +308,8 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 > stehen als CSS-Variablen in `app/studio.css`, nicht als Tailwind-Tokens in `globals.css`. Die Rückkehr von Spotify
 > (`rueckruf.tsx`) hat den Rahmen der Handy-Ansichten bekommen, der Mock zeigt sie nicht. Der Abgleich mit dem Mock
 > ergab keine weiteren Abweichungen.
+>
+> Nach dem `plan-pruefer` (2026-12-27) ergänzt, Entscheidungen des Entwicklers: Bei Bingo bleibt die Lösung klein unter
+> dem Sieger stehen, online mit den Notizen (der Mock zeigt nur den Sieger). „Notizen aus“ gilt online nicht mehr
+> (ADR 0016 angepasst). Lokal wartet das Handy mit der Kategorie, bis das Rad steht. Dazu ein Test für bekannte Spieler
+> nach dem Neuladen, das Plus-Zeichen in `rem` und die Fehlermeldung beim DJ-Namen im hellen Streifen.

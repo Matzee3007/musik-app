@@ -12,10 +12,13 @@ export type SongAngaben = Pick<
 
 // Was der Tisch per Nachricht schickt (ADR 0006). spiel ist die Kennung des Spiels, neu bei jedem
 // neuen Spiel. bingo nennt alle Spieler mit Bingo in diesem Spiel. Im Online-Modus (ADR 0008) sehen die Spieler
-// den Tisch selbst: online ist gesetzt, nach der Auflösung kommt song mit. Ältere Fassungen schicken beides nicht.
+// den Tisch selbst: online ist gesetzt, nach der Auflösung kommt song mit. dreht: Das Rad am Tisch dreht sich noch, das
+// Handy verrät die Kategorie nicht (nur lokal ohne Buzzer, der hat dafür die Phase "rad"). Ältere Fassungen schicken
+// nichts davon.
 export type TischStand = {
   spiel: string;
   online?: true;
+  dreht?: true;
   buzzer?: BuzzerStand;
   runde: {
     nummer: number;
@@ -47,10 +50,12 @@ export function tischStand(
   bingo: string[],
   online = false,
   buzzer?: BuzzerStand | null,
+  dreht = false,
 ): TischStand {
   return {
     spiel,
     ...(online && { online: true }),
+    ...(dreht && { dreht: true }),
     ...(buzzer && { buzzer }),
     runde: runde && {
       nummer: runde.nummer,
@@ -110,6 +115,7 @@ export function istTischStand(wert: unknown): wert is TischStand {
   return (
     typeof s?.spiel === "string" &&
     (s.online === undefined || s.online === true) &&
+    (s.dreht === undefined || s.dreht === true) &&
     (s.buzzer === undefined || istBuzzerStand(s.buzzer)) &&
     Array.isArray(s.bingo) &&
     s.bingo.every((n) => typeof n === "string") &&

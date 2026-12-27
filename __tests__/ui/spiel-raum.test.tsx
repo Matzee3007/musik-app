@@ -368,6 +368,51 @@ test("Bingo: Die Karte des Gewinners zeigt die volle Reihe hervorgehoben", () =>
   ).toEqual([10, 11, 12, 13, 14]);
 });
 
+// In der Runde des Bingos dürfen andere noch abhaken und auch gewinnen, dafür müssen sie die Lösung sehen (ADR 0002).
+test("bei Bingo bleiben Lösung und Song am Tisch stehen", () => {
+  const { raum, stand } = spielen();
+  drehen("Rad drehen");
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  const loesung = within(
+    screen.getByRole("group", { name: "Lösung der Runde" }),
+  );
+  expect(loesung.getByText("Johnny B. Goode")).toBeDefined();
+  expect(loesung.getByText(/Chuck Berry, 1958/)).toBeDefined();
+  expect(
+    loesung.getByText("Auch richtig? Hake am Handy noch ein Feld ab."),
+  ).toBeDefined();
+});
+
+test("online bleiben bei Bingo auch die Notizen aller stehen", () => {
+  const { raum, stand } = spielen(undefined, undefined, "Matthias");
+  drehen("Rad drehen");
+  fireEvent.change(screen.getByLabelText("Notiz"), {
+    target: { value: "Bohemian" },
+  });
+  klick("Lösung anzeigen");
+  act(() => raum.nachrichtSchicken(mitBingo("Anna", stand().spiel)));
+  const loesung = within(
+    screen.getByRole("group", { name: "Lösung der Runde" }),
+  );
+  expect(loesung.getByText(/Chuck Berry, 1958/)).toBeDefined();
+  expect(loesung.getByText("Bohemian")).toBeDefined();
+  expect(
+    screen.getByText("Lagst du auch richtig? Tippe ein Feld."),
+  ).toBeDefined();
+});
+
+test("lokal erfahren die Handys, solange sich das Rad dreht", () => {
+  const { stand } = spielen();
+  klick("Rad drehen");
+  expect(stand()).toMatchObject({ dreht: true, runde: { nummer: 1 } });
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+  expect(stand()).not.toHaveProperty("dreht");
+  klick("Lösung anzeigen");
+  klick("Nächste Runde");
+  expect(stand()).toMatchObject({ dreht: true, runde: { nummer: 2 } });
+});
+
 test("mehrere Gewinner stehen alle da, ohne Karte nur der Name", () => {
   bingoMitStaenden({ Anna: SIEG, Ben: SIEG, Cem: undefined });
   expect(

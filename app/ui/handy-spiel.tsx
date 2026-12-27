@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
 import BuzzerTonSenden from "@/app/ui/buzzer-ton-senden";
-import { kartenSatz } from "@/app/ui/eigene-karte";
+import { AUCH_RICHTIG, kartenSatz } from "@/app/ui/eigene-karte";
 import HandyLokal from "@/app/ui/handy-lokal";
 import HandyOnline from "@/app/ui/handy-online";
 import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
@@ -286,7 +286,9 @@ export default function HandySpiel({
                     buzzer: stand.buzzer,
                     ich: name,
                   })
-                : "Deine Karte",
+                : spielkarte.karte.some((_, i) => spielkarte.frei(i))
+                  ? AUCH_RICHTIG
+                  : "Deine Karte",
             notiz: notizenTeilen
               ? {
                   text: notizText,

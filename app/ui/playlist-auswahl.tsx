@@ -54,8 +54,6 @@ export default function PlaylistAuswahl({
             <span className="plus">
               <svg
                 viewBox="0 0 24 24"
-                width="28"
-                height="28"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="3"

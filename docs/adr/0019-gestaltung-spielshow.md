@@ -38,6 +38,11 @@ entstand in zwölf Fassungen, freigegeben am 2026-12-27:
 - „Nächste Runde“ dreht das Rad sofort.
 - Online sieht jeder seine Karte in jeder Phase. Im Buzzer-Modus zeigt die Auflösung statt der Notizen, wer richtig lag.
 
+- Bei Bingo bleibt die Lösung klein unter dem Sieger stehen, online mit den Notizen: Andere dürfen in dieser Runde noch
+  abhaken und auch gewinnen, dafür prüfen sie ihre Antwort ([[0002-spieler-pruefen-selbst|ADR 0002]]).
+- Lokal zeigt das Handy die Kategorie erst, wenn das Rad am Tisch steht. Der Tisch schickt dafür `dreht` mit, ältere
+  Handys ignorieren das Feld.
+
 ## Alternativen
 
 - **Radkranz, Drehwand, Rille:** zu verspielt. „Klar“ war zu einfach, „Pult“ ohne Licht zu nüchtern.
