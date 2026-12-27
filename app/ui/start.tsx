@@ -400,22 +400,25 @@ export default function Start({
         regie={
           <>
             {tischRaum && (
-              <p className="art">
-                <span>
-                  {tischRaum.dj !== undefined ? "Online" : "Lokal"},{" "}
-                  {tischRaumModus(tischRaum) === "buzzer"
-                    ? "Buzzer-Modus"
-                    : "klassisches Bingo"}
-                </span>
-                <button
-                  type="button"
-                  className="link"
-                  aria-label="Modus und Ort ändern"
-                  onClick={() => wahlAendern(tischRaum)}
-                >
-                  Ändern
-                </button>
-              </p>
+              <div className="modus">
+                <h2>Modus</h2>{" "}
+                <p className="art">
+                  <span>
+                    {tischRaum.dj !== undefined ? "Online" : "Lokal"},{" "}
+                    {tischRaumModus(tischRaum) === "buzzer"
+                      ? "Buzzer-Modus"
+                      : "klassisches Bingo"}
+                  </span>
+                  <button
+                    type="button"
+                    className="link"
+                    aria-label="Modus und Ort ändern"
+                    onClick={() => wahlAendern(tischRaum)}
+                  >
+                    Ändern
+                  </button>
+                </p>
+              </div>
             )}
             {raum && tischRaum?.dj !== undefined && (
               <DjName

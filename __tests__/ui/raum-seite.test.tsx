@@ -191,14 +191,16 @@ test("ohne Playlists ein Hinweis, solange geladen wird keiner", () => {
   expect(screen.queryByText(hinweis)).toBeNull();
 });
 
-test("„Themenliste erstellen“ steht vorn, aber nur, wenn Themenlisten hier gehen", () => {
+test("„Themenliste erstellen“ steht getrennt vor den Playlists, aber nur, wenn Themenlisten hier gehen", () => {
   const onThemenliste = vi.fn();
   auswahl({ onThemenliste });
-  const eintraege = screen.getByRole("group", { name: "Playlist" });
-  expect(eintraege.textContent).toMatch(/^PlaylistThemenliste erstellen/);
-  fireEvent.click(
-    screen.getByRole("button", { name: /Themenliste erstellen/ }),
-  );
+  const knopf = screen.getByRole("button", { name: /Themenliste erstellen/ });
+  const playlists = screen.getByRole("group", { name: "Playlist" });
+  expect(playlists.contains(knopf)).toBe(false);
+  expect(
+    knopf.compareDocumentPosition(playlists) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  fireEvent.click(knopf);
   expect(onThemenliste).toHaveBeenCalledOnce();
   cleanup();
   auswahl();

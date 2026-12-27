@@ -228,6 +228,8 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 > Umgesetzt am 2026-12-27. Abweichungen: `raum-kopf.tsx` bleibt bis Aufgabe 7 als reine Darstellung der Schublade im
 > alten Spiel und fällt dort weg. `vorbereiten-ansicht.tsx` heißt jetzt `vorbereiten.tsx` und füllt nur die Fußleiste.
 > Zusätzlich zum Mock steht „Demo“ als letzter Eintrag in der Playlist-Liste, und die Raum-Seite hat ein Handy-Layout.
+> Auf Wunsch des Entwicklers steht der Modus umrahmt unter „Modus“, und „Themenliste erstellen“ steht getrennt vor den
+> Playlists.
 > Unter Last lief `spiel-musik.test.tsx` („ganzer Song: keine Pause“, 10 Minuten künstliche Zeit) zweimal in die Grenze
 > von 5 Sekunden, der Code dahinter ist unverändert. In Aufgabe 7 mit der neuen Musikspur ansehen.
 

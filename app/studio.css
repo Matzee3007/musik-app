@@ -1347,6 +1347,16 @@ button {
   flex-direction: column;
   gap: 0.875rem;
 }
+.modus h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.modus .art {
+  padding: 0.5rem 0.875rem;
+  border: 0.125rem solid var(--rand);
+  border-radius: 0.375rem;
+}
 .art {
   display: flex;
   align-items: baseline;
@@ -1770,6 +1780,11 @@ button {
 .feld [role="alert"] {
   margin-top: 0.375rem;
   font-weight: 650;
+}
+/* Themenliste erstellen: eigener Block, abgesetzt von den Playlists. */
+.liste.einzeln {
+  flex: none;
+  margin: 0.25rem 0 0.375rem;
 }
 .liste p {
   line-height: 1.4;

@@ -406,6 +406,7 @@ test("die Raum-Seite nennt Modus und Ort und hat einen Hauptknopf", async () => 
   mitSupabase();
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   await demoEroeffnen(/^Online-Modus/);
+  expect(screen.getByRole("heading", { name: "Modus" })).toBeDefined();
   expect(spielartZeile()).toBe("Online, klassisches Bingo");
   expect(document.querySelectorAll(".haupt-knopf")).toHaveLength(1);
   expect(starten().disabled).toBe(false);

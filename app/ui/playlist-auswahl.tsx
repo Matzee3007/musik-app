@@ -53,10 +53,10 @@ export default function PlaylistAuswahl({
   onWaehlen: (wahl: Playlist | "demo") => void;
 }) {
   return (
-    <fieldset className="liste">
-      <legend>Playlist</legend>
-      <div>
-        {onThemenliste && (
+    <>
+      {" "}
+      {onThemenliste && (
+        <div className="liste einzeln">
           <button type="button" className="neuliste" onClick={onThemenliste}>
             <span className="plus">
               <svg
@@ -75,46 +75,51 @@ export default function PlaylistAuswahl({
               <b>Themenliste erstellen</b> <small>z. B. „Rock der 80er“</small>
             </span>
           </button>
-        )}
-        {playlists?.length === 0 && (
-          <p>
-            Du hast noch keine eigene Playlist mit Songs. Leg in Spotify eine an
-            und lade die Seite neu.
-          </p>
-        )}
-        {playlists?.map((p) => (
+        </div>
+      )}
+      <fieldset className="liste">
+        <legend>Playlist</legend>
+        <div>
+          {playlists?.length === 0 && (
+            <p>
+              Du hast noch keine eigene Playlist mit Songs. Leg in Spotify eine
+              an und lade die Seite neu.
+            </p>
+          )}
+          {playlists?.map((p) => (
+            <Zeile
+              key={p.id}
+              bild={
+                p.cover ? (
+                  // Ein Bild von Spotify: next/image bräuchte eine Freigabe der Adresse und spart hier nichts.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.cover} alt="" loading="lazy" className="bild" />
+                ) : (
+                  <span className="plus d" aria-hidden>
+                    {/* Nach Zeichen, nicht nach UTF-16-Einheiten: sonst zerfällt ein Emoji am Anfang. */}
+                    {[...p.name][0]}
+                  </span>
+                )
+              }
+              name={p.name}
+              zusatz={`${p.anzahlSongs} Songs`}
+              an={gewaehlt !== "demo" && gewaehlt?.id === p.id}
+              onWaehlen={() => onWaehlen(p)}
+            />
+          ))}
           <Zeile
-            key={p.id}
             bild={
-              p.cover ? (
-                // Ein Bild von Spotify: next/image bräuchte eine Freigabe der Adresse und spart hier nichts.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.cover} alt="" loading="lazy" className="bild" />
-              ) : (
-                <span className="plus d" aria-hidden>
-                  {/* Nach Zeichen, nicht nach UTF-16-Einheiten: sonst zerfällt ein Emoji am Anfang. */}
-                  {[...p.name][0]}
-                </span>
-              )
+              <span className="plus d" aria-hidden>
+                D
+              </span>
             }
-            name={p.name}
-            zusatz={`${p.anzahlSongs} Songs`}
-            an={gewaehlt !== "demo" && gewaehlt?.id === p.id}
-            onWaehlen={() => onWaehlen(p)}
+            name="Demo"
+            zusatz={`${demoSongs} Songs, ohne Musik`}
+            an={gewaehlt === "demo"}
+            onWaehlen={() => onWaehlen("demo")}
           />
-        ))}
-        <Zeile
-          bild={
-            <span className="plus d" aria-hidden>
-              D
-            </span>
-          }
-          name="Demo"
-          zusatz={`${demoSongs} Songs, ohne Musik`}
-          an={gewaehlt === "demo"}
-          onWaehlen={() => onWaehlen("demo")}
-        />
-      </div>
-    </fieldset>
+        </div>
+      </fieldset>
+    </>
   );
 }
