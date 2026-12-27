@@ -41,6 +41,11 @@ export default function RaumSeite({
             <section className="buehne ganz">
               <div className="schirm" />
               {tafel}
+              {raum?.fehler && (
+                <div className="raum-fehler">
+                  <Meldung>{raum.fehler}</Meldung>
+                </div>
+              )}
             </section>
           ) : (
             <>

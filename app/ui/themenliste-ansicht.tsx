@@ -301,7 +301,7 @@ export default function ThemenlisteAnsicht({
           </p>
         </>,
         zurueck,
-        <p>Aus dem Thema entsteht eine Themenliste mit höchstens 100 Songs.</p>,
+        <p>Aus dem Thema entsteht eine Playlist mit höchstens 100 Songs.</p>,
         <HauptAktion disabled={themaFehlt} onClick={los}>
           Songs suchen
         </HauptAktion>,
@@ -363,7 +363,7 @@ export default function ThemenlisteAnsicht({
       return teile(
         <>
           <h3 className="d">{zustand.titel}</h3>
-          <p>Fass das Thema weiter, dann reicht es für eine Themenliste.</p>
+          <p>Fass das Thema weiter, dann reicht es für eine Playlist.</p>
           <div className="aendern">{aenderungsFeld("z. B. auch die 80er")}</div>
         </>,
         <>
@@ -409,8 +409,7 @@ export default function ThemenlisteAnsicht({
         </>,
         null,
         <p>
-          Deine Themenliste ist fertig. Als Nächstes werden ihre Songs
-          vorbereitet.
+          Deine Playlist ist fertig. Als Nächstes werden ihre Songs vorbereitet.
         </p>,
         <HauptAktion onClick={() => onFertig(playlist)}>
           Songs vorbereiten

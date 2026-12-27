@@ -129,3 +129,21 @@ test("im Internet empfiehlt ein anderer Browser als Chrome den Wechsel", () => {
   anleitung();
   expect(screen.queryByText(hinweis)).toBeNull();
 });
+
+test("die Prüfung wartet 60 Sekunden, solange der DJ die Frage von Chrome liest", async () => {
+  const zeitlimit = vi.spyOn(AbortSignal, "timeout");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => new Promise(() => {})),
+  );
+  render(
+    <KiAnleitung
+      onWeiter={() => {}}
+      onZurueck={() => {}}
+      zeigen={({ fuss }) => fuss}
+    />,
+  );
+  fireEvent.click(knopf("Verbindung prüfen"));
+  expect(zeitlimit).toHaveBeenCalledWith(60_000);
+  zeitlimit.mockRestore();
+});

@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -22,7 +23,6 @@ import {
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-// jsdom läuft unter localhost, Themenlisten gibt es nur unter 127.0.0.1 und mit Ollama.
 // Ohne die Pausen zwischen den Suchen bei Spotify.
 vi.mock("@/lib/themenliste/auffuellen", async (original) => {
   const echt = await original<typeof import("@/lib/themenliste/auffuellen")>();
@@ -629,7 +629,7 @@ const RECHT = "streaming playlist-modify-private";
 function mitThemenliste(
   rechte?: string,
   ablauf = Date.now() + 3_600_000,
-  ollama: () => Response = () =>
+  ollama: () => Response | Promise<Response> = () =>
     antwort({ models: [{ name: "abc", capabilities: ["tools"] }] }),
 ) {
   mitSupabase();
@@ -783,6 +783,40 @@ test("auf der Live-Seite erklärt beim ersten Mal die Anleitung, was Chrome glei
   );
   await themenlisteOeffnen();
   expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+});
+
+// Funde aus dem Review von PR 149: Eine späte Antwort von Ollama riss den DJ aus der Ansicht, in der er inzwischen war.
+test("während Ollama antwortet, steht das am Eintrag, eine andere Wahl gilt danach weiter", async () => {
+  const zeitlimit = vi.spyOn(AbortSignal, "timeout");
+  let spaet = Promise.withResolvers<Response>();
+  mitThemenliste(RECHT, undefined, () => spaet.promise);
+  const bereit = () =>
+    act(async () =>
+      spaet.resolve(
+        antwort({ models: [{ name: "abc", capabilities: ["tools"] }] }),
+      ),
+    );
+  await zurAuswahl();
+  fireEvent.click(kiEintrag());
+  expect(screen.getByText("Ollama wird gesucht …")).toBeDefined();
+  expect(zeitlimit).toHaveBeenCalledWith(2_000);
+  fireEvent.click(
+    screen.getByRole("button", { name: "So nutzt du eine lokale KI" }),
+  );
+  await bereit();
+  expect(
+    screen.getByRole("heading", { name: "Playlists mit lokaler KI" }),
+  ).toBeDefined();
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
+  );
+  spaet = Promise.withResolvers<Response>();
+  fireEvent.click(kiEintrag());
+  fireEvent.click(await eintrag(/Partyhits/));
+  await bereit();
+  expect((await eintrag(/Partyhits/)).checked).toBe(true);
+  expect(screen.queryByLabelText("Dein Thema")).toBeNull();
 });
 
 test("das „i“ öffnet die Anleitung auch, wenn die KI bereit ist", async () => {

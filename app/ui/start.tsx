@@ -115,7 +115,11 @@ export default function Start({
   const [spiel, setSpiel] = useState<LaufendesSpiel | null>(null);
   // Themenliste erstellen (ADR 0017) oder die Anleitung für die lokale KI, die sie braucht.
   const [themenliste, setThemenliste] = useState<
-    { modell: string } | { anleitung: true; start?: KiStand } | null
+    // wartet: Ollama ist gefragt, die Playlist-Auswahl steht noch da.
+    | { modell: string }
+    | { anleitung: true; start?: KiStand }
+    | { wartet: true }
+    | null
   >(null);
   // Eben erstellte Themenlisten: Bei Spotify stehen sie verzögert in der Liste, hier sofort und vorn.
   const [erstellt, setErstellt] = useState<Playlist[]>([]);
@@ -200,6 +204,7 @@ export default function Start({
   // Im offenen Raum beginnt die Startseite mit Modus und Ort des Raums.
   function wahlAendern(raum: TischRaum) {
     waehlen({ modus: tischRaumModus(raum), online: raum.dj !== undefined });
+    setThemenliste(null);
     setAufStartseite(true);
   }
 
@@ -240,11 +245,16 @@ export default function Start({
       setThemenliste({ anleitung: true });
       return;
     }
+    const wartet = { wartet: true } as const;
+    setThemenliste(wartet);
     const ki = await kiPruefen(KI_FRIST_MS);
-    setThemenliste(
-      ki.art === "bereit"
-        ? { modell: modellWaehlen(ki.modelle) }
-        : { anleitung: true, start: ki },
+    // Hat der DJ inzwischen etwas anderes gewählt, kommt die Antwort zu spät.
+    setThemenliste((aktuell) =>
+      aktuell !== wartet
+        ? aktuell
+        : ki.art === "bereit"
+          ? { modell: modellWaehlen(ki.modelle) }
+          : { anleitung: true, start: ki },
     );
   }
 
@@ -474,7 +484,11 @@ export default function Start({
               demoSongs={SONGLISTE.length}
               onThemenliste={token ? themenlisteKlick : undefined}
               onKiInfo={() => setThemenliste({ anleitung: true })}
-              onWaehlen={setGewaehlt}
+              kiWartet={themenliste !== null && "wartet" in themenliste}
+              onWaehlen={(wahl) => {
+                setThemenliste(null);
+                setGewaehlt(wahl);
+              }}
             />
             {!raum && !token && (
               <button
@@ -511,7 +525,10 @@ export default function Start({
           }
           aktion={
             <HauptAktion
-              onClick={() => setSpiel({ songs: [...SONGLISTE], demo: true })}
+              onClick={() => {
+                setThemenliste(null);
+                setSpiel({ songs: [...SONGLISTE], demo: true });
+              }}
             >
               Spiel starten
             </HauptAktion>
@@ -546,9 +563,10 @@ export default function Start({
         key={gewaehlt.id}
         playlist={gewaehlt}
         accessToken={token.accessToken}
-        onStarten={(songs, abspieler) =>
-          setSpiel({ songs, abspieler, demo: false })
-        }
+        onStarten={(songs, abspieler) => {
+          setThemenliste(null);
+          setSpiel({ songs, abspieler, demo: false });
+        }}
       />
     );
   }

@@ -24,6 +24,10 @@ Im **Buzzer-Modus** prüfen die Spieler nicht selbst: Wer zuerst buzzert, sprich
 lokale KI im Browser des DJs vergleicht sie mit der verborgenen Lösung. Ist die Antwort falsch, bleibt die Lösung
 verdeckt und alle dürfen erneut buzzern, ist sie strittig, entscheidet die Gruppe.
 
+Statt einer eigenen Playlist kann der DJ ein Thema nennen („Rock der 80er“). Ein **KI-Agent** sucht dazu Songs in einem
+Katalog aus Wikidata und legt die Playlist bei Spotify an. Das Modell läuft mit Ollama auf dem Rechner des DJs, die App
+zeigt, wie man es einrichtet.
+
 ## Technik
 
 | Bereich | Umsetzung |
@@ -33,6 +37,7 @@ verdeckt und alle dürfen erneut buzzern, ist sie strittig, entscheidet die Grup
 | Musik | Spotify Web API und Web Playback SDK, Erscheinungsjahr aus MusicBrainz |
 | Ton im Online-Modus | WebRTC, das Signaling läuft über den Raum-Kanal |
 | Buzzer-Modus | Whisper über Transformers.js im Browser, ohne KI-Dienst und ohne Tokenkosten |
+| KI-Playlists | Agent mit Ollama im Browser des DJs, das Modell ist frei wählbar |
 | Hosting | Vercel, mit einer Vorschau je Pull Request |
 | Tests | Vitest für Spiellogik und Ansichten, Playwright mit Bots als Tisch und Spieler im Browser |
 | Qualität | ESLint, Prettier, Typprüfung, CI mit GitHub Actions bei jedem Pull Request |

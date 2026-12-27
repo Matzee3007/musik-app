@@ -125,10 +125,14 @@ ist. Die Startseite nennt Themenlisten immer.
 
 - [x] Playwright: Anleitung in jedem Zustand bei 1280×720, 1512×830 und 2560×1300 ohne Scrollen, mit nachgebautem Ollama
 - [x] Freigabe am eigenen Port prüfen: eigene Adresse 200, `https://example.com` 403
-- [ ] Doku anpassen, `plan-pruefer`, `/code-review medium` (Zugriff aufs lokale Netz), Funde durchgehen
+- [x] Doku anpassen, `plan-pruefer`, `/code-review medium` (Zugriff aufs lokale Netz), Funde durchgehen
 - [ ] CI grün, mergen, dann **Abnahme durch den Entwickler** auf der Live-Seite in Chrome: Info-Knopf, Einrichtung,
   eine fertige Playlist. Erst nach dem Merge möglich, weil Vorschauen keine Spotify-Anmeldung haben.
 
 > [!note] Abweichungen
 > Aufgabe 2 bis 4 kamen in einem Commit, weil die Modellwahl, die Anleitung und der Eintrag einander brauchen.
 > `katalogLaden` liegt jetzt in `lib/themenliste/katalog.ts`, `verfuegbar.ts` ist entfallen.
+> `onWeiter` der Anleitung übergibt das gewählte Modell. Den Zustand „anderer Browser“ misst kein Browser-Test, weil er
+> nur unter https erscheint, sein Hinweis ist kürzer als der bei „Keine Verbindung“.
+>
+> `plan-pruefer` und `/code-review medium 149` (2026-12-27): alle Funde behoben, die sechs des Reviews je mit Test.

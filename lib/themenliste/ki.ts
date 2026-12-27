@@ -1,7 +1,7 @@
 // Welche lokale KI der DJ nutzt: Ollama auf seinem Rechner, das Modell wählt er selbst (ADR 0017).
 import type { Abruf } from "@/lib/spotify/abruf";
 
-const MODELLE = "http://127.0.0.1:11434/api/tags";
+const OLLAMA = "http://127.0.0.1:11434/api";
 const GEMERKT = "musik-app:ki-modell";
 
 export type KiStand =
@@ -10,21 +10,40 @@ export type KiStand =
   // Ollama ist aus, die Seite nicht freigegeben oder der Browser sperrt: Der Browser verrät nicht, was davon.
   | { art: "keine-verbindung" };
 
+type Modell = { name: string; capabilities?: string[]; remote_host?: string };
+
+// Ältere Ollama-Fassungen nennen die Fähigkeiten nicht in der Liste, nur je Modell.
+async function faehigkeiten(
+  model: string,
+  abruf: Abruf,
+  signal: AbortSignal,
+): Promise<string[]> {
+  const antwort = await abruf(`${OLLAMA}/show`, {
+    method: "POST",
+    body: JSON.stringify({ model }),
+    signal,
+  });
+  if (!antwort.ok) return [];
+  return ((await antwort.json()) as Modell).capabilities ?? [];
+}
+
 export async function kiPruefen(
   fristMs: number,
   abruf: Abruf = fetch,
 ): Promise<KiStand> {
+  const signal = AbortSignal.timeout(fristMs);
   try {
-    const antwort = await abruf(MODELLE, {
-      signal: AbortSignal.timeout(fristMs),
-    });
+    const antwort = await abruf(`${OLLAMA}/tags`, { signal });
     if (!antwort.ok) return { art: "keine-verbindung" };
-    const { models } = (await antwort.json()) as {
-      models: { name: string; capabilities?: string[] }[];
-    };
+    const { models } = (await antwort.json()) as { models: Modell[] };
+    // Modelle mit remote_host rechnen in der Cloud, versprochen ist eine KI auf dem eigenen Rechner.
+    const lokal = models.filter((m) => !m.remote_host);
+    const koennen = await Promise.all(
+      lokal.map((m) => m.capabilities ?? faehigkeiten(m.name, abruf, signal)),
+    );
     // Der Agent sucht über ein Werkzeug, das kann nicht jedes Modell.
-    const modelle = models
-      .filter((m) => m.capabilities?.includes("tools"))
+    const modelle = lokal
+      .filter((_, i) => koennen[i].includes("tools"))
       .map((m) => m.name);
     return modelle.length > 0
       ? { art: "bereit", modelle }

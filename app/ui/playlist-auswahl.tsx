@@ -37,6 +37,7 @@ export default function PlaylistAuswahl({
   demoSongs,
   onThemenliste,
   onKiInfo,
+  kiWartet = false,
   onWaehlen,
 }: {
   playlists: Playlist[] | null;
@@ -45,6 +46,8 @@ export default function PlaylistAuswahl({
   // Nur mit Spotify-Anmeldung, sonst fehlt der Eintrag. onKiInfo öffnet die Anleitung für die lokale KI (ADR 0017).
   onThemenliste?: () => void;
   onKiInfo?: () => void;
+  // Die App hat Ollama gefragt und wartet auf die Antwort.
+  kiWartet?: boolean;
   onWaehlen: (wahl: Playlist | "demo") => void;
 }) {
   return (
@@ -66,7 +69,11 @@ export default function PlaylistAuswahl({
             </span>
             <span>
               <b>KI-generierte Playlist erstellen</b>{" "}
-              <small>lokales KI-Modell benötigt</small>
+              <small>
+                {kiWartet
+                  ? "Ollama wird gesucht …"
+                  : "lokales KI-Modell benötigt"}
+              </small>
             </span>
           </button>
           <button

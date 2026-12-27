@@ -148,9 +148,13 @@ for (const [width, height] of [
     const seite = await kontext.newPage();
     let modelle: object[] | null = null;
     let gefragt = 0;
+    // Hält die erste Antwort zurück, solange der Test „wird geprüft“ misst.
+    const freigabe = Promise.withResolvers<void>();
     await seite.route("http://127.0.0.1:11434/api/tags", (r) => {
       gefragt++;
-      return modelle ? r.fulfill({ json: { models: modelle } }) : r.abort();
+      return modelle
+        ? r.fulfill({ json: { models: modelle } })
+        : freigabe.promise.then(() => r.abort());
     });
     await spotifyNachbauen(seite);
     await seite.goto("/");
@@ -186,6 +190,9 @@ for (const [width, height] of [
       await passt(`offen ${rechner}`);
     }
     await seite.getByRole("button", { name: "Verbindung prüfen" }).click();
+    await seite.getByText("Wird gerade geprüft").waitFor();
+    await passt("wird geprüft");
+    freigabe.resolve();
     await expect(meldung).toHaveText(/^Keine Verbindung/);
     await passt("keine Verbindung");
     modelle = [{ name: "klein", capabilities: ["completion"] }];
@@ -210,6 +217,31 @@ for (const [width, height] of [
     await kontext.close();
   });
 }
+
+// Funde aus dem Review von PR 149: schmales Fenster und niedriger Windows-Laptop.
+test("Info-Knopf bei 1024 px anklickbar, Anleitung bei 640 px Höhe bis zum Ende lesbar", async ({
+  browser,
+}) => {
+  const kontext = await browser.newContext({
+    viewport: { width: 1024, height: 768 },
+  });
+  const seite = await kontext.newPage();
+  await spotifyNachbauen(seite);
+  await seite.goto("/");
+  await seite.getByRole("button", { name: "Raum eröffnen" }).click();
+  await seite
+    .getByRole("button", { name: "So nutzt du eine lokale KI" })
+    .click({ timeout: 5_000 });
+  await seite.setViewportSize({ width: 1366, height: 640 });
+  const letzter = seite.locator(".anleitung li").last();
+  await letzter.scrollIntoViewIfNeeded();
+  const unten = await letzter.evaluate((e) => e.getBoundingClientRect().bottom);
+  const fuss = await seite
+    .locator(".fuss")
+    .evaluate((e) => e.getBoundingClientRect().top);
+  expect(unten).toBeLessThanOrEqual(fuss);
+  await kontext.close();
+});
 
 // Zufall fest: 0,999 dreht immer „Jahr ±3“, 0 immer „Titel“. Die Demo-Songs bekommen den längsten Fall vom nachgebauten
 // Spotify, damit die Tafel ihn wirklich einpassen muss.

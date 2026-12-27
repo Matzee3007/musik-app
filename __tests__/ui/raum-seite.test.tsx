@@ -214,3 +214,17 @@ test("„KI-generierte Playlist erstellen“ steht mit Info-Knopf getrennt vor d
   auswahl();
   expect(screen.queryByRole("button", { name: /KI/ })).toBeNull();
 });
+
+// Fund aus dem Review von PR 149.
+test("auch mit der Anleitung auf der Bühne steht ein Fehler des Raums da", () => {
+  render(
+    <RaumSeite
+      raum={{ code: "ABCD", spieler: [], fehler: "Keine Verbindung zum Raum." }}
+      tafel={<p>Anleitung</p>}
+      fuss={null}
+    />,
+  );
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Keine Verbindung zum Raum.",
+  );
+});

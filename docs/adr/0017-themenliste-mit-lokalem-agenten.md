@@ -17,7 +17,7 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 ## Entscheidung
 
 - Ein **Agent** stellt die Themenliste zusammen: Die KI plant selbst, ruft Werkzeuge auf und sucht bei Lücken weiter.
-- Die KI läuft **lokal mit Ollama** auf dem Mac des DJs, ohne KI-Dienst im Internet.
+- Die KI läuft **lokal mit Ollama** auf dem Rechner des DJs, ohne KI-Dienst im Internet.
 - Die **Agentenschleife schreiben wir selbst**, ohne Baukasten und ohne Dienst, der den Agenten betreibt.
 - Der Agent **sucht** Songs in einem **Songkatalog**, statt sie aus eigenem Wissen vorzuschlagen. Findet eine Suche zu
   wenig, bessert er sie selbst nach. Code prüft danach, ob Spotify den Song abspielen kann.
@@ -44,7 +44,8 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
 - Code legt die Themenliste als **Playlist im Spotify-Konto des DJs** an. So erscheint sie auch auf Vercel in
   der normalen Playlist-Auswahl, und das Spiel ändert sich nicht.
 - Der DJ startet in der Playlist-Auswahl. Der Eintrag steht dort, sobald er angemeldet ist, und führt zum Thema, wenn
-  Ollama erreichbar ist, sonst zur Anleitung (geändert am 2026-12-27, vorher nur auf dem Mac mit laufendem Ollama).
+  Ollama erreichbar ist, sonst zur Anleitung (geändert am 2026-12-27, vorher nur auf dem Mac mit laufendem Ollama). Auf der
+  Live-Seite kommt beim ersten Mal immer zuerst die Anleitung: Sie erklärt, was Chrome gleich fragt.
 - **Online führt „Themenliste erstellen“ zu einer Anleitung** (Entscheidung des Entwicklers vom 2026-12-27): Dort steht, dass die Themenliste ein lokales KI-Modell braucht und wie man Ollama
   einrichtet. Erstellt wird sie weiter nur mit Ollama auf dem eigenen Rechner.
 - **Die Live-Seite spricht dafür direkt mit dem Ollama des DJs** (Entscheidung des Entwicklers vom 2026-12-27): Der DJ gibt sie einmal mit `OLLAMA_ORIGINS=https://musik-bingo.vercel.app` frei, nur diese Adresse und
@@ -52,7 +53,8 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   Zugriffe auf `http://127.0.0.1` von einer https-Seite je nach Version sperrt.
 - **Info-Knopf und freies Modell** (Entscheidung des Entwicklers vom 2026-12-27): Die Anleitung
   (Variante B im Mock `docs/plaene/2026-12-27-themenliste-online/mock.html`) öffnet sich über ein „i“ neben dem Eintrag.
-  Sie schreibt kein Modell vor, jedes Modell mit dem Kennzeichen „tools“ geht. Der Eintrag heißt „KI-generierte
+  Sie schreibt kein Modell vor, jedes lokale Modell mit dem Kennzeichen „tools“ geht,
+  Cloud-Modelle von Ollama nicht. Der Eintrag heißt „KI-generierte
   Playlist erstellen“, darunter „lokales KI-Modell benötigt“.
 - Der DJ gibt die Liste anhand einer Übersicht ohne Titel und Interpreten frei. ADR 0007 gilt weiter.
 - **Ablauf in der App** (Entscheidung des Entwicklers vom 2026-12-26): „Themenliste erstellen“ ist ein Eintrag in der

@@ -2753,8 +2753,11 @@ img.cover {
 .mitinfo b {
   line-height: 1.2;
 }
-.mitinfo small {
-  white-space: nowrap;
+/* Erst ab hier passt der Satz sicher neben den Info-Knopf. */
+@media (min-width: 1200px) {
+  .mitinfo small {
+    white-space: nowrap;
+  }
 }
 .mitinfo .info {
   flex: none;
@@ -2795,8 +2798,15 @@ img.cover {
 .buehne.ganz {
   grid-column: 1 / -1;
 }
+.raum-fehler {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto;
+  display: grid;
+  justify-items: center;
+}
 .lade.anleitung {
   padding: 1.75rem 2.5rem 1rem;
+  overflow-y: auto;
   justify-content: flex-start;
   gap: 1rem;
 }
@@ -2823,8 +2833,7 @@ img.cover {
 }
 .anleitung ol {
   list-style: none;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   margin: 0;
   padding: 0;
   display: grid;
@@ -2937,9 +2946,6 @@ img.cover {
   }
 }
 @media (max-width: 900px) {
-  .mitinfo small {
-    white-space: normal;
-  }
   .anleitung header,
   .anleitung li {
     grid-template-columns: minmax(0, 1fr);
