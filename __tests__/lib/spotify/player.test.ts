@@ -14,6 +14,7 @@ beforeEach(() => {
 
 afterEach(() => {
   NachgebauterPlayer.meldung = ["ready", { device_id: "d1" }];
+  NachgebauterPlayer.anzahl = 0;
   delete window.Spotify;
   delete window.onSpotifyWebPlaybackSDKReady;
   document.querySelectorAll("script").forEach((s) => s.remove());
@@ -22,6 +23,7 @@ afterEach(() => {
 // Nachgebauter Spotify.Player: meldet beim Verbinden das Ereignis aus `meldung`.
 class NachgebauterPlayer {
   static letzter: NachgebauterPlayer;
+  static anzahl = 0;
   static meldung: [string, object] = ["ready", { device_id: "d1" }];
   hoerer: Record<string, (daten: object) => void> = {};
   aufrufe: string[] = [];
@@ -32,6 +34,7 @@ class NachgebauterPlayer {
     },
   ) {
     NachgebauterPlayer.letzter = this;
+    NachgebauterPlayer.anzahl++;
   }
   addListener(ereignis: string, f: (daten: object) => void) {
     this.hoerer[ereignis] = f;
@@ -122,14 +125,12 @@ test("der Abspieler steuert den Player, von vorn heißt an den Anfang und weiter
   await abspieler.pausieren();
   await abspieler.fortsetzen();
   await abspieler.vonVorn();
-  abspieler.trennen();
   expect(NachgebauterPlayer.letzter.aufrufe).toEqual([
     "activateElement",
     "pause",
     "resume",
     "seek 0",
     "resume",
-    "disconnect",
   ]);
 });
 
@@ -218,10 +219,50 @@ test("nach dem nächsten Song oder dem Trennen startet kein alter Song mehr", as
   await abspieler.abspielen("t1");
   expect(geraete()).toHaveLength(2);
 
+  // Eine frische Seite, sonst teilten sich beide das Gerät.
+  vi.resetModules();
   const zweiter = await mitAntworten(404, 204);
   zweiter.warten.mockImplementationOnce(async () => {
     zweiter.abspieler.trennen();
   });
   await zweiter.abspieler.abspielen("t1");
   expect(zweiter.geraete()).toHaveLength(1);
+});
+
+// Fund bei der Abnahme: Das zweite Gerät auf derselben Seite fand Spotify nicht (404), erst nach dem Neuladen.
+test("das nächste Spiel nutzt dasselbe Gerät, dazwischen ist nur die Musik aus", async () => {
+  const { abspieler, geraete, sdk } = await mitAntworten(204);
+  await abspieler.abspielen("t1");
+  abspieler.trennen();
+  expect(sdk.aufrufe).toEqual(["pause"]);
+  const { playerVerbinden } = await player();
+  const naechster = await playerVerbinden({ tokenHolen: async () => "a1" });
+  await naechster.abspielen("t2");
+  expect(NachgebauterPlayer.anzahl).toBe(1);
+  expect(geraete()).toEqual(["d1", "d1"]);
+});
+
+test("ohne gespielten Song pausiert das Trennen nichts", async () => {
+  const { abspieler, sdk } = await mitAntworten(204);
+  abspieler.trennen();
+  expect(sdk.aufrufe).toEqual([]);
+});
+
+test("nach einem gescheiterten Verbinden klappt der nächste Versuch", async () => {
+  await expect(
+    verbindenMit(["account_error", { message: "intern" }]),
+  ).rejects.toThrow("Spotify Premium nötig.");
+  NachgebauterPlayer.meldung = ["ready", { device_id: "d1" }];
+  const { playerVerbinden } = await player();
+  await playerVerbinden({ tokenHolen: async () => "a1" });
+  expect(NachgebauterPlayer.anzahl).toBe(2);
+});
+
+test("beim Abmelden verschwindet das Gerät aus Spotify", async () => {
+  const { sdk } = await mitAntworten(204);
+  const { geraetAbmelden, playerVerbinden } = await player();
+  await geraetAbmelden();
+  expect(sdk.aufrufe).toEqual(["disconnect"]);
+  await playerVerbinden({ tokenHolen: async () => "a1" });
+  expect(NachgebauterPlayer.anzahl).toBe(2);
 });

@@ -83,10 +83,10 @@ npm run dev                   # startet auf http://127.0.0.1:3000
   Ursache: Die Playlist gehörte nicht dem DJ, Spotify schickte in der Playlist-Liste trotzdem `items` mit, also zeigte
   die App sie an. Die Ansicht zeigte außerdem nur Fehler von MusicBrainz. Lösung: Filter nach `owner.id` (aus
   `GET /v1/me`) oder `collaborative`, Spotify-Fehler beim Laden als Meldung (Plan A, Aufgabe 4).
-- **`404` beim Abspielen, „Spotify findet diesen Tisch nicht“** (2026-12-27, Live-Seite, Spiel mit einer neuen
-  KI-Playlist, eine ältere Playlist lief). Vermutete Ursache: Das Gerät im Browser war bei Spotify nicht mehr angemeldet.
-  Dazu merkte sich die App nur die erste `device_id`. Lösung: Es gilt die `device_id` des letzten `ready`. Bei 404
-  versucht die App es nach einer Sekunde neu, danach verbindet sie das Gerät neu.
+- **`404` beim Abspielen, „Spotify findet diesen Tisch nicht“** (2026-12-27, Live-Seite, neue KI-Playlist als zweites
+  Spiel). Wahrscheinliche Ursache: Jedes Spiel meldete einen neuen Player an, den zweiten auf derselben Seite fand
+  Spotify nicht. Nach dem Neuladen lief dieselbe Playlist, neu verbinden half nicht. Lösung: ein Player für alle Spiele.
+  Außerdem gilt immer die `device_id` des letzten `ready`, und bei 404 versucht die App es neu und verbindet dann neu.
 
 ## Playlists anlegen (Themenliste)
 
@@ -121,7 +121,8 @@ Macht den Browser des Tisches zu einem Spotify-Gerät „Musik-App Tisch“ (Cod
 - **Song starten:** nicht über das SDK, sondern über die Web API: `PUT /me/player/play?device_id=…` mit
   `{ "uris": ["spotify:track:<id>"], "position_ms": 0 }`, Antwort `204` ohne Inhalt. Scope `user-modify-playback-state`.
 - **Steuern:** `pause()`, `resume()`, `seek(0)`; „Nochmal“ ist `seek(0)` und danach `resume()`.
-- **Trennen:** `disconnect()` beim Verlassen der Ansicht, sonst bleibt das Gerät in Spotify stehen.
+- **Ein Gerät je Seite** (seit 2026-12-27): Alle Spiele teilen denselben Player, nach einem Spiel pausiert er nur.
+  `disconnect()` ruft die App erst beim Abmelden auf, sonst verschwindet das Gerät beim Schließen des Tabs.
 
 ## Stand der API (Oktober 2026)
 

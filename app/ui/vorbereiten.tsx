@@ -136,7 +136,7 @@ export default function Vorbereiten({
     verbunden.current = true;
     verbinden()
       .then((abspieler) => {
-        // Erst nach dem Verlassen verbunden: sonst bliebe "Musik-App Tisch" als Gerät in Spotify stehen.
+        // Erst nach dem Verlassen verbunden: Hier braucht ihn niemand mehr.
         if (sichtbar.current) setMusik({ abspieler });
         else abspieler.trennen();
       })
@@ -156,8 +156,7 @@ export default function Vorbereiten({
 
   const abspieler = musik && "abspieler" in musik ? musik.abspieler : undefined;
 
-  // Ohne Spielstart beim Verlassen trennen, sonst bleibt "Musik-App Tisch" als Gerät in Spotify stehen. Mit dem Start
-  // gehört der Player dem Spiel.
+  // Ohne Spielstart beim Verlassen abgeben, mit dem Start gehört der Player dem Spiel.
   const uebergeben = useRef(false);
   useEffect(() => {
     if (!abspieler) return;

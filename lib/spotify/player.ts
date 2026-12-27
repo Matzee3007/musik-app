@@ -39,6 +39,7 @@ export type Abspieler = {
   pausieren(): Promise<void>;
   fortsetzen(): Promise<void>;
   vonVorn(): Promise<void>;
+  // Das Spiel gibt den Player ab: Die Musik hört auf, das Gerät bleibt für das nächste Spiel.
   trennen(): void;
 };
 
@@ -77,13 +78,37 @@ export function sdkLaden(): Promise<void> {
   return sdk;
 }
 
-// Verbindet den Browser als Gerät "Musik-App Tisch" und wartet, bis Spotify es meldet.
-export async function playerVerbinden(p: {
+type Verbindung = {
   tokenHolen: () => Promise<string>;
   abruf?: Abruf;
   // Tests setzen eine Pause ohne Wartezeit ein.
   warten?: (ms: number) => Promise<void>;
-}): Promise<Abspieler> {
+};
+type Geraet = { abspieler: Abspieler; abmelden: () => void };
+
+let geraet: Promise<Geraet> | null = null;
+
+// Verbindet den Browser als Gerät "Musik-App Tisch" und wartet, bis Spotify es meldet. Nur eins je Seite, alle Spiele
+// teilen es: Ein zweites fand Spotify nicht (404), bis der DJ die Seite neu lud.
+export async function playerVerbinden(p: Verbindung): Promise<Abspieler> {
+  const dieses = (geraet ??= geraetAnmelden(p));
+  try {
+    return (await dieses).abspieler;
+  } catch (fehler) {
+    if (geraet === dieses) geraet = null;
+    throw fehler;
+  }
+}
+
+// Der DJ meldet sich ab, dann soll das Gerät nicht in seinem Spotify stehen bleiben.
+export async function geraetAbmelden(): Promise<void> {
+  const altes = geraet;
+  geraet = null;
+  // Ist das Verbinden gescheitert, gibt es nichts abzumelden.
+  (await altes?.catch(() => null))?.abmelden();
+}
+
+async function geraetAnmelden(p: Verbindung): Promise<Geraet> {
   const { warten = warteMs } = p;
   await sdkLaden();
   const player = new window.Spotify!.Player({
@@ -121,7 +146,9 @@ export async function playerVerbinden(p: {
 
   // Zählt jeden Start. Ein neuer Song oder das Trennen beendet die Versuche für den alten.
   let start = 0;
+  let gespielt = false;
   async function abspielen(trackId: string) {
+    gespielt = true;
     const nr = ++start;
     for (let versuch = 1; ; versuch++) {
       const accessToken = await p.tokenHolen();
@@ -144,7 +171,7 @@ export async function playerVerbinden(p: {
     }
   }
 
-  return {
+  const abspieler: Abspieler = {
     aktivieren: () => player.activateElement(),
     pausieren: () => player.pause(),
     fortsetzen: () => player.resume(),
@@ -154,8 +181,17 @@ export async function playerVerbinden(p: {
     },
     trennen: () => {
       start++;
-      player.disconnect();
+      // Scheitert das Pausieren, ist das Gerät schon weg und die Musik aus.
+      if (gespielt) player.pause().catch(() => {});
+      gespielt = false;
     },
     abspielen,
+  };
+  return {
+    abspieler,
+    abmelden: () => {
+      start++;
+      player.disconnect();
+    },
   };
 }
