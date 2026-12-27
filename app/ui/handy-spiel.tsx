@@ -210,12 +210,14 @@ export default function HandySpiel({
   const meldeSpiel = eigenerSpielerstand?.spiel;
   const meldeZahl = eigenerSpielerstand?.abgehakt ?? 0;
   const meldeBingo = eigenerSpielerstand?.bingo ?? false;
+  const meldeKarte = eigenerSpielerstand?.karte;
   useEffect(() => {
     if (meldeSpiel === undefined) return;
     const meinStand: SpielerStand = {
       spiel: meldeSpiel,
       abgehakt: meldeZahl,
       bingo: meldeBingo,
+      karte: meldeKarte,
       ...(notiertIn !== undefined && { notiert: notiertIn }),
     };
     function melden() {
@@ -228,7 +230,7 @@ export default function HandySpiel({
     return kanal.beiNachricht((nachricht) => {
       if (nachricht.art === "anfrage") melden();
     });
-  }, [kanal, name, meldeSpiel, meldeZahl, meldeBingo, notiertIn]);
+  }, [kanal, name, meldeSpiel, meldeZahl, meldeBingo, meldeKarte, notiertIn]);
 
   const linie = karte && bingoLinie(karte.karte);
   const online = stand?.online === true;

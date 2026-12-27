@@ -1,3 +1,4 @@
+import { istKarte, type Karte } from "@/lib/karte";
 import { KATEGORIEN, type KategorieId } from "@/lib/kategorien";
 import { istBuzzerStand, type BuzzerStand } from "@/lib/buzzer";
 import type { Song } from "@/lib/song";
@@ -26,12 +27,14 @@ export type TischStand = {
 };
 
 // Was ein Handy per Nachricht schickt. notiert ist die Nummer der Runde, in der online etwas in der Notizfläche steht,
-// ohne den Text: Den schickt das Handy erst bei der Auflösung (ADR 0016).
+// ohne den Text: Den schickt das Handy erst bei der Auflösung (ADR 0016). karte ist für Mini-Karten und Siegerkarte
+// (ADR 0019), ältere Fassungen schicken sie nicht.
 export type SpielerStand = {
   spiel: string;
   abgehakt: number;
   bingo: boolean;
   notiert?: number;
+  karte?: Karte;
 };
 
 // Je Spielername der zuletzt gemeldete Stand.
@@ -135,6 +138,8 @@ export function istSpielerStand(wert: unknown): wert is SpielerStand {
     typeof s?.spiel === "string" &&
     typeof s.abgehakt === "number" &&
     typeof s.bingo === "boolean" &&
-    (s.notiert === undefined || (Number.isInteger(s.notiert) && s.notiert > 0))
+    (s.notiert === undefined ||
+      (Number.isInteger(s.notiert) && s.notiert > 0)) &&
+    (s.karte === undefined || istKarte(s.karte))
   );
 }

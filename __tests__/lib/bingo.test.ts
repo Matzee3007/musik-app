@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bingoLinie, hatBingo } from "@/lib/bingo";
+import { bingoLinie, fehlendeFelder, hatBingo } from "@/lib/bingo";
 import { KATEGORIEN } from "@/lib/kategorien";
 import { feldSetzen, karteAusteilen, type Karte } from "@/lib/karte";
 
@@ -44,4 +44,10 @@ test("bingoLinie liefert die volle Reihe", () => {
 
 test("bingoLinie ohne Bingo ist null", () => {
   expect(bingoLinie(abgehakt(0, 6, 12, 18))).toBeNull();
+});
+
+test("fehlendeFelder nennt die kleinste Lücke aller Linien", () => {
+  expect(fehlendeFelder(abgehakt())).toBe(5);
+  expect(fehlendeFelder(abgehakt(10, 11, 13, 14))).toBe(1);
+  expect(fehlendeFelder(abgehakt(0, 6, 12, 18, 24))).toBe(0);
 });

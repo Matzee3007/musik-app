@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { karteNeu } from "@/lib/karte";
 import { KATEGORIEN } from "@/lib/kategorien";
 import {
   bingoNamen,
@@ -153,4 +154,36 @@ test("SpielerStand mit und ohne notiert", () => {
   expect(istSpielerStand({ ...stand, notiert: 3 })).toBe(true);
   expect(istSpielerStand({ ...stand, notiert: "ja" })).toBe(false);
   expect(istSpielerStand({ ...stand, notiert: 0 })).toBe(false);
+});
+
+test("SpielerStand mit Karte: nur 25 gültige Felder zählen", () => {
+  const karte = karteNeu();
+  const mit = (k: unknown) => ({
+    spiel: "s1",
+    abgehakt: 0,
+    bingo: false,
+    karte: k,
+  });
+  const erstes = (feld: object) => [
+    { ...karte[0], ...feld },
+    ...karte.slice(1),
+  ];
+  expect(istSpielerStand(mit(karte))).toBe(true);
+  expect(istSpielerStand(mit(karte.slice(1)))).toBe(false);
+  expect(istSpielerStand(mit(erstes({ kategorie: "genre" })))).toBe(false);
+  expect(istSpielerStand(mit(erstes({ abgehakt: "ja" })))).toBe(false);
+});
+
+test("Online verrät die Tisch-Nachricht vor der Auflösung nichts vom Song", () => {
+  const song = {
+    id: "geheime-id",
+    titel: "Geheimer Titel",
+    interpret: "Geheime Band",
+    jahr: 1987,
+    cover: "https://bild.example/geheim.jpg",
+  };
+  const text = JSON.stringify(
+    tischStand("s1", { ...runde, song, aufgeloest: false }, [], true),
+  );
+  expect(text).not.toMatch(/geheim|1987/i);
 });

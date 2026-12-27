@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { nachgebauterRaum } from "../hilfen/raum-kanal";
 import HandySpiel from "@/app/ui/handy-spiel";
+import type { Karte } from "@/lib/karte";
 import type { HandyKarte } from "@/lib/raum/handy-karte";
 import { handyKarteSpeichern, notizenAn } from "@/lib/raum/speicher";
 import type { Anwesend } from "@/lib/raum/spieler";
@@ -177,18 +178,25 @@ test("der Buzzer-Kasten nennt die Kategorie beim Namen", () => {
   expect(kasten).not.toContain("jahrPlusMinus3");
 });
 
+// 25 Felder, davon so viele abgehakt.
+const karteMit = (anzahl: number) =>
+  expect.toSatisfy(
+    (karte: Karte) =>
+      karte.length === 25 && karte.filter((f) => f.abgehakt).length === anzahl,
+  );
+
 test("abhaken schickt den Stand per Broadcast, nicht per Presence", () => {
   const { raum } = spielen(aufgeloest);
   expect(raum.gesendet.at(-1)).toEqual({
     art: "spieler",
     name: "Anna",
-    stand: { spiel: "s1", abgehakt: 0, bingo: false },
+    stand: { spiel: "s1", abgehakt: 0, bingo: false, karte: karteMit(0) },
   });
   fireEvent.click(freieFelder()[0]);
   expect(raum.gesendet.at(-1)).toEqual({
     art: "spieler",
     name: "Anna",
-    stand: { spiel: "s1", abgehakt: 1, bingo: false },
+    stand: { spiel: "s1", abgehakt: 1, bingo: false, karte: karteMit(1) },
   });
   expect(raum.angemeldet).toEqual([]);
   expect(freieFelder()).toEqual([]);
@@ -216,7 +224,7 @@ test("antwortet auf eine Anfrage mit seinem Stand", () => {
     {
       art: "spieler",
       name: "Anna",
-      stand: { spiel: "s1", abgehakt: 0, bingo: false },
+      stand: { spiel: "s1", abgehakt: 0, bingo: false, karte: karteMit(0) },
     },
   ]);
 });

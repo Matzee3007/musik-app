@@ -115,10 +115,12 @@ test("karteFuer teilt ohne Karte oder für ein anderes Spiel neu aus", () => {
 });
 
 test("spielerStand zählt die Haken und erkennt Bingo", () => {
-  expect(spielerStand(abhaken(handy, stand, 0))).toEqual({
+  const eins = abhaken(handy, stand, 0);
+  expect(spielerStand(eins)).toEqual({
     spiel: "s1",
     abgehakt: 1,
     bingo: false,
+    karte: eins.karte,
   });
   // Felder 0 bis 4 sind die erste Zeile.
   const zeile = {
@@ -129,6 +131,7 @@ test("spielerStand zählt die Haken und erkennt Bingo", () => {
     spiel: "s1",
     abgehakt: 5,
     bingo: true,
+    karte: zeile.karte,
   });
 });
 

@@ -92,16 +92,16 @@ Test: `__tests__/lib/bingo.test.ts`, `__tests__/lib/raum/stand.test.ts`, `__test
 - Liefert: `fehlendeFelder(karte: Karte): number`, die kleinste Zahl offener Felder über alle zwölf Linien
 - Liefert: `SpielerStand = { spiel; abgehakt; bingo; notiert?; karte?: Karte }`
 
-- [ ] **Schritt 1: Tests schreiben, sie müssen fehlschlagen**
+- [x] **Schritt 1: Tests schreiben, sie müssen fehlschlagen**
   - `fehlendeFelder`: leere Karte → 5; vier von fünf Feldern der dritten Zeile → 1; volle Diagonale → 0.
   - `spielerStand(handy).karte` ist gleich `handy.karte`.
   - `istSpielerStand`: ohne `karte` → true; mit 25 gültigen Feldern → true; mit 24 Feldern, mit unbekannter Kategorie
     oder mit `abgehakt: "ja"` → false.
   - `tischStand(…, online = true)` vor der Auflösung: `JSON.stringify` enthält weder Titel, Interpret noch Jahr des Songs.
-- [ ] **Schritt 2: Umsetzen.** Die Prüfung der 25 Felder aus `istHandyKarte` als `istKarte(wert: unknown): wert is Karte`
+- [x] **Schritt 2: Umsetzen.** Die Prüfung der 25 Felder aus `istHandyKarte` als `istKarte(wert: unknown): wert is Karte`
   nach `lib/karte.ts` ziehen und an beiden Stellen nutzen. In `handy-spiel.tsx` geht `karte` in `meinStand` mit, die
   Meldung bleibt an Änderungen gebunden (kein Senden bei jedem Rendern, der bestehende Test dazu bleibt grün).
-- [ ] **Schritt 3: `bash checks.sh` grün, committen** · „Send card positions with the player state“
+- [x] **Schritt 3: `bash checks.sh` grün, committen** · „Send card positions with the player state“
 
 ### Aufgabe 2: Wahl über die Anmeldung merken
 
@@ -112,11 +112,11 @@ Test: `__tests__/lib/bingo.test.ts`, `__tests__/lib/raum/stand.test.ts`, `__test
 - Liefert: `spielartLaden(): Spielart`, `spielartSpeichern(s: Spielart): void`
 - Liefert: `eroeffnenVormerken(): void`, `eroeffnenAbholen(): boolean` (true genau einmal, löscht die Vormerkung)
 
-- [ ] **Schritt 1: Tests:** Laden ohne Eintrag und mit kaputtem JSON gibt `STANDARD_SPIELART`; Speichern und Laden gibt
+- [x] **Schritt 1: Tests:** Laden ohne Eintrag und mit kaputtem JSON gibt `STANDARD_SPIELART`; Speichern und Laden gibt
   dieselbe Wahl; `eroeffnenAbholen` gibt nach dem Vormerken erst `true`, dann `false`.
-- [ ] **Schritt 2: Umsetzen** im `sessionStorage`, Schlüssel `musik-app:spielart` und `musik-app:eroeffnen`. Zwei
+- [x] **Schritt 2: Umsetzen** im `sessionStorage`, Schlüssel `musik-app:spielart` und `musik-app:eroeffnen`. Zwei
   Schlüssel, weil die Wahl eine abgebrochene Anmeldung überlebt, das Eröffnen aber nicht.
-- [ ] **Schritt 3: `bash checks.sh` grün, committen** · „Remember game mode across the Spotify login“
+- [x] **Schritt 3: `bash checks.sh` grün, committen** · „Remember game mode across the Spotify login“
 
 ---
 

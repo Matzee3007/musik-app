@@ -32,3 +32,16 @@ export function feldSetzen(
 ): Karte {
   return karte.map((feld, i) => (i === index ? { ...feld, abgehakt } : feld));
 }
+
+// Form einer gespeicherten oder empfangenen Karte, bevor die App ihr traut.
+export function istKarte(wert: unknown): wert is Karte {
+  return (
+    Array.isArray(wert) &&
+    wert.length === 25 &&
+    wert.every(
+      (f) =>
+        KATEGORIEN.some((k) => k.id === f?.kategorie) &&
+        typeof f.abgehakt === "boolean",
+    )
+  );
+}
