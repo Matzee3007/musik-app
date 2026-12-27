@@ -51,3 +51,14 @@ Regeln betreffen, was die App tut, nicht den technischen Weg.
 - Fällt die Client-ID weg, ist eine andere Musikquelle der Ausweg (siehe Alternativen), nicht eine neue Spotify-App.
 - Die Projektvision nennt das Ziel weiter „privat“. Wer das Projekt öffentlich machen will, muss zuerst diese
   Entscheidung ersetzen.
+
+## Nachtrag 2026-12-27: Link im Portfolio
+
+Das öffentliche Portfolio des Entwicklers verlinkt die App (`https://musik-bingo.vercel.app`) als Arbeitsprobe. Der
+Entwickler hat das nach dem Hinweis auf diese ADR so entschieden. Der Link ist die einzige Ausnahme von „kein
+öffentliches Bewerben“.
+
+- Alles andere gilt weiter: kostenlos, keine Werbung, kein öffentliches Produkt, keine Freischaltung über die 5 Konten
+  hinaus. Wer kein freigeschaltetes Konto hat, kann die Demo ohne Spotify und ohne Musik starten.
+- Das Risiko steigt etwas, weil die App leichter zu finden ist: Spotify könnte die Client-ID sperren. Der Ausweg bleibt
+  derselbe (andere Musikquelle). Den Link zu entfernen genügt, um die Ausnahme zurückzunehmen.
