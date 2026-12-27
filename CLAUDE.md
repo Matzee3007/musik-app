@@ -104,7 +104,8 @@ Nach Änderungen per Shell (Heredoc, Python, `sed`) `npx prettier --write <datei
 
 Vor jedem Commit, der etwas anderes als `*.md` ändert: `bash checks.sh` muss mit Exit-Code 0 durchlaufen. Commits nur
 mit Markdown (Doku, `CLAUDE.md`, Skills, Agents) brauchen das nicht, `checks.sh` prüft kein Markdown (`.prettierignore`).
-Vor jedem Merge: `gh pr checks <nr>` muss grün sein (privates Repo mit GitHub Free, daher kein Branch-Schutz).
+Vor jedem Merge: `gh pr checks <nr>` muss grün sein, GitHub erzwingt das nicht (kein Branch-Schutz eingerichtet).
+Das Repo ist öffentlich: keine Schlüssel und keine persönlichen Daten committen, auch nicht in `docs/`.
 
 Production: `https://musik-bingo.vercel.app`, jeder Merge in `main` erneuert sie, jeder PR bekommt eine Vorschau.
 Spotify-Anmeldung nur unter dieser Adresse und lokal, Vorschauen zeigen nur die Demo (`docs/tools/Vercel.md`).

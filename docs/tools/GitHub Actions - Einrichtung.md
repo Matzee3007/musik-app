@@ -46,10 +46,9 @@ Drei Einstellungen sichern den Workflow ab:
 
 ## Regeln
 
-- **Vor jedem Merge `gh pr checks <nr>`: Die CI muss grün sein.** Das Repo ist privat und läuft mit GitHub Free.
-  Dort gibt es keinen Branch-Schutz, GitHub verbietet einen Merge bei roter CI also nicht von selbst.
-- Private Repos haben bei GitHub Free ein Kontingent an Freiminuten pro Monat (Stand: 2000 Minuten). Verbrauch unter
-  GitHub → Settings → Billing. Bei rund 2 Minuten pro Lauf reicht das weit.
+- **Vor jedem Merge `gh pr checks <nr>`: Die CI muss grün sein.** Das Repo ist öffentlich (bestätigt am 2026-12-27,
+  angelegt war es privat). Branch-Schutz wäre damit auch bei GitHub Free möglich, ist aber nicht eingerichtet: GitHub
+  verbietet einen Merge bei roter CI also nicht von selbst.
 
 ## Befehle
 
