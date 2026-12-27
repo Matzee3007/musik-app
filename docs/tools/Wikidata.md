@@ -34,8 +34,8 @@ Kein Konto, kein Schlüssel. Der Code:
 
 - `lib/themenliste/wikidata.ts`: viele kleine Abfragen nacheinander, je Paket 500 Songs. Bei einem Fehler bis zu vier
   Versuche mit 10, 20 und 30 Sekunden Pause. Der User-Agent enthält keine persönlichen Daten.
-- `scripts/songkatalog.ts`: schreibt `daten/songkatalog.json` erst nach dem vollständigen Lauf. Der Ordner `daten/`
-  steht in der `.gitignore`: Auf einem anderen Rechner den Katalog neu laden.
+- `scripts/songkatalog.ts`: schreibt `public/songkatalog.json` erst nach dem vollständigen Lauf. Die Datei liegt seit dem
+  2026-12-27 im Repo (6 MB, gepackt 1 MB), damit auch die Live-Seite sie ausliefert.
 
 ## Alle bisher benutzten Befehle
 

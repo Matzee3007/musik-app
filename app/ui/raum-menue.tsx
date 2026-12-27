@@ -60,14 +60,17 @@ export function Menue({
 
 // Auf der Raum-Seite. Ein Eintrag fehlt, wenn es seine Aktion hier nicht gibt.
 export default function RaumMenue({
+  code,
   onAbmelden,
   onSchliessen,
 }: {
+  // Nur, wenn der Raum-Code nicht groß auf der Bühne steht.
+  code?: string;
   onAbmelden?: () => void;
   onSchliessen?: () => void;
 }) {
   return (
-    <Menue>
+    <Menue code={code}>
       {(waehlen) => (
         <>
           {onAbmelden && (

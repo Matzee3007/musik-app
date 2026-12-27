@@ -18,7 +18,6 @@ function zeigen(props: Partial<Parameters<typeof Startseite>[0]> = {}) {
       spielart={STANDARD_SPIELART}
       angemeldet={false}
       anmeldenAus={false}
-      themenlisteGeht
       {...handler}
       {...props}
     />,
@@ -105,13 +104,11 @@ test("Beitreten ist erst mit gültigem Code an und ruft onBeitreten", () => {
   expect(onBeitreten).toHaveBeenCalledWith("ABCD");
 });
 
-test("die Themenliste steht nur im Text, wenn sie hier geht", () => {
+test("die Startseite nennt neben den eigenen auch KI-generierte Playlists", () => {
   zeigen();
-  expect(screen.getByText(/eigene Spotify-Playlists oder eine Themenliste/));
-  cleanup();
-  zeigen({ themenlisteGeht: false });
-  expect(screen.getByText(/eigene Spotify-Playlists/)).toBeDefined();
-  expect(screen.queryByText(/Themenliste/)).toBeNull();
+  expect(
+    screen.getByText(/eigene Spotify-Playlists oder eine KI-generierte/),
+  ).toBeDefined();
 });
 
 test("ohne Supabase: keine Wahl, kein Code-Feld, ein Hinweis, die Demo geht", () => {

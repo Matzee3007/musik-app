@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -22,12 +23,6 @@ import {
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-// jsdom läuft unter localhost, Themenlisten gibt es nur unter 127.0.0.1 und mit Ollama.
-const verfuegbar = vi.hoisted(() => vi.fn(async () => false));
-vi.mock("@/lib/themenliste/verfuegbar", async (original) => ({
-  ...(await original<typeof import("@/lib/themenliste/verfuegbar")>()),
-  themenlisteVerfuegbar: verfuegbar,
-}));
 // Ohne die Pausen zwischen den Suchen bei Spotify.
 vi.mock("@/lib/themenliste/auffuellen", async (original) => {
   const echt = await original<typeof import("@/lib/themenliste/auffuellen")>();
@@ -66,7 +61,6 @@ function mitSupabase() {
 afterEach(() => {
   push.mockClear();
   for (const f of Object.values(abspieler)) f.mockClear();
-  verfuegbar.mockImplementation(async () => false);
   cleanup();
   localStorage.clear();
   sessionStorage.clear();
@@ -632,7 +626,12 @@ test("Demo beenden führt nach einer Rückfrage zurück zu Anmelden und Demo", a
 const RECHT = "streaming playlist-modify-private";
 
 // Angemeldet im offenen Raum, mit Songkatalog, Modell und Spotify als Nachbau.
-function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
+function mitThemenliste(
+  rechte?: string,
+  ablauf = Date.now() + 3_600_000,
+  ollama: () => Response | Promise<Response> = () =>
+    antwort({ models: [{ name: "abc", capabilities: ["tools"] }] }),
+) {
   mitSupabase();
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   localStorage.setItem(
@@ -640,7 +639,6 @@ function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
     JSON.stringify({ accessToken: "a1", refreshToken: "r1", ablauf, rechte }),
   );
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
-  verfuegbar.mockImplementation(async () => true);
   const abruf = vi.fn(async (adresse: string, init?: RequestInit) => {
     const url = new URL(adresse, "http://127.0.0.1:3000");
     const pfad = `${init?.method ?? "GET"} ${url.pathname}`;
@@ -659,7 +657,7 @@ function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
           ],
           next: null,
         });
-      case "GET /api/songkatalog":
+      case "GET /songkatalog.json":
         return antwort(
           Array.from({ length: 40 }, (_, i) =>
             song({
@@ -670,6 +668,8 @@ function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
             }),
           ),
         );
+      case "GET /api/tags":
+        return ollama();
       case "POST /api/chat":
         return antwort({
           message: {
@@ -719,23 +719,119 @@ async function zurAuswahl() {
 }
 async function themenlisteOeffnen() {
   await zurAuswahl();
-  fireEvent.click(
-    screen.getByRole("button", { name: /Themenliste erstellen/ }),
-  );
+  fireEvent.click(kiEintrag());
+  // Erst fragt die App, ob die KI da ist.
+  await waitFor(() => expect(kiEintragFehlt()).toBe(true));
 }
+const KI = /^KI-generierte Playlist erstellen/;
+const kiEintrag = () => screen.getByRole("button", { name: KI });
+const kiEintragFehlt = () =>
+  screen.queryByRole("button", { name: KI }) === null;
+const anOllama = (abruf: { mock: { calls: [string, ...unknown[]][] } }) =>
+  abruf.mock.calls.filter(([url]) => url.includes(":11434"));
 
-test("ohne Songkatalog oder Ollama fehlt „Themenliste erstellen“", async () => {
-  mitThemenliste(RECHT);
-  cleanup();
-  verfuegbar.mockImplementation(async () => false);
-  render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
+test("ohne Klick fragt niemand Ollama, sonst wollte Chrome Zugriff aufs lokale Netz", async () => {
+  const { abruf } = mitThemenliste(RECHT);
   await zurAuswahl();
-  expect(
-    screen.queryByRole("button", { name: /Themenliste erstellen/ }),
-  ).toBeNull();
+  expect(kiEintrag()).toBeDefined();
+  expect(anOllama(abruf)).toEqual([]);
 });
 
-test("mit dem Recht führt „Themenliste erstellen“ zum Thema, der Raum bleibt verbunden", async () => {
+test("ohne erreichbare KI führt der Eintrag zur Anleitung mit Meldung", async () => {
+  mitThemenliste(RECHT, undefined, () => {
+    throw new TypeError("Failed to fetch");
+  });
+  await themenlisteOeffnen();
+  expect(
+    screen.getByRole("heading", { name: "Playlists mit lokaler KI" }),
+  ).toBeDefined();
+  expect(screen.getByRole("alert").textContent).toMatch(/^Keine Verbindung/);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
+  );
+  expect(kiEintrag()).toBeDefined();
+});
+
+test("auf der Live-Seite erklärt beim ersten Mal die Anleitung, was Chrome gleich fragt", async () => {
+  const { abruf } = mitThemenliste(RECHT);
+  await zurAuswahl();
+  // Nur Chrome und Verwandte kennen userAgentData, sonst stünde der Hinweis auf Chrome da.
+  Object.defineProperty(navigator, "userAgentData", {
+    value: {},
+    configurable: true,
+  });
+  const { origin, hostname, host, href } = window.location;
+  vi.stubGlobal("location", {
+    protocol: "https:",
+    origin,
+    hostname,
+    host,
+    href,
+  });
+  await themenlisteOeffnen();
+  Reflect.deleteProperty(navigator, "userAgentData");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(anOllama(abruf)).toEqual([]);
+  // Nach der ersten Prüfung ist das Modell gemerkt, dann geht es direkt zum Thema.
+  fireEvent.click(screen.getByRole("button", { name: "Verbindung prüfen" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Thema eingeben" }),
+  );
+  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
+  );
+  await themenlisteOeffnen();
+  expect(screen.getByLabelText("Dein Thema")).toBeDefined();
+});
+
+// Funde aus dem Review von PR 149: Eine späte Antwort von Ollama riss den DJ aus der Ansicht, in der er inzwischen war.
+test("während Ollama antwortet, steht das am Eintrag, eine andere Wahl gilt danach weiter", async () => {
+  const zeitlimit = vi.spyOn(AbortSignal, "timeout");
+  let spaet = Promise.withResolvers<Response>();
+  mitThemenliste(RECHT, undefined, () => spaet.promise);
+  const bereit = () =>
+    act(async () =>
+      spaet.resolve(
+        antwort({ models: [{ name: "abc", capabilities: ["tools"] }] }),
+      ),
+    );
+  await zurAuswahl();
+  fireEvent.click(kiEintrag());
+  expect(screen.getByText("Ollama wird gesucht …")).toBeDefined();
+  expect(zeitlimit).toHaveBeenCalledWith(2_000);
+  fireEvent.click(
+    screen.getByRole("button", { name: "So nutzt du eine lokale KI" }),
+  );
+  await bereit();
+  expect(
+    screen.getByRole("heading", { name: "Playlists mit lokaler KI" }),
+  ).toBeDefined();
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
+  );
+  spaet = Promise.withResolvers<Response>();
+  fireEvent.click(kiEintrag());
+  fireEvent.click(await eintrag(/Partyhits/));
+  await bereit();
+  expect((await eintrag(/Partyhits/)).checked).toBe(true);
+  expect(screen.queryByLabelText("Dein Thema")).toBeNull();
+});
+
+test("das „i“ öffnet die Anleitung auch, wenn die KI bereit ist", async () => {
+  mitThemenliste(RECHT);
+  await zurAuswahl();
+  fireEvent.click(
+    screen.getByRole("button", { name: "So nutzt du eine lokale KI" }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Playlists mit lokaler KI" }),
+  ).toBeDefined();
+  expect(screen.getByText("ABCD")).toBeDefined();
+});
+
+test("mit dem Recht führt „KI-generierte Playlist erstellen“ zum Thema, der Raum bleibt verbunden", async () => {
   const { kanalOeffnen } = mitThemenliste(RECHT);
   await screen.findByText("ABCD");
   const geoeffnet = kanalOeffnen.mock.calls.length;

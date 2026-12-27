@@ -1,0 +1,1466 @@
+<!doctype html>
+<!--
+  Mock: Anleitung für Themenlisten auf der Live-Seite (ADR 0017). Wegwerf-Entwurf, kommt nicht in die App.
+  Ohne Angabe: Übersicht aller Varianten.
+  ?v=a|b|c  &z=offen|prueft|keine|modell|bereit|browser  &os=mac|win  &s=1..4 (offener Schritt, A und C)
+  &nur=1 zeigt den Entwurf ohne Mock-Leiste.
+  Werte aus app/studio.css (ADR 0019). Raum-Code und Namen sind Beispiele.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock: Themenliste online einrichten</title>
+    <!-- Nur Ersatz, falls die Schriften aus dem Build des Projekts fehlen. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&family=Hanken+Grotesk:wght@100..900&display=swap"
+    />
+    <style>
+      @font-face {
+        font-family: "Hanken Projekt";
+        font-weight: 100 900;
+        src:
+          url("../../../.next/static/media/b8dfa3d21eb22018-s.p.3lxpqujs87tck.woff2")
+            format("woff2"),
+          url("../../../.next/dev/static/media/b8dfa3d21eb22018-s.p.3lxpqujs87tck.woff2")
+            format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Projekt";
+        font-weight: 700;
+        src:
+          url("../../../.next/static/media/cbeb9a28518e6bbd-s.p.1zrwl0c4yv3pr.woff2")
+            format("woff2"),
+          url("../../../.next/dev/static/media/cbeb9a28518e6bbd-s.p.1zrwl0c4yv3pr.woff2")
+            format("woff2");
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        color-scheme: dark;
+        --eigen: #1b7f4f;
+        --auf-eigen: #fff;
+        --glut: rgb(2 76 42);
+        --grund: #15181a;
+        --hell: #f5f8f9;
+        --neben: #b4bfc4;
+        --rand: #7f8c92;
+        --stein: #2d3438;
+        --stein2: #21272a;
+        --kante: #090b0c;
+        --tinte: #0f1315;
+        --radius: 0.3125rem;
+        --text: "Hanken Projekt", "Hanken Grotesk", sans-serif;
+        --anzeige: "Barlow Projekt", "Barlow Semi Condensed", sans-serif;
+      }
+      body {
+        background: var(--grund);
+        color: var(--hell);
+      }
+
+      /* ========== Entwurf: übernommen aus app/studio.css ========== */
+      @media (min-width: 901px) {
+        html.entwurf {
+          font-size: max(16px, min(100vw / 94.5, 100dvh / 51.875));
+        }
+      }
+      .studio {
+        position: relative;
+        min-height: 100dvh;
+        font: 450 1.125rem/1.45 var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .studio :is(button, input) {
+        font: inherit;
+        color: inherit;
+      }
+      .studio button {
+        cursor: pointer;
+      }
+      .studio h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      .studio :focus-visible {
+        outline: 0.1875rem solid var(--hell);
+        outline-offset: 0.25rem;
+      }
+      .studio .d {
+        font-family: var(--anzeige);
+        font-weight: 700;
+        letter-spacing: -0.014em;
+      }
+      .licht {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(
+              transparent,
+              rgb(0 0 0 / 0.2) 40%,
+              rgb(0 0 0 / 0.42) 75%
+            )
+            0 100% / 100% 14.375rem no-repeat,
+          radial-gradient(
+            80% 78% at 34% -14%,
+            rgb(2 76 42 / 0.76) 0%,
+            rgb(2 76 42 / 0.674) 16.7%,
+            rgb(2 76 42 / 0.471) 33.3%,
+            rgb(2 76 42 / 0.258) 50%,
+            rgb(2 76 42 / 0.106) 66.7%,
+            rgb(2 76 42 / 0.03) 83.3%,
+            transparent 100%
+          ),
+          radial-gradient(
+            72% 15% at 30% 100%,
+            rgb(2 76 42 / 0.456),
+            rgb(2 76 42 / 0.155) 50%,
+            transparent
+          );
+      }
+      .haupt,
+      .neben {
+        height: 3.75rem;
+        padding: 0 1.75rem;
+        border: 0;
+        border-radius: var(--radius);
+        font-weight: 700 !important;
+        font-size: 1.25rem;
+        white-space: nowrap;
+      }
+      .studio .haupt {
+        position: relative;
+        color: var(--auf-eigen);
+        background: linear-gradient(
+          color-mix(in oklab, var(--eigen) 90%, #fff),
+          var(--eigen)
+        );
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.6) inset,
+          0 0.3125rem 0 color-mix(in oklab, var(--eigen) 55%, #000),
+          0 0.375rem 0 1px #07090a,
+          0 1.125rem 1.75rem -0.5rem rgba(0, 0, 0, 0.7);
+        transition: transform 0.12s;
+      }
+      .haupt:hover {
+        transform: translateY(-1px);
+      }
+      .haupt:active,
+      .neben:active {
+        transform: scale(0.95);
+      }
+      .studio .haupt:disabled {
+        background: var(--stein2);
+        color: var(--neben);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+        cursor: default;
+        transform: none;
+      }
+      .neben {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--hell);
+        text-decoration: none;
+        background: linear-gradient(var(--stein), var(--stein2));
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.14) inset,
+          0 0 0 1px var(--kante),
+          0 0.5rem 1.125rem -0.5rem rgba(0, 0, 0, 0.6);
+      }
+      .neben:hover {
+        filter: brightness(1.18);
+      }
+      .klein {
+        height: 3rem;
+        padding: 0 1rem;
+        border: 0;
+        background: none;
+        font-size: 1.25rem !important;
+        font-weight: 650 !important;
+      }
+      .studio .link {
+        border: 0;
+        background: none;
+        padding: 0.5rem 0;
+        font-weight: 650;
+        white-space: nowrap;
+        text-decoration: underline;
+        text-underline-offset: 0.3125rem;
+        text-decoration-thickness: 1px;
+      }
+      .link:hover {
+        text-decoration-thickness: 0.125rem;
+      }
+      .seite {
+        position: relative;
+        height: 100dvh;
+        min-height: 37.5rem;
+        padding: 0 3rem;
+        display: grid;
+        grid-template-rows: 4.5rem minmax(0, 1fr) 7rem;
+      }
+      .raster {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 1.5rem;
+      }
+      .kopf {
+        align-items: center;
+      }
+      .marke {
+        grid-column: span 3;
+        font-size: 1.625rem;
+        white-space: nowrap;
+      }
+      .runde {
+        grid-column: span 5;
+        font-size: 1.375rem;
+        font-weight: 600;
+      }
+      .rechts {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .rechts p {
+        font-size: 1.375rem;
+        color: var(--neben);
+      }
+      .rechts p b {
+        color: var(--hell);
+        font-size: 1.625rem;
+        margin-left: 0.375rem;
+        letter-spacing: 0.02em !important;
+      }
+      .rechts .klein {
+        margin: 0 -1rem 0 auto;
+      }
+      .fuss {
+        position: relative;
+        z-index: 1;
+        align-items: center;
+      }
+      .links {
+        grid-column: span 8;
+        display: flex;
+        align-items: center;
+        gap: 1.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .links > p:not(.meldung) {
+        font-weight: 500;
+        line-height: 1.35;
+        max-width: 46rem;
+      }
+      .links > :is(.neben, .lied, .link) {
+        flex: none;
+      }
+      .links .meldung {
+        max-width: 40rem;
+      }
+      .aktion {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+      }
+      .aktion .haupt {
+        width: 100%;
+        height: 4.5rem;
+        font-size: 1.625rem;
+      }
+      .buehne {
+        grid-column: span 8;
+        position: relative;
+        min-width: 0;
+        border-radius: 0.5rem;
+        background:
+          radial-gradient(
+            90% 75% at 26% 0%,
+            color-mix(in srgb, var(--glut) 62%, transparent),
+            transparent
+          ),
+          radial-gradient(
+            80% 42% at 50% 108%,
+            color-mix(in srgb, var(--glut) 42%, transparent),
+            transparent
+          ),
+          #0b0d0e;
+        box-shadow:
+          0 0 0 1px #050607,
+          0 0 0 0.5625rem #22282b,
+          0 -1px 0 0.625rem #4b555a,
+          0 0 0 0.625rem #0a0c0d,
+          0 2.5rem 4.375rem -0.625rem rgba(0, 0, 0, 0.85);
+      }
+      .lade {
+        position: absolute;
+        inset: 0;
+        padding: 2.25rem 2.5rem 2.125rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .was {
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+      .code {
+        font-size: calc(12.875rem * 0.98);
+        line-height: 0.96;
+        margin-left: -0.02em;
+      }
+      .wie {
+        font-size: 1.625rem;
+        line-height: 1.3;
+        font-weight: 500;
+        margin-top: 1.25rem;
+        max-width: 32em;
+      }
+      .adresse {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin-top: 1rem;
+        font-size: 1.625rem;
+        font-weight: 700;
+      }
+      .da {
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        padding-top: 0.875rem;
+      }
+      .da h2 {
+        color: var(--neben);
+      }
+      .da ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 2.125rem;
+        font-size: 2.875rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+      }
+      .regie {
+        grid-column: span 4;
+        padding-left: 1.5rem;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+      .regie > p {
+        line-height: 1.4;
+      }
+      .leise {
+        color: #dbe4e8;
+      }
+      .wege {
+        margin-top: auto;
+      }
+      .schalter {
+        flex: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.3125rem;
+        padding: 0.3125rem;
+        border-radius: 0.5625rem;
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow:
+          0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+          0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+      .schalter label {
+        position: relative;
+        padding: 0.375rem 1.125rem;
+        border-radius: 0.375rem;
+        text-align: center;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--neben);
+        cursor: pointer;
+      }
+      .schalter label:has(:checked) {
+        color: var(--hell);
+        background: linear-gradient(#4b585f, #354046);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.32) inset,
+          0 0 0 1px var(--kante);
+      }
+      .schalter label:has(:focus-visible) {
+        outline: 0.1875rem solid var(--hell);
+      }
+      .schalter input {
+        position: absolute;
+        opacity: 0;
+      }
+      .meldung {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem 0.625rem 0.75rem;
+        border-radius: var(--radius);
+        background: var(--hell);
+        color: var(--tinte);
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 650;
+      }
+      .meldung svg {
+        flex: none;
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      .lied {
+        width: 22.5rem;
+        font-size: 1.25rem;
+        line-height: 1.2;
+      }
+      .lied p {
+        display: flex;
+        justify-content: space-between;
+      }
+      .lied p span + span {
+        color: var(--neben);
+        font-weight: 500;
+      }
+      .balken {
+        height: 0.625rem;
+        border-radius: 0.1875rem;
+        margin-top: 0.625rem;
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow:
+          0 1px 0.1875rem rgba(0, 0, 0, 0.7) inset,
+          0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      .balken div {
+        width: 35%;
+        height: 100%;
+        background: var(--hell);
+        animation: sucht 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes sucht {
+        to {
+          transform: translateX(186%);
+        }
+      }
+
+      /* ========== Neu für die Anleitung, aus denselben Werten ========== */
+      /* Nummer eines Schritts: Kachel wie bei „Demo“ in der Playlist-Auswahl. */
+      .nr {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 0.25rem;
+        background: var(--stein);
+        color: var(--hell);
+        font-size: 1.75rem;
+        line-height: 1;
+        box-shadow: 0 0.375rem 0.875rem -0.25rem rgba(0, 0, 0, 0.6);
+      }
+      .nr svg {
+        width: 55%;
+      }
+      .nr.ok {
+        background: var(--eigen);
+        color: var(--auf-eigen);
+      }
+      .nr.warn {
+        background: var(--hell);
+        color: var(--tinte);
+      }
+      .befehl {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+      }
+      .befehl code {
+        flex: 1;
+        min-width: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.45);
+        box-shadow:
+          0 0.125rem 0.375rem rgba(0, 0, 0, 0.6) inset,
+          0 0 0 1px var(--rand);
+        font:
+          500 0.9375rem/1.45 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .befehl code span {
+        display: inline-block;
+      }
+      .befehl .neben,
+      .kurz {
+        flex: none;
+        height: 2.875rem;
+        padding: 0 0.875rem;
+        font-size: 1.125rem !important;
+      }
+      .frage {
+        font-weight: 700;
+      }
+
+      /* A: Liste in der Regie, ein Schritt ist offen. */
+      .kopfzeile h2 {
+        white-space: nowrap;
+      }
+      .kopfzeile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .klapp {
+        list-style: none;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rand) transparent;
+      }
+      .klapp li {
+        flex: none;
+        border-radius: var(--radius);
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+      .klapp li.auf {
+        background: linear-gradient(#333c41, #283034);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      }
+      .zeile {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.375rem;
+        border: 0;
+        background: none;
+        text-align: left;
+        font-size: 1.1875rem !important;
+        font-weight: 700 !important;
+        line-height: 1.25 !important;
+      }
+      .zeile:focus-visible {
+        outline-offset: -0.1875rem;
+      }
+      .zeile .nr {
+        width: 2.375rem;
+        height: 2.375rem;
+        font-size: 1.375rem;
+      }
+      .inhalt {
+        display: grid;
+        gap: 0.625rem;
+        justify-items: start;
+        padding: 0.125rem 0.75rem 0.75rem;
+        line-height: 1.35;
+      }
+      .klapp .befehl {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .klapp .befehl code {
+        flex: none;
+      }
+      .klapp .befehl .neben {
+        align-self: flex-start;
+      }
+
+      /* B: die ganze Bühne, vier Zeilen auf einen Blick. */
+      .buehne.ganz {
+        grid-column: 1 / -1;
+      }
+      .ganz .lade {
+        padding: 1.75rem 2.5rem 1rem;
+        justify-content: flex-start;
+        gap: 1rem;
+      }
+      .ganz header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 0.5rem 3rem;
+      }
+      .ganz h1 {
+        font-size: 3rem;
+        line-height: 1.05;
+      }
+      .ganz header p {
+        margin-top: 0.375rem;
+        line-height: 1.4;
+      }
+      .tafel {
+        list-style: none;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: repeat(4, auto);
+        align-content: stretch;
+      }
+      .tafel li {
+        display: grid;
+        grid-template-columns: 3.25rem minmax(0, 1fr) 27.5rem;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 0.5rem 0.75rem;
+        margin: 0 -0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .tafel li.warn {
+        background: linear-gradient(#333c41, #283034);
+      }
+      .tafel h2 {
+        font-size: 1.375rem;
+      }
+      .tafel p {
+        line-height: 1.35;
+        margin-top: 0.125rem;
+      }
+
+      /* C: ein Schritt groß, rechts der Fortschritt. */
+      .titel {
+        font-size: 5.5rem;
+        line-height: 1;
+        margin: 0.375rem 0 0 -0.02em;
+      }
+      .gross {
+        margin-top: 1.75rem;
+      }
+      .gross .befehl {
+        width: fit-content;
+        max-width: 100%;
+        gap: 1rem;
+      }
+      .gross .befehl code {
+        padding: 0.875rem 1.25rem;
+        font-size: 1.375rem;
+      }
+      .gross .befehl .neben,
+      .gross > .neben {
+        height: 3.75rem;
+        padding: 0 1.75rem;
+        font-size: 1.25rem !important;
+      }
+      .da p {
+        font-size: 1.375rem;
+        line-height: 1.35;
+      }
+      .fragen {
+        list-style: none;
+        margin-top: 1.5rem;
+      }
+      .fragen li {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding: 0.75rem 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 1.375rem;
+        line-height: 1.3;
+      }
+      .fragen b {
+        display: block;
+      }
+      .fragen .link {
+        margin-left: auto;
+      }
+      .weg {
+        list-style: none;
+        display: grid;
+        gap: 0.25rem;
+      }
+      .weg button {
+        border-radius: var(--radius);
+        padding: 0.5rem;
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+      .weg [aria-current] {
+        background: linear-gradient(#4b585f, #354046);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset;
+      }
+
+      @media (max-height: 740px) and (min-width: 901px) {
+        .seite {
+          grid-template-rows: 4rem minmax(0, 1fr) 6rem;
+        }
+        .lade {
+          padding: 1.5rem 2.5rem 1.375rem;
+        }
+        .code {
+          font-size: calc(9.125rem * 0.98);
+        }
+        .wie {
+          margin-top: 0.875rem;
+        }
+        .adresse {
+          margin-top: 0.625rem;
+        }
+        .regie {
+          gap: 0.625rem;
+        }
+        .schalter label {
+          padding-inline: 0.625rem;
+        }
+        /* A: Ab Schritt 2 braucht der Befehl den Platz der Einleitung. */
+        .spaeter > p {
+          display: none;
+        }
+        .klapp .zeile {
+          padding-block: 0.25rem;
+        }
+        .klapp .nr {
+          width: 2.125rem;
+          height: 2.125rem;
+        }
+        .inhalt {
+          gap: 0.5rem;
+          padding-bottom: 0.625rem;
+        }
+        .ganz .lade {
+          padding: 1rem 2.5rem 0.5rem;
+          gap: 0.625rem;
+        }
+        .ganz h1 {
+          font-size: 2.5rem;
+        }
+        .ganz header p {
+          margin-top: 0.125rem;
+        }
+        .tafel li {
+          padding-block: 0.25rem;
+        }
+        .titel {
+          font-size: 4rem;
+        }
+        .gross {
+          margin-top: 1.25rem;
+        }
+        .fragen {
+          margin-top: 1rem;
+        }
+        .weg button {
+          padding: 0.375rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .balken div {
+          animation: none;
+        }
+      }
+
+      /* ========== Mock-Werkzeug: gehört nicht zum Entwurf ========== */
+      .huelle body {
+        background: #dfe3e6;
+        color: #1c2226;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      .huelle.einzeln body {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      #leiste {
+        flex: none;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 20px;
+        padding: 6px 16px;
+        background: #dfe3e6;
+        border-bottom: 1px solid #8d989e;
+      }
+      #leiste nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      #leiste nav span {
+        margin-right: 4px;
+        color: #4c585e;
+      }
+      #leiste a {
+        padding: 3px 8px;
+        border-radius: 4px;
+        color: inherit;
+      }
+      #leiste a[aria-current] {
+        background: #1c2226;
+        color: #fff;
+        text-decoration: none;
+      }
+      #notiz:empty {
+        display: none;
+      }
+      .einzeln iframe {
+        flex: 1;
+        width: 100%;
+        border: 0;
+      }
+      .alle main {
+        max-width: 1512px;
+        margin: 0 auto;
+        padding: 28px 24px 48px;
+      }
+      .alle h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      .alle h2 {
+        font-size: 21px;
+        margin-top: 36px;
+      }
+      .alle p {
+        font-size: 16px;
+        max-width: 75ch;
+        margin-top: 4px;
+      }
+      .rahmen {
+        margin-top: 12px;
+        aspect-ratio: 1512 / 830;
+        overflow: hidden;
+      }
+      .rahmen iframe {
+        width: 1512px;
+        height: 830px;
+        border: 0;
+        transform-origin: 0 0;
+      }
+      .liste {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .liste > div {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rand) transparent;
+      }
+      .liste :is(label, .neuliste, .thema) {
+        position: relative;
+        display: grid;
+        grid-template-columns: 3.75rem 1fr 1.25rem;
+        gap: 0.75rem;
+        align-items: center;
+        width: 100%;
+        min-height: 4.75rem;
+        padding: 0.5rem 0.625rem 0.5rem 0.5rem;
+        border: 0;
+        border-radius: var(--radius);
+        cursor: pointer;
+        line-height: 1.25;
+        text-align: left;
+        background: linear-gradient(#1e2427, #191e21);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      }
+      .liste .thema {
+        grid-template-columns: 1fr auto;
+        padding: 0.5rem 0.625rem;
+        cursor: default;
+      }
+      .liste > div > * {
+        flex: none;
+      }
+      .liste :is(label:has(:focus-visible), .neuliste:focus-visible) {
+        outline-offset: -0.1875rem;
+      }
+      .liste :is(label, .neuliste):hover {
+        filter: brightness(1.15);
+      }
+      .liste label:has(:checked) {
+        background: linear-gradient(#4b585f, #354046);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.26) inset;
+      }
+      .liste input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .liste .bild,
+      .plus {
+        width: 3.75rem;
+        height: 3.75rem;
+        border-radius: 0.25rem;
+        box-shadow: 0 0.375rem 0.875rem -0.25rem rgba(0, 0, 0, 0.6);
+      }
+      .plus svg {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      .plus {
+        display: grid;
+        place-items: center;
+        background: var(--stein);
+        color: var(--hell);
+      }
+      .liste b {
+        display: block;
+        font-size: 1.1875rem;
+        font-weight: 700;
+      }
+      .liste label > span {
+        padding: 0.1875rem 0;
+      }
+      .liste small {
+        font-size: 1.125rem;
+        color: var(--neben);
+      }
+      .liste label:has(:checked) small {
+        color: var(--hell);
+      }
+      .liste label > svg:last-child {
+        width: 1.25rem;
+        opacity: 0;
+      }
+      .liste :checked ~ svg:last-child {
+        opacity: 1;
+      }
+      .liste.einzeln {
+        flex: none;
+        margin: 0.25rem 0 0.375rem;
+      }
+      .liste p {
+        line-height: 1.4;
+      }
+      .liste span.plus {
+        padding: 0;
+        font-size: 1.75rem;
+      }
+      .liste img.bild {
+        object-fit: cover;
+      }
+      .liste b {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      /* Neu: Info-Knopf und Modellauswahl */
+      .mitinfo {
+        display: flex;
+        gap: 0.5rem;
+        align-items: stretch;
+      }
+      .mitinfo .neuliste {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+      }
+      .info {
+        flex: none;
+        width: 3.75rem;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        height: auto;
+      }
+      .info svg {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      .befehl i {
+        font-style: normal;
+        opacity: 0.7;
+      }
+      .modell {
+        width: 100%;
+        height: 3rem;
+        padding: 0 0.875rem;
+        border: 0;
+        border-radius: var(--radius);
+        background: rgba(0, 0, 0, 0.45);
+        box-shadow: 0 0 0 0.125rem var(--rand);
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+      }
+
+      .regie .liste.mitinfo {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        align-items: stretch;
+      }
+      .regie .mitinfo .info {
+        width: 3.75rem;
+        height: auto;
+      }
+      fieldset.liste {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+      }
+      fieldset.liste legend {
+        padding: 0;
+        font-size: 1.3125rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .regie .mitinfo .info {
+        width: 3rem;
+      }
+      .regie .mitinfo .neuliste {
+        padding-right: 0.5rem;
+      }
+      .regie .mitinfo b {
+        line-height: 1.2;
+      }
+      .regie .mitinfo small {
+        white-space: nowrap;
+      }
+      .regie .mitinfo {
+        position: relative;
+        z-index: 2;
+      }
+      .info .tipp {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        padding: 0.5rem 0.875rem;
+        border-radius: var(--radius);
+        background: #f5f8f9;
+        color: #0e1214;
+        font-size: 1.125rem;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.12s;
+        pointer-events: none;
+      }
+      .info:is(:hover, :focus-visible) .tipp {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const q = new URLSearchParams(location.search);
+      const wahl = (name, erlaubt, sonst) =>
+        erlaubt.includes(q.get(name)) ? q.get(name) : sonst;
+      const ZUSTAENDE = {
+        einstieg: "Einstieg mit Info-Knopf",
+        offen: "Noch nicht geprüft",
+        prueft: "Wird geprüft",
+        keine: "Keine Verbindung",
+        modell: "Modell fehlt",
+        bereit: "Bereit",
+        browser: "Anderer Browser",
+      };
+      const st = {
+        v: wahl("v", ["a", "b", "c"], "b"),
+        z: wahl("z", Object.keys(ZUSTAENDE), "einstieg"),
+        os: wahl("os", ["mac", "win"], "mac"),
+        s: Number(wahl("s", ["1", "2", "3", "4"], 0)),
+      };
+      if (st.v && q.get("nur")) entwurf();
+      else huelle();
+
+      /* ---------- Entwurf ---------- */
+      function entwurf() {
+        document.documentElement.className = "entwurf";
+        const SEITE = "https://musik-bingo.vercel.app";
+        const CODE = "K7QF";
+        const haken =
+          '<svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M3 11l8 8L25 3"/></svg>';
+        const dreieck =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20.5H2zM12 10v4.5M12 17.6v.1"/></svg>';
+        const meldung = (t) =>
+          `<p class="meldung" role="alert">${dreieck}<span>${t}</span></p>`;
+        const befehl = (...teile) =>
+          `<div class="befehl"><code>${teile.map((t) => `<span>${t}</span>`).join(" ")}</code><button type="button" class="neben" data-kopieren>Kopieren</button></div>`;
+        const WARUM =
+          "Eine KI auf deinem Rechner stellt die Liste zusammen, kostenlos und ohne KI-Abo.";
+        const BRAUCHT =
+          "Nötig: Mac oder Windows-PC, Chrome und einige GB freier Speicherplatz.";
+        const zurueck =
+          '<button type="button" class="link" data-raus="Zurück zur Playlist-Auswahl">Zurück zu den Playlists</button>';
+
+        function schritte() {
+          const mac = st.os === "mac";
+          const beenden = mac
+            ? "Beende Ollama danach ganz: oben in der Menüleiste auf das Symbol, dann „Quit Ollama“. Öffne es neu."
+            : "Beende Ollama danach ganz: unten rechts auf das Symbol in der Taskleiste, dann „Quit Ollama“. Öffne es neu.";
+          return [
+            {
+              titel: "Ollama installieren",
+              text: "Ollama ist das Programm, in dem die KI läuft. Lade es herunter, installiere und öffne es.",
+              tun: '<a class="neben kurz" href="https://ollama.com/download" target="_blank" rel="noreferrer">ollama.com öffnen</a>',
+              hilfe: BRAUCHT,
+              frage: "Läuft Ollama?",
+            },
+            {
+              titel: st.z === "bereit" ? "KI-Modell wählen" : "KI-Modell laden",
+              text:
+                st.z === "bereit"
+                  ? "Diese Modelle auf deinem Rechner passen. Du kannst jederzeit wechseln."
+                  : `Such dir ein Modell mit dem Kennzeichen „tools“ aus und lade es ${mac ? "im Terminal (Cmd und Leertaste, „Terminal“ tippen, Enter)" : "in der Eingabeaufforderung (Windows-Taste, „cmd“ tippen, Enter)"}. Getestet ist zum Beispiel qwen3.5:9b.`,
+              tun:
+                st.z === "bereit"
+                  ? '<select class="modell" aria-label="KI-Modell"><option>qwen3.5:9b</option><option>anderes-modell</option></select>'
+                  : '<div class="befehl"><code>ollama pull <i>modellname</i></code><a class="neben" href="https://ollama.com/search?c=tools" target="_blank" rel="noreferrer">Modelle</a></div>',
+              hilfe:
+                "Das Laden dauert je nach Internet eine Weile. Lass das Fenster so lange offen.",
+              frage: "Es fehlt ein passendes Modell.",
+            },
+            {
+              titel: "Diese Seite freigeben",
+              text: mac
+                ? "Gib diese Zeile im Terminal ein. Beende dann Ollama (Symbol oben in der Menüleiste, „Quit Ollama“) und öffne es neu. Nach jedem Neustart des Macs wiederholen."
+                : "Gib diese Zeile in der Eingabeaufforderung ein, einmal genügt. Beende dann Ollama (Symbol unten rechts in der Taskleiste, „Quit Ollama“) und öffne es neu.",
+              // In C steht das Beenden unten auf der Tafel.
+              kurz: mac
+                ? "Gib diese Zeile im Terminal ein, nach jedem Neustart des Macs erneut. So darf Musik-Bingo mit Ollama sprechen."
+                : "Gib diese Zeile in der Eingabeaufforderung ein, einmal genügt. So darf Musik-Bingo mit Ollama sprechen.",
+              tun: mac
+                ? befehl(
+                    "launchctl setenv OLLAMA_ORIGINS",
+                    `&quot;${SEITE}&quot;`,
+                  )
+                : befehl("setx OLLAMA_ORIGINS", `&quot;${SEITE}&quot;`),
+              hilfe: beenden,
+              frage: "Ist diese Seite freigegeben?",
+            },
+            {
+              titel: "Verbindung prüfen",
+              text: "Klick auf den grünen Knopf. Fragt Chrome nach Zugriff auf lokale Programme oder das lokale Netzwerk, wähl „Zulassen“.",
+              tun: "",
+              hilfe:
+                "Abgelehnt? Klick links neben der Adresse auf das Symbol und erlaube den Zugriff.",
+              frage: "Hast du in Chrome „Zulassen“ gewählt?",
+            },
+          ];
+        }
+
+        // Was die Prüfung über die Schritte verrät: ok, warn oder nur die Nummer.
+        const LAGE = {
+          offen: ["", "", "", ""],
+          prueft: ["", "", "", ""],
+          keine: ["warn", "", "warn", "warn"],
+          modell: ["ok", "warn", "ok", ""],
+          bereit: ["ok", "ok", "ok", "ok"],
+          browser: ["", "", "", ""],
+        };
+        const nr = (i, lage) =>
+          `<span class="nr d ${lage}">${lage === "ok" ? haken : lage === "warn" ? dreieck : i + 1}</span>`;
+
+        // Die Raum-Seite von heute, neu ist nur der Info-Knopf neben „Themenliste erstellen“.
+        function einstieg() {
+          const zeile = (b, n, z) =>
+            `<label><input type="radio" name="liste"/><span class="plus d">${b}</span><span><b>${n}</b> <small>${z}</small></span></label>`;
+          return `${kopf()}<main class="raster">
+            <section class="buehne" aria-label="Raum"><div class="lade">
+              <div><div class="was">Raum-Code</div><div class="code d">${CODE}</div>
+                <p class="wie">Schick den Link an alle, die mitspielen.</p>
+                <div class="adresse"><span>musik-bingo.vercel.app/raum/${CODE}</span><button type="button" class="neben">Link kopieren</button></div></div>
+              <div class="da"><h2>4 sind da</h2><ul><li>Mia</li><li>Jonas</li><li>Lea</li><li>Tom</li></ul></div>
+            </div></section>
+            <div class="regie">
+              <div class="liste einzeln mitinfo"><button type="button" class="neuliste" data-anleitung><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg></span><span><b>KI-generierte Playlist erstellen</b> <small>lokales KI-Modell benötigt</small></span></button>
+                <button type="button" class="neben info" data-anleitung aria-label="So nutzt du eine lokale KI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7v.1"/></svg><span class="tipp" aria-hidden="true">So nutzt du eine lokale KI</span></button></div>
+              <fieldset class="liste"><legend>Playlist</legend><div>${zeile("P", "Partyhits", "120 Songs")}${zeile("R", "Roadtrip", "86 Songs")}${zeile("D", "Demo", "50 Songs, ohne Musik")}</div></fieldset>
+            </div></main><footer class="fuss raster"><div class="links"><p>Wähl eine Playlist.</p></div><div class="aktion"><button type="button" class="haupt" disabled>Spiel starten</button></div></footer>`;
+        }
+
+        const schalter = () =>
+          `<div class="schalter" role="radiogroup" aria-label="Dein Rechner">${[
+            ["mac", "Mac"],
+            ["win", "Windows"],
+          ]
+            .map(
+              ([w, t]) =>
+                `<label><input type="radio" name="os" value="${w}" ${st.os === w ? "checked" : ""}/>${t}</label>`,
+            )
+            .join("")}</div>`;
+
+        const kopf = (code) =>
+          `<header class="kopf raster"><div class="marke d">Musik-Bingo</div><div class="runde">Neues Spiel</div><div class="rechts">${code ? `<p>Raum <b class="d">${CODE}</b></p>` : ""}<button type="button" class="klein">Menü</button></div></header>`;
+
+        const STAND = {
+          offen: "<p>Schritte 1 bis 3 erledigt? Dann prüf die Verbindung.</p>",
+          prueft:
+            '<div class="lied"><p><span>Verbindung wird geprüft</span><span>2 s</span></p><div class="balken" role="progressbar" aria-label="Verbindung wird geprüft"><div></div></div></div><p>Fragt Chrome? Wähl „Zulassen“.</p>',
+          keine: meldung(
+            "Keine Verbindung. Läuft Ollama (Schritt 1)? Ist die Seite freigegeben (Schritt 3)? Darf Chrome zugreifen?",
+          ),
+          modell: meldung(
+            "Ollama antwortet, aber kein Modell mit „tools“ ist geladen. Hol Schritt 2 nach.",
+          ),
+          bereit:
+            "<p>Alles bereit. Als Nächstes nennst du das Thema für deine Liste.</p>",
+          browser: meldung(
+            "Andere Browser als Chrome sperren den Zugriff auf Ollama oft. Öffne die Seite am besten in Chrome.",
+          ),
+        };
+        const KNOPF = {
+          offen: "Verbindung prüfen",
+          prueft: "Verbindung prüfen",
+          keine: "Nochmal prüfen",
+          modell: "Nochmal prüfen",
+          bereit: "Thema eingeben",
+          browser: "Trotzdem prüfen",
+        };
+        const fuss = (links, knopf = KNOPF[st.z]) =>
+          `<footer class="fuss raster"><div class="links">${links}</div><div class="aktion"><button type="button" class="haupt" data-haupt ${st.z === "prueft" ? "disabled" : ""}>${knopf}</button></div></footer>`;
+
+        function a() {
+          const offen =
+            st.s ||
+            { offen: 1, prueft: 4, keine: 3, modell: 2, bereit: 0, browser: 1 }[
+              st.z
+            ];
+          const liste = schritte()
+            .map((s, i) => {
+              const auf = offen === i + 1;
+              const lage = LAGE[st.z][i];
+              return `<li class="${auf ? "auf" : ""}"><button type="button" class="zeile" aria-expanded="${auf}" data-schritt="${i + 1}">${nr(i, lage)}<span>${lage === "warn" ? s.frage : s.titel}</span></button>${
+                auf
+                  ? `<div class="inhalt"><p>${s.text}</p>${i === 0 ? `<p>${BRAUCHT.replace("Mac oder Windows-PC, ", "")}</p>` : ""}${i === 3 && st.z === "keine" ? `<p>${s.hilfe}</p>` : ""}${s.tun}</div>`
+                  : ""
+              }</li>`;
+            })
+            .join("");
+          return `${kopf()}<main class="raster">
+            <section class="buehne" aria-label="Raum"><div class="lade">
+              <div><div class="was">Raum-Code</div><div class="code d">${CODE}</div>
+                <p class="wie">Schick den Link an alle, die mitspielen.</p>
+                <div class="adresse"><span>musik-bingo.vercel.app/raum/${CODE}</span><button type="button" class="neben">Link kopieren</button></div></div>
+              <div class="da"><h2>4 sind da</h2><ul><li>Mia</li><li>Jonas</li><li>Lea</li><li>Tom</li></ul></div>
+            </div></section>
+            <div class="regie ${offen > 1 ? "spaeter" : ""}">
+              <div class="kopfzeile"><h2>KI einrichten</h2>${schalter()}</div>
+              <p>${WARUM}</p>
+              <ol class="klapp">${liste}</ol>
+              <div class="wege">${zurueck}</div>
+            </div></main>${fuss(STAND[st.z])}`;
+        }
+
+        function b() {
+          const pruefung = {
+            offen: "Noch nicht geprüft",
+            prueft: "Wird gerade geprüft",
+            keine: "Keine Verbindung",
+            modell: "Verbunden, ein Modell fehlt",
+            bereit: "Verbunden",
+            browser: "Noch nicht geprüft",
+          }[st.z];
+          const liste = schritte()
+            .map((s, i) => {
+              const lage = LAGE[st.z][i];
+              const text = i === 3 && lage === "warn" ? s.hilfe : s.text;
+              return `<li class="${lage}">${nr(i, lage)}<div><h2>${lage === "warn" ? s.frage : s.titel}</h2><p>${text}</p></div><div>${s.tun || `<p class="frage">${pruefung}</p>`}</div></li>`;
+            })
+            .join("");
+          return `${kopf(true)}<main class="raster"><section class="buehne ganz"><div class="lade">
+              <header><div><h1 class="d">Playlists mit lokaler KI</h1><p>${WARUM}</p><p class="leise">${BRAUCHT}</p></div>${schalter()}</header>
+              <ol class="tafel">${liste}</ol>
+            </div></section></main>${fuss(zurueck + STAND[st.z])}`;
+        }
+
+        function c() {
+          const alle = schritte();
+          // Beim Prüfen und danach zeigt die Tafel das Ergebnis, bis der DJ einen Schritt anklickt.
+          const s = st.s || { offen: 1, modell: 2 }[st.z] || 0;
+          const lage = LAGE[st.z].map((l, i) =>
+            l || (st.z === "prueft" && i < 3) || (st.z === "offen" && i + 1 < s)
+              ? l || "ok"
+              : "",
+          );
+          let tafel;
+          if (s) {
+            const x = alle[s - 1];
+            tafel = `<div><div class="was">Schritt ${s} von 4</div><h1 class="titel d">${x.titel}</h1><p class="wie">${x.kurz ?? x.text}</p><div class="gross">${x.tun}</div></div><div class="da"><p>${x.hilfe}</p></div>`;
+          } else if (st.z === "keine") {
+            tafel = `<div><h1 class="titel d">Keine Verbindung</h1><p class="wie">Mindestens eins davon fehlt noch:</p><ul class="fragen">${[
+              [0, "Öffne das Programm. Fehlt es, installiere es."],
+              [2, "Danach muss Ollama einmal ganz beendet werden."],
+              [3, alle[3].hilfe.replace("Abgelehnt? ", "")],
+            ]
+              .map(
+                ([i, t]) =>
+                  `<li>${nr(i, "")}<span><b>${alle[i].frage}</b>${t}</span><button type="button" class="link" data-schritt="${i + 1}">Schritt ${i + 1}</button></li>`,
+              )
+              .join("")}</ul></div>`;
+          } else if (st.z === "browser") {
+            tafel = `<div><h1 class="titel d">Nimm am besten Chrome</h1><p class="wie">Andere Browser sperren den Zugriff auf Ollama oft. Öffne diese Adresse in Chrome und eröffne das Spiel dort neu.</p><div class="gross">${befehl("musik-bingo.vercel.app")}</div></div><div class="da"><p>Willst du hier weitermachen, geh erst die Schritte rechts durch.</p></div>`;
+          } else if (st.z === "prueft") {
+            tafel = `<div><div class="was">Schritt 4 von 4</div><h1 class="titel d">Wähl „Zulassen“</h1><p class="wie">Chrome fragt nach Zugriff auf Programme auf deinem Rechner oder das lokale Netzwerk. Ohne Erlaubnis erreicht Musik-Bingo die KI nicht.</p></div><div class="da"><p>Kommt keine Frage, hast du es schon erlaubt.</p></div>`;
+          } else {
+            tafel = `<div><h1 class="titel d">Alles bereit</h1><p class="wie">Ollama läuft, das Modell ist geladen und diese Seite darf zugreifen.</p></div><div class="da"><p>${st.os === "mac" ? "Nach einem Neustart des Macs brauchst du nur Schritt 3 erneut." : "Beim nächsten Mal muss nur Ollama laufen."}</p></div>`;
+          }
+          const weiter = st.z === "offen" && s < 4;
+          const links =
+            st.z === "offen"
+              ? `${s > 1 ? `<button type="button" class="neben" data-schritt="${s - 1}">Schritt zurück</button>` : ""}<p>${weiter ? "Schon erledigt? Spring rechts direkt zu Schritt 4." : "Chrome fragt gleich nach, wähl „Zulassen“."}</p>`
+              : STAND[st.z];
+          const aktuell = s || (st.z === "prueft" ? 4 : 0);
+          return `${kopf(true)}<main class="raster"><section class="buehne"><div class="lade">${tafel}</div></section>
+            <div class="regie">
+              <div class="kopfzeile"><h2>KI einrichten</h2>${schalter()}</div>
+              <p>${WARUM}</p>
+              <ol class="weg">${alle.map((x, i) => `<li><button type="button" class="zeile" data-schritt="${i + 1}" ${aktuell === i + 1 ? 'aria-current="step"' : ""}>${nr(i, lage[i])}<span>${x.titel}</span></button></li>`).join("")}</ol>
+              <div class="wege">${zurueck}</div>
+            </div></main>${fuss(links, weiter ? "Weiter" : undefined)}`;
+        }
+
+        const studio = document.createElement("div");
+        studio.className = "studio";
+        document.body.append(studio);
+        const zeichnen = () => {
+          studio.innerHTML = `<div class="licht" aria-hidden="true"></div><div class="seite">${st.z === "einstieg" ? einstieg() : { a, b, c }[st.v]()}</div>`;
+        };
+        const melden = (notiz = "") =>
+          parent !== window && parent.postMessage({ ...st, notiz }, "*");
+        const zu = (neu) => {
+          Object.assign(st, neu);
+          zeichnen();
+          melden();
+        };
+        zeichnen();
+
+        studio.addEventListener("change", (e) => {
+          if (e.target.name === "os") zu({ os: e.target.value });
+        });
+        studio.addEventListener("click", async (e) => {
+          const el = e.target.closest("button");
+          if (!el) return;
+          if ("anleitung" in el.dataset) {
+            zu({ z: "offen", s: 0 });
+          } else if (el.dataset.schritt) {
+            zu({ s: Number(el.dataset.schritt) });
+          } else if (el.dataset.raus) {
+            zu({ z: "einstieg", s: 0 });
+          } else if ("kopieren" in el.dataset) {
+            const code = el.previousElementSibling;
+            try {
+              await navigator.clipboard.writeText(code.textContent);
+              el.textContent = "Kopiert";
+            } catch {
+              getSelection().selectAllChildren(code);
+            }
+          } else if ("haupt" in el.dataset) {
+            if (st.z === "bereit") {
+              melden("Weiter zur Seite „Dein Thema“");
+            } else if (st.v === "c" && st.z === "offen" && (st.s || 1) < 4) {
+              zu({ s: (st.s || 1) + 1 });
+            } else {
+              zu({ z: "prueft", s: 0 });
+              setTimeout(
+                () => st.z === "prueft" && zu({ z: "bereit", s: 0 }),
+                2500,
+              );
+            }
+          }
+        });
+      }
+
+      /* ---------- Mock-Werkzeug: Leiste, Übersicht ---------- */
+      function huelle() {
+        document.documentElement.className = `huelle ${st.v ? "einzeln" : "alle"}`;
+        const adresse = (neu) => {
+          const { v, z, os } = { ...st, ...neu };
+          return `?${new URLSearchParams({ ...(v && { v }), z, os })}`;
+        };
+        const leiste = document.createElement("div");
+        leiste.id = "leiste";
+        const gruppe = (name, schluessel, werte) =>
+          `<nav aria-label="${name}"><span>${name}</span>${Object.entries(werte)
+            .map(
+              ([w, t]) =>
+                `<a href="${adresse({ [schluessel]: w })}" ${st[schluessel] === w ? 'aria-current="true"' : ""}>${t}</a>`,
+            )
+            .join("")}</nav>`;
+        const zeichnen = (notiz = "") => {
+          leiste.innerHTML = `<b>Mock-Werkzeug</b>${gruppe("Variante", "v", { "": "Alle", a: "A", b: "B", c: "C" })}${gruppe("Zustand", "z", ZUSTAENDE)}${gruppe("Rechner", "os", { mac: "Mac", win: "Windows" })}<span id="notiz" role="status">${notiz}</span>`;
+        };
+        zeichnen();
+        document.body.append(leiste);
+        const rahmen = (v) =>
+          `<iframe src="${adresse({ v })}&nur=1${st.s ? `&s=${st.s}` : ""}" title="Variante ${v.toUpperCase()}" allow="clipboard-write"></iframe>`;
+
+        if (st.v) {
+          document.body.insertAdjacentHTML("beforeend", rahmen(st.v));
+          addEventListener("message", ({ data }) => {
+            Object.assign(st, { z: data.z, os: data.os });
+            zeichnen(data.notiz && `Im Spiel: ${data.notiz}`);
+            try {
+              history.replaceState(null, "", adresse({}));
+            } catch {
+              // Bei file:// verbietet der Browser das womöglich, die Leiste stimmt trotzdem.
+            }
+          });
+          return;
+        }
+        const main = document.createElement("main");
+        main.innerHTML = `<h1>Themenliste auf der Live-Seite einrichten</h1>
+          <p>Drei Fassungen der Anleitung, die nach „Themenliste erstellen“ erscheint. Raum-Code und Namen sind Beispiele. In echter Größe zeigt sie die Leiste oben unter A, B und C.</p>
+          ${[
+            [
+              "a",
+              "A: In der Regie",
+              "Die Anleitung steht rechts wie die Playlists, ein Schritt ist aufgeklappt. Raum-Code und Mitspieler bleiben sichtbar.",
+            ],
+            [
+              "b",
+              "B: Ganze Bühne",
+              "Alle vier Schritte mit ihren Befehlen stehen untereinander auf einen Blick.",
+            ],
+            [
+              "c",
+              "C: Geführt",
+              "Ein Schritt nach dem anderen, groß auf der Tafel. Rechts steht der Fortschritt.",
+            ],
+          ]
+            .map(
+              ([v, titel, satz]) =>
+                `<section><h2>${titel}</h2><p>${satz}</p><div class="rahmen">${rahmen(v)}</div></section>`,
+            )
+            .join("")}`;
+        document.body.append(main);
+        const passen = () =>
+          document.querySelectorAll(".rahmen").forEach((r) => {
+            r.firstChild.style.transform = `scale(${r.clientWidth / 1512})`;
+          });
+        passen();
+        addEventListener("resize", passen);
+      }
+    </script>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import DjName from "@/app/ui/dj-name";
 import Fuss, { HauptAktion } from "@/app/ui/fuss";
+import KiAnleitung from "@/app/ui/ki-anleitung";
 import Meldung from "@/app/ui/meldung";
 import PlaylistAuswahl, { type Wahl } from "@/app/ui/playlist-auswahl";
 import RaumMenue from "@/app/ui/raum-menue";
@@ -45,7 +46,12 @@ import { darfPlaylistAnlegen, type Token } from "@/lib/spotify/token";
 import type { Song } from "@/lib/song";
 import { SONGLISTE } from "@/lib/songliste";
 import { supabaseKonfiguriert } from "@/lib/supabase";
-import { themenlisteVerfuegbar } from "@/lib/themenliste/verfuegbar";
+import {
+  kiPruefen,
+  modellGemerkt,
+  modellWaehlen,
+  type KiStand,
+} from "@/lib/themenliste/ki";
 import { korrekturSpeichern } from "@/lib/vorbereiten";
 
 const UNERREICHBAR =
@@ -55,6 +61,8 @@ const OHNE_CLIENT_ID =
 
 // So heißt der DJ im Online-Raum, bis er sich umbenennt.
 const DJ_NAME = "DJ";
+// So lange wartet der Klick auf Ollama, bevor die Anleitung erscheint.
+const KI_FRIST_MS = 2_000;
 
 // Wird ein lokaler Raum online, heißt dort vielleicht schon ein Spieler „DJ“.
 function freierDjName(vergeben: readonly string[]): string {
@@ -105,9 +113,14 @@ export default function Start({
   const [gewaehlt, setGewaehlt] = useState<Wahl>(null);
   // null: Der DJ ist auf der Raum-Seite.
   const [spiel, setSpiel] = useState<LaufendesSpiel | null>(null);
-  // Themenlisten gehen nur auf dem Rechner mit Songkatalog und Ollama (ADR 0017).
-  const [themenlisteGeht, setThemenlisteGeht] = useState(false);
-  const [themenlisteOffen, setThemenlisteOffen] = useState(false);
+  // Themenliste erstellen (ADR 0017) oder die Anleitung für die lokale KI, die sie braucht.
+  const [themenliste, setThemenliste] = useState<
+    // wartet: Ollama ist gefragt, die Playlist-Auswahl steht noch da.
+    | { modell: string }
+    | { anleitung: true; start?: KiStand }
+    | { wartet: true }
+    | null
+  >(null);
   // Eben erstellte Themenlisten: Bei Spotify stehen sie verzögert in der Liste, hier sofort und vorn.
   const [erstellt, setErstellt] = useState<Playlist[]>([]);
   // Die Wahl auf der Startseite (ADR 0019).
@@ -146,11 +159,6 @@ export default function Start({
           setTischRaum(raumAnlegen(spielartLaden()));
         }
       });
-  }, [id]);
-
-  useEffect(() => {
-    if (!id) return;
-    themenlisteVerfuegbar(window.location.hostname).then(setThemenlisteGeht);
   }, [id]);
 
   // Ein Kanal je Raum, sonst bräche bei jedem Neuzeichnen die Verbindung ab.
@@ -196,6 +204,7 @@ export default function Start({
   // Im offenen Raum beginnt die Startseite mit Modus und Ort des Raums.
   function wahlAendern(raum: TischRaum) {
     waehlen({ modus: tischRaumModus(raum), online: raum.dj !== undefined });
+    setThemenliste(null);
     setAufStartseite(true);
   }
 
@@ -229,12 +238,32 @@ export default function Start({
     return neu.accessToken;
   }
 
+  // Erst jetzt Ollama fragen, nicht beim Laden: Im Internet fragt Chrome dabei nach Zugriff aufs lokale Netz. Beim
+  // ersten Mal erklärt das vorher die Anleitung.
+  async function themenlisteKlick() {
+    if (window.location.protocol === "https:" && !modellGemerkt()) {
+      setThemenliste({ anleitung: true });
+      return;
+    }
+    const wartet = { wartet: true } as const;
+    setThemenliste(wartet);
+    const ki = await kiPruefen(KI_FRIST_MS);
+    // Hat der DJ inzwischen etwas anderes gewählt, kommt die Antwort zu spät.
+    setThemenliste((aktuell) =>
+      aktuell !== wartet
+        ? aktuell
+        : ki.art === "bereit"
+          ? { modell: modellWaehlen(ki.modelle) }
+          : { anleitung: true, start: ki },
+    );
+  }
+
   function abmeldenKlick() {
     abmelden();
     setToken(null);
     setPlaylists(null);
     setErstellt([]);
-    setThemenlisteOffen(false);
+    setThemenliste(null);
     setGewaehlt((alt) => (alt === "demo" ? alt : null));
   }
 
@@ -256,7 +285,7 @@ export default function Start({
     spielBeenden();
     setTischRaum(null);
     setStand(null);
-    setThemenlisteOffen(false);
+    setThemenliste(null);
   }
 
   const hinweis = !id ? (
@@ -272,7 +301,6 @@ export default function Start({
       offenerRaum={raum && { code: raum.code, da }}
       angemeldet={!!token}
       anmeldenAus={!id}
-      themenlisteGeht={themenlisteGeht}
       onEroeffnen={eroeffnenKlick}
       onZurueckInRaum={() => raum && zurueckInRaum(raum)}
       onDemo={() => {
@@ -324,6 +352,14 @@ export default function Start({
 
   // Raum-Seite: Playlist wählen oder Themenliste erstellen, in der Fußleiste vorbereiten und starten.
   function raumSeite(raum?: TischRaumStand) {
+    const menue = (code?: string) =>
+      (token || raum) && (
+        <RaumMenue
+          code={code}
+          onAbmelden={token ? abmeldenKlick : undefined}
+          onSchliessen={raum && (() => raumSchliessen(raum))}
+        />
+      );
     const seite = {
       raum:
         raum && tischRaum
@@ -334,16 +370,23 @@ export default function Start({
               fehler: raum.fehler,
             }
           : undefined,
-      menue: (token || raum) && (
-        <RaumMenue
-          onAbmelden={token ? abmeldenKlick : undefined}
-          onSchliessen={raum && (() => raumSchliessen(raum))}
-        />
-      ),
+      menue: menue(),
     };
 
-    const themenlisteZu = () => setThemenlisteOffen(false);
-    if (token && themenlisteOffen) {
+    const themenlisteZu = () => setThemenliste(null);
+    if (token && themenliste && "anleitung" in themenliste) {
+      return (
+        <KiAnleitung
+          start={themenliste.start}
+          onWeiter={(modell) => setThemenliste({ modell })}
+          onZurueck={themenlisteZu}
+          zeigen={(teile) => (
+            <RaumSeite {...seite} menue={menue(tischRaum?.code)} {...teile} />
+          )}
+        />
+      );
+    }
+    if (token && themenliste && "modell" in themenliste) {
       // Wer sich vor den Themenlisten angemeldet hat, hat das Recht dazu noch nicht gegeben.
       if (!darfPlaylistAnlegen(token)) {
         return (
@@ -352,11 +395,11 @@ export default function Start({
             themaseite
             regie={
               <>
-                <h2>Themenliste erstellen</h2>
+                <h2>KI-generierte Playlist erstellen</h2>
                 <p>Die App braucht einmalig dein Okay, Playlists anzulegen.</p>
                 <p>
-                  Nach dem Anmelden wählst du „Themenliste erstellen“ noch
-                  einmal.
+                  Nach dem Anmelden wählst du „KI-generierte Playlist erstellen“
+                  noch einmal.
                 </p>
                 <div className="wege">
                   <button
@@ -381,6 +424,7 @@ export default function Start({
       }
       return (
         <ThemenlisteAnsicht
+          modell={themenliste.modell}
           tokenHolen={tokenHolen}
           onGespeichert={(neue) => setErstellt((alte) => [neue, ...alte])}
           onFertig={(neue) => {
@@ -438,12 +482,13 @@ export default function Start({
               }
               gewaehlt={gewaehlt}
               demoSongs={SONGLISTE.length}
-              onThemenliste={
-                token && themenlisteGeht
-                  ? () => setThemenlisteOffen(true)
-                  : undefined
-              }
-              onWaehlen={setGewaehlt}
+              onThemenliste={token ? themenlisteKlick : undefined}
+              onKiInfo={() => setThemenliste({ anleitung: true })}
+              kiWartet={themenliste !== null && "wartet" in themenliste}
+              onWaehlen={(wahl) => {
+                setThemenliste(null);
+                setGewaehlt(wahl);
+              }}
             />
             {!raum && !token && (
               <button
@@ -480,7 +525,10 @@ export default function Start({
           }
           aktion={
             <HauptAktion
-              onClick={() => setSpiel({ songs: [...SONGLISTE], demo: true })}
+              onClick={() => {
+                setThemenliste(null);
+                setSpiel({ songs: [...SONGLISTE], demo: true });
+              }}
             >
               Spiel starten
             </HauptAktion>
@@ -515,9 +563,10 @@ export default function Start({
         key={gewaehlt.id}
         playlist={gewaehlt}
         accessToken={token.accessToken}
-        onStarten={(songs, abspieler) =>
-          setSpiel({ songs, abspieler, demo: false })
-        }
+        onStarten={(songs, abspieler) => {
+          setThemenliste(null);
+          setSpiel({ songs, abspieler, demo: false });
+        }}
       />
     );
   }

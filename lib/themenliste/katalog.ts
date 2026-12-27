@@ -1,4 +1,8 @@
-// Suche im Songkatalog (siehe Glossar, ADR 0017). Der Katalog kommt aus Wikidata und liegt lokal in einer Datei.
+// Suche im Songkatalog (siehe Glossar, ADR 0017). Der Katalog kommt aus Wikidata und liegt als Datei auf der Seite.
+import type { Abruf } from "@/lib/spotify/abruf";
+
+const DATEI = "/songkatalog.json";
+
 export const GENRES = [
   "rock",
   "pop",
@@ -89,4 +93,16 @@ export function songsSuchen(
           titelwoerter.some((w) => vergleichstext(s.titel).includes(w))),
     )
     .sort((a, b) => rang(b) - rang(a) || b.bekanntheit - a.bekanntheit);
+}
+
+export async function katalogLaden(
+  abruf: Abruf = fetch,
+): Promise<KatalogSong[]> {
+  const antwort = await abruf(DATEI);
+  if (!antwort.ok) {
+    throw new Error(
+      "Der Songkatalog ließ sich nicht laden. Versuch es nochmal.",
+    );
+  }
+  return (await antwort.json()) as KatalogSong[];
 }

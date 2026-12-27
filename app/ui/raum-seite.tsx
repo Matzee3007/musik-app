@@ -11,6 +11,7 @@ import type { TischRaumStand } from "@/app/ui/use-tisch-raum";
 export default function RaumSeite({
   raum,
   regie,
+  tafel,
   themaseite = false,
   fuss,
   menue,
@@ -19,7 +20,9 @@ export default function RaumSeite({
     TischRaumStand,
     "spieler" | "fehler"
   >;
-  regie: React.ReactNode;
+  regie?: React.ReactNode;
+  // Statt Raum und Regie über die ganze Breite.
+  tafel?: React.ReactNode;
   // Größere Schrift und Abstände für die Themenliste.
   themaseite?: boolean;
   fuss: React.ReactNode;
@@ -34,21 +37,36 @@ export default function RaumSeite({
           {menue}
         </header>
         <main className="raster">
-          <section className="buehne" aria-label="Raum">
-            <div className="schirm" />
-            {raum ? (
-              <Raum {...raum} />
-            ) : (
-              <div className="lade">
-                <p className="wie">
-                  Supabase ist hier nicht eingerichtet, gespielt wird ohne Raum.
-                </p>
+          {tafel ? (
+            <section className="buehne ganz">
+              <div className="schirm" />
+              {tafel}
+              {raum?.fehler && (
+                <div className="raum-fehler">
+                  <Meldung>{raum.fehler}</Meldung>
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+              <section className="buehne" aria-label="Raum">
+                <div className="schirm" />
+                {raum ? (
+                  <Raum {...raum} />
+                ) : (
+                  <div className="lade">
+                    <p className="wie">
+                      Supabase ist hier nicht eingerichtet, gespielt wird ohne
+                      Raum.
+                    </p>
+                  </div>
+                )}
+              </section>
+              <div className={themaseite ? "regie themaseite" : "regie"}>
+                {regie}
               </div>
-            )}
-          </section>
-          <div className={themaseite ? "regie themaseite" : "regie"}>
-            {regie}
-          </div>
+            </>
+          )}
         </main>
         <footer className="fuss raster">{fuss}</footer>
       </div>
