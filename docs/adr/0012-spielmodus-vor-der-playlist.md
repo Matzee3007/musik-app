@@ -18,6 +18,9 @@ vor der Playlist wählt.
 
 ## Entscheidung
 
+> Geändert am 2026-12-27 durch [[0019-gestaltung-spielshow|ADR 0019]]: Modus und Ort stehen auf der Startseite, die
+> eigenen Seiten dafür entfallen.
+
 > Geändert am 2026-12-21 durch [[0013-raum-erst-nach-modus-und-ort|ADR 0013]]: Modus und Ort kommen vor dem Raum,
 > der Raum entsteht erst danach. Raum schließen führt zurück zur Modus-Wahl.
 

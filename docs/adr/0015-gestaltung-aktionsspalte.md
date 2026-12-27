@@ -1,6 +1,6 @@
 ---
 titel: "ADR 0015: Gestaltung „Aktionsspalte“"
-status: akzeptiert
+status: abgelöst durch ADR 0019
 erstellt: 2026-12-22
 tags: [adr, design, oberflaeche]
 ---

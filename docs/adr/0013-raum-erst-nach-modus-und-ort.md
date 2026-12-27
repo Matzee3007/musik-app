@@ -19,6 +19,9 @@ sind.
 
 ## Entscheidung
 
+> Geändert am 2026-12-27 durch [[0019-gestaltung-spielshow|ADR 0019]]: Modus und Ort stehen auf der Startseite, die
+> eigenen Seiten dafür entfallen.
+
 - Ablauf mit Supabase: Startseite (Mit Spotify anmelden, Demo starten, Raum-Code eingeben) → Modus → Ort (Am Tisch
   oder Online mit Namen) → Lobby mit Code, QR-Code und Spielern → Playlist bzw. Spiel.
 - Raum und Realtime-Kanal entstehen erst mit der Wahl des Orts. Vorher gibt es keinen Code.
