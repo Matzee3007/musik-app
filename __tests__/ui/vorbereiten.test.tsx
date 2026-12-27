@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { antwort } from "../hilfen/antwort";
-import VorbereitenAnsicht from "@/app/ui/vorbereiten-ansicht";
+import Vorbereiten from "@/app/ui/vorbereiten";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
 import type { Playlist } from "@/lib/spotify/playlists";
 
@@ -56,16 +56,21 @@ function netz(...jahrAntworten: (() => Response | Promise<Response>)[]) {
 }
 
 function ansicht(verbinden?: () => Promise<Abspieler>) {
-  return render(
-    <VorbereitenAnsicht
+  const onStarten = vi.fn();
+  const { unmount } = render(
+    <Vorbereiten
       playlist={partyhits}
       accessToken="a1"
-      onZurueck={vi.fn()}
+      onStarten={onStarten}
       warten={async () => {}}
       verbinden={verbinden}
     />,
   );
+  return { onStarten, unmount };
 }
+
+const starten = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: "Spiel starten" });
 
 function nachgebauterAbspieler(): Abspieler {
   return {
@@ -80,22 +85,22 @@ function nachgebauterAbspieler(): Abspieler {
 
 test("lädt, bereitet vor und zeigt die Zahl der Songs, danach startet das Spiel", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
-  ansicht();
-  expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
-  expect(
-    await screen.findByText("1 Song bereit, 0 übersprungen"),
-  ).toBeDefined();
+  const { onStarten } = ansicht();
+  expect(starten().disabled).toBe(true);
+  expect(await screen.findByText("1 Song bereit.")).toBeDefined();
   // 1975 ist sicher, also kein Hinweis.
   expect(screen.queryByText(/unsicherem Jahr/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
-  expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
+  fireEvent.click(starten());
+  const [songs] = onStarten.mock.calls[0];
+  expect(songs).toHaveLength(1);
+  expect(songs[0]).toMatchObject({ jahr: 1975 });
 });
 
 test("nach dem Vorbereiten stehen keine Titel und Jahre, nur die Zahl der unsicheren", async () => {
   // MusicBrainz kennt den Song nicht, das Jahr ist unsicher.
   netz(() => antwort({ jahre: { GBUM71029604: null } }));
   ansicht();
-  await screen.findByText("1 Song bereit, 0 übersprungen");
+  await screen.findByText("1 Song bereit.");
   expect(
     screen.getByText("1 Song mit unsicherem Jahr. Prüfe es bei der Auflösung."),
   ).toBeDefined();
@@ -110,24 +115,27 @@ test("ohne spielbare Songs kein Spiel", async () => {
     vi.fn(async () => antwort({ next: null, items: [] })),
   );
   ansicht();
-  expect(await screen.findByText("Keine spielbaren Songs")).toBeDefined();
-  expect(screen.getByText("0 Songs bereit, 0 übersprungen")).toBeDefined();
-  expect(screen.queryByRole("button", { name: "Spiel starten" })).toBeNull();
+  expect(
+    await screen.findByText(
+      "Keine spielbaren Songs. Wähle eine andere Playlist.",
+    ),
+  ).toBeDefined();
+  expect(starten().disabled).toBe(true);
 });
 
 test("bereitet auch im StrictMode nur einmal vor", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   render(
     <StrictMode>
-      <VorbereitenAnsicht
+      <Vorbereiten
         playlist={partyhits}
         accessToken="a1"
-        onZurueck={vi.fn()}
+        onStarten={vi.fn()}
         warten={async () => {}}
       />
     </StrictMode>,
   );
-  await screen.findByText("1 Song bereit, 0 übersprungen");
+  await screen.findByText("1 Song bereit.");
   const urls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
   expect(
     urls.filter((u) => u.startsWith("/api/erscheinungsjahr")),
@@ -148,9 +156,7 @@ test("überlastetes MusicBrainz zeigt die Meldung, Nochmal versuchen setzt fort"
     await screen.findByText("MusicBrainz ist gerade überlastet."),
   ).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Nochmal versuchen" }));
-  expect(
-    await screen.findByText("1 Song bereit, 0 übersprungen"),
-  ).toBeDefined();
+  expect(await screen.findByText("1 Song bereit.")).toBeDefined();
 });
 
 test("gibt Spotify die Songs nicht heraus (403), zeigt die Ansicht eine Meldung statt zu laden", async () => {
@@ -166,7 +172,7 @@ test("gibt Spotify die Songs nicht heraus (403), zeigt die Ansicht eine Meldung 
       "Spotify gibt die Songs dieser Playlist nicht heraus. Kopiere sie in eine eigene Playlist.",
     ),
   ).toBeDefined();
-  expect(screen.queryByText("Songs werden geladen …")).toBeNull();
+  expect(screen.queryByText("Songs werden geladen")).toBeNull();
   // Die Playlist bleibt gesperrt, ein neuer Versuch hilft nicht.
   expect(
     screen.queryByRole("button", { name: "Nochmal versuchen" }),
@@ -192,9 +198,7 @@ test("ohne Netz zeigt die Ansicht eine Meldung, Nochmal versuchen lädt neu", as
   ).toBeDefined();
   online = true;
   fireEvent.click(screen.getByRole("button", { name: "Nochmal versuchen" }));
-  expect(
-    await screen.findByText("1 Song bereit, 0 übersprungen"),
-  ).toBeDefined();
+  expect(await screen.findByText("1 Song bereit.")).toBeDefined();
 });
 
 test("zeigt beim Vorbereiten den Fortschritt", async () => {
@@ -207,82 +211,42 @@ test("zeigt beim Vorbereiten den Fortschritt", async () => {
   );
   ansicht();
   const balken = await screen.findByRole("progressbar", {
-    name: "Erscheinungsjahre: 0 von 1",
+    name: "Jahre gesucht",
   });
-  expect(balken.getAttribute("value")).toBe("0");
-  expect(balken.getAttribute("max")).toBe("1");
+  expect(balken.getAttribute("aria-valuenow")).toBe("0");
+  expect(balken.getAttribute("aria-valuemax")).toBe("1");
+  expect(screen.getByText("0 von 1")).toBeDefined();
+  expect(starten().disabled).toBe(true);
+  expect(document.querySelectorAll(".haupt-knopf")).toHaveLength(1);
   freigeben();
-  expect(
-    await screen.findByText("1 Song bereit, 0 übersprungen"),
-  ).toBeDefined();
+  expect(await screen.findByText("1 Song bereit.")).toBeDefined();
 });
 
-test("die Spalte nennt den Fortschritt als Satz und hat genau einen Hauptknopf", async () => {
-  let freigeben = () => {};
-  netz(
-    () =>
-      new Promise<Response>((fertig) => {
-        freigeben = () => fertig(antwort({ jahre: { GBUM71029604: 1975 } }));
-      }),
-  );
-  ansicht();
-  const spalte = await screen.findByRole("complementary", {
-    name: "Was jetzt?",
-  });
-  await waitFor(() =>
-    expect(spalte.textContent).toContain("Jahre gesucht: 0 von 1."),
-  );
-  expect(
-    [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent),
-  ).toEqual(["Spiel starten→"]);
-  freigeben();
-  expect(
-    await screen.findByText("1 Song bereit, 0 übersprungen"),
-  ).toBeDefined();
-});
-
-test("der gewählte Modus geht an das Spiel", async () => {
-  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
-  render(
-    <VorbereitenAnsicht
-      playlist={partyhits}
-      accessToken="a1"
-      onZurueck={vi.fn()}
-      warten={async () => {}}
-      modus="buzzer"
-    />,
-  );
-  await screen.findByText("1 Song bereit, 0 übersprungen");
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
-  fireEvent.click(screen.getByRole("button", { name: "Rad drehen" }));
-  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
-  expect(screen.getByRole("region", { name: "Runde" }).textContent).toContain(
-    "00:00 / 00:30",
-  );
-});
-
-test("Spiel starten aktiviert den Player und spielt mit Musik", async () => {
+test("Spiel starten aktiviert den Player im Klick und gibt ihn weiter, ohne ihn zu trennen", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const abspieler = nachgebauterAbspieler();
-  ansicht(async () => abspieler);
-  await screen.findByText("1 Song bereit, 0 übersprungen");
-  await screen.findByText("Musik bereit");
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
+  const { onStarten, unmount } = ansicht(async () => abspieler);
+  await screen.findByText("1 Song bereit.");
+  await waitFor(() =>
+    expect(screen.queryByText("Musik wird verbunden …")).toBeNull(),
+  );
+  fireEvent.click(starten());
   expect(abspieler.aktivieren).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole("combobox", { name: "Ausschnitt" })).toBeDefined();
+  expect(onStarten).toHaveBeenCalledWith(expect.any(Array), abspieler);
+  unmount();
+  expect(abspieler.trennen).not.toHaveBeenCalled();
 });
 
 test("ohne Premium: Meldung, das Spiel startet trotzdem ohne Musik", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
-  ansicht(async () => {
+  const { onStarten } = ansicht(async () => {
     throw new PlayerFehler("Spotify Premium nötig.");
   });
   expect(
-    await screen.findByText("Musik nicht verfügbar: Spotify Premium nötig."),
+    await screen.findByText(/Musik nicht verfügbar: Spotify Premium nötig\./),
   ).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
-  expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
-  expect(screen.queryByRole("combobox", { name: "Ausschnitt" })).toBeNull();
+  fireEvent.click(starten());
+  expect(onStarten).toHaveBeenCalledWith(expect.any(Array), undefined);
 });
 
 test("Zurück während des Vorbereitens: danach keine Anfrage mehr", async () => {
@@ -319,35 +283,15 @@ test("Zurück während des Vorbereitens: danach keine Anfrage mehr", async () =>
   expect(anRoute).toHaveLength(1);
 });
 
-test("beim Verlassen wird der Player getrennt", async () => {
+test("ohne Spielstart wird der Player getrennt", async () => {
   netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
   const abspieler = nachgebauterAbspieler();
   const { unmount } = ansicht(async () => abspieler);
-  await screen.findByText("Musik bereit");
+  await screen.findByText("1 Song bereit.");
+  await waitFor(() =>
+    expect(screen.queryByText("Musik wird verbunden …")).toBeNull(),
+  );
   expect(abspieler.trennen).not.toHaveBeenCalled();
   unmount();
   expect(abspieler.trennen).toHaveBeenCalledTimes(1);
-});
-
-test("nach dem Spiel führt Andere Playlist nach einer Rückfrage zurück zur Auswahl", async () => {
-  netz(() => antwort({ jahre: { GBUM71029604: 1975 } }));
-  const onZurueck = vi.fn();
-  render(
-    <VorbereitenAnsicht
-      playlist={partyhits}
-      accessToken="a1"
-      onZurueck={onZurueck}
-      warten={async () => {}}
-      verbinden={async () => nachgebauterAbspieler()}
-    />,
-  );
-  fireEvent.click(await screen.findByRole("button", { name: "Spiel starten" }));
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
-  expect(confirm).toHaveBeenCalledWith("Spiel beenden?");
-  expect(onZurueck).not.toHaveBeenCalled();
-  confirm.mockReturnValue(true);
-  fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
-  expect(onZurueck).toHaveBeenCalledTimes(1);
-  confirm.mockRestore();
 });

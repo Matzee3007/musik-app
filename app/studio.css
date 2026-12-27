@@ -1633,6 +1633,236 @@ button {
     0 0 3.125rem -0.5rem var(--k);
 }
 
+/* ---------- Raum-Seite: Regie, Themenliste, Menü ---------- */
+.links .neben,
+.links .lied {
+  flex: none;
+}
+.links > p {
+  font-weight: 500;
+  line-height: 1.35;
+  max-width: 27rem;
+}
+.an .links > p:only-child {
+  max-width: 46rem;
+}
+.on .links .lied {
+  width: 17rem;
+}
+.links .meldung {
+  max-width: 40rem;
+}
+.rechts .klein:only-of-type {
+  margin-left: auto;
+}
+.menue {
+  width: 21rem;
+}
+.menue .klein {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-right: 0;
+}
+.menue hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  margin: 0.5rem 1rem;
+}
+.menue fieldset {
+  padding: 0.625rem 1rem 0.75rem;
+}
+.menue legend {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  float: left;
+  width: 100%;
+}
+.menue p {
+  padding: 0 1rem 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.themaseite {
+  gap: 1rem;
+}
+.themaseite .d {
+  font-size: 3rem;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.themaseite .zahl {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.themaseite p {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.themaseite .leise {
+  color: #dbe4e8;
+  font-size: 1.125rem;
+}
+.themaseite .zahl + p {
+  margin-top: -0.625rem;
+}
+.themaseite h2 {
+  font-size: 1.3125rem;
+}
+.bsp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.bsp .neben,
+.aendern .neben {
+  height: 3rem;
+  padding: 0 1rem;
+  font-size: 1.125rem;
+}
+.aendern {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.aendern .feld {
+  width: 100%;
+}
+.aendern .feld input {
+  height: 3rem;
+}
+.wege {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.wege .link {
+  padding: 0.5rem 0;
+}
+.sucht .balken div {
+  width: 35%;
+  animation: sucht 1.6s ease-in-out infinite alternate;
+}
+@keyframes sucht {
+  to {
+    transform: translateX(186%);
+  }
+}
+@media (max-height: 740px) and (min-width: 901px) {
+  .themaseite {
+    gap: 0.75rem;
+  }
+  .themaseite .d {
+    font-size: 2.5rem;
+  }
+}
+
+.regie .meldung {
+  font-size: 1.0625rem;
+}
+.lade .meldung {
+  width: fit-content;
+  margin-top: 1.25rem;
+}
+.feld [role="alert"] {
+  margin-top: 0.375rem;
+  font-weight: 650;
+}
+.liste p {
+  line-height: 1.4;
+}
+.liste span.plus {
+  padding: 0;
+  font-size: 1.75rem;
+}
+.liste img.bild {
+  object-fit: cover;
+}
+.liste b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.da li[aria-disabled] {
+  color: var(--neben);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.125rem;
+}
+/* Schmal (Tisch am Handy): alles untereinander, die Hauptaktion bleibt unten stehen. */
+@media (max-width: 900px) {
+  .an.seite {
+    height: auto;
+    min-height: 100dvh;
+    padding: 0 1.25rem;
+    grid-template-rows: auto 1fr auto;
+  }
+  .an .raster {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .an .kopf {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+  }
+  .an .runde {
+    display: none;
+  }
+  .an :is(.rechts, .regie, .aktion) {
+    padding-left: 0;
+  }
+  /* Die Höhe kommt hier vom Inhalt, nicht vom Raster. */
+  .an .buehne {
+    container-type: inline-size;
+  }
+  .an .lade {
+    position: relative;
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+  .an .lade .code {
+    font-size: 5rem;
+  }
+  .an .lade .wie,
+  .an .adresse {
+    font-size: 1.125rem;
+  }
+  .an .adresse {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .an .qr {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+  .an .da ul {
+    font-size: 1.75rem;
+  }
+  .an .fuss {
+    position: sticky;
+    bottom: 0;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin: 0 -1.25rem;
+    padding: 0.875rem 1.25rem 1.25rem;
+    background: var(--grund);
+  }
+  .an .links {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    font-size: 1.0625rem;
+  }
+  .an .lied {
+    width: 100%;
+  }
+}
+
 /* ---------- Meldung: heller Streifen mit Warndreieck ---------- */
 .meldung {
   display: flex;

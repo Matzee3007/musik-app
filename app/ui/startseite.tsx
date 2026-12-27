@@ -49,8 +49,8 @@ export default function Startseite({
   // null: ohne Supabase gibt es keinen Raum, also weder Wahl noch Beitreten.
   spielart: Spielart | null;
   onSpielart: (spielart: Spielart) => void;
-  // Code des Raums, der im Hintergrund offen bleibt.
-  offenerRaum?: string;
+  // Der Raum bleibt im Hintergrund offen, da zählt, wer verbunden ist.
+  offenerRaum?: { code: string; da: number };
   angemeldet: boolean;
   anmeldenAus: boolean;
   themenlisteGeht: boolean;
@@ -138,7 +138,14 @@ export default function Startseite({
                     >
                       Zurück in den Raum
                     </button>
-                    <p>Raum {offenerRaum} bleibt offen.</p>
+                    <p>
+                      Raum {offenerRaum.code} bleibt offen
+                      {offenerRaum.da > 0 &&
+                        (offenerRaum.da === 1
+                          ? ", einer ist da"
+                          : `, ${offenerRaum.da} sind da`)}
+                      .
+                    </p>
                   </>
                 ) : (
                   <>

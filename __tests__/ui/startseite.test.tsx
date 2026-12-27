@@ -70,10 +70,10 @@ test("schon angemeldet heißt der Knopf Raum eröffnen", () => {
 
 test("mit offenem Raum führt der Knopf zurück, ohne Demo", () => {
   const { onZurueckInRaum, onEroeffnen } = zeigen({
-    offenerRaum: "QTSA",
+    offenerRaum: { code: "QTSA", da: 3 },
     anmeldenAus: true,
   });
-  expect(screen.getByText("Raum QTSA bleibt offen.")).toBeDefined();
+  expect(screen.getByText("Raum QTSA bleibt offen, 3 sind da.")).toBeDefined();
   expect(
     screen.queryByRole("button", { name: "Demo ohne Spotify" }),
   ).toBeNull();

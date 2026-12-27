@@ -18,7 +18,7 @@ test.afterEach(alleSchliessen);
 test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und hakt allein ab", async ({
   browser,
 }) => {
-  const dj = await Tisch.eroeffnen(browser, "DJ", "Buzzer-Modus");
+  const dj = await Tisch.eroeffnen(browser, "Matthias", "Buzzer-Modus");
   await dj.seite.route(/huggingface\.co/, (route) => route.abort());
   await dj.demoStarten();
   const anna = await Spieler.beitreten(browser, dj.code, "Anna");

@@ -29,7 +29,7 @@ export async function alleSchliessen() {
 }
 
 // Startseite: Modus und Ort wählen, Demo eröffnen (ADR 0019). Ohne dj ein lokaler Raum, mit dj ein Online-Raum. Liefert
-// den Code aus der Lobby.
+// den Code von der Raum-Seite.
 export async function raumEroeffnen(
   seite: Page,
   dj?: string,
@@ -43,9 +43,21 @@ export async function raumEroeffnen(
     })
     .check();
   await seite.getByRole("button", { name: "Demo ohne Spotify" }).click();
+  if (dj !== undefined) {
+    const name = seite.getByLabel("Dein Name");
+    await name.fill(dj);
+    await name.blur();
+  }
   const code = await seite.getByText(/^[A-Z]{4}$/).textContent();
   expect(code).toMatch(/^[A-Z]{4}$/);
   return code!;
+}
+
+// Der Tisch schließt den Raum über das Menü der Raum-Seite.
+export async function raumSchliessen(seite: Page) {
+  seite.once("dialog", (dialog) => dialog.accept());
+  await seite.getByRole("button", { name: "Menü" }).click();
+  await seite.getByRole("button", { name: "Raum schließen" }).click();
 }
 
 export class Tisch {
@@ -65,7 +77,6 @@ export class Tisch {
     return tisch;
   }
 
-  // In der Lobby der Demo heißt der Knopf "Spiel starten".
   async demoStarten() {
     await this.seite.getByRole("button", { name: "Spiel starten" }).click();
   }

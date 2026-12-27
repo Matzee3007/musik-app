@@ -212,18 +212,24 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 - Liefert: `useTischRaum({ code, kanal, stand, dj }): { spieler, staende: SpielerStaende, verbunden, fehler, schliessen(): Promise<boolean> }`,
   aufgerufen in einer Komponente, die von der Raum-Seite bis zum Spielende eingehängt bleibt
 
-- [ ] **Schritt 1: `raum-kopf.test.tsx` auf den Hook umziehen,** Verhalten unverändert: eine Anmeldung in Presence, Stand
+- [x] **Schritt 1: `raum-kopf.test.tsx` auf den Hook umziehen,** Verhalten unverändert: eine Anmeldung in Presence, Stand
   auf Anfrage, „geschlossen“ vor dem Trennen, bekannte Spieler bleiben nach dem Neuladen
-- [ ] **Schritt 2: Tests für die Raum-Seite:**
+- [x] **Schritt 2: Tests für die Raum-Seite:**
   - Playlist wählen und „Spiel starten“: Vorbereiten läuft auf derselben Seite, danach beginnt das Spiel.
   - „Spiel starten“ ist ohne gewählte Playlist gesperrt, in der Demo sofort frei.
   - Online: Das Feld „Dein Name“ beginnt mit „DJ“, meldet erst beim Verlassen einen neuen Namen und nimmt keinen
     leeren an.
   - Ein gespeicherter Raum der alten Fassung (`{ code, bekannt }`) öffnet klassisch und lokal.
-- [ ] **Schritt 3: Umsetzen** nach Mock und Aufgabe 3. Das Aktivieren des Players bleibt direkt im Klick auf „Spiel
+- [x] **Schritt 3: Umsetzen** nach Mock und Aufgabe 3. Das Aktivieren des Players bleibt direkt im Klick auf „Spiel
   starten“, sonst lässt der Browser keinen Ton zu: Vorbereitet wird deshalb schon beim Wählen der Playlist.
-- [ ] **Schritt 4: `bash checks.sh` und `npx playwright test e2e/raum.spec.ts --repeat-each=3` grün, committen** ·
+- [x] **Schritt 4: `bash checks.sh` und `npx playwright test e2e/raum.spec.ts --repeat-each=3` grün, committen** ·
   „Combine room and playlists on one page“
+
+> Umgesetzt am 2026-12-27. Abweichungen: `raum-kopf.tsx` bleibt bis Aufgabe 7 als reine Darstellung der Schublade im
+> alten Spiel und fällt dort weg. `vorbereiten-ansicht.tsx` heißt jetzt `vorbereiten.tsx` und füllt nur die Fußleiste.
+> Zusätzlich zum Mock steht „Demo“ als letzter Eintrag in der Playlist-Liste, und die Raum-Seite hat ein Handy-Layout.
+> Unter Last lief `spiel-musik.test.tsx` („ganzer Song: keine Pause“, 10 Minuten künstliche Zeit) zweimal in die Grenze
+> von 5 Sekunden, der Code dahinter ist unverändert. In Aufgabe 7 mit der neuen Musikspur ansehen.
 
 ### Aufgabe 7: Tisch im Spiel
 

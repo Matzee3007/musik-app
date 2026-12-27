@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { raumEroeffnen } from "./hilfen/raum";
+import { raumEroeffnen, raumSchliessen } from "./hilfen/raum";
 
 // Tisch und zwei Handys als getrennte Browser-Kontexte, verbunden über das echte Supabase.
 test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist", async ({
@@ -29,13 +29,12 @@ test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist"
   ).toBeVisible();
   await expect(handy1.getByLabel("Dein Name")).toHaveCount(0);
 
-  tisch.once("dialog", (dialog) => dialog.accept());
-  await tisch.getByRole("button", { name: "Raum schließen" }).click();
+  await raumSchliessen(tisch);
   await expect(handy1.getByText("Raum geschlossen")).toBeVisible();
 });
 
-// Lobby als Trackliste (Plan 2026-12-21-redesign-plattenseite): Wer beitritt, steht nummeriert und verbunden da.
-test("Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy wartet auf das Spiel", async ({
+// Raum-Seite (ADR 0019): Wer beitritt, steht groß neben dem Code.
+test("Anna tritt bei: Die Raum-Seite zeigt sie, ihr Handy wartet auf das Spiel", async ({
   browser,
 }) => {
   const tisch = await (await browser.newContext()).newPage();
@@ -47,16 +46,18 @@ test("Anna tritt in der Lobby bei: Trackliste zeigt Anna verbunden, ihr Handy wa
   await handy.getByLabel("Dein Name").fill("Anna");
   await handy.getByRole("button", { name: "Beitreten" }).click();
 
-  await expect(spieler.getByRole("listitem")).toHaveText(/^Anna.*verbunden$/);
-  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible();
+  await expect(spieler.getByRole("listitem")).toHaveText("Anna");
+  await expect(
+    tisch.getByRole("heading", { name: "Einer ist da" }),
+  ).toBeVisible();
   await expect(handy.getByText("Warte auf das Spiel …")).toBeVisible();
   await expect(
     tisch.getByRole("button", { name: "Spiel starten" }),
   ).toBeInViewport();
 });
 
-// Prüf-Schwerpunkt 1 des Plans: Lädt der DJ in der Lobby neu, bleibt der Raum mit Code und Modus, Anna bleibt drin.
-test("DJ lädt in der Lobby neu: gleicher Code und Modus, Anna bleibt im Raum", async ({
+// Prüf-Schwerpunkt 1 des Plans: Lädt der DJ auf der Raum-Seite neu, bleibt der Raum mit Code und Modus, Anna bleibt drin.
+test("DJ lädt auf der Raum-Seite neu: gleicher Code und Modus, Anna bleibt im Raum", async ({
   browser,
 }) => {
   const tisch = await (await browser.newContext()).newPage();
@@ -65,14 +66,16 @@ test("DJ lädt in der Lobby neu: gleicher Code und Modus, Anna bleibt im Raum", 
   await handy.goto(`/raum/${code}`);
   await handy.getByLabel("Dein Name").fill("Anna");
   await handy.getByRole("button", { name: "Beitreten" }).click();
-  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible();
+  await expect(
+    tisch.getByRole("heading", { name: "Einer ist da" }),
+  ).toBeVisible();
 
   await tisch.reload();
   await expect(tisch.getByText(code, { exact: true })).toBeVisible();
+  await expect(tisch.getByText("Lokal, klassisches Bingo")).toBeVisible();
   await expect(
-    tisch.getByText(`Raum ${code} · Klassisch · Am Tisch`),
-  ).toBeVisible();
-  await expect(tisch.getByText("1 von 1 Spielern verbunden")).toBeVisible({
+    tisch.getByRole("heading", { name: "Einer ist da" }),
+  ).toBeVisible({
     timeout: 30_000,
   });
   await expect(

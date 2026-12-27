@@ -1,16 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  Eingabe,
-  Frage,
-  HauptKnopf,
-  Inhalt,
-  NebenKnopf,
-  Satz,
-  Spalte,
-  TextKnopf,
-} from "@/app/ui/aktionsspalte";
+import { useEffect, useId, useRef, useState } from "react";
+import Fortschritt from "@/app/ui/fortschritt";
+import Fuss, { HauptAktion } from "@/app/ui/fuss";
+import Meldung from "@/app/ui/meldung";
 import { SpotifyFehler, type Umgebung } from "@/lib/spotify/abruf";
 import { playlistErstellen, songsSetzen } from "@/lib/spotify/playlist-anlegen";
 import type { Playlist } from "@/lib/spotify/playlists";
@@ -65,6 +58,7 @@ export default function ThemenlisteAnsicht({
   onFertig,
   onAbgelehnt,
   onZurueck,
+  zeigen,
   chat,
   umgebung,
 }: {
@@ -76,6 +70,11 @@ export default function ThemenlisteAnsicht({
   // Spotify nimmt die Anmeldung nicht mehr an.
   onAbgelehnt: () => void;
   onZurueck: () => void;
+  // Setzt Regie und Fußleiste in die Raum-Seite.
+  zeigen: (teile: {
+    regie: React.ReactNode;
+    fuss: React.ReactNode;
+  }) => React.ReactNode;
   // Tests setzen ein nachgebautes Modell und Netz ein.
   chat?: Chat;
   umgebung?: Umgebung;
@@ -230,8 +229,24 @@ export default function ThemenlisteAnsicht({
   const themaFehlt = thema.trim() === "";
   const aenderungFehlt = aenderung.trim() === "";
   const neuSuchen = () => !aenderungFehlt && suchen(aenderung.trim());
+  const teile = (
+    innen: React.ReactNode,
+    wege: React.ReactNode,
+    links: React.ReactNode,
+    aktion: React.ReactNode,
+  ) =>
+    zeigen({
+      regie: (
+        <>
+          <h2>Themenliste erstellen</h2>
+          {innen}
+          <div className="wege">{wege}</div>
+        </>
+      ),
+      fuss: <Fuss links={links} aktion={aktion} />,
+    });
   const aenderungsFeld = (platzhalter: string) => (
-    <Eingabe
+    <Feld
       label="Was soll sich ändern?"
       wert={aenderung}
       platzhalter={platzhalter}
@@ -239,227 +254,207 @@ export default function ThemenlisteAnsicht({
       onEnter={neuSuchen}
     />
   );
-  const anderesThema = (
-    <NebenKnopf onClick={zurEingabe}>Anderes Thema</NebenKnopf>
+  const link = (text: string, onClick: () => void) => (
+    <button type="button" className="link" onClick={onClick}>
+      {text}
+    </button>
   );
-  const abbrechen = <TextKnopf onClick={zurEingabe}>Abbrechen</TextKnopf>;
-  const zurueck = (
-    <TextKnopf onClick={onZurueck}>← Zurück zu den Playlists</TextKnopf>
-  );
+  const anderesThema = link("Anderes Thema", zurEingabe);
+  const abbrechen = link("Abbrechen", zurEingabe);
+  const zurueck = link("Zurück zu den Playlists", onZurueck);
 
   switch (zustand.art) {
     case "eingabe": {
       const los = () => !themaFehlt && suchen();
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>
-              Nenne ein Thema. Daraus entsteht eine Themenliste mit höchstens
-              100 Songs.
-            </Satz>
-            <Eingabe
-              label="Dein Thema"
-              wert={thema}
-              platzhalter="z. B. Rock der 80er"
-              onAendern={setThema}
-              onEnter={los}
-            />
-            <HauptKnopf disabled={themaFehlt} onClick={los}>
-              Songs suchen
-            </HauptKnopf>
-            {zurueck}
-          </Spalte>
-          <Inhalt>
-            <Frage>Welches Thema?</Frage>
-            <div className="grid gap-3">
-              <p className="font-bold">Zum Beispiel</p>
-              <div className="flex flex-wrap gap-2.5">
-                {BEISPIELE.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    className="min-h-11 rounded-[10px] border-2 border-rand px-4 font-semibold outline-fokus transition-colors hover:border-licht hover:bg-ebene focus-visible:outline-3 focus-visible:outline-offset-3"
-                    onClick={() => setThema(b)}
-                  >
-                    {b}
-                  </button>
-                ))}
-              </div>
-              <p className="text-gedaempft">
-                Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.
-              </p>
-            </div>
-          </Inhalt>
-        </>
+          <Feld
+            label="Dein Thema"
+            wert={thema}
+            platzhalter="z. B. Rock der 80er"
+            onAendern={setThema}
+            onEnter={los}
+          />
+          <p>
+            <b>Zum Beispiel</b>
+          </p>
+          <div className="bsp">
+            {BEISPIELE.map((b) => (
+              <button
+                key={b}
+                type="button"
+                className="neben"
+                onClick={() => setThema(b)}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+          <p className="leise">
+            Es klappt mit Genre, Zeit, Land, Sprache und Wörtern im Titel.
+          </p>
+        </>,
+        zurueck,
+        <p>Aus dem Thema entsteht eine Themenliste mit höchstens 100 Songs.</p>,
+        <HauptAktion disabled={themaFehlt} onClick={los}>
+          Songs suchen
+        </HauptAktion>,
       );
     }
     case "sucht":
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>Der Agent sucht Songs zu deinem Thema.</Satz>
-            <HauptKnopf disabled onClick={() => {}}>
-              Passt
-            </HauptKnopf>
-            {abbrechen}
-          </Spalte>
-          <Inhalt>
-            <Frage>{thema}</Frage>
-            <div className="grid max-w-md gap-2">
-              <p className="flex items-baseline justify-between text-2xl font-bold">
-                {zustand.knapp
-                  ? "Noch zu wenige Songs"
-                  : "Songs werden gesucht"}
-                <Sekunden />
-              </p>
-              <progress
-                aria-label="Der Agent sucht"
-                className="w-full accent-akzent"
-              />
-              <p className="text-gedaempft">
-                {zustand.knapp
-                  ? `Mindestens ${MINDESTENS} sind nötig. Der Agent sucht weiter, das dauert rund 20 Sekunden.`
-                  : "Das dauert meist nur ein paar Sekunden."}
-              </p>
-            </div>
-          </Inhalt>
-        </>
+          <h3 className="d">{thema}</h3>
+          <p>
+            {zustand.knapp
+              ? `Mindestens ${MINDESTENS} sind nötig. Der Agent sucht weiter, das dauert rund 20 Sekunden.`
+              : "Das dauert meist nur ein paar Sekunden."}
+          </p>
+        </>,
+        abbrechen,
+        <Fortschritt
+          text={zustand.knapp ? "Noch zu wenige Songs" : "Songs werden gesucht"}
+          wert={<Sekunden />}
+        />,
+        <HauptAktion disabled>Passt</HauptAktion>,
       );
     case "vorschlag": {
       const { vorschlag } = zustand;
       const anzahl = vorschlag.songs.length;
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>
-              Passt die Suche zu deinem Thema? Mit „Passt“ entsteht eine
-              öffentliche Playlist in deinem Spotify-Konto. Die Titel bleiben
-              geheim.
-            </Satz>
-            <HauptKnopf onClick={() => anlegen(vorschlag)}>Passt</HauptKnopf>
+          <h3 className="d">{suchText(vorschlag.filter)}</h3>
+          <p className="zahl">{songs(vorschlag.treffer)}</p>
+          <p>
+            {anzahl === vorschlag.treffer
+              ? "Alle kommen in die Liste."
+              : `Die ${anzahl} bekanntesten kommen in die Liste.`}
+          </p>
+          <div className="aendern">
             {aenderungsFeld("z. B. nur aus Großbritannien")}
-            <NebenKnopf disabled={aenderungFehlt} onClick={neuSuchen}>
+            <button
+              type="button"
+              className="neben"
+              disabled={aenderungFehlt}
+              onClick={neuSuchen}
+            >
               Neu suchen
-            </NebenKnopf>
-            {anderesThema}
-            {zurueck}
-          </Spalte>
-          <Inhalt>
-            <Frage>{suchText(vorschlag.filter)}</Frage>
-            <div className="grid gap-2 text-lg">
-              <p className="text-2xl font-bold">{songs(vorschlag.treffer)}</p>
-              <p>
-                {anzahl === vorschlag.treffer
-                  ? "Alle kommen in die Liste."
-                  : `Die ${anzahl} bekanntesten kommen in die Liste.`}
-              </p>
-            </div>
-          </Inhalt>
-        </>
+            </button>
+          </div>
+        </>,
+        <>
+          {anderesThema}
+          {zurueck}
+        </>,
+        <p>
+          Mit „Passt“ entsteht eine öffentliche Playlist in deinem
+          Spotify-Konto. Die Titel bleiben geheim.
+        </p>,
+        <HauptAktion onClick={() => anlegen(vorschlag)}>Passt</HauptAktion>,
       );
     }
     case "zu-wenige":
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>
-              Für dieses Thema gibt es zu wenige Songs. Schreib, was sich ändern
-              soll.
-            </Satz>
-            {aenderungsFeld("z. B. auch die 80er")}
-            <HauptKnopf disabled={aenderungFehlt} onClick={neuSuchen}>
-              Neu suchen
-            </HauptKnopf>
-            {anderesThema}
-            {zurueck}
-          </Spalte>
-          <Inhalt>
-            <Frage>{zustand.titel}</Frage>
-            <div className="grid gap-2 text-lg">
-              <p className="text-2xl font-bold text-signal">{zustand.grund}</p>
-              <p>Fass das Thema weiter, dann reicht es für eine Themenliste.</p>
-            </div>
-          </Inhalt>
-        </>
+          <h3 className="d">{zustand.titel}</h3>
+          <p>Fass das Thema weiter, dann reicht es für eine Themenliste.</p>
+          <div className="aendern">{aenderungsFeld("z. B. auch die 80er")}</div>
+        </>,
+        <>
+          {anderesThema}
+          {zurueck}
+        </>,
+        <Meldung>{zustand.grund}</Meldung>,
+        <HauptAktion disabled={aenderungFehlt} onClick={neuSuchen}>
+          Neu suchen
+        </HauptAktion>,
       );
     case "auffuellen":
-    case "speichern": {
-      const text =
-        zustand.art === "auffuellen"
-          ? `${zustand.gefunden} von ${zustand.ziel} Songs bei Spotify gefunden`
-          : "Die Playlist wird angelegt";
-      return (
+    case "speichern":
+      return teile(
         <>
-          <Spalte>
-            <Satz>
-              Die Songs werden bei Spotify gesucht, dann entsteht die Playlist.
-            </Satz>
-            <HauptKnopf disabled onClick={() => {}}>
-              Songs vorbereiten
-            </HauptKnopf>
-            {zustand.art === "auffuellen" && abbrechen}
-          </Spalte>
-          <Inhalt>
-            <Frage>{thema}</Frage>
-            <div className="grid max-w-md gap-2">
-              <p className="text-2xl font-bold">{text}</p>
-              <progress
-                aria-label={text}
-                className="w-full accent-akzent"
-                {...(zustand.art === "auffuellen" && {
-                  value: zustand.gefunden,
-                  max: zustand.ziel,
-                })}
-              />
-            </div>
-          </Inhalt>
-        </>
+          <h3 className="d">{thema}</h3>
+          <p>
+            Die Songs werden bei Spotify gesucht, dann entsteht die Playlist.
+          </p>
+        </>,
+        zustand.art === "auffuellen" && abbrechen,
+        zustand.art === "auffuellen" ? (
+          <Fortschritt
+            text="Bei Spotify gefunden"
+            stand={{ fertig: zustand.gefunden, gesamt: zustand.ziel }}
+          />
+        ) : (
+          <Fortschritt text="Die Playlist wird angelegt" />
+        ),
+        <HauptAktion disabled>Songs vorbereiten</HauptAktion>,
       );
-    }
     case "fertig": {
       const { playlist } = zustand;
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>
-              Deine Themenliste ist fertig. Als Nächstes werden ihre Songs
-              vorbereitet.
-            </Satz>
-            <HauptKnopf onClick={() => onFertig(playlist)}>
-              Songs vorbereiten
-            </HauptKnopf>
-          </Spalte>
-          <Inhalt>
-            <Frage>{playlist.name}</Frage>
-            <div className="grid gap-2 text-lg">
-              <p className="text-2xl font-bold">
-                {songs(playlist.anzahlSongs)} in deiner neuen Playlist
-              </p>
-              <p className="text-gedaempft">
-                Schau dir die Playlist in Spotify nicht an, sonst kennst du die
-                Lösungen.
-              </p>
-            </div>
-          </Inhalt>
-        </>
+          <h3 className="d">{playlist.name}</h3>
+          <p className="zahl">{songs(playlist.anzahlSongs)}</p>
+          <p>in deiner neuen Playlist</p>
+          <p>
+            Schau dir die Playlist in Spotify nicht an, sonst kennst du die
+            Lösungen.
+          </p>
+        </>,
+        null,
+        <p>
+          Deine Themenliste ist fertig. Als Nächstes werden ihre Songs
+          vorbereitet.
+        </p>,
+        <HauptAktion onClick={() => onFertig(playlist)}>
+          Songs vorbereiten
+        </HauptAktion>,
       );
     }
     case "fehler":
-      return (
+      return teile(
         <>
-          <Spalte>
-            <Satz>Das hat nicht geklappt. Dein Thema ist noch da.</Satz>
-            <HauptKnopf onClick={zustand.nochmal}>Nochmal versuchen</HauptKnopf>
-            {anderesThema}
-            {zurueck}
-          </Spalte>
-          <Inhalt>
-            <Frage>{thema}</Frage>
-            <p className="text-lg text-signal">{zustand.meldung}</p>
-          </Inhalt>
-        </>
+          <h3 className="d">{thema}</h3>
+          <p>Das hat nicht geklappt. Dein Thema ist noch da.</p>
+        </>,
+        <>
+          {anderesThema}
+          {zurueck}
+        </>,
+        <Meldung>{zustand.meldung}</Meldung>,
+        <HauptAktion onClick={zustand.nochmal}>Nochmal versuchen</HauptAktion>,
       );
   }
+}
+
+function Feld({
+  label,
+  wert,
+  platzhalter,
+  onAendern,
+  onEnter,
+}: {
+  label: string;
+  wert: string;
+  platzhalter: string;
+  onAendern: (wert: string) => void;
+  onEnter: () => void;
+}) {
+  const id = useId();
+  return (
+    <div className="feld">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        autoComplete="off"
+        maxLength={80}
+        placeholder={platzhalter}
+        value={wert}
+        onChange={(e) => onAendern(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onEnter()}
+      />
+    </div>
+  );
 }
 
 // Vergangene Sekunden, damit eine längere Suche nicht nach Stillstand aussieht.
@@ -469,9 +464,5 @@ function Sekunden() {
     const uhr = setInterval(() => setSekunden((s) => s + 1), 1000);
     return () => clearInterval(uhr);
   }, []);
-  return (
-    <span className="font-mono text-base font-normal text-gedaempft">
-      {sekunden} s
-    </span>
-  );
+  return <>{sekunden} s</>;
 }

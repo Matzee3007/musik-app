@@ -38,6 +38,20 @@ vi.mock("@/lib/themenliste/auffuellen", async (original) => {
   };
 });
 
+// Kein echter Player, der Test sieht, was mit ihm geschieht.
+const abspieler = vi.hoisted(() => ({
+  aktivieren: vi.fn(async () => {}),
+  abspielen: vi.fn(async () => {}),
+  pausieren: vi.fn(async () => {}),
+  fortsetzen: vi.fn(async () => {}),
+  vonVorn: vi.fn(async () => {}),
+  trennen: vi.fn(),
+}));
+vi.mock("@/lib/spotify/player", async (original) => ({
+  ...(await original<typeof import("@/lib/spotify/player")>()),
+  playerVerbinden: async () => abspieler,
+}));
+
 // Ohne Supabase wie in den Vorschauen, Tests mit Raum schalten es ein.
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
@@ -51,6 +65,7 @@ function mitSupabase() {
 
 afterEach(() => {
   push.mockClear();
+  for (const f of Object.values(abspieler)) f.mockClear();
   verfuegbar.mockImplementation(async () => false);
   cleanup();
   localStorage.clear();
@@ -60,7 +75,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// Wählt auf der Startseite und eröffnet die Demo, danach steht die Lobby.
+// Wählt auf der Startseite und eröffnet die Demo, danach steht die Raum-Seite.
 async function demoEroeffnen(...wahl: RegExp[]) {
   const demo = await screen.findByRole("button", { name: "Demo ohne Spotify" });
   for (const name of wahl) {
@@ -69,8 +84,16 @@ async function demoEroeffnen(...wahl: RegExp[]) {
   fireEvent.click(demo);
 }
 
-// Kontext der Kopfzeile, z. B. „Raum ABCD · Buzzer · Am Tisch“.
-const modusZeile = () => document.querySelector("header")!.textContent;
+const spielartZeile = () => document.querySelector(".art span")!.textContent;
+const eintrag = (name: RegExp) =>
+  screen.findByRole<HTMLInputElement>("radio", { name });
+const starten = () =>
+  screen.getByRole<HTMLButtonElement>("button", { name: "Spiel starten" });
+
+function menueWahl(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
+  fireEvent.click(screen.getByRole("button", { name }));
+}
 
 test("abgemeldet: Anmelden und Demo, die Demo startet das Spiel aus Phase 1", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
@@ -130,13 +153,8 @@ test("angemeldet: Playlists mit Anzahl, Abmelden führt zurück zum Anmelden", a
     ),
   );
   render(<Start />);
-  expect(
-    await screen.findByRole("heading", { name: "Playlist wählen" }),
-  ).toBeDefined();
-  expect(
-    (await screen.findByRole("button", { name: /Partyhits/ })).textContent,
-  ).toContain("98 Songs");
-  fireEvent.click(screen.getByRole("button", { name: "Abmelden" }));
+  await eintrag(/Partyhits.*98 Songs/);
+  menueWahl("Von Spotify abmelden");
   expect(
     await screen.findByRole("button", { name: "Mit Spotify anmelden" }),
   ).toBeDefined();
@@ -180,7 +198,7 @@ test("ohne Netz: Anmelden und Demo mit Hinweis, das Token bleibt gespeichert", a
   expect(localStorage.getItem("musik-app:spotify-token")).not.toBeNull();
 });
 
-test("im Raum ohne Netz: Lobby mit Hinweis, das Token bleibt gespeichert", async () => {
+test("im Raum ohne Netz: Raum-Seite mit Hinweis, das Token bleibt gespeichert", async () => {
   mitSupabase();
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   angemeldet(0);
@@ -233,7 +251,7 @@ test("lehnt Spotify das Token beim Laden ab, wird abgemeldet", async () => {
   expect(localStorage.getItem("musik-app:spotify-token")).toBeNull();
 });
 
-test("ein Klick auf eine Playlist öffnet das Vorbereiten, Zurück führt zur Liste", async () => {
+test("ein Klick auf eine Playlist bereitet sie auf derselben Seite vor", async () => {
   vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
   angemeldet(Date.now() + 3_600_000);
   vi.stubGlobal(
@@ -257,13 +275,12 @@ test("ein Klick auf eine Playlist öffnet das Vorbereiten, Zurück führt zur Li
     ),
   );
   render(<Start />);
-  fireEvent.click(await screen.findByRole("button", { name: /Partyhits/ }));
-  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
-  expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "← Zurück" }));
-  expect(
-    await screen.findByRole("heading", { name: "Playlist wählen" }),
-  ).toBeDefined();
+  const partyhits = await eintrag(/Partyhits/);
+  expect(starten().disabled).toBe(true);
+  fireEvent.click(partyhits);
+  expect(partyhits.checked).toBe(true);
+  await screen.findByText(/Keine spielbaren Songs/);
+  expect(starten().disabled).toBe(true);
 });
 
 // Angemeldet mit gültigem Token, Spotify liefert keine Playlists.
@@ -300,11 +317,7 @@ test("angemeldet: Raum eröffnen ohne Umweg über Spotify, erst dann Raum und Ka
   expect(screen.getByText(raum!.code)).toBeDefined();
   expect(kanalOeffnen).toHaveBeenCalled();
   expect(sessionStorage.getItem("musik-app:anmeldung")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Playlist wählen" }));
-  expect(
-    await screen.findByRole("heading", { name: "Playlist wählen" }),
-  ).toBeDefined();
-  expect(modusZeile()).toContain("Buzzer");
+  expect(spielartZeile()).toBe("Lokal, Buzzer-Modus");
 });
 
 test("Mit Spotify eröffnen merkt Wahl und Vorhaben und startet die Anmeldung", async () => {
@@ -335,7 +348,7 @@ test("zurück von Spotify entsteht der vorgemerkte Raum, auch im StrictMode nur 
       <Start kanalOeffnen={nachgebauterRaum().oeffnen} />
     </StrictMode>,
   );
-  await screen.findByRole("button", { name: "Playlist wählen" });
+  await screen.findByRole("group", { name: "Playlist" });
   const raum = tischRaumLaden();
   expect(raum).toMatchObject({ modus: "buzzer", dj: "DJ" });
   expect(screen.getByText(raum!.code)).toBeDefined();
@@ -362,7 +375,7 @@ test("eine Vormerkung ersetzt keinen offenen Raum", async () => {
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
   eroeffnenVormerken();
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  await screen.findByRole("button", { name: "Playlist wählen" });
+  await screen.findByRole("group", { name: "Playlist" });
   expect(tischRaumLaden()).toMatchObject({ code: "ABCD" });
   expect(eroeffnenAbholen()).toBe(false);
 });
@@ -376,11 +389,11 @@ test("Online-Modus eröffnet einen Online-Raum, der DJ heißt zuerst „DJ“", 
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 
-test("Demo ohne Anmeldung: Wahl, Lobby, dann Spiel im gewählten Modus", async () => {
+test("Demo ohne Anmeldung: Wahl, Raum-Seite, dann Spiel im gewählten Modus", async () => {
   mitSupabase();
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
   await demoEroeffnen(/^Buzzer-Modus/);
-  expect(screen.getByRole("button", { name: "Raum schließen" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Menü" })).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Spiel starten" }));
   fireEvent.click(screen.getByRole("button", { name: "Rad drehen" }));
   fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
@@ -389,12 +402,28 @@ test("Demo ohne Anmeldung: Wahl, Lobby, dann Spiel im gewählten Modus", async (
   );
 });
 
-test("keine Fortschrittslinie mehr, weder vor noch im Raum", async () => {
+test("die Raum-Seite nennt Modus und Ort und hat einen Hauptknopf", async () => {
   mitSupabase();
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  await demoEroeffnen();
-  expect(screen.getByText(/^Raum [A-Z]{4} · Klassisch · Am Tisch$/));
-  expect(screen.queryByRole("list", { name: "Fortschritt" })).toBeNull();
+  await demoEroeffnen(/^Online-Modus/);
+  expect(spielartZeile()).toBe("Online, klassisches Bingo");
+  expect(document.querySelectorAll(".haupt-knopf")).toHaveLength(1);
+  expect(starten().disabled).toBe(false);
+});
+
+test("der DJ ändert seinen Namen, der Raum merkt ihn sich", async () => {
+  mitSupabase();
+  const raum = nachgebauterRaum();
+  render(<Start kanalOeffnen={raum.oeffnen} />);
+  await demoEroeffnen(/^Online-Modus/);
+  const feld = screen.getByLabelText<HTMLInputElement>("Dein Name");
+  expect(feld.value).toBe("DJ");
+  fireEvent.change(feld, { target: { value: "Dana" } });
+  fireEvent.blur(feld);
+  expect(tischRaumLaden()).toMatchObject({ dj: "Dana" });
+  await waitFor(() =>
+    expect(raum.angemeldet.at(-1)).toMatchObject({ name: "Dana" }),
+  );
 });
 
 test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () => {
@@ -402,7 +431,8 @@ test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () =>
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "normal" });
   const raum = nachgebauterRaum();
   render(<Start kanalOeffnen={raum.oeffnen} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
+  fireEvent.click(await eintrag(/^Demo/));
+  fireEvent.click(starten());
   expect(screen.getByRole("region", { name: "Tisch" })).toBeDefined();
   expect(screen.queryByRole("region", { name: "Karte" })).toBeNull();
   await waitFor(() =>
@@ -413,7 +443,7 @@ test("Demo im Raum zeigt den Tisch ohne Karte und meldet den Stand", async () =>
   );
 });
 
-test("nach dem Neuladen öffnet ein gespeicherter Raum die Lobby mit seinem Modus", async () => {
+test("nach dem Neuladen öffnet ein gespeicherter Raum die Raum-Seite mit seinem Modus", async () => {
   mitSupabase();
   angemeldetOhnePlaylists();
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "buzzer" });
@@ -422,19 +452,16 @@ test("nach dem Neuladen öffnet ein gespeicherter Raum die Lobby mit seinem Modu
   expect(
     screen.queryByRole("heading", { name: "Bingo mit euren Songs" }),
   ).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Playlist wählen" }));
-  expect(modusZeile()).toContain("Buzzer");
+  expect(spielartZeile()).toBe("Lokal, Buzzer-Modus");
 });
 
-test("ein alter Raum ohne Modus öffnet die Lobby und spielt klassisch", async () => {
+test("ein alter Raum ohne Modus öffnet die Raum-Seite und spielt klassisch", async () => {
   mitSupabase();
   angemeldetOhnePlaylists();
   tischRaumSpeichern({ code: "ABCD", bekannt: [] });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Playlist wählen" }),
-  );
-  expect(modusZeile()).toContain("Klassisch");
+  await screen.findByText("ABCD");
+  expect(spielartZeile()).toBe("Lokal, klassisches Bingo");
 });
 
 test("Modus ändern im offenen Raum behält den Code und speichert den neuen Modus", async () => {
@@ -444,9 +471,8 @@ test("Modus ändern im offenen Raum behält den Code und speichert den neuen Mod
   const raum = nachgebauterRaum();
   render(<Start kanalOeffnen={raum.oeffnen} />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Playlist wählen" }),
+    await screen.findByRole("button", { name: "Modus und Ort ändern" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Modus ändern" }));
   // Die Startseite zeigt die Wahl des Raums, die Verbindung bleibt.
   expect(
     screen.getByRole<HTMLInputElement>("radio", { name: /^Klassisches/ })
@@ -454,10 +480,7 @@ test("Modus ändern im offenen Raum behält den Code und speichert den neuen Mod
   ).toBe(true);
   fireEvent.click(screen.getByRole("radio", { name: /^Buzzer-Modus/ }));
   fireEvent.click(screen.getByRole("button", { name: "Zurück in den Raum" }));
-  expect(
-    screen.getByRole("heading", { name: "Playlist wählen" }),
-  ).toBeDefined();
-  expect(modusZeile()).toContain("Buzzer");
+  expect(spielartZeile()).toBe("Lokal, Buzzer-Modus");
   expect(tischRaumLaden()).toMatchObject({
     code: "ABCD",
     bekannt: ["Anna"],
@@ -473,9 +496,8 @@ test("Raum schließen führt zurück zur Startseite", async () => {
   tischRaumSpeichern({ code: "ABCD", bekannt: [], modus: "buzzer" });
   vi.spyOn(window, "confirm").mockReturnValue(true);
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Raum schließen" }),
-  );
+  await screen.findByText("ABCD");
+  menueWahl("Raum schließen");
   expect(
     await screen.findByRole("heading", { name: "Bingo mit euren Songs" }),
   ).toBeDefined();
@@ -492,12 +514,13 @@ test("im Raum ohne Client-ID ist Anmelden aus, der Hinweis steht da, die Demo ge
   });
   expect(anmelden.disabled).toBe(true);
   expect(screen.getByText(/Spotify ist hier nicht eingerichtet/)).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
+  fireEvent.click(await eintrag(/^Demo/));
+  fireEvent.click(starten());
   expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
-  // Ohne Anmeldung führt Demo beenden zurück in die Lobby.
+  // Ohne Anmeldung führt Demo beenden zurück auf die Raum-Seite.
   vi.spyOn(window, "confirm").mockReturnValue(true);
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
-  expect(screen.getByRole("button", { name: "Demo starten" })).toBeDefined();
+  expect(await eintrag(/^Demo/)).toBeDefined();
   expect(screen.getByText("ABCD")).toBeDefined();
 });
 
@@ -509,7 +532,7 @@ test("ohne Raum steht die Startseite mit Anmelden, Demo und Beitreten", async ()
     screen.getByRole("button", { name: "Demo ohne Spotify" }),
   ).toBeDefined();
   expect(screen.getByLabelText("Raum-Code")).toBeDefined();
-  expect(screen.queryByRole("button", { name: "Raum schließen" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Menü" })).toBeNull();
 });
 
 test("Beitreten öffnet den Raum mit dem gelesenen Code", async () => {
@@ -532,7 +555,7 @@ test("ohne Supabase: keine Modus-Wahl, die Demo führt zu Spiel starten", async 
   fireEvent.click(
     await screen.findByRole("button", { name: "Demo ohne Spotify" }),
   );
-  expect(screen.queryAllByRole("radio")).toHaveLength(0);
+  expect(screen.queryByRole("radio", { name: /Modus/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Beitreten" })).toBeNull();
   expect(screen.getByRole("button", { name: "Spiel starten" })).toBeDefined();
 });
@@ -541,18 +564,20 @@ test("gespeicherter Online-Raum ist nach dem Neuladen wieder online", async () =
   mitSupabase();
   tischRaumSpeichern({ code: "ABCD", bekannt: [], dj: "Matthias" });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
+  fireEvent.click(await eintrag(/^Demo/));
+  fireEvent.click(starten());
   expect(screen.getAllByRole("button", { name: /^Feld / })).toHaveLength(25);
 });
 
-test("im Online-Raum gibt es Ton teilen erst nach der Lobby, im lokalen nicht", async () => {
+test("im Online-Raum gibt es Ton teilen erst im Spiel, im lokalen nicht", async () => {
   mitSupabase();
   tischRaumSpeichern({ code: "ABCD", bekannt: [], dj: "Matthias" });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  // In der Lobby gibt es noch keinen Ton (Review PR #85, Fund 1).
+  // Auf der Raum-Seite gibt es noch keinen Ton (Review PR #85, Fund 1).
   await screen.findByText("ABCD");
   expect(screen.queryByRole("button", { name: "Ton teilen" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Demo starten" }));
+  fireEvent.click(await eintrag(/^Demo/));
+  fireEvent.click(starten());
   expect(
     await screen.findByRole("button", { name: "Ton teilen" }),
   ).toBeDefined();
@@ -560,7 +585,8 @@ test("im Online-Raum gibt es Ton teilen erst nach der Lobby, im lokalen nicht", 
   localStorage.clear();
   tischRaumSpeichern({ code: "ABCD", bekannt: [] });
   render(<Start kanalOeffnen={nachgebauterRaum().oeffnen} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Demo starten" }));
+  fireEvent.click(await eintrag(/^Demo/));
+  fireEvent.click(starten());
   expect(screen.queryByRole("button", { name: "Ton teilen" })).toBeNull();
 });
 
@@ -585,6 +611,7 @@ test("Demo beenden führt nach einer Rückfrage zurück zu Anmelden und Demo", a
   fireEvent.click(
     await screen.findByRole("button", { name: "Demo ohne Spotify" }),
   );
+  fireEvent.click(starten());
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   fireEvent.click(screen.getByRole("button", { name: "Demo beenden" }));
   expect(confirm).toHaveBeenCalledWith("Spiel beenden?");
@@ -684,17 +711,13 @@ function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
 }
 
 async function zurAuswahl() {
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Playlist wählen" }),
-  );
-  await screen.findByRole("button", { name: /Partyhits/ });
+  await eintrag(/Partyhits/);
 }
 async function themenlisteOeffnen() {
   await zurAuswahl();
   fireEvent.click(
     screen.getByRole("button", { name: /Themenliste erstellen/ }),
   );
-  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
 }
 
 test("ohne Songkatalog oder Ollama fehlt „Themenliste erstellen“", async () => {
@@ -717,11 +740,9 @@ test("mit dem Recht führt „Themenliste erstellen“ zum Thema, der Raum bleib
   expect(screen.getByText("ABCD")).toBeDefined();
   expect(kanalOeffnen).toHaveBeenCalledTimes(geoeffnet);
   fireEvent.click(
-    screen.getByRole("button", { name: "← Zurück zu den Playlists" }),
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
   );
-  expect(
-    screen.getByRole("heading", { name: "Playlist wählen" }),
-  ).toBeDefined();
+  expect(await eintrag(/Partyhits/)).toBeDefined();
 });
 
 test("eine ältere Anmeldung ohne das Recht spielt weiter, nur Themenlisten brauchen eine neue", async () => {
@@ -738,11 +759,11 @@ test("eine ältere Anmeldung ohne das Recht spielt weiter, nur Themenlisten brau
       .disabled,
   ).toBe(false);
   fireEvent.click(
-    screen.getByRole("button", { name: "← Zurück zu den Playlists" }),
+    screen.getByRole("button", { name: "Zurück zu den Playlists" }),
   );
-  fireEvent.click(screen.getByRole("button", { name: /Partyhits/ }));
-  fireEvent.click(screen.getByRole("button", { name: /^Weiter/ }));
-  expect(screen.getByRole("heading", { name: "Partyhits" })).toBeDefined();
+  const partyhits = await eintrag(/Partyhits/);
+  fireEvent.click(partyhits);
+  expect(partyhits.checked).toBe(true);
 });
 
 test("die fertige Themenliste geht ins Vorbereiten und steht danach vorn in der Auswahl", async () => {
@@ -753,17 +774,12 @@ test("die fertige Themenliste geht ins Vorbereiten und steht danach vorn in der 
   });
   fireEvent.click(screen.getByRole("button", { name: /Songs suchen/ }));
   fireEvent.click(await screen.findByRole("button", { name: /Passt/ }));
-  await screen.findByText("40 Songs in deiner neuen Playlist");
+  await screen.findByText("in deiner neuen Playlist");
   fireEvent.click(screen.getByRole("button", { name: /Songs vorbereiten/ }));
-  expect(screen.getByRole("heading", { name: "Rockabend" })).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "← Zurück" }));
-  const zeilen = screen
-    .getAllByRole("listitem")
-    .map((zeile) => zeile.textContent);
-  expect(zeilen[0]).toContain("Themenliste erstellen");
-  expect(zeilen[1]).toContain("Rockabend");
-  expect(zeilen[1]).toContain("40 Songs");
-  expect(zeilen[2]).toContain("Partyhits");
+  const zeilen = screen.getAllByRole<HTMLInputElement>("radio");
+  expect(zeilen[0]).toBe(await eintrag(/^R?\s*Rockabend.*40 Songs/));
+  expect(zeilen[0].checked).toBe(true);
+  expect(zeilen[1]).toBe(await eintrag(/Partyhits/));
 });
 
 test("läuft die Anmeldung während der Themenliste ab, wird sie erneuert", async () => {
@@ -790,7 +806,7 @@ test("läuft die Anmeldung während der Themenliste ab, wird sie erneuert", asyn
       : bisher(adresse, init),
   );
   fireEvent.click(screen.getByRole("button", { name: /Passt/ }));
-  await screen.findByText("40 Songs in deiner neuen Playlist");
+  await screen.findByText("in deiner neuen Playlist");
   const suchen = abruf.mock.calls.filter(([url]) => url.includes("/search"));
   expect(suchen).toHaveLength(40);
   for (const [, init] of suchen) {
@@ -819,12 +835,12 @@ async function themenlisteAnlegen() {
 test("schließt der DJ den Raum auf der Fertig-Seite, steht die Themenliste trotzdem in der Auswahl", async () => {
   mitThemenliste(RECHT);
   await themenlisteAnlegen();
-  await screen.findByText("40 Songs in deiner neuen Playlist");
+  await screen.findByText("in deiner neuen Playlist");
   vi.spyOn(window, "confirm").mockReturnValue(true);
-  fireEvent.click(screen.getByRole("button", { name: "Raum schließen" }));
+  menueWahl("Raum schließen");
   fireEvent.click(await screen.findByRole("button", { name: "Raum eröffnen" }));
   await zurAuswahl();
-  expect(screen.getByRole("button", { name: /Rockabend/ })).toBeDefined();
+  expect(await eintrag(/Rockabend/)).toBeDefined();
 });
 
 test("lehnt Spotify die Anmeldung während der Themenliste ab, führt der Weg zur neuen Anmeldung", async () => {
@@ -838,4 +854,77 @@ test("lehnt Spotify die Anmeldung während der Themenliste ab, führt der Weg zu
     await screen.findByRole("button", { name: "Mit Spotify anmelden" }),
   ).toBeDefined();
   expect(localStorage.getItem("musik-app:spotify-token")).toBeNull();
+});
+
+// Songs einer Playlist und ihr Jahr, damit das Vorbereiten durchläuft.
+function mitPartyhits() {
+  mitSupabase();
+  vi.stubEnv("NEXT_PUBLIC_SPOTIFY_CLIENT_ID", "abc");
+  angemeldet(Date.now() + 3_600_000);
+  tischRaumSpeichern({ code: "ABCD", bekannt: [] });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.endsWith("/v1/me")) return antwort({ id: "dj" });
+      if (url.includes("/me/playlists")) {
+        return antwort({
+          items: [
+            {
+              id: "p1",
+              name: "Partyhits",
+              owner: { id: "dj" },
+              items: { total: 1 },
+            },
+          ],
+          next: null,
+        });
+      }
+      if (url.startsWith("/api/erscheinungsjahr")) {
+        return antwort({ jahre: { GBUM71029604: 1975 } });
+      }
+      return antwort({
+        next: null,
+        items: [
+          {
+            is_local: false,
+            item: {
+              type: "track",
+              id: "t1",
+              name: "Bohemian Rhapsody",
+              artists: [{ name: "Queen" }],
+              album: { release_date: "2011-01-01" },
+              external_ids: { isrc: "GBUM71029604" },
+            },
+          },
+        ],
+      });
+    }),
+  );
+}
+
+test("Playlist wählen, starten, Andere Playlist: Der Player läuft im Spiel und wird danach getrennt", async () => {
+  mitPartyhits();
+  const kanalOeffnen = vi.fn(nachgebauterRaum().oeffnen);
+  render(<Start kanalOeffnen={kanalOeffnen} />);
+  fireEvent.click(await eintrag(/Partyhits/));
+  await screen.findByText("1 Song bereit.");
+  // Vor der Auflösung kein Songtitel (ADR 0007).
+  expect(document.body.textContent).not.toContain("Bohemian");
+  await waitFor(() =>
+    expect(screen.queryByText("Musik wird verbunden …")).toBeNull(),
+  );
+  fireEvent.click(starten());
+  expect(abspieler.aktivieren).toHaveBeenCalledOnce();
+  expect(screen.getByRole("button", { name: "Rad drehen" })).toBeDefined();
+  expect(screen.getByRole("combobox", { name: "Ausschnitt" })).toBeDefined();
+  expect(abspieler.trennen).not.toHaveBeenCalled();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
+  expect(confirm).toHaveBeenCalledWith("Spiel beenden?");
+  expect(abspieler.trennen).not.toHaveBeenCalled();
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Andere Playlist" }));
+  expect(abspieler.trennen).toHaveBeenCalledOnce();
+  expect((await eintrag(/Partyhits/)).checked).toBe(false);
+  expect(kanalOeffnen).toHaveBeenCalledOnce();
 });

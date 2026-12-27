@@ -154,7 +154,7 @@ for (const [breite, hoch] of [
   [1440, 900],
   [390, 844],
 ]) {
-  test(`Lobby und Playlist bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
+  test(`Raum-Seite mit Playlists bei ${breite} px ohne seitliches Scrollen, lange Namen höchstens zweizeilig`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
@@ -183,19 +183,14 @@ for (const [breite, hoch] of [
     const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
     await seite.goto("/");
     await seite.getByRole("button", { name: "Raum eröffnen" }).click();
-    const playlistWaehlen = seite.getByRole("button", {
-      name: "Playlist wählen",
-    });
-    await playlistWaehlen.waitFor();
-    expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
-    expect(await hauptKnoepfe()).toBe(1);
-    await playlistWaehlen.click();
     const lang = seite.getByText(/^Indie Abend/);
     await lang.waitFor();
     expect(await breiteDerSeite()).toBeLessThanOrEqual(breite);
     expect(await hauptKnoepfe()).toBe(1);
     const zeilen = await lang.evaluate(
-      (e) => e.clientHeight / parseFloat(getComputedStyle(e).lineHeight),
+      // clientHeight ist auf ganze Pixel gerundet, deshalb auch hier runden.
+      (e) =>
+        Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)),
     );
     expect(zeilen).toBeLessThanOrEqual(2);
     await kontext.close();
@@ -231,12 +226,14 @@ for (const [width, height] of [
   });
 }
 
-// Lobby der Demo (ADR 0013): Die Hauptaktion steht ohne Scrollen da, auch am Handy, Raum schließen ist nicht überdeckt.
+// Raum-Seite der Demo: Die Hauptaktion steht ohne Scrollen da, auch am Handy, das Menü ist nicht überdeckt.
 for (const [breite, hoch] of [
   [1440, 900],
+  [1280, 720],
+  [2560, 1300],
   [390, 844],
 ]) {
-  test(`Lobby bei ${breite} px: Spiel starten ohne Scrollen sichtbar, kein seitliches Scrollen`, async ({
+  test(`Raum-Seite bei ${breite} px: Spiel starten ohne Scrollen sichtbar, kein seitliches Scrollen`, async ({
     browser,
   }) => {
     const kontext = await browser.newContext({
@@ -246,13 +243,23 @@ for (const [breite, hoch] of [
     await raumEroeffnen(seite);
     const starten = seite.getByRole("button", { name: "Spiel starten" });
     await expect(starten).toBeInViewport();
+    // Der Raum-Code liegt nicht unter der Playlist-Liste.
+    const code = (await seite.getByText(/^[A-Z]{4}$/).boundingBox())!;
+    const liste = (await seite
+      .getByRole("group", { name: "Playlist" })
+      .boundingBox())!;
+    expect(
+      code.y + code.height <= liste.y || code.x + code.width <= liste.x,
+    ).toBe(true);
+    if (breite > 900) {
+      expect(
+        await seite.evaluate(() => document.documentElement.scrollHeight),
+      ).toBeLessThanOrEqual(hoch);
+    }
     expect(
       await seite.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(breite);
-    for (const ziel of [
-      starten,
-      seite.getByRole("button", { name: "Raum schließen" }),
-    ]) {
+    for (const ziel of [starten, seite.getByRole("button", { name: "Menü" })]) {
       await ziel.scrollIntoViewIfNeeded();
       // Liegt an der Mitte des Knopfs ein anderes Element obenauf, ist er überdeckt oder abgeschnitten.
       expect(
@@ -264,7 +271,7 @@ for (const [breite, hoch] of [
         }),
       ).toBe(true);
     }
-    // Am Tisch genau ein Hauptknopf, auch in der Lobby.
+    // Am Tisch genau ein Hauptknopf, auch auf der Raum-Seite.
     const hauptKnoepfe = () => seite.locator(".haupt-knopf:visible").count();
     expect(await hauptKnoepfe()).toBe(1);
     await starten.click();
