@@ -81,3 +81,13 @@ test("meldet den Fortschritt bis zum Ziel und macht zwischen den Suchen Pause", 
   expect(onFortschritt.mock.lastCall).toEqual([100, 100]);
   expect(pause).toHaveBeenCalledWith(100);
 });
+
+test("sucht der DJ einen Interpreten, gilt die Grenze von fünf Songs nicht", async () => {
+  const ergebnis = await auffuellen({
+    treffer: songs(40, { interpreten: ["Drake"] }),
+    filter: { interpreten: ["Drake"] },
+    suchen: ohne(),
+    warten,
+  });
+  expect(ergebnis?.trackIds).toHaveLength(40);
+});

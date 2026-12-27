@@ -2,6 +2,7 @@
 import {
   GENRES,
   songsSuchen,
+  vergleichstext,
   type Genre,
   type KatalogSong,
   type Suchfilter,
@@ -28,11 +29,13 @@ export type Themengespraech = {
 const ANWEISUNG =
   "Du übersetzt das Thema eines DJs in eine Suche im Songkatalog. Rufe genau einmal suche_vorschlagen auf. " +
   "Nutze so wenige Filter wie möglich, nur solche, die das Thema verlangt. " +
+  "Nennt das Thema einen Künstler oder eine Band, fülle interpreten und sonst nur, was das Thema ausdrücklich verlangt, " +
+  "also weder genres noch laender. Bei Klassikern eines Künstlers entfallen von und bis. " +
   "Geht es um einen Gegenstand oder ein Gefühl, suche nur über Titelwörter und fülle dabei beide Sprachen. " +
   "Titelwörter sind Wörter, die wirklich in Songtiteln stehen, nie die Beschreibung des Themas: " +
   "Herkunft gehört in laender, Musikrichtung in genres, Zeit in von und bis. " +
   "Ein Jahrzehnt endet auf 9: 90er heißt von: 1990 und bis: 1999. " +
-  "Verlangt das Thema nur Klassiker oder bekannte Songs, nutze nur von: 1950 und bis: 2000, die bekanntesten kommen " +
+  "Verlangt das Thema ohne Künstler nur Klassiker oder bekannte Songs, nutze nur von: 1950 und bis: 2000, die bekanntesten kommen " +
   "ohnehin zuerst. " +
   "Gibt der DJ eine Rückmeldung, ändere die letzte Suche entsprechend und lass den Rest gleich.";
 
@@ -54,6 +57,9 @@ const WERKZEUGE = [
       parameters: {
         type: "object",
         properties: {
+          interpreten: texte(
+            "Künstler oder Bands mit vollem Namen, nur wenn der DJ sie nennt, z. B. Queen",
+          ),
           genres: { type: "array", items: { type: "string", enum: GENRES } },
           laender: texte("Herkunft des Interpreten, z. B. DE, AT, GB, US"),
           sprachen: texte(
@@ -74,6 +80,7 @@ const WERKZEUGE = [
 ];
 
 const LISTEN: Partial<Record<string, RegExp>> = {
+  interpreten: /[\p{L}\p{N}]/u,
   genres: new RegExp(`^(${GENRES.join("|")})$`),
   laender: /^[A-Z]{2}$/,
   sprachen: /^[a-z]{2}$/,
@@ -82,8 +89,27 @@ const LISTEN: Partial<Record<string, RegExp>> = {
   titelwoerter_englisch: /[\p{L}\p{N}]/u,
 };
 
+// Der DJ sieht die Suche. Nennt die KI von sich aus Interpreten, verrät sie Lösungen (ADR 0007). Ein Teil des Namens
+// genügt: „Grönemeyer“ für Herbert Grönemeyer.
+function genannt(name: string, gesagt: string): boolean {
+  const text = vergleichstext(gesagt);
+  const woerter = vergleichstext(name).trim().split(" ");
+  return (
+    text.includes(` ${woerter.join("")} `) ||
+    woerter.some(
+      (w) =>
+        !["the", "die", "der", "and"].includes(w) && text.includes(` ${w} `),
+    )
+  );
+}
+
+const ZEITANGABE = /\d|ziger|früh|spät|neu|alt/i;
+
 // Das Modell kann alles Mögliche schicken. Liefert den geprüften Filter oder als Text, was falsch ist.
-function filterPruefen(antwort: Nachricht): Suchfilter | string {
+function filterPruefen(
+  antwort: Nachricht,
+  gesagt: string,
+): Suchfilter | string {
   const ruf = antwort.tool_calls?.[0]?.function;
   if (ruf?.name !== WERKZEUG) return `Rufe das Werkzeug ${WERKZEUG} auf.`;
   const eingabe = ruf.arguments;
@@ -91,7 +117,9 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
     return "Gib mindestens einen Filter an.";
   }
   const filter: Record<string, unknown> = {};
-  for (const [name, wert] of Object.entries(eingabe)) {
+  for (const [name, roh] of Object.entries(eingabe)) {
+    // Das Modell schickt einen einzelnen Wert manchmal ohne Liste.
+    const wert = LISTEN[name] && typeof roh === "string" ? [roh] : roh;
     // Ein leerer Filter schränkt nicht ein.
     if (wert === null || (Array.isArray(wert) && wert.length === 0)) continue;
     const muster = LISTEN[name];
@@ -109,7 +137,17 @@ function filterPruefen(antwort: Nachricht): Suchfilter | string {
     }
     filter[name] = wert;
   }
-  const { von, bis } = filter as Suchfilter;
+  const { von, bis, interpreten } = filter as Suchfilter;
+  const fremd = interpreten?.find((name) => !genannt(name, gesagt));
+  if (fremd) {
+    return `${fremd} nennt der DJ nicht. Suche ohne interpreten.`;
+  }
+  // „Klassiker“ macht das Modell trotz Anweisung zu 1950 bis 2000, dann fehlte Drake ganz.
+  if (interpreten && !ZEITANGABE.test(gesagt)) {
+    delete filter.von;
+    delete filter.bis;
+    return filter;
+  }
   if (von && bis && von > bis)
     return "Der Zeitraum ist ungültig: von liegt nach bis.";
   return Object.keys(filter).length > 0
@@ -164,11 +202,14 @@ export function themengespraech(p: {
     { role: "user", content: `Thema: ${thema}` },
   ];
   let gesehen: Suchfilter = {};
+  // Alles, was der DJ geschrieben hat.
+  let gesagt = thema;
   return {
     async vorschlagen(rueckmeldung, signal) {
       const davor = nachrichten.length;
       try {
         if (rueckmeldung) {
+          gesagt += ` ${rueckmeldung}`;
           // Der Code hat die Suche des Modells vielleicht ergänzt, das Modell kennt sonst nur seine eigene.
           const suche =
             Object.keys(gesehen).length > 0
@@ -191,7 +232,7 @@ export function themengespraech(p: {
           signal?.throwIfAborted();
           const antwort = await chat(nachrichten, WERKZEUGE, signal);
           nachrichten.push(antwort);
-          const geprueft = filterPruefen(antwort);
+          const geprueft = filterPruefen(antwort, gesagt);
           if (typeof geprueft === "string") {
             onVersuch(antwort.tool_calls?.[0]?.function.arguments, 0);
             nachrichten.push({
@@ -208,7 +249,7 @@ export function themengespraech(p: {
           const wiederholt = gesucht.has(suche);
           gesucht.add(suche);
           const treffer = songsSuchen(katalog, filter);
-          const songs = listeAus(treffer);
+          const songs = listeAus(treffer, filter);
           const genug = songs.length >= MINDESTENS;
           onVersuch(filter, songs.length);
           if (songs.length >= vorschlag.songs.length) {
@@ -273,6 +314,7 @@ export function suchText(filter: Suchfilter): string {
     ...(filter.titelwoerter_englisch ?? []),
   ];
   return [
+    oder(filter.interpreten, "Songs von "),
     oder(filter.genres?.map((g) => GENRE_NAMEN[g])),
     oder(filter.laender?.map((l) => land.of(l) ?? l)),
     oder(filter.sprachen?.map((s) => (sprache.of(s) ?? s).toLowerCase())),

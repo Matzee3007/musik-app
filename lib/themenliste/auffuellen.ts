@@ -1,6 +1,6 @@
 // Aus den Treffern einer Suche die Songs, die es bei Spotify gibt. Spotify selbst kennt dieser Code nicht, die Suche
 // kommt als Parameter herein (ADR 0017: Themenliste und Spotify bleiben getrennt).
-import type { KatalogSong } from "./katalog.ts";
+import type { KatalogSong, Suchfilter } from "./katalog.ts";
 import { grenzeJeInterpret, HOECHSTENS, listeAus } from "./liste.ts";
 
 // Schont das Kontingent bei Spotify, falls dort sehr viele Songs fehlen.
@@ -10,6 +10,8 @@ export const PAUSE_MS = 100;
 // Fehlt ein Song, rückt der nächste Treffer nach. null: abgebrochen.
 export async function auffuellen(p: {
   treffer: readonly KatalogSong[];
+  // Die Suche, aus der die Treffer stammen.
+  filter?: Suchfilter;
   suchen: (song: KatalogSong) => Promise<string | null>;
   onFortschritt?: (gefunden: number, ziel: number) => void;
   abgebrochen?: () => boolean;
@@ -18,13 +20,14 @@ export async function auffuellen(p: {
 }): Promise<{ trackIds: string[]; nichtGefunden: number } | null> {
   const {
     treffer,
+    filter = {},
     suchen,
     onFortschritt = () => {},
     abgebrochen = () => false,
     warten = (ms) => new Promise((fertig) => setTimeout(fertig, ms)),
   } = p;
-  const ziel = listeAus(treffer).length;
-  const grenze = grenzeJeInterpret();
+  const ziel = listeAus(treffer, filter).length;
+  const grenze = grenzeJeInterpret(filter);
   const trackIds = new Set<string>();
   let gesucht = 0;
   let nichtGefunden = 0;

@@ -16,3 +16,10 @@ test("höchstens 100 Songs, die ersten Treffer zuerst", () => {
   );
   expect(listeAus(viele)).toEqual(viele.slice(0, 100));
 });
+
+test("sucht der DJ einen Interpreten, gilt die Grenze von fünf Songs nicht", () => {
+  const viele = Array.from({ length: 120 }, (_, i) =>
+    song({ id: `${i}`, interpreten: ["Drake"] }),
+  );
+  expect(listeAus(viele, { interpreten: ["Drake"] })).toHaveLength(100);
+});
