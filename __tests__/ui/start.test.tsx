@@ -659,7 +659,7 @@ function mitThemenliste(rechte?: string, ablauf = Date.now() + 3_600_000) {
           ],
           next: null,
         });
-      case "GET /api/songkatalog":
+      case "GET /songkatalog.json":
         return antwort(
           Array.from({ length: 40 }, (_, i) =>
             song({

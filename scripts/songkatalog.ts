@@ -1,8 +1,8 @@
-// Lädt den Songkatalog einmalig aus Wikidata nach daten/songkatalog.json: npm run songkatalog
+// Lädt den Songkatalog aus Wikidata nach public/songkatalog.json: npm run songkatalog
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { katalogLaden } from "../lib/themenliste/wikidata.ts";
 
-const ORDNER = new URL("../daten/", import.meta.url);
+const ORDNER = new URL("../public/", import.meta.url);
 const ZIEL = new URL("songkatalog.json", ORDNER);
 const NEU = new URL("songkatalog.json.neu", ORDNER);
 
@@ -19,7 +19,7 @@ try {
   mkdirSync(ORDNER, { recursive: true });
   writeFileSync(NEU, JSON.stringify(katalog));
   renameSync(NEU, ZIEL);
-  console.log(`Fertig: ${katalog.length} Songs in daten/songkatalog.json`);
+  console.log(`Fertig: ${katalog.length} Songs in public/songkatalog.json`);
 } catch (fehler) {
   console.error(fehler instanceof Error ? fehler.message : fehler);
   process.exitCode = 1;

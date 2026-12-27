@@ -62,10 +62,10 @@ sich die Wahl. Der Eintrag in der Playlist-Auswahl steht immer da und führt zum
 **Schnittstellen:** Liefert `katalogLaden(abruf?): Promise<KatalogSong[]>` von `/songkatalog.json`, bei Status ≠ 200 der
 Fehler „Der Songkatalog ließ sich nicht laden. Versuch es nochmal.“
 
-- [ ] Test: `katalogLaden` fragt `/songkatalog.json`, bei 404 kommt die neue Meldung → rot
-- [ ] Umsetzen, Datei aus `daten/` nach `public/` kopieren, beide Skripte auf `public/songkatalog.json` → grün
-- [ ] `npm run themenliste -- 'Rock der 80er'` → ein Vorschlag mit mindestens 30 Songs
-- [ ] `bash checks.sh`, Commit „Serve song catalog as static file“
+- [x] Test: `katalogLaden` fragt `/songkatalog.json`, bei 404 kommt die neue Meldung → rot
+- [x] Umsetzen, Datei aus `daten/` nach `public/` kopieren, beide Skripte auf `public/songkatalog.json` → grün
+- [x] `npm run themenliste -- 'Rock der 80er'` → ein Vorschlag mit mindestens 30 Songs
+- [x] `bash checks.sh`, Commit „Serve song catalog as static file“
 
 ### Aufgabe 2: Passende Modelle finden und merken
 

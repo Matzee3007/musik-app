@@ -5,7 +5,7 @@ import { themengespraech, vorschlagText } from "../lib/themenliste/agent.ts";
 import type { KatalogSong } from "../lib/themenliste/katalog.ts";
 import { ollamaChat } from "../lib/themenliste/ollama.ts";
 
-const KATALOG = new URL("../daten/songkatalog.json", import.meta.url);
+const KATALOG = new URL("../public/songkatalog.json", import.meta.url);
 
 async function main() {
   const thema = process.argv.slice(2).join(" ").trim();

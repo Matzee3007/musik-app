@@ -55,7 +55,7 @@ function netz(p: {
     const pfad = `${init?.method ?? "GET"} ${url.pathname}`;
     const gestoert = await stoerung?.(pfad);
     if (gestoert) return gestoert;
-    if (url.pathname === "/api/songkatalog") return antwort(katalog(songs));
+    if (url.pathname === "/songkatalog.json") return antwort(katalog(songs));
     if (url.pathname === "/v1/search") {
       const nr = Number(
         /Geheimtitel (\d+)/.exec(url.searchParams.get("q")!)![1],

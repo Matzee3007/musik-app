@@ -21,7 +21,7 @@ test("auf dem Mac braucht es Songkatalog und Ollama, beide mit Zeitlimit gefragt
   const abruf = vi.fn<Abruf>(async () => antwort({}));
   expect(await themenlisteVerfuegbar("127.0.0.1", abruf)).toBe(true);
   expect(abruf.mock.calls.map(([url]) => url).sort()).toEqual([
-    "/api/songkatalog",
+    "/songkatalog.json",
     OLLAMA,
   ]);
   for (const [url, init] of abruf.mock.calls) {
@@ -30,7 +30,7 @@ test("auf dem Mac braucht es Songkatalog und Ollama, beide mit Zeitlimit gefragt
   }
 });
 
-test.each(["/api/songkatalog", OLLAMA])(
+test.each(["/songkatalog.json", OLLAMA])(
   "fehlt %s, gibt es keine Themenlisten",
   async (fehlt) => {
     const mit404 = async (url: string) =>
@@ -44,11 +44,13 @@ test.each(["/api/songkatalog", OLLAMA])(
   },
 );
 
-test("katalogLaden liefert die Songs, ohne Katalog den Befehl dafür", async () => {
+test("katalogLaden liefert die Songs aus der Datei der Seite, sonst eine Meldung", async () => {
   const songs = [song({ id: "Q1" })];
-  expect(await katalogLaden(async () => antwort(songs))).toEqual(songs);
+  const abruf = vi.fn<Abruf>(async () => antwort(songs));
+  expect(await katalogLaden(abruf)).toEqual(songs);
+  expect(abruf).toHaveBeenCalledWith("/songkatalog.json");
   await expect(katalogLaden(async () => antwort({}, 404))).rejects.toThrow(
-    "Der Songkatalog fehlt. Lade ihn mit: npm run songkatalog",
+    "Der Songkatalog ließ sich nicht laden. Versuch es nochmal.",
   );
 });
 
@@ -60,5 +62,5 @@ test("der Songkatalog darf beim ersten Aufruf länger brauchen, der Dev-Server b
     return antwort({});
   });
   zeitlimit.mockRestore();
-  expect(limits).toEqual({ "/api/songkatalog": 30_000, [OLLAMA]: 2_000 });
+  expect(limits).toEqual({ "/songkatalog.json": 30_000, [OLLAMA]: 2_000 });
 });

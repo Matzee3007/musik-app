@@ -2,10 +2,9 @@
 import type { Abruf } from "@/lib/spotify/abruf";
 import type { KatalogSong } from "./katalog.ts";
 
-const KATALOG = "/api/songkatalog";
+const KATALOG = "/songkatalog.json";
 const OLLAMA = "http://127.0.0.1:11434/api/tags";
 const OLLAMA_TIMEOUT_MS = 2_000;
-// Beim ersten Aufruf baut der Dev-Server die Route erst.
 const KATALOG_TIMEOUT_MS = 30_000;
 
 export async function themenlisteVerfuegbar(
@@ -32,7 +31,9 @@ export async function katalogLaden(
 ): Promise<KatalogSong[]> {
   const antwort = await abruf(KATALOG);
   if (!antwort.ok) {
-    throw new Error("Der Songkatalog fehlt. Lade ihn mit: npm run songkatalog");
+    throw new Error(
+      "Der Songkatalog ließ sich nicht laden. Versuch es nochmal.",
+    );
   }
   return (await antwort.json()) as KatalogSong[];
 }
