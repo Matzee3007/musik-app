@@ -4,7 +4,7 @@ import {
   type Umgebung,
 } from "@/lib/spotify/abruf";
 
-type Treffer = {
+export type Treffer = {
   id: string;
   name: string;
   artists: { name: string }[];
@@ -26,12 +26,13 @@ function vergleichsform(text: string): string {
 }
 
 // Dazu ohne Klammerzusatz: "Creep (Live)" und "Creep" sollen gleich sein.
-const kurzform = (text: string) =>
+export const kurzform = (text: string) =>
   vergleichsform(text.replace(/\s*[([].*?[)\]]/g, ""));
 
 // Solche Fassungen haben oft ein anderes Erscheinungsjahr oder keinen Gesang.
 const ANDERE_FASSUNG = /\b(live|remix|karaoke|instrumental|acoustic)\b/gi;
-const zusaetze = (titel: string) => titel.match(ANDERE_FASSUNG)?.length ?? 0;
+export const zusaetze = (titel: string) =>
+  titel.match(ANDERE_FASSUNG)?.length ?? 0;
 
 // Findet zu einem Song aus dem Songkatalog die Track-ID bei Spotify, null ohne passenden Treffer. Eine zweite, freiere
 // Suche lohnt nicht: Sie brachte bei 192 Songs einen Treffer mehr (Plan 2026-12-26-themenliste-in-der-app).

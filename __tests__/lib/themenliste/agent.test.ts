@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { song } from "../../hilfen/katalog-song";
 import {
+  nurKuenstler,
   suchText,
   themengespraech,
   vorschlagText,
@@ -510,3 +511,14 @@ test.each([
     expect(filter).toEqual({ interpreten: [name], ...erwartet });
   },
 );
+
+test.each([
+  [{ interpreten: ["Drake"] }, true],
+  [{ interpreten: ["Drake"], von: 2019, laender: undefined }, true],
+  [{ interpreten: ["Drake"], genres: ["hiphop" as const] }, false],
+  [{ interpreten: ["Drake"], titelwoerter_deutsch: ["Liebe"] }, false],
+  [{ von: 2019 }, false],
+  [{}, false],
+])("nurKuenstler: %o ergibt %s", (filter, erwartet) => {
+  expect(nurKuenstler(filter)).toBe(erwartet);
+});

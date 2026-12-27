@@ -290,6 +290,16 @@ export function themengespraech(p: {
   };
 }
 
+// Verlangt die Suche nur Künstler und höchstens einen Zeitraum? Dann kann auch die Spotify-Suche sie beantworten.
+export function nurKuenstler(filter: Suchfilter): boolean {
+  const { genres, laender, sprachen } = filter;
+  return (
+    !!filter.interpreten?.length &&
+    !hat(filter, TITELWOERTER) &&
+    [genres, laender, sprachen].every((werte) => !werte?.length)
+  );
+}
+
 const GENRE_NAMEN: Record<Genre, string> = {
   rock: "Rock",
   pop: "Pop",

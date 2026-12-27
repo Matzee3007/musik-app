@@ -58,12 +58,12 @@ viele verschiedene Songs die Suche liefert. Trägt, wenn mindestens drei von vie
 **Liefert:** `kuenstlerSongs(p: { namen: string[]; von?: number; bis?: number }, tokenHolen: () => Promise<string>,
 umgebung?: Umgebung, abgebrochen?: () => boolean): Promise<string[] | null>`, Track-IDs, `null` nach Abbruch
 
-- [ ] Tests: Anfrage `artist:"Travis Scott" year:2019-2026` mit `limit=10`, nächste Seite mit `offset=10`; nur `von` ergibt
+- [x] Tests: Anfrage `artist:"Travis Scott" year:2019-2026` mit `limit=10`, nächste Seite mit `offset=10`; nur `von` ergibt
   das laufende Jahr als Ende, nur `bis` beginnt bei 1900; fremde Künstler und gesperrte Songs fehlen; vier Fassungen eines
   Songs ergeben eine ID, die ohne Zusatz; „Grönemeyer“ findet Herbert Grönemeyer, „Drake“ nicht Nick Drake; zwei Künstler
   wechseln sich ab; Schluss bei 100 Songs, leerer Seite oder 20 Anfragen; Abbruch ergibt `null` → rot
-- [ ] Umsetzen → grün
-- [ ] `bash checks.sh`, Commit „Find songs of an artist on Spotify“
+- [x] Umsetzen → grün
+- [x] `bash checks.sh`, Commit „Find songs of an artist on Spotify“
 
 ### Aufgabe 2: In der App nutzen
 
@@ -71,17 +71,17 @@ umgebung?: Umgebung, abgebrochen?: () => boolean): Promise<string[] | null>`, Tr
 
 **Nutzt:** `kuenstlerSongs` aus Aufgabe 1. **Liefert:** `nurKuenstler(filter: Suchfilter): boolean` in `agent.ts`
 
-- [ ] Tests für `nurKuenstler`: Künstler allein und mit Zeitraum `true`, mit Genre, Land, Sprache oder Titelwort `false` → rot
-- [ ] Tests für die Ansicht mit nachgebautem Modell und Spotify: 5 Songs im Katalog, 40 bei Spotify → Vorschlag „Songs von
+- [x] Tests für `nurKuenstler`: Künstler allein und mit Zeitraum `true`, mit Genre, Land, Sprache oder Titelwort `false` → rot
+- [x] Tests für die Ansicht mit nachgebautem Modell und Spotify: 5 Songs im Katalog, 40 bei Spotify → Vorschlag „Songs von
   Grönemeyer“ mit „40 Songs“, „Passt“ legt die Playlist mit genau diesen IDs an, ohne weitere Suchanfrage; 12 bei Spotify →
   „Nur 12 Songs bei Spotify, mindestens 30 sind nötig“; Abbrechen während der Suche; 429; Rückmeldung „nur ab 2000“ sucht
   neu; kein Titel in der Oberfläche und in den Anfragen an das Modell → rot
-- [ ] Umsetzen. Während der Suche steht „Im Katalog zu wenige, Spotify wird gefragt“ in der Fußleiste → grün
-- [ ] `bash checks.sh`, Commit „Search Spotify when the catalog has too few songs“
+- [x] Umsetzen. Während der Suche steht „Spotify wird gefragt“ in der Fußleiste → grün
+- [x] `bash checks.sh`, Commit „Search Spotify when the catalog has too few songs“
 
 ### Aufgabe 3: Doku und Abnahme
 
-- [ ] ADR 0017 (Entscheidung steht, „noch nicht gebaut“ ersetzen), `docs/tools/Spotify Web API.md`, Beispiele in der Eingabe
+- [x] ADR 0017 (Entscheidung steht, „noch nicht gebaut“ ersetzen), `docs/tools/Spotify Web API.md`, Beispiele in der Eingabe
   um „Best of Queen“ ergänzen, Hinweissatz „Es klappt mit Künstler, Genre, …“
 - [ ] `plan-pruefer`, `/code-review low`, CI grün, mergen
 - [ ] **Abnahme durch den Entwickler** auf der Live-Seite: „Travis Scott Lieder ab 2019“ und „Grönemeyer Hits“

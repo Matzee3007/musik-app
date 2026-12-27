@@ -97,6 +97,8 @@ und `geduldigAbrufen` in `abruf.ts`.
   Feld `rechte`, fehlt es, bittet die App bei „Themenliste erstellen“ um eine neue Anmeldung.
 - **Song finden:** `GET /search` mit `track:"…" artist:"…"`, höchstens 10 Treffer. Gemessen am 2026-12-26: 184 von 192
   Songs gefunden.
+- **Künstler suchen:** `GET /search` mit `artist:"…" year:2019-2026`, zehn Songs je Seite, höchstens 20 Seiten je
+  Künstler (`lib/spotify/kuenstler-suche.ts`). Springt ein, wenn der Songkatalog unter 30 Songs des Künstlers hat.
 - **Playlist erstellen:** `POST /me/playlists`. **Füllen:** `PUT /playlists/{id}/items` mit höchstens 100 `uris`, ersetzt
   den Inhalt. Eine Wiederholung verdoppelt deshalb nichts.
 - **Öffentlich trotz `public: false`:** Spotify legte die Testplaylist öffentlich an (bekanntes Problem, ADR 0017).
