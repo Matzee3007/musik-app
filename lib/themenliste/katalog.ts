@@ -37,6 +37,7 @@ export type KatalogSong = {
 };
 
 export type Suchfilter = {
+  interpreten?: string[];
   genres?: Genre[];
   laender?: string[];
   sprachen?: string[];
@@ -52,14 +53,23 @@ function trifft<T>(gesucht: readonly T[] | undefined, werte: readonly T[]) {
 }
 
 // "Déjà Vu!" wird zu " deja vu ". Mit den Leerzeichen am Rand trifft " rain " nur ganze Wörter.
-function vergleichstext(text: string): string {
+export function vergleichstext(text: string): string {
   const woerter = text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    // "P!nk" und "Pink", "A$AP" und "ASAP".
+    .replace(/(?<=\p{L})!(?=\p{L})/gu, "i")
+    .replace(/(?<=\p{L})\$|\$(?=\p{L})/gu, "s")
     .match(/[\p{L}\p{N}]+/gu);
   return woerter ? ` ${woerter.join(" ")} ` : "";
 }
+
+// "AC/DC" und "ACDC", "The Beatles" und "Beatles", "Simon & Garfunkel" und "Simon and Garfunkel" sollen gleich sein.
+const namensform = (name: string) =>
+  vergleichstext(name.replace(/&/g, " and "))
+    .replace(/^ (the|die) (?=.)/, " ")
+    .replace(/ /g, "");
 
 export function songsSuchen(
   katalog: readonly KatalogSong[],
@@ -72,6 +82,19 @@ export function songsSuchen(
   ]
     .map(vergleichstext)
     .filter((w) => w !== "");
+  const alle = new Set(katalog.flatMap((s) => s.interpreten));
+  const namen = new Set(
+    (filter.interpreten ?? []).flatMap((name) => {
+      const form = namensform(name);
+      const gleich = [...alle].filter((i) => namensform(i) === form);
+      // „Grönemeyer“ meint Herbert Grönemeyer, „Drake“ aber nicht Nick Drake, denn Drake gibt es selbst.
+      return gleich.length > 0
+        ? gleich
+        : [...alle].filter((i) =>
+            vergleichstext(i).endsWith(vergleichstext(name) || "-"),
+          );
+    }),
+  );
   // Viele Popsongs tragen auch Hip-Hop oder Rock als Genre. Wer ein Genre sucht, bekommt zuerst Songs, deren Interpret
   // dafür steht, und darin die ohne weitere Genres.
   const { genres } = filter;
@@ -86,6 +109,8 @@ export function songsSuchen(
       (s) =>
         s.jahr >= von &&
         s.jahr <= bis &&
+        (!filter.interpreten?.length ||
+          s.interpreten.some((i) => namen.has(i))) &&
         trifft(filter.genres, s.genres) &&
         trifft(filter.laender, s.laender) &&
         trifft(filter.sprachen, s.sprachen) &&

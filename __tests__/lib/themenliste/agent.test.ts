@@ -421,3 +421,92 @@ test("nach dem Abbrechen fragt der Agent das Modell nicht weiter", async () => {
   ).rejects.toMatchObject({ name: "AbortError" });
   expect(fragen).toBe(1);
 });
+
+// Fund bei der Abnahme: „Drake Klassiker“ ergab Hip-Hop von 1950 bis 2000.
+test("nennt das Thema einen Interpreten, kommen nur seine Songs", async () => {
+  const drake = songs(40, { jahr: 2016, interpreten: ["Drake"] });
+  const { chat } = modell(ruf({ interpreten: ["Drake"] }));
+  const vorschlag = await themengespraech({
+    thema: "Drake Klassiker",
+    katalog: [...songs(60, { jahr: 1995 }), ...drake],
+    chat,
+  }).vorschlagen();
+  expect(vorschlag.art).toBe("liste");
+  expect(vorschlag.songs).toEqual(drake);
+  expect(suchText(vorschlag.filter)).toBe("Songs von Drake");
+});
+
+test("Interpreten, die der DJ nicht nennt, lehnt der Code ab, sie verrieten Lösungen", async () => {
+  const { chat, anfragen } = modell(
+    ruf({ interpreten: ["Backstreet Boys"] }),
+    ruf({ von: 1990, bis: 1999 }),
+  );
+  const vorschlag = await themengespraech({
+    thema: "Boybands der 90er",
+    katalog: songs(40, { jahr: 1995 }),
+    chat,
+  }).vorschlagen();
+  expect(vorschlag.filter).toEqual({ von: 1990, bis: 1999 });
+  expect(anfragen[1]).toContain("nennt der DJ nicht");
+});
+
+test("einen Interpreten darf der DJ auch verkürzt oder erst in der Rückmeldung nennen", async () => {
+  const katalog = [
+    ...songs(40, { jahr: 1985, interpreten: ["Herbert Grönemeyer"] }),
+    ...songs(40, { jahr: 1986 }),
+  ];
+  const { chat } = modell(
+    ruf({ von: 1980 }),
+    ruf({ interpreten: ["Herbert Grönemeyer"] }),
+  );
+  const gespraech = themengespraech({ thema: "80er", katalog, chat });
+  await gespraech.vorschlagen();
+  const vorschlag = await gespraech.vorschlagen("nur Grönemeyer");
+  expect(vorschlag.filter).toEqual({ interpreten: ["Herbert Grönemeyer"] });
+  expect(vorschlag.songs).toHaveLength(40);
+});
+
+test("bei einem Interpreten gilt ein Zeitraum nur, wenn der DJ einen nennt", async () => {
+  const katalog = songs(40, { jahr: 2016, interpreten: ["Drake"] });
+  const filterZu = async (thema: string, von: number, bis: number) => {
+    // Die echte KI schickt auch einen einzelnen Namen ohne Liste.
+    const { chat } = modell(ruf({ interpreten: "Drake", von, bis }));
+    return (await themengespraech({ thema, katalog, chat }).vorschlagen())
+      .filter;
+  };
+  expect(await filterZu("Drake Klassiker", 1950, 2000)).toEqual({
+    interpreten: ["Drake"],
+  });
+  expect(await filterZu("Drake der 2010er", 2010, 2019)).toEqual({
+    interpreten: ["Drake"],
+    von: 2010,
+    bis: 2019,
+  });
+});
+
+// Funde aus dem Review von PR 150.
+test.each([
+  ["Drakes Klassiker", "Drake", { von: 1950, bis: 2000 }, {}],
+  ["AC/DC Klassiker", "ACDC", {}, {}],
+  ["acdc", "AC/DC", {}, {}],
+  ["Pink Klassiker", "P!nk", {}, {}],
+  ["50 Cent Klassiker", "50 Cent", { von: 1950, bis: 2000 }, {}],
+  [
+    "Eminem der Nullerjahre",
+    "Eminem",
+    { von: 2000, bis: 2009 },
+    { von: 2000, bis: 2009 },
+  ],
+  ["Queen bis 2000", "Queen", { bis: 2000 }, { bis: 2000 }],
+])(
+  "%s: %s gilt als genannt, der Zeitraum stimmt",
+  async (thema, name, zeit, erwartet) => {
+    const { chat } = modell(ruf({ interpreten: [name], ...zeit }));
+    const { filter } = await themengespraech({
+      thema,
+      katalog: songs(40, { jahr: 2000, interpreten: [name] }),
+      chat,
+    }).vorschlagen();
+    expect(filter).toEqual({ interpreten: [name], ...erwartet });
+  },
+);

@@ -89,3 +89,33 @@ test("katalogLaden liefert die Songs aus der Datei der Seite, sonst eine Meldung
     "Der Songkatalog ließ sich nicht laden. Versuch es nochmal.",
   );
 });
+
+test("Interpreten treffen nur mit ganzem Namen, auch als Gast und in anderer Schreibweise", () => {
+  const eigen = song({ id: "1", interpreten: ["Drake"] });
+  const gast = song({ id: "2", interpreten: ["Rihanna", "Drake"] });
+  const fremd = song({ id: "3", interpreten: ["Drake Bell"] });
+  const acdc = song({ id: "4", interpreten: ["AC/DC"] });
+  const beatles = song({ id: "5", interpreten: ["The Beatles"] });
+  const simon = song({ id: "6", interpreten: ["Simon & Garfunkel"] });
+  const katalog = [eigen, gast, fremd, acdc, beatles, simon];
+  expect(songsSuchen(katalog, { interpreten: ["drake"] })).toEqual([
+    eigen,
+    gast,
+  ]);
+  expect(
+    songsSuchen(katalog, {
+      interpreten: ["ACDC", "Beatles", "Simon and Garfunkel"],
+    }),
+  ).toEqual([acdc, beatles, simon]);
+});
+
+test("gibt es keinen Interpreten mit genau dem Namen, zählt der Nachname", () => {
+  const herbert = song({ id: "1", interpreten: ["Herbert Grönemeyer"] });
+  const nick = song({ id: "2", interpreten: ["Nick Drake"] });
+  const drake = song({ id: "3", interpreten: ["Drake"] });
+  const katalog = [herbert, nick, drake];
+  expect(songsSuchen(katalog, { interpreten: ["Grönemeyer"] })).toEqual([
+    herbert,
+  ]);
+  expect(songsSuchen(katalog, { interpreten: ["Drake"] })).toEqual([drake]);
+});

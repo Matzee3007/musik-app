@@ -182,6 +182,7 @@ export default function ThemenlisteAnsicht({
     try {
       const ergebnis = await auffuellen({
         treffer: songsSuchen(katalog.current!, vorschlag.filter),
+        filter: vorschlag.filter,
         suchen: async (song) => {
           const bekannt = beiSpotify.current.get(song.id);
           if (bekannt !== undefined) return bekannt;

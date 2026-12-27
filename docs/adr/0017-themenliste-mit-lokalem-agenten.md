@@ -38,6 +38,14 @@ KI-Agent funktioniert. Die Spotify Developer Policy verbietet, Spotify-Inhalte i
   Genres, stehen Songs vorn, deren Interpret für das Genre steht (mindestens die Hälfte seiner Genres in Wikidata), und
   darin die ohne weitere Genres. Sonst kämen viele Popsongs in eine Hip-Hop-Liste. Der Preis: Einzelne bekannte Songs
   wie „U Can't Touch This“ rutschen nach hinten.
+- **Nennt der DJ einen Künstler, kommen nur dessen Songs** (Entscheidung des Entwicklers vom 2026-12-27). Bei der
+  Abnahme ergab „Drake Klassiker“ Hip-Hop von 1950 bis 2000, weil es keinen Filter für Interpreten gab. Gastauftritte
+  zählen mit, es bleiben bis zu 100 Songs, und die Grenze von fünf Songs je Interpret gilt dann nicht. Der Code nimmt
+  nur Interpreten an, die der DJ selbst nennt, sonst verriete die angezeigte Suche Lösungen (ADR 0007). Einen Zeitraum
+  gibt es dabei nur, wenn der DJ einen nennt.
+- **Hat der Songkatalog zu einem Künstler unter 30 Songs, sollen weitere aus der Spotify-Suche kommen** (Entscheidung
+  des Entwicklers vom 2026-12-27, noch nicht gebaut). Bis dahin meldet die App „zu wenige“. Nur 243 Interpreten haben
+  im Katalog mindestens 30 Songs.
 - **Fehlt ein Song bei Spotify, rückt der nächste Treffer nach** (Entscheidung des Entwicklers vom 2026-12-26). Bleiben
   danach unter 30 Songs, entsteht keine Playlist, und der DJ ändert das Thema. In einer Stichprobe fand Spotify 184 von
   192 Songs aus fünf Themen.
