@@ -130,7 +130,7 @@ Im Mock fehlen Ansichten und Bedienelemente, die es in der App gibt. Kein Code i
 
 **Dateien:** Neu `docs/plaene/2026-12-26-redesign-spielshow/mock-ergaenzung.html`
 
-- [ ] **Schritt 1: Mock mit dem Agent `mock-bauer`**, gleicher Stil, 1512×830, 2560×1300 und 390×800:
+- [x] **Schritt 1: Mock mit dem Agent `mock-bauer`**, gleicher Stil, 1512×830, 2560×1300 und 390×800:
   - Handy: Beitritt mit Namen, Warten auf das Spiel, Raten, „Notizen aus“, Bingo, Tisch nicht verbunden
   - Buzzer am Tisch und am Handy: offen, jemand antwortet, Gruppe entscheidet (Richtig, Falsch), 30 Sekunden vorbei,
     Mikrofon fehlt
@@ -138,8 +138,13 @@ Im Mock fehlen Ansichten und Bedienelemente, die es in der App gibt. Kein Code i
   - Auflösung am Tisch: „Jahr unsicher“, „Jahr korrigieren“, „Alle Songs gespielt“ mit „Von vorn“
   - Menü im Spiel: Gespielte Songs, QR-Code zeigen, Länge des Ausschnitts, Andere Playlist, Raum schließen
   - Online: „Ton teilen“ beim DJ, „Ton an“ beim Spieler
-- [ ] **Schritt 2: Freigabe des Entwicklers abwarten**, Änderungswünsche hier notieren
-- [ ] **Schritt 3: Committen** · „Add mock for remaining screens“
+- [x] **Schritt 2: Freigabe des Entwicklers abwarten**, Änderungswünsche hier notieren
+- [x] **Schritt 3: Committen** · „Add mock for remaining screens“
+
+> Freigegeben am 2026-12-27 (`mock-ergaenzung.html`). Entscheidungen des Entwicklers: Im Buzzer-Modus hat das Handy kein
+> Notizfeld. Fehlt das Mikrofon, sagt auch das Handy, dass die Gruppe entscheidet. Zeitangaben überall kurz („0:14 von
+> 0:30“). Fehlermeldungen sind ein heller Streifen mit Warndreieck, weil Rot eine Kategorie ist. Der Glanz der Tafel
+> braucht `pointer-events: none`, sonst ist „Jahr korrigieren“ nicht anklickbar.
 
 ### Aufgabe 4: Grundlage und Rad
 
