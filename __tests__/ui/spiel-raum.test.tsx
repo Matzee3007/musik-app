@@ -271,6 +271,33 @@ test("DJ notiert online und sieht die Liste", () => {
   expect(screen.getByLabelText<HTMLInputElement>("Notiz").readOnly).toBe(true);
 });
 
+// Die Online-Spieler sehen den DJ im Spielstand und bei Bingo seine volle Reihe (Plan 2026-12-27, Aufgabe 8).
+test("online meldet der DJ seinen Stand wie ein Spieler, lokal nicht", () => {
+  const { raum } = spielen(undefined, undefined, "Matthias");
+  const staende = () =>
+    raum.gesendet.flatMap((n) => (n.art === "spieler" ? [n] : []));
+  expect(staende().at(-1)).toMatchObject({
+    name: "Matthias",
+    stand: { abgehakt: 0, bingo: false },
+  });
+  drehen("Rad drehen");
+  fireEvent.change(screen.getByLabelText("Notiz"), {
+    target: { value: "Queen" },
+  });
+  expect(staende().at(-1)!.stand.notiert).toBe(1);
+  klick("Lösung anzeigen");
+  fireEvent.click(screen.getAllByRole("button", { name: "Feld Titel" })[0]);
+  expect(staende().at(-1)!.stand.abgehakt).toBe(1);
+  expect(staende().at(-1)!.stand.karte).toHaveLength(25);
+  raum.gesendet.length = 0;
+  act(() => raum.nachrichtSchicken({ art: "anfrage" }));
+  expect(staende()).toHaveLength(1);
+  cleanup();
+  expect(spielen().raum.gesendet.filter((n) => n.art === "spieler")).toEqual(
+    [],
+  );
+});
+
 test("DJ hat lokal keine Notizfläche", () => {
   spielen();
   drehen("Rad drehen");

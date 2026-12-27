@@ -144,3 +144,27 @@ export default function Spielstand({
     </aside>
   );
 }
+
+// Die drei Nächsten hinter dem Bingo.
+export function Dahinter({
+  spieler,
+  gewinner,
+  ich,
+}: {
+  spieler: readonly SpielerZeile[];
+  gewinner: readonly string[];
+  ich?: string;
+}) {
+  const teile = nachFeldern(spieler)
+    .filter((s) => s.stand && !gewinner.includes(s.name))
+    .slice(0, 3)
+    .map((s) => `${s.name === ich ? "du" : s.name} mit ${s.stand!.abgehakt}`);
+  if (teile.length === 0) return null;
+  return (
+    <p className="gleich">
+      Dahinter:{" "}
+      {new Intl.ListFormat("de", { type: "conjunction" }).format(teile)}{" "}
+      {teile.length === 1 && teile[0].endsWith(" 1") ? "Feld" : "Feldern"}
+    </p>
+  );
+}

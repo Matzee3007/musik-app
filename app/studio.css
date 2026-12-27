@@ -1246,7 +1246,7 @@ button {
 }
 :where(.studio) input[type="range"] {
   accent-color: var(--hell);
-  width: 9.375rem;
+  width: 8rem;
   height: 1.75rem;
   cursor: pointer;
 }
@@ -1656,8 +1656,25 @@ button {
 .an .links > p:only-child {
   max-width: 46rem;
 }
+/* Online stehen hier bis zu vier Knöpfe nebeneinander. */
+.on .links .neben {
+  padding: 0 1.125rem;
+}
 .on .links .lied {
-  width: 19rem;
+  flex: 0 1 19rem;
+  min-width: 11rem;
+}
+/* Pause im Buzzer-Modus: vier Knöpfe neben der Zeit, auf kleinen Laptops eng. */
+@media (max-width: 1400px) {
+  .on .links:has(.neben ~ .neben ~ .neben ~ .neben) {
+    gap: 0.75rem;
+  }
+  .on .links:has(.neben ~ .neben ~ .neben ~ .neben) .neben {
+    padding: 0 0.875rem;
+  }
+  .on .links:has(.neben ~ .neben ~ .neben ~ .neben) .lied {
+    font-size: 1rem;
+  }
 }
 .links .meldung {
   max-width: 40rem;
@@ -2495,4 +2512,157 @@ img.cover {
   .spiel :is(.raten, .loesung) {
     animation: none;
   }
+}
+
+/* ---------- Handy (Zusatz-Mock) ---------- */
+/* Schmale Felder: Lieber an der Trennstelle umbrechen, als an den Rand stoßen. */
+:is(.handy, .eigene) .zelle {
+  padding: 0 0.25rem;
+}
+.handy .haupt {
+  width: 100%;
+  flex: none;
+}
+.handy > .meldung {
+  flex: none;
+  font-size: 1.0625rem;
+  margin-top: 0.875rem;
+}
+.hfeld.aus {
+  color: var(--hell);
+  background:
+    radial-gradient(
+      90% 120% at 26% 0%,
+      color-mix(in srgb, var(--glut) 62%, transparent),
+      transparent
+    ),
+    #0b0d0e;
+}
+.hfeld.sieg {
+  color: var(--auf-eigen);
+  --k: var(--eigen);
+}
+.hfeld.sieg h1 {
+  font-size: 4.5rem;
+  line-height: 1.12;
+}
+.hfeld.klein-h h1 {
+  font-size: 2.75rem;
+  text-wrap: balance;
+}
+.hfeld.klein-h p {
+  margin-top: 0.5rem;
+}
+.beitritt {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  margin-top: 1.375rem;
+}
+.beitritt .link {
+  align-self: flex-start;
+}
+.beitritt .feld input {
+  height: 3.5rem;
+  font-size: 1.375rem;
+}
+.beitritt .haupt {
+  height: 4.25rem;
+  font-size: 1.5rem;
+}
+.beitritt p {
+  line-height: 1.45;
+  color: #dbe4e8;
+}
+.beitritt .meldung {
+  margin: 0;
+  color: var(--tinte);
+}
+.nzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.75rem;
+  flex: none;
+}
+.nzeile label {
+  margin: 0;
+}
+.nzeile .link {
+  padding: 0.5rem 0;
+  margin-left: auto;
+}
+.handy .karte:has(+ .notiz) {
+  margin-bottom: 0.25rem;
+}
+.karte .zelle.treffer {
+  --k: var(--eigen) !important;
+  color: var(--auf-eigen);
+  font-size: 1rem;
+}
+.ohne-n .zelle {
+  font-size: 1.0625rem;
+}
+.leerkarte .zelle {
+  opacity: 0.45;
+}
+.zeit {
+  flex: none;
+  margin-bottom: 0.875rem;
+}
+.zeit .lied {
+  width: 100%;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.zeit .balken {
+  margin-top: 0.4375rem;
+}
+.handy .buzzer {
+  height: 7rem;
+  margin-bottom: 0.375rem;
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  white-space: normal;
+}
+.buzzer .d {
+  font-size: 2.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.buzzer .lang {
+  font-size: 2.25rem;
+}
+.buzzer small {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.karte:has(~ .buzzer) .zelle {
+  gap: 0.125rem;
+}
+.karte:has(~ .buzzer) .zelle svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.1875rem;
+}
+.handyton {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.neben small {
+  margin-left: 0.375rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--neben);
+}
+.aktion .haupt small {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-left: 0.875rem;
 }

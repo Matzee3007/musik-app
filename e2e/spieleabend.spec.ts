@@ -25,7 +25,9 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
   }
 
   await test.step("Spiel starten", async () => {
-    await expect(anna.seite.getByText("Warte auf das Spiel …")).toBeVisible();
+    await expect(
+      anna.seite.getByRole("heading", { name: "Warte auf das Spiel" }),
+    ).toBeVisible();
     await tisch.demoStarten();
     for (const s of spieler) {
       await expect(s.felder()).toHaveCount(25);
@@ -35,7 +37,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Runde 1: Notizen, abhaken, zurücknehmen", async () => {
     const kategorie = await tisch.drehen();
-    await anna.seite.getByLabel("Notizen").fill("Queen?");
+    await anna.seite.getByLabel("Notiz").fill("Queen?");
     await anna.abhaken(kategorie);
     await tisch.zeigt("Anna", 1);
     anna.seite.once("dialog", (dialog) => dialog.accept());
@@ -47,7 +49,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
 
   await test.step("Runde 2: Notizfläche leer, Anna lädt neu", async () => {
     const kategorie = await tisch.drehen();
-    await expect(anna.seite.getByLabel("Notizen")).toHaveValue("");
+    await expect(anna.seite.getByLabel("Notiz")).toHaveValue("");
     await anna.seite.reload();
     await expect(anna.abgehakteFelder()).toHaveCount(zahlen.get(anna)!);
     await alleHakenAb(kategorie);
@@ -98,7 +100,7 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     for (const s of spieler.filter((s) => !gewinner.includes(s))) {
       await expect(
         s.seite.getByRole("heading", { name: /^Bingo! / }),
-      ).toContainText(gewinner[0].name);
+      ).toHaveAccessibleName(new RegExp(gewinner[0].name));
     }
     await expect(
       tisch.seite.getByRole("button", { name: "Nächste Runde" }),
@@ -125,7 +127,9 @@ test("Spieleabend: drei Spieler spielen bis zum Bingo", async ({ browser }) => {
     ).toHaveCount(0);
     await raumSchliessen(tisch.seite);
     for (const s of spieler) {
-      await expect(s.seite.getByText("Raum geschlossen")).toBeVisible();
+      await expect(
+        s.seite.getByRole("heading", { name: "Raum geschlossen" }),
+      ).toBeVisible();
     }
   });
 

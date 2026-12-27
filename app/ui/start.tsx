@@ -11,7 +11,7 @@ import RaumSeite from "@/app/ui/raum-seite";
 import SpielAnsicht from "@/app/ui/spiel-ansicht";
 import Startseite from "@/app/ui/startseite";
 import ThemenlisteAnsicht from "@/app/ui/themenliste-ansicht";
-import TonTeilen from "@/app/ui/ton-teilen";
+import TonTeilen, { type TonTeilenStand } from "@/app/ui/ton-teilen";
 import { useTischRaum, type TischRaumStand } from "@/app/ui/use-tisch-raum";
 import Vorbereiten from "@/app/ui/vorbereiten";
 import { neuerRaumCode } from "@/lib/raum/code";
@@ -292,24 +292,23 @@ export default function Start({
       stand={stand}
       dj={raumOffen.dj}
     >
-      {(raum) => (
-        <>
-          {aufStartseite
+      {(raum) => {
+        const ansicht = (ton?: TonTeilenStand) =>
+          aufStartseite
             ? startseite(
                 raumOffen,
                 raum.spieler.filter((s) => s.verbunden).length +
                   (raumOffen.dj !== undefined ? 1 : 0),
               )
-            : (spielAnsicht(raum) ?? raumSeite(raum))}
-          {/* Online hört jeder den Song im eigenen Browser (ADR 0008). Zwischen zwei Spielen läuft das Teilen weiter,
-              zu sehen ist es nur im Spiel. */}
-          {raumOffen.dj !== undefined && (
-            <div hidden={!spiel} className="px-5 pb-6 md:px-7">
-              <TonTeilen kanal={kanal} />
-            </div>
-          )}
-        </>
-      )}
+            : (spielAnsicht(raum, ton) ?? raumSeite(raum));
+        // Online hört jeder den Song im eigenen Browser (ADR 0008). Zwischen zwei Spielen läuft das Teilen weiter, zu
+        // sehen ist es nur im Spiel.
+        return raumOffen.dj !== undefined ? (
+          <TonTeilen kanal={kanal}>{ansicht}</TonTeilen>
+        ) : (
+          ansicht()
+        );
+      }}
     </ImRaum>
   );
 
@@ -514,10 +513,11 @@ export default function Start({
   }
 
   // null: Es läuft kein Spiel.
-  function spielAnsicht(raum?: TischRaumStand) {
+  function spielAnsicht(raum?: TischRaumStand, ton?: TonTeilenStand) {
     if (!spiel) return null;
     return (
       <SpielAnsicht
+        ton={ton}
         songs={spiel.songs}
         abspieler={spiel.abspieler}
         onJahrKorrigiert={spiel.demo ? undefined : korrekturSpeichern}

@@ -28,7 +28,7 @@ test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und ha
   // Buzzern, warten, bis beim DJ wirklich Ton ankommt, Antwort beenden.
   async function antworten(spieler: Spieler) {
     await spieler.seite
-      .getByRole("button", { name: /^BUZZERN/ })
+      .getByRole("button", { name: /^Buzzern/ })
       .click({ timeout: 15_000 });
     await expect(
       dj.seite.getByRole("heading", { name: spieler.name, exact: true }),
@@ -61,7 +61,7 @@ test("Buzzer online: falsche Antwort verrät nichts, der Nächste gewinnt und ha
   await dj.seite.getByRole("button", { name: "Richtig", exact: true }).click();
 
   await expect(
-    anna.seite.getByText("Ben lag richtig und hakt ein Feld ab."),
+    anna.seite.getByText("Ben darf ein Feld abhaken."),
   ).toBeVisible();
   expect(anna.mitlesen()).toContain('"song"');
   await expect(anna.freieFelder()).toHaveCount(0);

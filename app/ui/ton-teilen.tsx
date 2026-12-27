@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Knopf from "@/app/ui/knopf";
 import type { RaumKanal } from "@/lib/raum/kanal";
 import { tabSchluessel } from "@/lib/raum/speicher";
 import { tonSenden } from "@/lib/raum/ton";
@@ -22,13 +21,23 @@ type Zustand =
   | { art: "aus"; hinweis?: string }
   | { art: "teilt"; verbunden: number };
 
-// Im Online-Raum (ADR 0008): Der DJ teilt den Ton seines Tabs mit allen Spielern.
+export type TonTeilenStand = {
+  knopf: React.ReactNode;
+  // Ob gerade jemand mithört, neben dem Knopf, wenn Platz ist.
+  text: string;
+  hinweis?: string;
+};
+
+// Im Online-Raum (ADR 0008): Der DJ teilt den Ton seines Tabs mit allen Spielern. Knopf und Hinweis setzt die Ansicht
+// darin, das Teilen selbst läuft hier weiter, auch zwischen zwei Spielen.
 export default function TonTeilen({
   kanal,
+  children,
   teilen = tabTeilen,
   senden = tonSenden,
 }: {
   kanal: RaumKanal;
+  children: (stand: TonTeilenStand) => React.ReactNode;
   // Für Tests: Strom statt Dialog, Senden ohne WebRTC.
   teilen?: () => Promise<MediaStream>;
   senden?: typeof tonSenden;
@@ -80,28 +89,29 @@ export default function TonTeilen({
     beenden.current = aus;
   }
 
-  if (zustand.art === "teilt") {
-    return (
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <p className="text-licht/70">
-          Ton wird geteilt · {zustand.verbunden} verbunden
-        </p>
-        <Knopf art="neben" onClick={() => beenden.current?.()}>
-          Teilen beenden
-        </Knopf>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <Knopf art="neben" onClick={starten} disabled={zustand.art === "fragt"}>
+  const teilt = zustand.art === "teilt";
+  return children({
+    knopf: teilt ? (
+      <button
+        type="button"
+        className="neben"
+        onClick={() => beenden.current?.()}
+      >
+        Teilen beenden
+      </button>
+    ) : (
+      <button
+        type="button"
+        className="neben"
+        onClick={starten}
+        disabled={zustand.art === "fragt"}
+      >
         Ton teilen
-      </Knopf>
-      {zustand.art === "aus" && zustand.hinweis && (
-        <p role="alert" className="max-w-sm text-sm text-signal">
-          {zustand.hinweis}
-        </p>
-      )}
-    </div>
-  );
+      </button>
+    ),
+    text: teilt
+      ? `Ton wird geteilt, ${zustand.verbunden} verbunden.`
+      : "Die anderen hören noch nichts.",
+    hinweis: zustand.art === "aus" ? zustand.hinweis : undefined,
+  });
 }

@@ -173,10 +173,19 @@ export class Spieler {
     await seite.goto(`/raum/${code}`);
     await seite.getByLabel("Dein Name").fill(name);
     await seite.getByRole("button", { name: "Beitreten" }).click();
-    await expect(
-      seite.getByText(`Du bist im Raum ${code} als ${name}.`),
-    ).toBeVisible();
+    await spieler.istDrin();
     return spieler;
+  }
+
+  // Beigetreten: Die Frage nach dem Namen ist weg, stattdessen steht der Spieler im Kopf (Handy) oder im Spielstand.
+  async istDrin() {
+    await expect(this.seite.getByLabel("Dein Name")).toHaveCount(0);
+    await expect(
+      this.seite
+        .locator(".hkopf")
+        .getByText(this.name, { exact: true })
+        .or(this.seite.getByLabel("Spielstand").getByText(/^Du\b/)),
+    ).toBeVisible();
   }
 
   felder() {
@@ -188,7 +197,7 @@ export class Spieler {
   }
 
   async notieren(text: string) {
-    await this.seite.getByRole("textbox", { name: "Notizen" }).fill(text);
+    await this.seite.getByRole("textbox", { name: "Notiz" }).fill(text);
   }
 
   notizen() {

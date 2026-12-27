@@ -43,14 +43,21 @@ function spielen(
 ) {
   const raum = nachgebauterRaum();
   const kanal = raum.oeffnen("ABCD", "a");
+  const onVerlassen = vi.fn();
   render(
-    <HandySpiel code="ABCD" name={name} kanal={kanal} anwesende={anwesende} />,
+    <HandySpiel
+      code="ABCD"
+      name={name}
+      kanal={kanal}
+      anwesende={anwesende}
+      onVerlassen={onVerlassen}
+    />,
   );
   function neu(stand: TischStand) {
     act(() => raum.nachrichtSchicken({ art: "tisch", stand }));
   }
   if (stand) neu(stand);
-  return { raum, neu };
+  return { raum, neu, onVerlassen };
 }
 
 function felder() {
@@ -68,8 +75,10 @@ function freieFelder() {
 
 test("Tisch ohne Stand: Warte auf das Spiel", () => {
   spielen();
-  expect(screen.getByText("Du bist im Raum ABCD als Anna.")).toBeDefined();
-  expect(screen.getByText("Warte auf das Spiel …")).toBeDefined();
+  expect(
+    screen.getByRole("heading", { name: "Warte auf das Spiel" }),
+  ).toBeDefined();
+  expect(screen.getByText(/^Du bist im Raum ABCD als Anna\./)).toBeDefined();
   expect(screen.queryAllByRole("button", { name: /^Feld / })).toEqual([]);
 });
 
@@ -86,21 +95,25 @@ test("vor der Auflösung sind alle Felder grau", () => {
   expect(freieFelder()).toEqual([]);
 });
 
+// Das farbige Feld oben am Handy: Überschrift und Satz darunter.
+function oben() {
+  const titel = screen.getByRole("heading", { level: 1 });
+  return [titel.textContent, titel.nextElementSibling?.textContent];
+}
+
 test("Handy sagt, was dran ist: erst raten, nach der Auflösung abhaken", () => {
   const { neu } = spielen(runde3);
-  const spalte = () =>
-    screen.getByRole("region", { name: "Was jetzt?" }).textContent;
-  expect(spalte()).toContain("Hör zu und rate: Titel");
+  expect(oben()).toEqual(["Titel", "Hör zu und rate."]);
   neu(aufgeloest);
-  expect(spalte()).toContain("Titel ist dran");
-  expect(spalte()).toContain("Lagst du richtig? Tippe ein farbiges Feld.");
+  expect(oben()).toEqual(["Titel", "Lagst du richtig? Tippe ein Feld."]);
+  fireEvent.click(freieFelder()[0]);
+  expect(oben()).toEqual(["Titel", "Nochmal tippen nimmt es zurück."]);
 });
 
-test("unter der Karte steht die Legende der Kategorien", () => {
-  spielen(runde3);
-  expect(screen.getByRole("list", { name: "Kategorien" }).textContent).toBe(
-    "TitelInterpretJahrzehntJahrJahr ±3",
-  );
+test("vor der ersten Runde liegt die Karte schon da", () => {
+  spielen({ ...runde3, runde: null });
+  expect(oben()[0]).toBe("Gleich geht es los");
+  expect(felder()).toHaveLength(25);
 });
 
 test("nach der Auflösung sind nur die Felder der Kategorie frei", () => {
@@ -142,40 +155,91 @@ test("im Buzzer-Modus darf nur der richtige Spieler ein Feld abhaken", () => {
   expect(freieFelder()).toHaveLength(0);
 });
 
+const buzzer = {
+  phase: "laeuft",
+  spielzeitMs: 14_000,
+  antworter: null,
+  gewinner: null,
+} as const;
+
 test.each([
-  ["Anna", "Du lagst richtig! Tippe ein farbiges Feld."],
-  ["Ben", "Ben lag richtig und hakt ein Feld ab."],
+  ["Anna", "Lagst du richtig? Tippe ein Feld."],
+  ["Ben", "Ben darf ein Feld abhaken."],
   [null, "Niemand lag richtig."],
 ])("Buzzer-Runde mit Gewinner %s: Anna liest „%s“", (gewinner, text) => {
   spielen({
-    ...onlineAufgeloest,
-    buzzer: {
-      phase: "aufgeloest",
-      spielzeitMs: 4_000,
-      antworter: null,
-      gewinner,
-    },
+    ...aufgeloest,
+    buzzer: { ...buzzer, phase: "aufgeloest", gewinner },
   });
-  expect(
-    screen.getByRole("region", { name: "Was jetzt?" }).textContent,
-  ).toContain(text);
-  expect(screen.queryByText(/Richtig\? Hake|Lagst du richtig/)).toBeNull();
+  expect(oben()).toEqual(["Titel", text]);
+  expect(screen.queryByRole("button", { name: /^Buzzern/ })).toBeNull();
 });
 
-test("der Buzzer-Kasten nennt die Kategorie beim Namen", () => {
+test("Buzzer am Handy: Kategorie, Zeit und Knopf, kein Notizfeld", () => {
   spielen({
     ...runde3,
     runde: { ...runde3.runde!, kategorie: "jahrPlusMinus3" },
-    buzzer: {
-      phase: "laeuft",
-      spielzeitMs: 0,
-      antworter: null,
-      gewinner: null,
-    },
+    buzzer,
   });
-  const kasten = screen.getByRole("region", { name: "Buzzer" }).textContent;
-  expect(kasten).toContain("Jahr ±3");
-  expect(kasten).not.toContain("jahrPlusMinus3");
+  expect(oben()).toEqual(["Jahr ±3", "Hör zu. Wer zuerst buzzert, antwortet."]);
+  expect(screen.getByText("0:14 von 0:30")).toBeDefined();
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: /^Buzzern/ })
+      .disabled,
+  ).toBe(false);
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Notizen/ })).toBeNull();
+});
+
+test("solange das Rad dreht, verrät das Handy im Buzzer-Modus die Kategorie nicht", () => {
+  spielen({ ...runde3, buzzer: { ...buzzer, phase: "rad", spielzeitMs: 0 } });
+  expect(oben()[0]).toBe("Das Rad dreht sich");
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", { name: /^Buzzern/ })
+      .disabled,
+  ).toBe(true);
+});
+
+test.each([
+  ["antwort", "Ben", "Hör zu, was Ben sagt.", "Ben ist dran"],
+  [
+    "strittig",
+    "Ben",
+    "Die Gruppe entscheidet über die Antwort.",
+    "Buzzer geschlossen",
+  ],
+  [
+    "beendet",
+    null,
+    "Song beendet. Der DJ kann die Lösung zeigen.",
+    "Buzzer geschlossen",
+  ],
+] as const)(
+  "Buzzer in Phase %s sagt am Handy, was los ist",
+  (phase, antworter, satz, hinweis) => {
+    spielen({ ...runde3, buzzer: { ...buzzer, phase, antworter } });
+    expect(oben()[1]).toBe(satz);
+    const knopf = screen.getByRole<HTMLButtonElement>("button", {
+      name: /^Buzzern/,
+    });
+    expect(knopf.disabled).toBe(true);
+    expect(knopf.textContent).toContain(hinweis);
+  },
+);
+
+// Entscheidung des Entwicklers zum Mock (Plan 2026-12-27, Aufgabe 3).
+test("ohne Mikrofon entscheidet die Gruppe", () => {
+  const { neu } = spielen({ ...runde3, buzzer });
+  // jsdom kennt navigator.mediaDevices nicht, das wirft wie auf einer Seite ohne https.
+  fireEvent.click(screen.getByRole("button", { name: /^Buzzern/ }));
+  neu({
+    ...runde3,
+    buzzer: { ...buzzer, phase: "antwort", antworter: "Anna" },
+  });
+  expect(oben()[1]).toBe("Du bist dran.");
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Mikrofon nicht verfügbar. Die Gruppe entscheidet.",
+  );
 });
 
 // 25 Felder, davon so viele abgehakt.
@@ -232,7 +296,7 @@ test("antwortet auf eine Anfrage mit seinem Stand", () => {
 test("Tisch schickt keinen Stand: Warte auf das Spiel", () => {
   const { raum, neu } = spielen(aufgeloest);
   act(() => raum.nachrichtSchicken({ art: "tisch", stand: null }));
-  expect(screen.getByText("Warte auf das Spiel …")).toBeDefined();
+  expect(oben()[0]).toBe("Warte auf das Spiel");
   neu(aufgeloest);
   expect(felder()).toHaveLength(25);
 });
@@ -289,6 +353,8 @@ test("eigenes Bingo zeigt Bingo! und hebt die Reihe hervor", () => {
   expect(screen.getByRole("heading", { name: "Bingo!" })).toBeDefined();
   const reihe = felder().filter((f) => f.dataset.bingo === "true");
   expect(reihe).toHaveLength(5);
+  // Das Spiel ist vorbei, die Notizen weichen der Karte.
+  expect(screen.queryByRole("textbox")).toBeNull();
   expect(raum.gesendet.at(-1)).toMatchObject({
     art: "spieler",
     stand: { abgehakt: 5, bingo: true },
@@ -308,28 +374,26 @@ test("Bingo eines anderen zeigt seinen Namen, zurücknehmen geht nicht mehr", ()
 
 test("Notizfläche leert sich bei neuer Runde", () => {
   const { neu } = spielen(runde3);
-  fireEvent.change(screen.getByLabelText("Notizen"), {
+  fireEvent.change(screen.getByLabelText("Notiz"), {
     target: { value: "Queen" },
   });
   neu(aufgeloest);
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").value).toBe(
-    "Queen",
-  );
+  expect(screen.getByLabelText<HTMLInputElement>("Notiz").value).toBe("Queen");
   neu({ ...runde3, runde: { ...runde3.runde!, nummer: 4 } });
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").value).toBe("");
+  expect(screen.getByLabelText<HTMLInputElement>("Notiz").value).toBe("");
 });
 
 test("Notizen aus wird gemerkt", () => {
   spielen(runde3);
   fireEvent.click(screen.getByRole("button", { name: "Notizen aus" }));
-  expect(screen.queryByLabelText("Notizen")).toBeNull();
+  expect(screen.queryByLabelText("Notiz")).toBeNull();
   expect(notizenAn()).toBe(false);
   cleanup();
 
   spielen(runde3);
-  expect(screen.queryByLabelText("Notizen")).toBeNull();
+  expect(screen.queryByLabelText("Notiz")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Notizen an" }));
-  expect(screen.getByLabelText("Notizen")).toBeDefined();
+  expect(screen.getByLabelText("Notiz")).toBeDefined();
 });
 
 const online: TischStand = { ...runde3, online: true };
@@ -342,19 +406,105 @@ const onlineAufgeloest: TischStand = {
   },
 };
 
-test("online: Rad und Kategorie neben der Karte", () => {
-  spielen(online);
-  expect(screen.getByRole("img", { name: "Rad" })).toBeDefined();
-  expect(screen.getByRole("status").textContent).toBe("Titel");
-  expect(felder()).toHaveLength(25);
+const djDa: Anwesend[] = [
+  { schluessel: "t", rolle: "tisch", name: "Dana" },
+  { schluessel: "a", rolle: "spieler", name: "Anna" },
+  { schluessel: "b", rolle: "spieler", name: "Ben" },
+];
+
+test("online liegt die Karte in jeder Phase neben der Tafel", () => {
+  const { neu } = spielen({ ...online, runde: null }, djDa);
+  const phase = () =>
+    document.querySelector<HTMLElement>("[data-s]")!.dataset.s;
+  const phasen: (string | undefined)[] = [];
+  function pruefen() {
+    phasen.push(phase());
+    expect(felder()).toHaveLength(25);
+    expect(screen.getByRole("region", { name: "Tisch" })).toBeDefined();
+  }
+  neu(online);
+  pruefen();
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+  pruefen();
+  neu(onlineAufgeloest);
+  pruefen();
+  neu({ ...onlineAufgeloest, bingo: ["Ben"] });
+  pruefen();
+  expect(phasen).toEqual(["drehen", "raten", "loesung", "bingo"]);
 });
 
-test("online: nach der Auflösung Lösung und Angaben", () => {
+test("online: neue Runde zeigt die Kategorie erst, wenn das Rad steht", () => {
+  const { neu } = spielen({ ...online, runde: null });
+  neu(online);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByText("Das Rad dreht sich.")).toBeDefined();
+  fireEvent.transitionEnd(screen.getByRole("img", { name: "Rad" }));
+  expect(screen.getByRole("status").textContent).toBe("Titel");
+  neu(onlineAufgeloest);
+  expect(screen.getByRole("status").textContent).toBe("Titel");
+});
+
+test("online: Beitritt mitten in der Runde dreht das Rad nicht", () => {
+  spielen(online);
+  expect(screen.getByRole("status").textContent).toBe("Titel");
+  expect(screen.getByText("Der DJ zeigt gleich die Lösung.")).toBeDefined();
+});
+
+test("online: nach der Auflösung Lösung und Angaben, frei ist nur die Kategorie", () => {
   spielen(onlineAufgeloest);
   expect(
     screen.getByRole("heading", { level: 2, name: "Bohemian Rhapsody" }),
   ).toBeDefined();
-  expect(screen.getByText("Queen")).toBeDefined();
+  expect(screen.getByText(/Queen, 1975/)).toBeDefined();
+  expect(freieFelder().map((f) => f.getAttribute("aria-label"))).toEqual(
+    Array(5).fill("Feld Titel"),
+  );
+  expect(screen.getByText("Lagst du richtig? Tippe ein Feld.")).toBeDefined();
+  fireEvent.click(freieFelder()[0]);
+  expect(screen.getByText("Nochmal tippen nimmt es zurück.")).toBeDefined();
+});
+
+test("online: Spielstand mit DJ, Mitspielern und sich selbst", () => {
+  const { raum } = spielen(online, djDa);
+  const melden = (name: string, abgehakt: number) =>
+    act(() =>
+      raum.nachrichtSchicken({
+        art: "spieler",
+        name,
+        stand: { spiel: "s1", abgehakt, bingo: false },
+      }),
+    );
+  melden("Dana", 5);
+  melden("Ben", 7);
+  expect(screen.getByText("Dana ist DJ")).toBeDefined();
+  expect(
+    within(screen.getByRole("list", { name: "Spielstand" }))
+      .getAllByRole("listitem")
+      .map((e) => e.textContent),
+  ).toEqual(["Ben 7", "Dana 5", "Du 0"]);
+});
+
+test("online buzzern: ein Hauptknopf, danach ist man dran", () => {
+  const { raum, neu } = spielen({ ...online, buzzer });
+  const haupt = () =>
+    [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent);
+  expect(haupt()).toEqual(["Buzzern oder Esc drücken"]);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(raum.gesendet).toContainEqual({
+    art: "buzzer",
+    spieler: "Anna",
+    runde: 3,
+  });
+  neu({ ...online, buzzer: { ...buzzer, phase: "antwort", antworter: "Ben" } });
+  expect(screen.getByRole("heading", { name: "Ben" })).toBeDefined();
+  expect(haupt()).toEqual([]);
+});
+
+test("online: Raum verlassen steht im Menü", () => {
+  const { onVerlassen } = spielen(online);
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
+  fireEvent.click(screen.getByRole("button", { name: "Raum verlassen" }));
+  expect(onVerlassen).toHaveBeenCalledOnce();
 });
 
 test("online: Bingo eines anderen steht am Tisch", () => {
@@ -406,7 +556,7 @@ function letzterStand(raum: ReturnType<typeof nachgebauterRaum>) {
 }
 
 function notieren(text: string) {
-  fireEvent.change(screen.getByLabelText("Notizen"), {
+  fireEvent.change(screen.getByLabelText("Notiz"), {
     target: { value: text },
   });
 }
@@ -424,7 +574,7 @@ test("sperrt die Notizfläche in der Auflösung", () => {
   const { neu } = spielen(online);
   notieren("Queen");
   neu(onlineAufgeloest);
-  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  const feld = screen.getByLabelText<HTMLInputElement>("Notiz");
   expect(feld.readOnly).toBe(true);
   expect(feld.value).toBe("Queen");
 });
@@ -434,7 +584,7 @@ test("leert und öffnet die Notizfläche in der neuen Runde", () => {
   notieren("Queen");
   neu(onlineAufgeloest);
   neu({ ...online, runde: { ...online.runde!, nummer: 4 } });
-  const feld = screen.getByLabelText<HTMLTextAreaElement>("Notizen");
+  const feld = screen.getByLabelText<HTMLInputElement>("Notiz");
   expect(feld.readOnly).toBe(false);
   expect(feld.value).toBe("");
   expect(letzterStand(raum)?.notiert).toBeUndefined();
@@ -444,9 +594,7 @@ test("bleibt lokal offen", () => {
   const { raum, neu } = spielen(runde3);
   notieren("Queen");
   neu(aufgeloest);
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Notizen").readOnly).toBe(
-    false,
-  );
+  expect(screen.getByLabelText<HTMLInputElement>("Notiz").readOnly).toBe(false);
   expect(letzterStand(raum)?.notiert).toBeUndefined();
 });
 
@@ -475,10 +623,8 @@ test("zeigt vor der Auflösung keine Liste", () => {
   ).toBeNull();
 });
 
-test("mit Notizen aus sieht man die Notizen der anderen", () => {
+test("wer nichts notiert, schickt nichts und sieht die Notizen der anderen", () => {
   const { raum, neu } = spielen(online);
-  notieren("Queen");
-  fireEvent.click(screen.getByRole("button", { name: "Notizen aus" }));
   neu(onlineAufgeloest);
   act(() =>
     raum.nachrichtSchicken({
@@ -491,16 +637,18 @@ test("mit Notizen aus sieht man die Notizen der anderen", () => {
   expect(raum.gesendet.some((n) => n.art === "notiz")).toBe(false);
 });
 
-test("im Buzzer-Modus online keine Notizen in der Auflösung", () => {
-  const buzzer = {
-    phase: "laeuft",
-    spielzeitMs: 4_000,
-    antworter: null,
-    gewinner: null,
-  } as const;
+// „Notizen aus“ macht am Handy Platz für die Karte. Online ist Platz, die Wahl von dort zählt hier nicht.
+test("online gibt es das Notizfeld auch, wenn es am Handy aus ist", () => {
+  spielen(runde3);
+  fireEvent.click(screen.getByRole("button", { name: "Notizen aus" }));
+  cleanup();
+  spielen(online);
+  expect(screen.getByLabelText("Notiz")).toBeDefined();
+});
+
+test("im Buzzer-Modus online keine Notizen", () => {
   const { raum, neu } = spielen({ ...online, buzzer });
-  notieren("Queen");
-  expect(letzterStand(raum)?.notiert).toBeUndefined();
+  expect(screen.queryByLabelText("Notiz")).toBeNull();
   neu({
     ...onlineAufgeloest,
     buzzer: { ...buzzer, phase: "aufgeloest", gewinner: "Ben" },
@@ -509,10 +657,9 @@ test("im Buzzer-Modus online keine Notizen in der Auflösung", () => {
   expect(
     screen.queryByRole("region", { name: "Notizen der Runde" }),
   ).toBeNull();
-  expect(screen.getByRole("textbox", { name: "Notizen" })).toHaveProperty(
-    "readOnly",
-    false,
-  );
+  expect(
+    screen.getByText("Ben hat zuerst gebuzzert und lag richtig."),
+  ).toBeDefined();
 });
 
 test("zeigt unter der Notizfläche, wenn die Notiz nicht ankam", async () => {

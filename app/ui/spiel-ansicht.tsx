@@ -2,13 +2,15 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import Meldung from "@/app/ui/meldung";
+import EigeneKarte, { kartenSatz } from "@/app/ui/eigene-karte";
 import { useNotizenDerRunde } from "@/app/ui/notizen-der-runde";
 import SpalteOffen from "@/app/ui/spalte-offen";
 import SpielMenue from "@/app/ui/spiel-menue";
-import Spielkarte from "@/app/ui/spielkarte";
 import Spielstand, { type SpielerZeile } from "@/app/ui/spielstand";
-import Tisch, { type KiMeldung } from "@/app/ui/tisch";
+import type { KiMeldung } from "@/app/ui/tafel";
+import Tisch from "@/app/ui/tisch";
+import type { TonTeilenStand } from "@/app/ui/ton-teilen";
+import { useStandMelden } from "@/app/ui/use-stand-melden";
 import type { TischRaumStand } from "@/app/ui/use-tisch-raum";
 import Zeitleiste from "@/app/ui/zeitleiste";
 import BuzzerTonEmpfang from "@/app/ui/buzzer-ton-empfang";
@@ -29,9 +31,13 @@ import {
   type BuzzerUrteil,
 } from "@/lib/buzzer";
 import type { RaumKanal } from "@/lib/raum/kanal";
-import { NOTIZ_LAENGE } from "@/lib/raum/notizen";
 import type { Anwesend } from "@/lib/raum/spieler";
-import { bingoNamen, tischStand, type TischStand } from "@/lib/raum/stand";
+import {
+  bingoNamen,
+  tischStand,
+  type SpielerStand,
+  type TischStand,
+} from "@/lib/raum/stand";
 import type { Song } from "@/lib/song";
 import { antwortPruefen } from "@/lib/ki/antwort-pruefen";
 import { tabSchluessel } from "@/lib/raum/speicher";
@@ -60,6 +66,7 @@ export default function SpielAnsicht({
   abspieler,
   onJahrKorrigiert,
   raum,
+  ton,
   beenden,
   onSchliessen,
 }: {
@@ -80,6 +87,8 @@ export default function SpielAnsicht({
     dj?: string;
     code: string;
   } & Pick<TischRaumStand, "spieler" | "staende" | "fehler">;
+  // Nur online: Der DJ teilt den Ton mit den Spielern.
+  ton?: TonTeilenStand;
   // Zurück zur Auswahl, mit dem Text für das Menü.
   beenden?: { text: string; onKlick: () => void };
   // Schließt den Raum.
@@ -608,21 +617,23 @@ export default function SpielAnsicht({
   }
 
   // Online spielt der DJ mit, seine Karte liegt hier. Ohne Raum gibt es nur sie.
+  const djStand: SpielerStand | null = online
+    ? {
+        spiel: spielId,
+        abgehakt: spiel.karte.filter((f) => f.abgehakt).length,
+        bingo: djBingo,
+        karte: spiel.karte,
+        ...(notizenTeilen &&
+          runde &&
+          !runde.aufgeloest &&
+          notizText.trim() !== "" && { notiert: runde.nummer }),
+      }
+    : null;
+  // Die Online-Spieler sehen den DJ im Spielstand und bei Bingo seine volle Reihe.
+  useStandMelden({ kanal, name: dj ?? "", stand: djStand });
   const spieler: SpielerZeile[] = raum
     ? [
-        ...(online
-          ? [
-              {
-                name: dj,
-                stand: {
-                  spiel: spielId,
-                  abgehakt: spiel.karte.filter((f) => f.abgehakt).length,
-                  bingo: djBingo,
-                  karte: spiel.karte,
-                },
-              },
-            ]
-          : []),
+        ...(online && djStand ? [{ name: dj, stand: djStand }] : []),
         ...raum.spieler.map((s) => {
           const stand = raum.staende[s.name];
           return {
@@ -652,15 +663,7 @@ export default function SpielAnsicht({
 
   const mitKarte = !raum || online;
   const aufgeloest = spiel.runde?.aufgeloest === true;
-  const kartenText = !aufgeloest
-    ? "Deine Karte"
-    : spiel.runde?.abgehaktesFeld !== null
-      ? "Nochmal tippen nimmt es zurück."
-      : !spiel.buzzer || spiel.buzzer.gewinner === dj
-        ? "Lagst du richtig? Tippe ein Feld."
-        : spiel.buzzer.gewinner
-          ? `${spiel.buzzer.gewinner} darf ein Feld abhaken.`
-          : "Deine Karte";
+  const abgehaktesFeld = spiel.runde?.abgehaktesFeld ?? null;
   const adresse = raum && `${window.location.origin}/raum/${raum.code}`;
 
   return (
@@ -741,41 +744,38 @@ export default function SpielAnsicht({
       }
       spalte={
         mitKarte ? (
-          <aside className="eigene">
-            {online && <Spielstand zeile spieler={spieler} ich={dj} />}
-            <h2 aria-live="polite">{kartenText}</h2>
-            <Spielkarte
-              karte={spiel.karte}
-              frei={frei}
-              zuletzt={spiel.runde?.abgehaktesFeld}
-              onFeldKlick={feldKlick}
-            />
-            {notizenTeilen && (
-              <>
-                <div className="notizfeld">
-                  <label htmlFor="notiz">Notiz</label>
-                  <input
-                    id="notiz"
-                    autoComplete="off"
-                    maxLength={NOTIZ_LAENGE}
-                    readOnly={aufgeloest}
-                    value={notizText}
-                    onChange={(e) =>
-                      setNotiz({ runde: notizRunde, text: e.target.value })
-                    }
-                  />
-                </div>
-                {notizFehler && (
-                  <Meldung>Notiz nicht gesendet: {notizFehler}</Meldung>
-                )}
-              </>
-            )}
-          </aside>
+          <EigeneKarte
+            spielstand={online ? { spieler, ich: dj } : undefined}
+            satz={
+              aufgeloest && !imRaumBingo
+                ? kartenSatz({
+                    abgehakt: abgehaktesFeld !== null,
+                    buzzer: spiel.buzzer,
+                    ich: dj,
+                  })
+                : "Deine Karte"
+            }
+            karte={spiel.karte}
+            frei={frei}
+            zuletzt={abgehaktesFeld}
+            onFeldKlick={feldKlick}
+            notiz={
+              notizenTeilen
+                ? {
+                    text: notizText,
+                    gesperrt: aufgeloest,
+                    fehler: notizFehler,
+                    onText: (text) => setNotiz({ runde: notizRunde, text }),
+                  }
+                : undefined
+            }
+          />
         ) : (
           <Spielstand spieler={spieler} />
         )
       }
-      ton={
+      ton={ton}
+      antwortTon={
         kanal &&
         eigenerTab &&
         spiel.buzzer?.phase === "antwort" &&
@@ -799,6 +799,7 @@ export default function SpielAnsicht({
               spieler={dj}
               strom={eigenesMikrofon}
               empfaenger={djAntwortEmpfaenger}
+              art="neben"
               aufnehmen
               onAudio={antwortAudioEmpfangen}
             />

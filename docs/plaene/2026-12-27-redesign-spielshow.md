@@ -272,14 +272,24 @@ Test: `__tests__/ui/use-tisch-raum.test.tsx` (aus `raum-kopf`), `__tests__/ui/ra
 `buzzer-knopf.tsx`, `ton-empfang.tsx`, `ton-teilen.tsx`. Test: `__tests__/ui/handy-*.test.tsx`, `karte-ansicht.test.tsx`,
 `e2e/online.spec.ts`, `e2e/buzzer.spec.ts`
 
-- [ ] **Schritt 1: Tests anpassen:** Karte online in jeder Phase sichtbar (Drehen, Raten, Lösung, Bingo); nur freie
+- [x] **Schritt 1: Tests anpassen:** Karte online in jeder Phase sichtbar (Drehen, Raten, Lösung, Bingo); nur freie
   Felder der Kategorie leuchten nach der Auflösung; nach dem Abhaken steht „Nochmal tippen nimmt es zurück.“, die
   Rückfrage `window.confirm` beim Zurücknehmen bleibt.
-- [ ] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3
-- [ ] **Schritt 3: Browser-Test** Handy bei 360×780 und 390×800: Kategorie, Karte und Notiz ohne Scrollen, jedes Wort
+- [x] **Schritt 2: Umsetzen** nach Mock und Aufgabe 3
+- [x] **Schritt 3: Browser-Test** Handy bei 360×780 und 390×800: Kategorie, Karte und Notiz ohne Scrollen, jedes Wort
   in den Feldern ganz lesbar
-- [ ] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/online.spec.ts e2e/buzzer.spec.ts --repeat-each=3` grün,
+- [x] **Schritt 4: `bash checks.sh`, `npx playwright test e2e/online.spec.ts e2e/buzzer.spec.ts --repeat-each=3` grün,
   committen** · „Rebuild phone and online views“
+
+> Umgesetzt am 2026-12-27. Abweichungen: `karte-ansicht.tsx` und `zuschauer-tisch.tsx` sind weg, ihre Tests stehen in
+> `spielkarte.test.tsx` und `handy-spiel.test.tsx`. Neu sind `tafel.tsx` (die Tafel für DJ und Online-Spieler),
+> `eigene-karte.tsx`, `handy.tsx`, `handy-lokal.tsx`, `handy-online.tsx` und `use-stand-melden.ts`. Online meldet auch
+> der DJ seinen Stand mit der vorhandenen Nachricht „spieler“, damit er bei allen im Spielstand steht.
+> Anders als im Mock: Online-Spieler sehen die Songzeit nur im Buzzer-Modus, im klassischen Modus steht sie nicht in den
+> Nachrichten. Beim DJ steht „Esc“ im Knopf „Buzzern“, und der Text neben „Ton teilen“ entfällt im Buzzer-Modus und bei
+> angehaltenem Song (Platz bei 1280 Pixeln). Ohne eigenen Namen fehlt „DJ ist DJ“. Die Legende der Kategorien am Handy
+> entfällt. Nicht im Mock: „Gleich geht es los“, „Das Rad dreht sich“, „Du bist draußen“ und „Raum geschlossen“.
+> Online am Handy muss man scrollen, die Größen im Plan gelten für den lokalen Modus.
 
 ### Aufgabe 9: Aufräumen, Abgleich, Abnahme
 

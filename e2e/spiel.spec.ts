@@ -32,7 +32,9 @@ test("eine Runde im Demo-Raum: abhaken, neu laden, mitten im Spiel beitreten", a
 
   const anna = await (await browser.newContext()).newPage();
   await beitreten(anna, code!, "Anna");
-  await expect(anna.getByText("Warte auf das Spiel …")).toBeVisible();
+  await expect(
+    anna.getByRole("heading", { name: "Warte auf das Spiel" }),
+  ).toBeVisible();
 
   await tisch.getByRole("button", { name: "Spiel starten" }).click();
   await expect(felder(anna)).toHaveCount(25);

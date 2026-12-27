@@ -25,7 +25,7 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
 
   // Die Kategorie erscheint bei Anna erst, wenn ihr Rad steht.
   await dj.seite.getByRole("button", { name: "Rad drehen" }).click();
-  await expect(anna.seite.getByText("Das Rad dreht …")).toBeVisible();
+  await expect(anna.seite.getByText("Das Rad dreht sich.")).toBeVisible();
   await dj.seite
     .getByRole("button", { name: "Lösung anzeigen" })
     .click({ timeout: 15_000 });
@@ -41,12 +41,15 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
     .getAttribute("aria-label"))!;
   await expect(
     anna.seite
-      .getByRole("region", { name: "Runde" })
+      .getByRole("region", { name: "Tisch" })
       .getByRole("heading", { level: 2 }),
-  ).toHaveText(loesung);
+  ).toHaveAccessibleName(loesung);
 
   expect(await anna.abhaken(kategorie)).toBe(1);
   await dj.zeigt("Anna", 1);
+  await expect(
+    anna.seite.getByText("Nochmal tippen nimmt es zurück."),
+  ).toBeVisible();
   await dj.seite
     .locator(`button[aria-label="Feld ${kategorie}"]`)
     .first()
@@ -54,6 +57,21 @@ test("Online-Raum: DJ und Spieler sehen dieselbe Runde und haken beide ab", asyn
   await expect(
     dj.seite.locator('button[aria-label^="Feld "][aria-pressed="true"]'),
   ).toHaveCount(1);
+  // Auch der DJ steht bei Anna im Spielstand.
+  await expect(
+    anna.seite
+      .getByRole("list", { name: "Spielstand" })
+      .getByRole("listitem")
+      .filter({ hasText: /^Matthias 1$/ }),
+  ).toBeVisible();
+
+  // Anna geht: Beim DJ ist sie ausgegraut, ihre Zahl bleibt.
+  await anna.seite.getByRole("button", { name: "Menü" }).click();
+  await anna.seite.getByRole("button", { name: "Raum verlassen" }).click();
+  await expect(
+    anna.seite.getByRole("heading", { name: "Du bist draußen" }),
+  ).toBeVisible();
+  await dj.zeigtVerbunden("Anna", false);
 
   expect(dj.fehler).toEqual([]);
   expect(anna.fehler).toEqual([]);
@@ -73,7 +91,7 @@ test("Online-Raum: Notizen erst in der Auflösung", async ({ browser }) => {
   });
   await expect(loesungZeigen).toBeVisible({ timeout: 15_000 });
   await expect(
-    anna.seite.getByRole("textbox", { name: "Notizen" }),
+    anna.seite.getByRole("textbox", { name: "Notiz" }),
   ).toBeVisible();
   await anna.notieren("Queen-Notiz");
   await dj.seite.getByRole("textbox", { name: "Notiz" }).fill("Bohemian-Notiz");
@@ -91,7 +109,7 @@ test("Online-Raum: Notizen erst in der Auflösung", async ({ browser }) => {
   }
   expect(ben.mitlesen()).toContain("Queen-Notiz");
   await expect(
-    anna.seite.getByRole("textbox", { name: "Notizen" }),
+    anna.seite.getByRole("textbox", { name: "Notiz" }),
   ).toHaveAttribute("readonly");
 
   expect(dj.fehler).toEqual([]);

@@ -13,7 +13,7 @@ test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist"
   await handy1.getByLabel("Dein Name").fill("Anna");
   await handy1.getByRole("button", { name: "Beitreten" }).click();
   await expect(
-    handy1.getByText(`Du bist im Raum ${code} als Anna.`),
+    handy1.getByText(new RegExp(`^Du bist im Raum ${code} als Anna`)),
   ).toBeVisible();
   await expect(tisch.getByText("Anna", { exact: true })).toBeVisible();
 
@@ -25,12 +25,14 @@ test("Spieler treten bei, laden neu und erfahren, dass der Raum geschlossen ist"
 
   await handy1.reload();
   await expect(
-    handy1.getByText(`Du bist im Raum ${code} als Anna.`),
+    handy1.getByText(new RegExp(`^Du bist im Raum ${code} als Anna`)),
   ).toBeVisible();
   await expect(handy1.getByLabel("Dein Name")).toHaveCount(0);
 
   await raumSchliessen(tisch);
-  await expect(handy1.getByText("Raum geschlossen")).toBeVisible();
+  await expect(
+    handy1.getByRole("heading", { name: "Raum geschlossen" }),
+  ).toBeVisible();
 });
 
 // Raum-Seite (ADR 0019): Wer beitritt, steht groß neben dem Code.
@@ -50,7 +52,9 @@ test("Anna tritt bei: Die Raum-Seite zeigt sie, ihr Handy wartet auf das Spiel",
   await expect(
     tisch.getByRole("heading", { name: "Einer ist da" }),
   ).toBeVisible();
-  await expect(handy.getByText("Warte auf das Spiel …")).toBeVisible();
+  await expect(
+    handy.getByRole("heading", { name: "Warte auf das Spiel" }),
+  ).toBeVisible();
   await expect(
     tisch.getByRole("button", { name: "Spiel starten" }),
   ).toBeInViewport();
@@ -79,7 +83,9 @@ test("DJ lädt auf der Raum-Seite neu: gleicher Code und Modus, Anna bleibt im R
     timeout: 30_000,
   });
   await expect(
-    handy.getByText(`Du bist im Raum ${code} als Anna.`),
+    handy.getByText(new RegExp(`^Du bist im Raum ${code} als Anna`)),
   ).toBeVisible();
-  await expect(handy.getByText("Raum geschlossen")).toHaveCount(0);
+  await expect(
+    handy.getByRole("heading", { name: "Raum geschlossen" }),
+  ).toHaveCount(0);
 });

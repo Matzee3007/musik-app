@@ -7,11 +7,6 @@ import { alleSchliessen, raumEroeffnen, Spieler, Tisch } from "./hilfen/raum";
 
 test.afterEach(alleSchliessen);
 
-// Höhe des Inhalts: Ist sie größer als das Fenster, muss man scrollen.
-function hoehe(seite: Page) {
-  return seite.evaluate(() => document.documentElement.scrollHeight);
-}
-
 test("Grund, Text und Schrift der Spielshow", async ({ page }) => {
   await page.goto("/");
   const body = page.locator("body");
@@ -260,53 +255,161 @@ test("Tisch scrollt am Handy nicht seitlich", async ({ browser }) => {
   ).toBeLessThanOrEqual(360);
 });
 
-test("Felder am Handy zeigen ihr Wort ganz", async ({ browser }) => {
-  const tisch = await Tisch.eroeffnen(browser);
-  const anna = await Spieler.beitreten(browser, tisch.code, "Anna");
-  await anna.seite.setViewportSize({ width: 360, height: 780 });
-  await tisch.demoStarten();
-  await expect(anna.felder()).toHaveCount(25);
-  // Das Wort muss innerhalb des Polsters bleiben. scrollWidth genügt nicht: Zentrierter Text ragt nach beiden
-  // Seiten hinaus, und nur der Teil rechts zählt.
-  const zuBreit = await anna.felder().evaluateAll(
-    (felder) =>
-      felder.filter((feld) => {
-        const text = document.createRange();
-        // Nur das Wort, das erste Kind des Felds, ohne den Stempel.
-        text.selectNodeContents(feld.firstChild!);
-        const stil = getComputedStyle(feld);
-        const innen =
-          feld.clientWidth -
-          parseFloat(stil.paddingLeft) -
-          parseFloat(stil.paddingRight);
-        return text.getBoundingClientRect().width > innen;
-      }).length,
+// Wörter der Karte, die über den Rand ihres Felds ragen. scrollWidth genügt nicht: Zentrierter Text ragt nach beiden
+// Seiten hinaus, und nur der Teil rechts zählt.
+function abgeschnitteneWoerter(spieler: Spieler) {
+  return spieler.felder().evaluateAll((felder) =>
+    felder.flatMap((feld) => {
+      const text = document.createRange();
+      text.selectNodeContents(feld.querySelector("span")!);
+      const wort = text.getBoundingClientRect();
+      const rand = feld.getBoundingClientRect();
+      // Mit etwas Luft zum Rand, sonst sieht das Wort abgeschnitten aus.
+      return wort.left < rand.left + 3 ||
+        wort.right > rand.right - 3 ||
+        wort.top < rand.top ||
+        wort.bottom > rand.bottom
+        ? [feld.textContent]
+        : [];
+    }),
   );
-  expect(zuBreit).toBe(0);
-});
+}
 
-for (const [breite, hoch] of [
-  [390, 844],
+for (const [width, height] of [
+  [390, 800],
   [360, 780],
 ]) {
-  test(`Handy ${breite}×${hoch} mit und ohne Notizen passt ohne Scrollen`, async ({
+  test(`Handy ${width}×${height}: Kategorie, Karte und Notiz ohne Scrollen, jedes Wort ganz lesbar`, async ({
     browser,
   }) => {
     const tisch = await Tisch.eroeffnen(browser);
     const anna = await Spieler.beitreten(browser, tisch.code, "Anna");
-    await anna.seite.setViewportSize({ width: breite, height: hoch });
+    await anna.seite.setViewportSize({ width, height });
+    const pruefen = async () => {
+      await passtOhneScrollen(anna.seite);
+      expect(await abgeschnitteneWoerter(anna)).toEqual([]);
+    };
     await tisch.demoStarten();
     await expect(anna.felder()).toHaveCount(25);
+    await pruefen();
+    const kategorie = await tisch.drehen();
     await expect(
-      anna.seite.getByRole("button", { name: "Notizen aus" }),
-    ).toBeVisible();
-    expect(await hoehe(anna.seite)).toBeLessThanOrEqual(hoch);
-    // Ohne Notizen werden die Felder höher (2 : 3) und müssen trotzdem passen.
+      anna.seite.getByRole("heading", { name: kategorie, exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(anna.freieFelder()).toHaveCount(5);
+    await pruefen();
+    await anna.abhaken(kategorie);
+    await expect(anna.seite.getByLabel("Notiz")).toBeInViewport({ ratio: 1 });
+    await pruefen();
+    // Ohne Notizen wird die Schrift in den Feldern größer.
     await anna.seite.getByRole("button", { name: "Notizen aus" }).click();
     await expect(
       anna.seite.getByRole("button", { name: "Notizen an" }),
-    ).toBeVisible();
-    expect(await hoehe(anna.seite)).toBeLessThanOrEqual(hoch);
+    ).toBeInViewport({ ratio: 1 });
+    await pruefen();
+  });
+
+  test(`Handy ${width}×${height}: Der Buzzer steht ohne Scrollen unter der Karte`, async ({
+    browser,
+  }) => {
+    const tisch = await Tisch.eroeffnen(browser, undefined, "Buzzer-Modus");
+    const anna = await Spieler.beitreten(browser, tisch.code, "Anna");
+    await anna.seite.setViewportSize({ width, height });
+    await tisch.demoStarten();
+    await tisch.seite.getByRole("button", { name: "Rad drehen" }).click();
+    const knopf = anna.seite.getByRole("button", { name: /^Buzzern/ });
+    await expect(knopf).toBeEnabled({ timeout: 15_000 });
+    await expect(knopf).toBeInViewport({ ratio: 1 });
+    await passtOhneScrollen(anna.seite);
+    expect(await abgeschnitteneWoerter(anna)).toEqual([]);
+  });
+}
+
+// Nichts in der Fußleiste ragt aus ihr heraus oder unter die Hauptaktion.
+async function fussPasst(seite: Page) {
+  const zuWeit = await seite.locator(".fuss .links").evaluate((e) => {
+    const rechts = e.getBoundingClientRect().right;
+    return [...e.children].flatMap((k) => {
+      const r = k.getBoundingClientRect();
+      return r.right > rechts + 1 || r.bottom > window.innerHeight
+        ? [k.textContent]
+        : [];
+    });
+  });
+  expect(zuWeit).toEqual([]);
+}
+
+// Mit Buzzer hat der DJ die meisten Knöpfe: Pause, Buzzern und Ton teilen neben der Zeit.
+test("Online-DJ im Buzzer-Modus 1280×720: Fußleiste läuft nicht über", async ({
+  browser,
+}) => {
+  const kontext = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+  });
+  const seite = await kontext.newPage();
+  await spotifyNachbauen(seite, { titel: "Wonderwall", jahr: 1995 });
+  await seite.goto("/");
+  await seite.getByRole("radio", { name: /^Online-Modus/ }).check();
+  await seite.getByRole("radio", { name: /^Buzzer-Modus/ }).check();
+  await seite.getByRole("button", { name: "Raum eröffnen" }).click();
+  await seite.getByText("Rock Hymnen").click();
+  await seite.getByRole("button", { name: "Spiel starten" }).click();
+  await seite.getByRole("button", { name: "Rad drehen" }).click();
+  await seite
+    .getByRole("button", { name: /^Buzzern/ })
+    .waitFor({ timeout: 15_000 });
+  await fussPasst(seite);
+  await passtOhneScrollen(seite);
+  await seite.getByRole("button", { name: "Pause" }).click();
+  await seite.getByRole("button", { name: "Weiterhören" }).waitFor();
+  await fussPasst(seite);
+  // Text und Zeit stehen in einer Zeile.
+  expect(
+    await seite.locator(".fuss .lied p").evaluate((p) => {
+      const [text, zeit] = [...p.children].map((k) =>
+        k.getClientRects().length > 0 ? k.getBoundingClientRect().height : 0,
+      );
+      return Math.max(text, zeit) < 30;
+    }),
+  ).toBe(true);
+  await kontext.close();
+});
+
+// Online sieht der Spieler Tafel und Karte nebeneinander, in jeder Phase und ohne Scrollen (ADR 0019).
+for (const [width, height] of [
+  [1280, 720],
+  [1512, 830],
+  [2560, 1300],
+]) {
+  test(`Online-Spieler ${width}×${height}: Karte in jeder Phase ganz sichtbar`, async ({
+    browser,
+  }) => {
+    const dj = await Tisch.eroeffnen(browser, "Dana");
+    await dj.seite.setViewportSize({ width, height });
+    const anna = await Spieler.beitreten(browser, dj.code, "Anna");
+    await anna.seite.setViewportSize({ width, height });
+    const pruefen = async () => {
+      for (const seite of [dj.seite, anna.seite]) {
+        await expect(
+          seite.getByRole("region", { name: "Karte" }),
+        ).toBeInViewport({ ratio: 1 });
+        await passtOhneScrollen(seite);
+        await fussPasst(seite);
+      }
+      expect(await abgeschnitteneWoerter(anna)).toEqual([]);
+    };
+    await dj.demoStarten();
+    await expect(anna.felder()).toHaveCount(25);
+    await pruefen();
+    await dj.seite.getByRole("button", { name: "Rad drehen" }).click();
+    await expect(anna.seite.getByText("Das Rad dreht sich.")).toBeVisible();
+    await pruefen();
+    const loesung = dj.seite.getByRole("button", { name: "Lösung anzeigen" });
+    await loesung.waitFor({ timeout: 15_000 });
+    await pruefen();
+    await loesung.click();
+    await expect(anna.freieFelder()).toHaveCount(5);
+    await pruefen();
   });
 }
 

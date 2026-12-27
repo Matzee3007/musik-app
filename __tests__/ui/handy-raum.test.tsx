@@ -46,9 +46,11 @@ test("Name eingeben und beitreten meldet den Spieler an", async () => {
   expect(beitreten.disabled).toBe(true);
   await nameEingeben("  Anna ");
   expect(
-    await screen.findByText("Du bist im Raum ABCD als Anna."),
+    await screen.findByText(/^Du bist im Raum ABCD als Anna\./),
   ).toBeDefined();
-  expect(screen.getByText("Warte auf das Spiel …")).toBeDefined();
+  expect(
+    screen.getByRole("heading", { name: "Warte auf das Spiel" }),
+  ).toBeDefined();
   expect(raum.angemeldet).toContainEqual({
     schluessel: expect.any(String),
     rolle: "spieler",
@@ -63,7 +65,7 @@ test("Beitritt hat genau einen Hauptknopf, Beitreten", async () => {
   await screen.findByLabelText("Dein Name");
   expect(
     [...document.querySelectorAll(".haupt-knopf")].map((k) => k.textContent),
-  ).toEqual(["Beitreten→"]);
+  ).toEqual(["Beitreten"]);
 });
 
 test("Name schon vergeben", async () => {
@@ -80,9 +82,7 @@ test("Name schon vergeben", async () => {
 
 test("Raum-Code klein in der Adresse wird gelesen", async () => {
   render(<HandyRaum code="abcd" kanalOeffnen={raumMitTisch().oeffnen} />);
-  expect(
-    await screen.findByRole("heading", { name: "Raum ABCD" }),
-  ).toBeDefined();
+  expect(await screen.findByText("Raum ABCD")).toBeDefined();
 });
 
 test("ohne Tisch im Kanal: Kein Tisch mit dem Code", async () => {
@@ -97,7 +97,7 @@ test("gespeicherter Raum tritt nach dem Neuladen ohne Namensabfrage bei", async 
   const raum = raumMitTisch();
   render(<HandyRaum code="ABCD" kanalOeffnen={raum.oeffnen} />);
   expect(
-    await screen.findByText("Du bist im Raum ABCD als Anna."),
+    await screen.findByText(/^Du bist im Raum ABCD als Anna\./),
   ).toBeDefined();
   expect(screen.queryByLabelText("Dein Name")).toBeNull();
   expect(raum.angemeldet).toContainEqual({
@@ -111,7 +111,7 @@ test("Raum geschlossen", async () => {
   handyRaumSpeichern({ code: "ABCD", name: "Anna" });
   const raum = raumMitTisch();
   render(<HandyRaum code="ABCD" kanalOeffnen={raum.oeffnen} />);
-  await screen.findByText("Du bist im Raum ABCD als Anna.");
+  await screen.findByText(/^Du bist im Raum ABCD als Anna\./);
   act(() => raum.nachrichtSchicken({ art: "geschlossen" }));
   expect(screen.getByText("Raum geschlossen")).toBeDefined();
   expect(handyRaumLaden("ABCD")).toBeNull();
@@ -161,5 +161,25 @@ test("Beitreten ohne Verbindung zeigt den Fehler und bleibt bei der Namensabfrag
   await nameEingeben("Anna");
   expect(await screen.findByText("Keine Verbindung zum Raum.")).toBeDefined();
   expect(screen.getByLabelText("Dein Name")).toBeDefined();
+  expect(handyRaumLaden("ABCD")).toBeNull();
+});
+
+test("Raum verlassen meldet ab und vergisst den Raum", async () => {
+  handyRaumSpeichern({ code: "ABCD", name: "Anna" });
+  const raum = raumMitTisch();
+  render(<HandyRaum code="ABCD" kanalOeffnen={raum.oeffnen} />);
+  await screen.findByText(/^Du bist im Raum ABCD als Anna\./);
+  act(() =>
+    raum.nachrichtSchicken({
+      art: "tisch",
+      stand: { spiel: "s1", online: true, runde: null, bingo: [] },
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Menü" }));
+  fireEvent.click(screen.getByRole("button", { name: "Raum verlassen" }));
+  expect(
+    screen.getByRole("heading", { name: "Du bist draußen" }),
+  ).toBeDefined();
+  expect(raum.getrennt).toBe(true);
   expect(handyRaumLaden("ABCD")).toBeNull();
 });

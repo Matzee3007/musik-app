@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import HandySpiel from "@/app/ui/handy-spiel";
-import { Frage, HauptKnopf, Satz, Seite } from "@/app/ui/aktionsspalte";
+import Handy, { HandyFeld } from "@/app/ui/handy";
+import Meldung from "@/app/ui/meldung";
 import { raumCodeLesen } from "@/lib/raum/code";
 import { supabaseRaumKanal, type KanalOeffnen } from "@/lib/raum/kanal";
 import {
@@ -26,6 +27,7 @@ type Zustand =
   | { art: "name" }
   | { art: "drin"; name: string }
   | { art: "geschlossen" }
+  | { art: "verlassen" }
   | { art: "fehler"; text: string };
 
 // Der Raum am Handy: Name eingeben, beitreten, dann spielen (HandySpiel).
@@ -100,23 +102,18 @@ export default function HandyRaum({
 
   if (!raumCode) {
     return (
-      <Mitte>
-        <p>Ungültiger Raum-Code.</p>
-        <Link
-          className="text-akzent underline outline-fokus focus-visible:outline-3 focus-visible:outline-offset-2"
-          href="/"
-        >
-          Zur Startseite
-        </Link>
-      </Mitte>
+      <Hinweis titel="Hier ist kein Raum">
+        <Meldung>Ungültiger Raum-Code.</Meldung>
+      </Hinweis>
     );
   }
-  if (!supabase)
+  if (!supabase) {
     return (
-      <Mitte>
-        <p>Supabase ist hier nicht eingerichtet.</p>
-      </Mitte>
+      <Hinweis titel="Hier ist kein Raum">
+        <Meldung>Supabase ist hier nicht eingerichtet.</Meldung>
+      </Hinweis>
     );
+  }
 
   const name = nameLesen(eingabe);
 
@@ -137,21 +134,87 @@ export default function HandyRaum({
     setZustand({ art: "drin", name });
   }
 
-  // Beitritt in der Aktionsspalte (Plan 2026-12-22-redesign-aktionsspalte, Aufgabe 7).
-  if (zustand.art === "name") {
-    return (
-      <Seite
-        kontext={`Raum ${raumCode}`}
-        spalte={
-          <>
-            <Satz>Gib deinen Namen ein. Die anderen sehen ihn am Tisch.</Satz>
-            <div className="grid gap-2">
-              <label htmlFor="name" className="font-bold">
-                Dein Name
-              </label>
+  function verlassen() {
+    handyRaumLoeschen();
+    kanal?.trennen();
+    setZustand({ art: "verlassen" });
+  }
+
+  switch (zustand.art) {
+    case "verbinde":
+      return (
+        <Handy code={raumCode}>
+          <HandyFeld titel="Einen Moment" art="aus">
+            Die Verbindung zum Raum wird aufgebaut.
+          </HandyFeld>
+        </Handy>
+      );
+    case "kein-tisch":
+      return (
+        <Hinweis
+          code={raumCode}
+          titel="Kein Tisch da"
+          satz="Sobald der Tisch verbunden ist, geht es hier weiter."
+        >
+          <Meldung>Kein Tisch mit dem Code {raumCode}. Code prüfen.</Meldung>
+        </Hinweis>
+      );
+    case "fehler":
+      return (
+        <Hinweis
+          code={raumCode}
+          titel="Keine Verbindung"
+          satz="Lade die Seite neu, um es noch einmal zu versuchen."
+        >
+          <Meldung>{zustand.text}</Meldung>
+        </Hinweis>
+      );
+    case "geschlossen":
+      return (
+        <Hinweis
+          code={raumCode}
+          titel="Raum geschlossen"
+          satz="Der DJ hat den Raum beendet. Bis zum nächsten Mal!"
+        />
+      );
+    case "verlassen":
+      return (
+        <Hinweis
+          code={raumCode}
+          titel="Du bist draußen"
+          satz="Zum Weiterspielen lädst du die Seite neu und gibst deinen Namen ein."
+        />
+      );
+    case "drin":
+      return (
+        kanal && (
+          <HandySpiel
+            code={raumCode}
+            name={zustand.name}
+            kanal={kanal}
+            anwesende={anwesende}
+            onVerlassen={verlassen}
+          />
+        )
+      );
+    case "name":
+      return (
+        <Handy code={raumCode}>
+          <HandyFeld titel="Hör hin. Rate. Hak ab." art="aus">
+            Gib deinen Namen ein. Die anderen sehen ihn am Tisch.
+          </HandyFeld>
+          <form
+            className="beitritt"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void beitreten();
+            }}
+          >
+            <div className="feld">
+              <label htmlFor="name">Dein Name</label>
               <input
                 id="name"
-                className="h-[52px] w-full rounded-[10px] border-2 border-licht/80 bg-grund px-4 text-lg outline-fokus focus-visible:border-licht focus-visible:outline-3 focus-visible:outline-offset-3"
+                autoComplete="off"
                 value={eingabe}
                 onChange={(e) => {
                   setEingabe(e.target.value);
@@ -159,51 +222,48 @@ export default function HandyRaum({
                 }}
               />
             </div>
-            <HauptKnopf disabled={!name} onClick={beitreten}>
+            {meldung && <Meldung>{meldung}</Meldung>}
+            <button
+              type="submit"
+              className="haupt haupt-knopf"
+              disabled={!name}
+            >
               Beitreten
-            </HauptKnopf>
-            {meldung && <p className="text-signal">{meldung}</p>}
-          </>
-        }
-      >
-        <Frage>Hör hin. Rate. Hak ab.</Frage>
-        <p className="max-w-[52ch] text-lg text-licht/80">
-          Am Tisch läuft ein Song, ein Rad wählt die Kategorie. Wer richtig
-          liegt, hakt auf diesem Handy ein Feld ab. Fünf in einer Reihe: Bingo.
-        </p>
-      </Seite>
-    );
+            </button>
+            <p>
+              Am Tisch läuft ein Song, ein Rad wählt die Kategorie. Wer richtig
+              liegt, hakt auf diesem Handy ein Feld ab. Fünf in einer Reihe:
+              Bingo.
+            </p>
+          </form>
+        </Handy>
+      );
   }
-
-  return (
-    <Mitte>
-      <h1 className="font-schild text-4xl">Raum {raumCode}</h1>
-      {zustand.art === "kein-tisch" && (
-        <p className="text-signal">
-          Kein Tisch mit dem Code {raumCode}. Code prüfen.
-        </p>
-      )}
-      {zustand.art === "fehler" && (
-        <p className="text-signal">{zustand.text}</p>
-      )}
-      {zustand.art === "drin" && kanal && (
-        <HandySpiel
-          code={raumCode}
-          name={zustand.name}
-          kanal={kanal}
-          anwesende={anwesende}
-        />
-      )}
-      {zustand.art === "geschlossen" && <p>Raum geschlossen</p>}
-    </Mitte>
-  );
 }
 
-// Rahmen der Handy-Zustände ohne Aktionsspalte, mittig. Der Beitritt bringt mit der Seite sein eigenes main mit.
-function Mitte({ children }: { children: React.ReactNode }) {
+// Eine Ansicht ohne Spiel: was los ist und der Weg zurück.
+function Hinweis({
+  code,
+  titel,
+  satz = "Prüfe den Link oder gib den Code auf der Startseite ein.",
+  children,
+}: {
+  code?: string;
+  titel: string;
+  satz?: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-4 text-center sm:py-8">
+    <Handy code={code}>
+      <HandyFeld titel={titel} art="aus">
+        {satz}
+      </HandyFeld>
       {children}
-    </main>
+      <div className="beitritt">
+        <Link className="link" href="/">
+          Zur Startseite
+        </Link>
+      </div>
+    </Handy>
   );
 }
