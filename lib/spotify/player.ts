@@ -1,6 +1,6 @@
 // Anbindung des Spotify Web Playback SDK: Der Browser des Tisches wird ein Spotify-Gerät.
 // Nur diese Datei kennt das SDK, alles andere nutzt den Abspieler.
-import type { Abruf } from "@/lib/spotify/abruf";
+import { SpotifyFehler, type Abruf } from "@/lib/spotify/abruf";
 import { trackAbspielen } from "@/lib/spotify/abspielen";
 
 const SDK = "https://sdk.scdn.co/spotify-player.js";
@@ -56,6 +56,14 @@ const FEHLER: Record<string, string> = {
   authentication_error: "Spotify-Anmeldung abgelaufen.",
 };
 
+// So lange wartet das neue Verbinden auf das Gerät.
+const NEU_VERBINDEN_MS = 5_000;
+// Pause vor jedem neuen Versuch, wenn Spotify das Gerät nicht findet.
+const PAUSE_MS = 1_000;
+
+const warteMs = (ms: number) =>
+  new Promise<void>((fertig) => setTimeout(fertig, ms));
+
 let sdk: Promise<void> | null = null;
 
 // Lädt das Skript von Spotify genau einmal. Fertig ist es, wenn es onSpotifyWebPlaybackSDKReady aufruft.
@@ -73,7 +81,10 @@ export function sdkLaden(): Promise<void> {
 export async function playerVerbinden(p: {
   tokenHolen: () => Promise<string>;
   abruf?: Abruf;
+  // Tests setzen eine Pause ohne Wartezeit ein.
+  warten?: (ms: number) => Promise<void>;
 }): Promise<Abspieler> {
+  const { warten = warteMs } = p;
   await sdkLaden();
   const player = new window.Spotify!.Player({
     name: "Musik-App Tisch",
@@ -83,13 +94,56 @@ export async function playerVerbinden(p: {
       p.tokenHolen().then(cb, () => {});
     },
   });
-  const deviceId = await new Promise<string>((bereit, abgelehnt) => {
-    player.addListener("ready", ({ device_id }) => bereit(device_id));
+  // Das Gerät kann sich später mit neuer Nummer melden, es gilt immer die letzte.
+  let deviceId = "";
+  let beiBereit = () => {};
+  await new Promise<void>((bereit, abgelehnt) => {
+    beiBereit = bereit;
+    player.addListener("ready", ({ device_id }) => {
+      deviceId = device_id;
+      beiBereit();
+    });
     for (const [ereignis, meldung] of Object.entries(FEHLER)) {
       player.addListener(ereignis, () => abgelehnt(new PlayerFehler(meldung)));
     }
     player.connect();
   });
+
+  async function neuVerbinden() {
+    const bereit = new Promise<void>((fertig) => {
+      beiBereit = fertig;
+      setTimeout(fertig, NEU_VERBINDEN_MS);
+    });
+    player.disconnect();
+    await player.connect();
+    await bereit;
+  }
+
+  // Zählt jeden Start. Ein neuer Song oder das Trennen beendet die Versuche für den alten.
+  let start = 0;
+  async function abspielen(trackId: string) {
+    const nr = ++start;
+    for (let versuch = 1; ; versuch++) {
+      const accessToken = await p.tokenHolen();
+      if (nr !== start) return;
+      try {
+        return await trackAbspielen(
+          { deviceId, trackId, accessToken },
+          p.abruf,
+        );
+      } catch (fehler) {
+        if (nr !== start) return;
+        // 404: Spotify kennt das Gerät noch nicht oder nicht mehr, z. B. nach langem Vorbereiten im Hintergrund.
+        const geraetFehlt =
+          fehler instanceof SpotifyFehler && fehler.status === 404;
+        if (!geraetFehlt || versuch === 4) throw fehler;
+      }
+      if (versuch === 2) await neuVerbinden();
+      else await warten(PAUSE_MS);
+      if (nr !== start) return;
+    }
+  }
+
   return {
     aktivieren: () => player.activateElement(),
     pausieren: () => player.pause(),
@@ -98,11 +152,10 @@ export async function playerVerbinden(p: {
       await player.seek(0);
       await player.resume();
     },
-    trennen: () => player.disconnect(),
-    abspielen: async (trackId) =>
-      trackAbspielen(
-        { deviceId, trackId, accessToken: await p.tokenHolen() },
-        p.abruf,
-      ),
+    trennen: () => {
+      start++;
+      player.disconnect();
+    },
+    abspielen,
   };
 }

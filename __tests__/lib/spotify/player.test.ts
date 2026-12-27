@@ -149,3 +149,79 @@ test("scheitert das Token für das SDK (z. B. kein Netz), bleibt der Fehler nich
   await new Promise((fertig) => setTimeout(fertig));
   expect(cb).not.toHaveBeenCalled();
 });
+
+// Fund bei der Abnahme: Nach langem Vorbereiten kannte Spotify das Gerät nicht mehr (404).
+async function mitAntworten(...status: number[]) {
+  const { playerVerbinden, sdkLaden } = await player();
+  const geladen = sdkLaden();
+  window.Spotify = { Player: NachgebauterPlayer } as never;
+  window.onSpotifyWebPlaybackSDKReady!();
+  await geladen;
+  const abruf = vi.fn<Abruf>(async () => {
+    const naechster = status.length > 1 ? status.shift()! : status[0];
+    return new Response(naechster === 204 ? null : "{}", { status: naechster });
+  });
+  const warten = vi.fn(async () => {});
+  const abspieler = await playerVerbinden({
+    tokenHolen: async () => "a1",
+    abruf,
+    warten,
+  });
+  const geraete = () =>
+    abruf.mock.calls.map(([url]) => url.split("device_id=")[1]);
+  return { abspieler, geraete, warten, sdk: NachgebauterPlayer.letzter };
+}
+
+test("meldet sich das Gerät mit neuer Nummer, spielt der nächste Song dort", async () => {
+  const { abspieler, geraete, sdk } = await mitAntworten(204);
+  sdk.hoerer.ready({ device_id: "d2" });
+  await abspieler.abspielen("t1");
+  expect(geraete()).toEqual(["d2"]);
+});
+
+test("kennt Spotify das Gerät noch nicht, hilft ein zweiter Versuch", async () => {
+  const { abspieler, geraete, sdk } = await mitAntworten(404, 204);
+  await abspieler.abspielen("t1");
+  expect(geraete()).toEqual(["d1", "d1"]);
+  expect(sdk.aufrufe).toEqual([]);
+});
+
+test("ist das Gerät weg, verbindet die App neu und startet den Song dort", async () => {
+  const { abspieler, geraete, sdk } = await mitAntworten(404, 404, 204);
+  NachgebauterPlayer.meldung = ["ready", { device_id: "d2" }];
+  await abspieler.abspielen("t1");
+  expect(geraete()).toEqual(["d1", "d1", "d2"]);
+  expect(sdk.aufrufe).toEqual(["disconnect"]);
+});
+
+test("hilft auch das neue Verbinden nicht, bleibt es beim Fehler 404", async () => {
+  const { abspieler, geraete } = await mitAntworten(404);
+  await expect(abspieler.abspielen("t1")).rejects.toMatchObject({
+    status: 404,
+  });
+  expect(geraete()).toHaveLength(4);
+});
+
+test("andere Fehler versucht die App nicht neu", async () => {
+  const { abspieler, geraete } = await mitAntworten(429);
+  await expect(abspieler.abspielen("t1")).rejects.toMatchObject({
+    status: 429,
+  });
+  expect(geraete()).toHaveLength(1);
+});
+
+test("nach dem nächsten Song oder dem Trennen startet kein alter Song mehr", async () => {
+  const { abspieler, geraete, warten } = await mitAntworten(404, 204);
+  warten.mockImplementationOnce(async () => {
+    await abspieler.abspielen("t2");
+  });
+  await abspieler.abspielen("t1");
+  expect(geraete()).toHaveLength(2);
+
+  const zweiter = await mitAntworten(404, 204);
+  zweiter.warten.mockImplementationOnce(async () => {
+    zweiter.abspieler.trennen();
+  });
+  await zweiter.abspieler.abspielen("t1");
+  expect(zweiter.geraete()).toHaveLength(1);
+});
