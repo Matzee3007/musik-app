@@ -53,6 +53,7 @@ import {
   type Spiel,
   gespieltMitAktueller,
 } from "@/lib/spiel";
+import { abspielMeldung } from "@/lib/spotify/abspielen";
 import { PlayerFehler, type Abspieler } from "@/lib/spotify/player";
 import type { Zufall } from "@/lib/zufall";
 
@@ -268,7 +269,7 @@ export default function SpielAnsicht({
       setMeldung(
         fehler instanceof PlayerFehler
           ? fehler.message
-          : "Spotify reagiert nicht.",
+          : abspielMeldung(fehler),
       );
       if (!start) return;
       if (zeitgeber.current) clearTimeout(zeitgeber.current);

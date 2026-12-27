@@ -5,6 +5,8 @@ export class SpotifyFehler extends Error {
   constructor(
     public status: number,
     message: string,
+    // Kennung von Spotify, z. B. PREMIUM_REQUIRED.
+    public grund?: string,
   ) {
     super(message);
     this.name = "SpotifyFehler";
