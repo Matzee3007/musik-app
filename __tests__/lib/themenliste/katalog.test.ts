@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
 import { expect, test, vi } from "vitest";
 import { antwort } from "../../hilfen/antwort";
 import { song } from "../../hilfen/katalog-song";
 import type { Abruf } from "@/lib/spotify/abruf";
-import { katalogLaden, songsSuchen } from "@/lib/themenliste/katalog";
+import {
+  GENRES,
+  katalogLaden,
+  songsSuchen,
+  type KatalogSong,
+} from "@/lib/themenliste/katalog";
 
 test("verschiedene Filter gelten gemeinsam, Werte in einem Filter als ODER", () => {
   const a = song({ id: "a", laender: ["DE"], jahr: 1994 });
@@ -118,4 +124,15 @@ test("gibt es keinen Interpreten mit genau dem Namen, zählt der Nachname", () =
     herbert,
   ]);
   expect(songsSuchen(katalog, { interpreten: ["Drake"] })).toEqual([drake]);
+});
+
+// Schlager fehlte ganz: Die eingetragene Kennung von Wikidata gehörte zu Horrorfilm.
+test("der ausgelieferte Songkatalog hat zu jedem Genre genug Songs für eine Liste", () => {
+  const katalog = JSON.parse(
+    readFileSync("public/songkatalog.json", "utf8"),
+  ) as KatalogSong[];
+  const zuWenige = GENRES.filter(
+    (g) => katalog.filter((s) => s.genres.includes(g)).length < 30,
+  );
+  expect(zuWenige).toEqual([]);
 });
