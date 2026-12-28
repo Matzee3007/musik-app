@@ -23,7 +23,7 @@ const GENRE_IDS: Record<Genre, string> = {
   hiphop: "Q11401",
   elektro: "Q9778",
   metal: "Q38848",
-  schlager: "Q200092",
+  schlager: "Q959583",
   soul: "Q131272",
   punk: "Q3071",
   reggae: "Q9794",
